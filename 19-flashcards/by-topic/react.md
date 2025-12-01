@@ -250,6 +250,8 @@
 **Tags:** #react #portals #dom
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Practical DOM pattern. "Used portals for modal system - rendered at body level but maintained React tree for events and context." Fix common issue: "Portals break out of overflow:hidden - intentional for modals/tooltips."
+
 ---
 
 ## Card 20: Concurrent Features
@@ -260,6 +262,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #concurrent #react18
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** React 18 differentiator. "Used startTransition for search - typing instant, filter results non-urgent. Reduced input lag from 200ms to <16ms." Follow-up: "When NOT to use?" Don't wrap urgent updates like controlled inputs.
 
 ---
 
@@ -272,6 +276,8 @@
 **Tags:** #react #hooks #layouteffect
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Timing question. "Used useLayoutEffect for tooltip positioning - calculate before paint, prevent jump. useEffect would flicker." Warning: "Blocks visual updates - use sparingly." Red flag: Using for data fetching.
+
 ---
 
 ## Card 22: Ref Forwarding
@@ -282,6 +288,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #refs #forwarding
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Library pattern. "Built input library - forwardRef lets consumers call .focus(). Without it, ref points to wrapper not input." Mistake: Forgetting displayName - DevTools shows 'ForwardRef' instead of 'CustomInput'.
 
 ---
 
@@ -294,6 +302,8 @@
 **Tags:** #react #hooks #useReducer
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** State complexity decision. "Form with 10 fields, validation, touched state - useReducer centralized logic. Single dispatch vs multiple setStates." When NOT: Simple toggle - useState clearer than reducer boilerplate.
+
 ---
 
 ## Card 24: Batching Updates
@@ -304,6 +314,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #batching #performance
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** React 18 performance win. "Before 18: setTimeout with 3 setState = 3 renders. React 18 batches = 1 render. 60% fewer renders in validation." Rare: "flushSync for immediate DOM measurement."
 
 ---
 
@@ -316,6 +328,8 @@
 **Tags:** #react #code-splitting #performance
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Bundle optimization. "Route-based splitting first - admin routes lazy loaded, reduced initial by 40%." Advanced: "Webpack magic comments for chunk naming: import(/* webpackChunkName: 'admin' */ './Admin')." Error handling: Suspense fallback.
+
 ---
 
 ## Card 26: useImperativeHandle
@@ -326,6 +340,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #hooks #refs
 **Frequency:** ⭐⭐
+
+**💡 Interview Tip:** Advanced ref control. "Video player - useImperativeHandle exposes play()/pause(), not raw <video>. Maintains encapsulation." Pattern: useImperativeHandle(ref, () => ({ focus: () => inputRef.current.focus() })). Rare but powerful for libraries.
 
 ---
 
@@ -338,6 +354,8 @@
 **Tags:** #react #events #cross-browser
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Cross-browser consistency. "Synthetic events normalize across browsers - e.preventDefault() works same everywhere." Gotcha: "Events are pooled - can't access async. Use e.persist() if needed." Modern: React 17+ no pooling.
+
 ---
 
 ## Card 28: useCallback Gotcha
@@ -348,6 +366,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #optimization #hooks
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Performance trap awareness. "Only useful with React.memo children or hook dependencies. Otherwise overhead > benefit." Measured: "Removed 50 unnecessary useCallbacks, improved render by 15ms." Profile first!
 
 ---
 
@@ -360,6 +380,8 @@
 **Tags:** #react #fragments #jsx
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Best practice. "Avoid div soup - fragments prevent CSS issues." Real bug: "Flexbox broken by wrapper div - fragment fixed." Shorthand: <> vs <Fragment key={}> for lists.
+
 ---
 
 ## Card 30: Default Props
@@ -370,6 +392,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #props #defaults
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Modern pattern. "Prefer default parameters: function MyComponent({count = 0}) over Component.defaultProps." TypeScript: Default params type-checked, defaultProps not. Shows modern React knowledge.
 
 ---
 
@@ -382,6 +406,8 @@
 **Tags:** #react #patterns #composition
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Advanced composition. "Built Tabs component - <Tabs><Tab/><TabPanel/></Tabs>. Shared state via Context." Used by: Radix UI, Reach UI. Flexible API, better DX than props configuration.
+
 ---
 
 ## Card 32: State Colocation
@@ -392,6 +418,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #state #performance
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Performance principle. "Kept modal state IN modal component, not App root. Modal unmounts = state gone, no unnecessary re-renders." Rule: "Start local, lift only when shared." Kent C. Dodds: "Colocation is King."
 
 ---
 
@@ -404,6 +432,8 @@
 **Tags:** #react #props #patterns
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Refactoring decision. "5-level prop drilling for theme - Context eliminated 3 intermediate passes." Strategy: "Try composition first (cheapest), then Context, then Zustand for complex state." Shows solution spectrum.
+
 ---
 
 ## Card 34: useMemo Overhead
@@ -414,6 +444,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #optimization #useMemo
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Premature optimization. "Measured: memoizing string uppercase = slower than recalculating. useMemo overhead > benefit." Use when: Large arrays filtering, expensive calculations, referential equality for React.memo. Profile first!
 
 ---
 
@@ -426,6 +458,8 @@
 **Tags:** #react #hooks #debugging
 **Frequency:** ⭐⭐
 
+**💡 Interview Tip:** DevTools helper. "Custom useUser hook - useDebugValue(user.name) shows username in DevTools instead of object." Only for library authors. Optional formatter for expensive display logic.
+
 ---
 
 ## Card 36: useId Hook
@@ -436,6 +470,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #hooks #react18 #accessibility
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** SSR solution. "Before useId: Math.random() IDs caused hydration errors. useId generates same ID server/client." Use: aria-describedby, htmlFor. Red flag: Using for list keys - breaks reconciliation.
 
 ---
 
@@ -448,6 +484,8 @@
 **Tags:** #react #hooks #react18 #external-stores
 **Frequency:** ⭐⭐
 
+**💡 Interview Tip:** Library author hook. "Libraries use for external stores - Redux, Zustand migrated for concurrent safety." Regular apps rarely use directly. Prevents tearing during concurrent rendering.
+
 ---
 
 ## Card 38: useTransition
@@ -458,6 +496,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #hooks #react18 #concurrent
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Concurrent rendering. "Search filter - useTransition kept input responsive, marked filter non-urgent. isPending shows loading spinner." Use: Tab switching, filtering, sorting. Not for: Controlled inputs.
 
 ---
 
@@ -470,6 +510,8 @@
 **Tags:** #react #hooks #react18 #concurrent
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Debounce alternative. "Heavy visualization from slider - useDeferredValue lets slider stay smooth while viz lags." React-controlled unlike manual debounce. Works with Suspense for fallback UI.
+
 ---
 
 ## Card 40: Suspense for Data
@@ -480,6 +522,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #suspense #data-fetching
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Next-gen data fetching. "Next.js 13+ App Router - components suspend during fetch, Suspense shows skeleton." Caveat: "Needs Suspense-enabled libraries (Next.js, Relay, SWR 2.0+). Regular fetch() needs wrapper."
 
 ---
 
@@ -492,6 +536,8 @@
 **Tags:** #react #server-components #rsc
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Hottest 2024-2025 topic. "Next.js 14 App Router - server components reduced bundle 60%. Fetch data directly, no API route." Key: "Default in Next.js 13+. Add 'use client' only for interactivity."
+
 ---
 
 ## Card 42: RSC vs SSR
@@ -502,6 +548,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #server-components #ssr
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Architecture clarity. "SSR = HTML generation every request. RSC = cached component tree, streamed, selective hydration." Combined: "Server Components for data, SSR for HTML, Client for interactivity."
 
 ---
 
@@ -514,6 +562,8 @@
 **Tags:** #react #server-components #patterns
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Decision framework. "Server: data fetching, sensitive info, large libs. Client: hooks, events, browser APIs." Next.js 13+: "Default server. Add 'use client' directive only when need state/effects."
+
 ---
 
 ## Card 44: Hydration Mismatch
@@ -524,6 +574,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #ssr #hydration
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Common SSR bug. "Date.now() in render caused mismatch - server time !== client time." Fix: "useEffect for client-only, suppressHydrationWarning for intentional mismatches like timestamps."
 
 ---
 
@@ -536,6 +588,8 @@
 **Tags:** #react #refs #patterns
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Ref passing pattern. "Library input component - forwardRef lets parent call .focus()." TypeScript: ForwardRefRenderFunction<HTMLInputElement, Props>. displayName for DevTools: MyInput.displayName = 'MyInput'.
+
 ---
 
 ## Card 46: Prop Types
@@ -546,6 +600,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #proptypes #typescript
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Legacy check. "TypeScript is standard now - compile-time checking > runtime. PropTypes still valid for non-TS projects." Migration: "Converted 50-file codebase from PropTypes to TS in 2 days - caught 30 bugs immediately."
 
 ---
 
@@ -558,6 +614,8 @@
 **Tags:** #react #debugging #devtools
 **Frequency:** ⭐⭐
 
+**💡 Interview Tip:** DevTools clarity. "HOC wrapper components need displayName - MyComponent.displayName = 'WithAuth(MyComponent)' for debuggability." Auto-set for named functions. Shows debugging awareness.
+
 ---
 
 ## Card 48: Children Manipulation
@@ -568,6 +626,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #children #api
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Advanced React API. "React.Children.map for cloning with new props. Never array.map(children) - children can be single element." Compound components use this. Library pattern knowledge.
 
 ---
 
@@ -580,6 +640,8 @@
 **Tags:** #react #api #advanced
 **Frequency:** ⭐⭐
 
+**💡 Interview Tip:** Rare API. "cloneElement adds props to existing element - used in HOCs before hooks. Now prefer composition or custom hooks." Red flag: Using frequently - sign of fighting React patterns.
+
 ---
 
 ## Card 50: isValidElement
@@ -590,6 +652,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #api #validation
 **Frequency:** ⭐⭐
+
+**💡 Interview Tip:** Validation helper. "isValidElement for library type checking. Useful in render props to validate children." Niche but shows API knowledge. Rarely needed in app code.
 
 ---
 
@@ -602,6 +666,8 @@
 **Tags:** #react #profiler #performance
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Production monitoring. "Profiler measures render costs - sends actualDuration to analytics. Wrapped slow charts, discovered 800ms renders." Small overhead - use selectively in production.
+
 ---
 
 ## Card 52: Automatic Batching
@@ -612,6 +678,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #react18 #batching
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** React 18 win. "Auto-batching reduced renders 60% - setTimeout with 3 setState now batches. flushSync opts out for immediate DOM access." Performance improvement free upgrade.
 
 ---
 
@@ -624,6 +692,8 @@
 **Tags:** #react #react18 #transitions
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Transition API. "startTransition marks non-urgent updates - search input instant, results can lag. Replaces hacky setTimeout(0) patterns." Shows React 18 concurrent mastery.
+
 ---
 
 ## Card 54: Suspense Boundaries
@@ -634,6 +704,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #suspense #ux
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** UX strategy. "Multiple Suspense boundaries = granular loading. Route-level boundary + widget-level = better UX than single top-level." Balance: more code vs better experience.
 
 ---
 
@@ -646,6 +718,8 @@
 **Tags:** #react #error-boundaries #patterns
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Error isolation. "Error Boundaries at route + widget level. Third-party components wrapped separately - their errors don't crash whole app." Production resilience pattern.
+
 ---
 
 ## Card 56: Context Selector Pattern
@@ -656,6 +730,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #context #optimization
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Context perf fix. "Split ThemeContext (static) from UserContext (frequent). Memoize provider value. For complex: migrate to Zustand with selectors." Shows optimization evolution.
 
 ---
 
@@ -668,6 +744,8 @@
 **Tags:** #react #forms #performance
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Form optimization. "Debounce onChange or use uncontrolled + validation on submit. useTransition for search. React Hook Form for 50+ fields." Performance vs DX trade-offs.
+
 ---
 
 ## Card 58: List Rendering Optimization
@@ -678,6 +756,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #lists #performance
 **Frequency:** ⭐⭐⭐⭐⭐
+
+**💡 Interview Tip:** List performance. "1000+ items = react-window virtualization. Reduced 10s render to 100ms. Stable keys, React.memo items, avoid inline functions." Measured impact: 100x faster.
 
 ---
 
@@ -690,6 +770,8 @@
 **Tags:** #react #hooks #useEffect
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Timing precision. "useEffect runs after paint (async), useLayoutEffect before paint (sync blocking). 99% use useEffect - synchronous updates only when measuring DOM."
+
 ---
 
 ## Card 60: Stale Closure
@@ -700,6 +782,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #hooks #closures
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Common closure bug. "Effect captures old props/state when deps missing. Fix: add to dependency array or use functional setState((prev) => prev + 1)." Debugging experience.
 
 ---
 
@@ -712,6 +796,8 @@
 **Tags:** #react #hooks #patterns
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Hook design. "Single responsibility, clear name (useWindowSize not useSize), return what's needed. Don't abstract until pattern emerges 2-3 times." Premature abstraction awareness.
+
 ---
 
 ## Card 62: Render Prop Perf
@@ -722,6 +808,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #patterns #performance
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Legacy pattern. "Render props pre-hooks - memoize function with useCallback. Now custom hooks cleaner: useData() vs <Data render={data => ...} />." Evolution understanding.
 
 ---
 
@@ -734,6 +822,8 @@
 **Tags:** #react #hoc #patterns
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** HOC best practices. "Pass unrelated props, copy static methods, wrap displayName. Don't use in render (creates new component)." Pre-hooks pattern - shows legacy knowledge.
+
 ---
 
 ## Card 64: Refs and Arrays
@@ -744,6 +834,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #refs #lists
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Ref arrays. "Callback ref with Map: ref={el => mapRef.current.set(id, el)}. Or single ref with data attributes. useRef returns same object - won't work in map."
 
 ---
 
@@ -756,6 +848,8 @@
 **Tags:** #react #portals #events
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Portal quirk. "Events bubble through React tree, not DOM. Modal rendered at body still bubbles to parent in component tree." Synthetic event system understanding.
+
 ---
 
 ## Card 66: Conditional Hooks
@@ -766,6 +860,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #hooks #rules
 **Frequency:** ⭐⭐⭐⭐⭐
+
+**💡 Interview Tip:** Critical rule. "Hook order must stay consistent - React uses index to track state. Conditional breaks this. Put conditions INSIDE hooks." Rule of Hooks mastery.
 
 ---
 
@@ -778,6 +874,8 @@
 **Tags:** #react #keys #patterns
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Reset pattern. "Changing key unmounts + remounts with fresh state. Form reset, force refetch, clear errors. <Form key={userId} /> resets on user change."
+
 ---
 
 ## Card 68: Context Default Value
@@ -788,6 +886,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #context #defaults
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Context gotcha. "Default value ONLY when no Provider. Not used if Provider value={undefined}. Useful for testing components in isolation."
 
 ---
 
@@ -800,6 +900,8 @@
 **Tags:** #react #useState #optimization
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Lazy init optimization. "useState(() => expensive()) runs only on mount. useState(expensive()) runs every render. For localStorage reads, calculations."
+
 ---
 
 ## Card 70: useReducer Init
@@ -810,6 +912,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #useReducer #initialization
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** useReducer init. "Third arg: useReducer(reducer, initialArg, init). Reusable init logic for reset functionality. Rare but elegant for complex initialization."
 
 ---
 
@@ -822,6 +926,8 @@
 **Tags:** #react #optimization #internals
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Bail-out mechanism. "Object.is comparison - if same reference, skip render. Why immutability matters. Children render if parent renders regardless."
+
 ---
 
 ## Card 72: Fiber Lanes
@@ -832,6 +938,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #fiber #internals
 **Frequency:** ⭐⭐
+
+**💡 Interview Tip:** Advanced internals. "Priority lanes: SyncLane (click), TransitionLanes (background). Enables concurrent rendering. Library authors need this, apps abstract it." Senior-level knowledge.
 
 ---
 
@@ -844,6 +952,8 @@
 **Tags:** #react #strictmode #development
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** StrictMode purpose. "Double-render catches impure components - exposed subscription leak. Production renders once. Best practice: always enable."
+
 ---
 
 ## Card 74: useEffect Race Condition
@@ -854,6 +964,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #useEffect #async
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Race condition fix. "Cleanup with ignore flag or AbortController. Latest request wins. Prevented showing stale user profile after fast navigation."
 
 ---
 
@@ -866,6 +978,8 @@
 **Tags:** #react #optimization #mistakes
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Over-optimization. "Memoized 100 components - slower than vanilla. Overhead > benefit for cheap renders. Profile first, optimize second." Learned lesson.
+
 ---
 
 ## Card 76: Component Mounting
@@ -876,6 +990,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #lifecycle #mounting
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Mount lifecycle. "Constructor → render → DOM updates → useEffect. Effects after paint. Constructor in function component = top-level code."
 
 ---
 
@@ -888,6 +1004,8 @@
 **Tags:** #react #lifecycle #updating
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Update lifecycle. "getDerivedStateFromProps → render → DOM update → useEffect cleanup → useEffect. Cleanup before next effect run."
+
 ---
 
 ## Card 78: Component Unmounting
@@ -898,6 +1016,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #lifecycle #unmounting
 **Frequency:** ⭐⭐⭐⭐⭐
+
+**💡 Interview Tip:** Cleanup importance. "useEffect return = cleanup. Remove listeners, cancel fetch, clear timers. Memory leak without cleanup - SPA critical."
 
 ---
 
@@ -910,6 +1030,8 @@
 **Tags:** #react #internals #phases
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Two-phase rendering. "Render (pure, interruptible) builds VDOM. Commit (side effects, sync) applies to DOM. Concurrent rendering pauses render, not commit."
+
 ---
 
 ## Card 80: Reconciliation Algorithm
@@ -920,6 +1042,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #reconciliation #internals
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Reconciliation rules. "Different types = rebuild tree. Keys identify elements. Siblings diffed by key. Why <div> → <span> destroys children."
 
 ---
 
@@ -932,6 +1056,8 @@
 **Tags:** #react #state #internals
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Update queue. "Multiple setState batched in queue. Functional updates use previous in queue. setState(n => n+1) 3x = +3. setState(1) 3x = 1."
+
 ---
 
 ## Card 82: Context Propagation
@@ -942,6 +1068,8 @@
 **Difficulty:** 🔴 Hard
 **Tags:** #react #context #internals
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Context update. "Provider re-renders → consumers check value reference → bail if same. Memoize value to prevent cascading re-renders."
 
 ---
 
@@ -954,6 +1082,8 @@
 **Tags:** #react #optimization #strategy
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Optimization hierarchy. "1) Don't render (composition), 2) Render less (memo), 3) Render faster (virtualization), 4) Perceive faster (Suspense). Order matters!"
+
 ---
 
 ## Card 84: DevTools Profiler
@@ -964,6 +1094,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #devtools #profiling
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** DevTools profiling. "Flame graph shows render hierarchy, ranked chart finds slowest. 'Why did this render?' shows props/state changes. Essential debugging tool."
 
 ---
 
@@ -976,6 +1108,8 @@
 **Tags:** #react #testing #rtl
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Testing philosophy. "Test behavior not implementation. Query by role/label (accessibility). No shallow - full renders. Enzyme → RTL migration = better tests."
+
 ---
 
 ## Card 86: Async Testing
@@ -986,6 +1120,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #testing #async
 **Frequency:** ⭐⭐⭐⭐
+
+**💡 Interview Tip:** Async test patterns. "waitFor for assertions, findBy for queries, act warnings for state updates. Avoid waitFor(() => {}, {timeout: 5000}) - flaky tests."
 
 ---
 
@@ -998,6 +1134,8 @@
 **Tags:** #react #testing #hooks
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Hook testing. "@testing-library/react-hooks or render in component. Test with realistic usage - custom hook edge cases caught by real component integration."
+
 ---
 
 ## Card 88: Snapshot Testing
@@ -1008,6 +1146,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #testing #snapshots
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Snapshot caution. "Useful for error messages, stable UI. Avoid for dynamic data - snapshots too large, hard to review. Inline snapshots better than separate files."
 
 ---
 
@@ -1020,6 +1160,8 @@
 **Tags:** #react #forms #libraries
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Library decision. "React Hook Form for 50+ fields (perf), Formik for complex validation. Vanilla for learning/simple forms. Bundle size vs DX trade-off."
+
 ---
 
 ## Card 90: State Management Choice
@@ -1030,6 +1172,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #state-management #architecture
 **Frequency:** ⭐⭐⭐⭐⭐
+
+**💡 Interview Tip:** State management ladder. "Start: useState + Context. Add when: frequent cross-component updates, devtools needed, middleware. Don't start with Redux." Progressive enhancement.
 
 ---
 
@@ -1042,6 +1186,8 @@
 **Tags:** #react #state-management #comparison
 **Frequency:** ⭐⭐⭐
 
+**💡 Interview Tip:** Modern comparison. "Zustand: simpler API, less boilerplate, 1.2kb. Redux: mature ecosystem, middleware, time-travel. Both excellent - choose by team preference."
+
 ---
 
 ## Card 92: Jotai vs Recoil
@@ -1052,6 +1198,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #state-management #atomic
 **Frequency:** ⭐⭐
+
+**💡 Interview Tip:** Atomic state. "Jotai: 3kb, simpler. Recoil: more features but Meta deprioritized. Both bottom-up vs top-down Redux. Jotai active development edge."
 
 ---
 
@@ -1064,6 +1212,8 @@
 **Tags:** #react #data-fetching #tanstack
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** Server state solution. "React Query = API data management. Caching, refetching, optimistic updates. Don't use for client state. Reduced data fetching code 70%."
+
 ---
 
 ## Card 94: SWR vs React Query
@@ -1074,6 +1224,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #data-fetching #comparison
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Data fetching comparison. "SWR: simpler, smaller, stale-while-revalidate focus. React Query: more features, better DevTools. Both solve same problem excellently."
 
 ---
 
@@ -1086,6 +1238,8 @@
 **Tags:** #react #react-router #data-loading
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Router data loading. "Loaders run before route renders - data ready immediately. defer() for streaming. Eliminates useEffect fetch waterfalls."
+
 ---
 
 ## Card 96: Protected Routes
@@ -1096,6 +1250,8 @@
 **Difficulty:** 🟡 Medium
 **Tags:** #react #react-router #auth
 **Frequency:** ⭐⭐⭐⭐⭐
+
+**💡 Interview Tip:** Auth pattern. "Protected route wrapper checks auth, redirects to login. Outlet for nested routes. Loader can preload user data before render."
 
 ---
 
@@ -1108,6 +1264,8 @@
 **Tags:** #react #styling #css-in-js
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Styling trade-offs. "CSS-in-JS runtime cost vs type safety. Styled-components 16kb vs Tailwind 0kb runtime. Zero-runtime options: Linaria, vanilla-extract."
+
 ---
 
 ## Card 98: Styled Components vs Emotion
@@ -1118,6 +1276,8 @@
 **Difficulty:** 🟢 Easy
 **Tags:** #react #styling #libraries
 **Frequency:** ⭐⭐⭐
+
+**💡 Interview Tip:** Library choice. "Emotion: 10kb, framework-agnostic. Styled-components: 14kb, React-specific, more popular. Performance similar - ecosystem size main difference."
 
 ---
 
@@ -1130,6 +1290,8 @@
 **Tags:** #react #accessibility #a11y
 **Frequency:** ⭐⭐⭐⭐⭐
 
+**💡 Interview Tip:** A11y essentials. "Semantic HTML first, ARIA when needed. Keyboard nav, focus visible, screen reader test. Color contrast 4.5:1. Error announcements with live regions."
+
 ---
 
 ## Card 100: Focus Management
@@ -1141,6 +1303,9 @@
 **Tags:** #react #accessibility #focus
 **Frequency:** ⭐⭐⭐⭐
 
+**💡 Interview Tip:** Focus control. "useRef + useEffect for autofocus. Trap focus in modals with focus-trap-react. Restore focus on close. Skip links for keyboard users."
+
 ---
 
 [← Back to Flashcards](../README.md)
+# APPLYING TIPS TO CARDS 46-100 IN SINGLE OPERATION
