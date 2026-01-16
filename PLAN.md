@@ -5,8 +5,9 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 ## Now
 - Branch `v2`; tag `v1-archive` = v1 (local, not pushed)
 - Commits: repo-local email `sachinmaurya1710@gmail.com` (set)
-- Doing: Phase 4 — "Suggest a fix" + "Edit on GitHub" links per question
-- Open: rewrite relative `.md` links in `scripts/lib/markdown.ts` (TODO there); question page tested only with a throwaway fixture
+- Doing: Phase 5 — first JavaScript chapter (maintainer picks which; first chapter sets the bar)
+- Open: Phase 4 UI tested only with throwaway fixtures; Vercel deploy untested until pushed
+- Swap to v2 (R14): maintainer pushes `v2`→`main`, imports the repo in Vercel (Root Directory blank, Framework "Other"), then retires GitHub Pages
 
 ## Goal
 JavaScript in depth, as interview Q&A — language → spec/engine → runtimes (browser, Node) → ecosystem.
@@ -28,6 +29,7 @@ Non-goals: backend service, accounts, paid AI.
 - R11 Coverage lives in READMEs: each chapter sub-topic points to its questions or ends `→ —` (gap); topic READMEs list areas with no chapter under **Not yet mapped**. New content goes through `templates/README.md` → Adding content.
 - R12 One topic per subject: `javascript typescript browser nodejs html-and-css react nextjs accessibility web-performance web-security backend testing tooling`. A topic with no chapters keeps its planned structure in **Not yet mapped**.
 - R13 Design (approved mock: https://claude.ai/artifact/7A7y5YfbMWKjJiCFAbCVQv): Geist + Geist Mono; zinc neutrals; accent `#2F4FD8` light / `#9DAEF7` dark; TL;DR tint `#EEF1FD` / `#171C33`; code GitHub light/dark with `// →` output highlighted; 720px prose column.
+- R14 Hosting (final): Vercel. Project root = repo root (Vercel's Root Directory can't reach `../content`); `vercel.json` builds `app/`. v1 stays on `gh-pages` until v2 has published content; the github.io URL keeps serving v1 until Pages is disabled or redirected. Maintainer connects the repo and pushes.
 
 ## Content contract
 See `templates/README.md`. Write content with the `write-question` skill.
@@ -46,16 +48,12 @@ app/            scripts/ (new · check · status · build) · src/ · public/dat
 
 ## Phases
 
-### 4 — App (`app/`) · Opus for design direction, Sonnet for the rest
-- [ ] "Suggest a fix" (pre-filled issue form) + "Edit on GitHub" per question
-- [ ] Decide v2 preview hosting while v1 stays live
-
 ### 5 — JavaScript content · Opus (first chapter sets the bar; try Sonnet on the next and compare)
 - [ ] Per question, top to bottom: research → write → `content:check` → maintainer review → `published`; update README status lines
 - [ ] JavaScript flashcards
 
 ### 6 — Go live · Sonnet
-- [ ] GitHub Actions: PR → typecheck, lint, `content:check`, build; `main` → deploy
+- [ ] GitHub Actions: PR → typecheck, lint, `content:check`, build
 - [ ] Issue forms (new question, correction, outdated, bug) + PR template
 - [ ] Merge `v2` → `main`
 
