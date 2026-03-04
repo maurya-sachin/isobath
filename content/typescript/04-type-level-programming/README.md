@@ -24,6 +24,8 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 - Template literal types, intrinsic string types, pattern inference → 040
 - `Partial`, `Required`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters` → 050
 - Recursive and tail-recursive conditional types, instantiation depth limits → 060
+- `InstanceType`, `ConstructorParameters`, `ThisParameterType`, `OmitThisParameter`, `ThisType` (only named in passing) → —
+- Variadic tuple types and tuple-based type-level arithmetic (`[...A, ...B]`, `Acc["length"]`; only used as a tool in 060) → —
 
 ## Questions
 
@@ -35,7 +37,7 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 | 030 | [How do mapped types work, including key remapping and `+` / `-` modifiers?](030-mapped-types.md) | hard | 🟡 draft |
 | 040 | [What are template literal types, and what are they used for?](040-template-literal-types.md) | medium | 🟡 draft |
 | 050 | [Which built-in utility types do you use, and how would you implement them?](050-utility-types.md) | medium | 🟡 draft |
-| 060 | [How do you write a recursive type such as `DeepPartial`, and what are the limits?](060-recursive-types.md) | hard | 🔴 planned |
+| 060 | [How do you write a recursive type such as `DeepPartial`, and what are the limits?](060-recursive-types.md) | hard | 🟡 draft |
 <!-- generated:questions:end -->
 
 ## Sources
