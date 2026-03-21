@@ -185,7 +185,7 @@ steps:
 | `steps[].ref` | yes | `<topic>` or `<topic>/<chapter>`; must exist and appear once per path; don't list a chapter when its whole topic is already on the path. A topic with no chapters yet can be named by topic only. A step shows as planned until it has published questions |
 | `steps[].why` | yes | ≤ 25 words: why this step is on the path |
 
-Counts, readiness and reading time are derived at build time; never write them. Topic folders can't be named `paths`, `practice`, `flashcards` or `roadmap` (those are app routes). `content:check` validates all of this.
+Counts, readiness and reading time are derived at build time; never write them. Topic folders can't be named `paths`, `practice`, `flashcards`, `roadmap` or `changelog` (those are app routes). `content:check` validates all of this.
 
 ## Contributing
 
@@ -201,6 +201,7 @@ Commands (Node 24, run in `app/`):
 | `npm run content:check` | Validates every topic, chapter, and question against this guide; fails on any problem |
 | `npm run content:sync` | Regenerates README status lines and `generated:` tables |
 | `npm run content:status [topic]` | Published counts per chapter and every `→ —` gap |
+| `npm run content:status -- --stale [topic]` | Written questions to re-check, oldest first: stale ones and any with `perishable` notes |
 | `npm run content:new -- <topic>/<chapter> <slug> "<title>" --difficulty <d> --frequency <1-5> [--core] [--number NNN]` | Creates a `planned` stub, then syncs READMEs |
 | `npm run content:build [-- --drafts]` | Compiles content into `app/public/data/` (published only; `--drafts` adds drafts) |
 | `npm run dev` | Builds content with drafts and starts the app |
