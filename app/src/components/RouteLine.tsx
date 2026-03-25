@@ -27,21 +27,34 @@ const MARK_FILL: Record<StationState, string> = {
   written: 'bg-link',
   // The left half is filled; the base colour hides the line behind the unfilled half.
   'in-progress': 'border-2 border-depth-3 bg-background bg-[linear-gradient(90deg,var(--color-depth-3)_50%,transparent_50%)]',
-  planned: 'border-2 border-muted-foreground/50 bg-background',
+  planned: 'border-2 border-muted-foreground/70 bg-background',
 }
 
 /** One station's dot; also the legend swatch on the roadmap. */
 export function StationMark({ state, current = false, small = false, className }: { state: StationState; current?: boolean; small?: boolean; className?: string }) {
-  return <span aria-hidden="true" className={cn('box-border inline-block shrink-0 rounded-full', small ? 'size-2.5' : 'size-3.5', MARK_FILL[state], current && 'ring-4 ring-link/25', className)} />
+  return (
+    <span aria-hidden="true" className={cn('box-border inline-flex shrink-0 items-center justify-center rounded-full', small ? 'size-2.5' : 'size-3.5', MARK_FILL[state], current && 'ring-4 ring-link/25', className)}>
+      {state === 'done' && <CheckIcon />}
+    </span>
+  )
+}
+
+/** Finished steps differ from published ones by shape, so colour alone never carries the state. */
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden="true" className="size-2/3 text-white" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 5.25 4.25 7.5 8 2.75" />
+    </svg>
+  )
 }
 
 /** A connector is solid when both stations have content, dashed when either is still planned. */
 const isSolid = (from: Station, to: Station) => from.state !== 'planned' && to.state !== 'planned'
 
 const LINE_SOLID = 'bg-depth-3'
-const LINE_DASHED_X = 'border-dashed border-muted-foreground/40'
+const LINE_DASHED_X = 'border-dashed border-muted-foreground/70'
 
-const FOCUS = 'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+const FOCUS = 'rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 /** Stations joined by a line, like a transit map. */
 export function RouteLine({ stations, orientation }: { stations: Station[]; orientation: Orientation }) {
