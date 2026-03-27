@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readingHours } from '../../src/lib/effort.ts'
-import { describePath, stepPath, stepProgress, stepState } from '../../src/lib/paths.ts'
+import { describePath, readyQuestionCount, stepKey, stepLabel, stepPath, stepProgress, stepState } from '../../src/lib/paths.ts'
 import type { PathStep, RolePath } from '../../src/content/types.ts'
 
 function step(overrides: Partial<PathStep>): PathStep {
-  return { topic: 'javascript', topicTitle: 'JavaScript', chapter: null, chapterTitle: null, why: 'x', ready: true, questionCount: 10, ...overrides }
+  return { topic: 'javascript', topicTitle: 'JavaScript', chapter: null, chapterTitle: null, why: 'x', ready: true, started: true, questionCount: 10, ...overrides }
 }
 const path = (steps: PathStep[]): RolePath => ({ slug: 'p', title: 'P', summary: 's', start: null, steps })
 
@@ -39,6 +39,23 @@ test('a step is done only when every question in it is read', () => {
   const read = ['javascript/a', 'javascript/b']
   assert.equal(stepState(step({ questionCount: 2 }), read), 'done')
   assert.equal(stepState(step({ questionCount: 3 }), read), 'written')
-  assert.equal(stepState(step({ ready: false, questionCount: 0 }), read), 'planned')
+  assert.equal(stepState(step({ ready: false, started: false, questionCount: 0 }), read), 'planned')
   assert.equal(stepState(step({ questionCount: 2 }), []), 'written')
+})
+
+test('a started step that is not yet readable is in progress', () => {
+  assert.equal(stepState(step({ ready: false, started: true, questionCount: 0 }), []), 'in-progress')
+  assert.equal(stepState(step({ ready: false, started: false, questionCount: 0 }), []), 'planned')
+})
+
+test('a step is keyed and labelled by its topic and chapter', () => {
+  assert.equal(stepKey(step({})), 'javascript/')
+  assert.equal(stepKey(step({ chapter: 'engine' })), 'javascript/engine')
+  assert.equal(stepLabel(step({})), 'JavaScript')
+  assert.equal(stepLabel(step({ chapter: 'engine', chapterTitle: 'How it runs' })), 'JavaScript: How it runs')
+})
+
+test('only ready steps count towards a path total', () => {
+  assert.equal(readyQuestionCount(path([step({}), step({ questionCount: 5 }), step({ ready: false, questionCount: 0 })])), 15)
+  assert.equal(readyQuestionCount(path([step({ ready: false, questionCount: 0 })])), 0)
 })

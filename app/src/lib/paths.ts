@@ -20,6 +20,20 @@ export function stepPath({ topic, chapter }: PathStep): string {
   return chapter ? `/${topic}/${chapter}` : `/${topic}`
 }
 
+/** A stable React key; a topic step and a chapter step of the same topic differ. */
+export function stepKey({ topic, chapter }: PathStep): string {
+  return `${topic}/${chapter ?? ''}`
+}
+
+export function stepLabel({ topicTitle, chapterTitle }: PathStep): string {
+  return chapterTitle ? `${topicTitle}: ${chapterTitle}` : topicTitle
+}
+
+/** Readable questions across the steps that are ready. */
+export function readyQuestionCount({ steps }: RolePath): number {
+  return steps.reduce((sum, step) => sum + (step.ready ? step.questionCount : 0), 0)
+}
+
 /** Questions read under this step, out of the step's total. Ids are `<topic>/<chapter>/<question>`. */
 export function stepProgress({ topic, chapter, questionCount }: PathStep, read: readonly string[]): { read: number; total: number } {
   const prefix = chapter ? `${topic}/${chapter}/` : `${topic}/`
@@ -27,9 +41,9 @@ export function stepProgress({ topic, chapter, questionCount }: PathStep, read: 
   return { read: Math.min(read.filter((id) => id.startsWith(prefix)).length, questionCount), total: questionCount }
 }
 
-/** Where a step stands for this reader: finished, readable, or still planned. */
-export function stepState(step: PathStep, read: readonly string[]): 'done' | 'written' | 'planned' {
-  if (!step.ready) return 'planned'
+/** Where a step stands for this reader: finished, readable, being written, or still planned. */
+export function stepState(step: PathStep, read: readonly string[]): 'done' | 'written' | 'in-progress' | 'planned' {
+  if (!step.ready) return step.started ? 'in-progress' : 'planned'
   const { read: readCount, total } = stepProgress(step, read)
   return total > 0 && readCount === total ? 'done' : 'written'
 }
