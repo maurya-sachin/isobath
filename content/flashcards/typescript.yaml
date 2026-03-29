@@ -409,3 +409,697 @@
   front: "What should you prefer over `as` and `!` when an alternative exists?"
   back: "A type guard or assertion function (the claim gets checked), `?.`/`??` or an early `throw` instead of `!`, `satisfies` for object literals, and `unknown` plus narrowing for external data."
   question: typescript/inference-and-narrowing/assertions-and-non-null
+
+# 03 Generics
+- id: generics-purpose
+  front: "What do generics keep that `any` or a union would throw away?"
+  back: "A relationship between types. `identity<T>(x: T): T` says the result has the same type as the argument. Type parameters are filled in by callers, usually by inference."
+  question: typescript/generics/generics-and-constraints
+- id: generic-class-static-side
+  front: "Can a `static` member of a generic class use the class's type parameter?"
+  back: "No. Per the handbook, classes are generic only over their instance side."
+  question: typescript/generics/generics-and-constraints
+- id: extends-constraint-meaning
+  front: "What does `extends` mean in `T extends HasLength`, and what does it do?"
+  back: "It means assignable to, not inheritance. It restricts call-site arguments, and lets the body treat `T` as its constraint for property access."
+  question: typescript/generics/generics-and-constraints
+- id: constraint-keeps-caller-type
+  front: "Why write `<T extends X>(a: T): T` rather than `(a: X): X`?"
+  back: "The result is still `T`, not the constraint. `longest(\"ab\", \"c\")` returns `\"ab\" | \"c\"`, not `HasLength`, so the caller's type is kept."
+  question: typescript/generics/generics-and-constraints
+- id: keyof-constraint-pick
+  front: "What is the classic constraint referring to another type parameter?"
+  back: "`K extends keyof T`. It lets `pick(obj, \"name\")` accept only real keys and return `T[K]`."
+  question: typescript/generics/generics-and-constraints
+- id: generic-default-order
+  front: "What does a type parameter default like `<T = unknown>` do, and what ordering rule applies?"
+  back: "It makes the argument optional when it cannot be inferred or written. Required type parameters cannot follow optional ones (TS2706)."
+  question: typescript/generics/generics-and-constraints
+- id: return-generic-subtype-trap
+  front: "Why does `function f<T extends string>(): T { return \"x\"; }` fail?"
+  back: "The caller chooses `T`, and it could be a different subtype such as `\"y\"`. `\"x\"` is only assignable to the constraint, so TS2322 results."
+  question: typescript/generics/generics-and-constraints
+- id: single-use-type-parameter
+  front: "When is a type parameter not earning its place?"
+  back: "When it appears only once, as in `function f<T>(x: T): void`. It relates nothing; use the constraint or `unknown` instead. A parameter should appear at least twice."
+  question: typescript/generics/generics-and-constraints
+- id: generics-erased
+  front: "Are generic type parameters available at runtime?"
+  back: "No. Type parameters and arguments are erased on emit, so there is no `T` to inspect and no `new T()`."
+  question: typescript/generics/generics-and-constraints
+- id: inference-candidates
+  front: "How does the checker infer `T` in `f<T>(...)`?"
+  back: "It walks each argument against its parameter type, records candidates wherever `T` appears, then resolves them. The return-type context is also a source."
+  question: typescript/generics/generic-inference
+- id: covariant-candidate-conflict
+  front: "In `same<T>(a: T, b: T)`, what happens with `same(1, \"a\")`?"
+  back: "When no candidate is compatible with the others, the first candidate wins and later arguments are checked against it. So `\"a\"` is not assignable to `1`; swapping the arguments reports the other way round."
+  question: typescript/generics/generic-inference
+- id: contravariant-inference-subtype
+  front: "What does `both<T>(a: (x: T) => void, b: (x: T) => void)` infer for `both(onAnimal, onDog)`?"
+  back: "`Dog`. Since TS 2.6, candidates in contravariant positions such as callback parameters resolve to the best common subtype."
+  question: typescript/generics/generic-inference
+- id: literal-widening-in-inference
+  front: "How do `same(\"a\", \"b\")` with unconstrained `T` and with `T extends string` differ?"
+  back: "Unconstrained `T` widens to `string`. A constraint such as `T extends string` keeps the literals, giving `\"a\" | \"b\"`."
+  question: typescript/generics/generic-inference
+- id: no-inference-source
+  front: "What does `T` become if no argument mentions it?"
+  back: "The constraint, or `unknown` when there is none. An empty array literal gives `never`, so `first([])` is `never`."
+  question: typescript/generics/generic-inference
+- id: return-only-type-parameter
+  front: "Why is `parse<T>(json: string): T` a disguised assertion?"
+  back: "With no argument to infer from, `T` is `unknown` unless the context supplies one, and nothing validates the result. Validate at runtime or take a schema or parser argument."
+  question: typescript/generics/generic-inference
+- id: no-partial-explicit-type-args
+  front: "Can you supply only some explicit type arguments and let the rest be inferred?"
+  back: "No. `two<string>(\"a\", 1)` is TS2558. Supply every argument, or give the trailing parameters defaults; omitted defaulted parameters use the default, they are not inferred."
+  question: typescript/generics/generic-inference
+- id: noinfer-purpose
+  front: "What does `NoInfer<T>` (TS 5.4) do?"
+  back: "It blocks inference to that position, so a mismatching value is an error instead of a new candidate. Outside inference it is identical to `T`, and it is erased at runtime."
+  question: typescript/generics/generic-inference
+- id: covariant-definition
+  front: "What does covariant mean, and where does `T` appear in such a type?"
+  back: "`G<Dog>` is assignable to `G<Animal>` (`out T`). `T` is only produced: return types, readonly properties, `ReadonlyArray<T>`."
+  question: typescript/generics/variance
+- id: contravariant-definition
+  front: "What does contravariant mean, and where does `T` appear in such a type?"
+  back: "`G<Animal>` is assignable to `G<Dog>` (`in T`). `T` is only consumed, as in function parameters: a function accepting any `Animal` is safe where one accepting `Dog` is expected."
+  question: typescript/generics/variance
+- id: invariant-definition
+  front: "What does invariant mean (`in out T`)?"
+  back: "Neither direction is assignable. `T` is both read and written, like a mutable box."
+  question: typescript/generics/variance
+- id: strict-function-types
+  front: "What does `strictFunctionTypes` (TS 2.6) check, and what does it exclude?"
+  back: "It checks function parameters contravariantly; it is part of `strict`. It excludes method syntax, so `handle(x: Dog)` stays bivariant while `handle: (x: Dog) => void` is checked strictly."
+  question: typescript/generics/variance
+- id: array-covariance-unsound
+  front: "Why is assigning `Dog[]` to `Animal[]` unsound but allowed?"
+  back: "Array methods use method syntax, so `Array<T>` stays covariant. Then `push` of a non-Dog compiles and `dogs` holds a non-Dog. `readonly Dog[]` to `readonly Animal[]` is the sound case."
+  question: typescript/generics/variance
+- id: in-out-annotations
+  front: "What do `in` and `out` annotations (TS 4.7) provide?"
+  back: "They document intent, are checked (TS2636 when the body contradicts them), and let the compiler compare type arguments directly instead of walking the structure, which the notes say is faster for complex types."
+  question: typescript/generics/variance
+- id: annotation-overrides-method-exemption
+  front: "How does a variance annotation interact with method-syntax members?"
+  back: "It overrides the method exemption: `Box<in out T>` with method-syntax `get()` and `set(v)` is invariant. But `out T` on an interface whose `set(v: T)` is a method does not error, since method parameters are bivariant."
+  question: typescript/generics/variance
+- id: callback-parameter-contravariant
+  front: "Why is a callback parameter contravariant?"
+  back: "The callee supplies the argument, so the callback must accept everything the declared type could receive. A `(a: Animal) => void` accepts every `Dog`; a `(d: Dog) => void` does not accept every `Animal`."
+  question: typescript/generics/variance
+- id: variance-nesting-flips
+  front: "In `(x: A) => B`, which position is covariant, and what happens when you nest?"
+  back: "`B` (return) is covariant and `A` (parameter) is contravariant. Nesting flips it: `Handler<T> = (cb: (x: T) => void) => void` is covariant in `T`."
+  question: typescript/generics/variance
+- id: keyof-union-of-keys
+  front: "What does `keyof { x: number; y: number }` produce?"
+  back: "The union of keys as literal types: `\"x\" | \"y\"`. With an index signature it gives the index type, so `keyof { [k: string]: boolean }` is `string | number`."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: keyof-string-index-number
+  front: "Why is `keyof { [k: string]: boolean }` `string | number`?"
+  back: "JavaScript converts numeric property keys to strings, so `obj[0]` and `obj[\"0\"]` are the same access."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: keyof-union-common-keys
+  front: "What does `keyof` give for a union type, versus an intersection?"
+  back: "For a union, only the keys common to every member. For an intersection, all of them."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: keyof-unknown-any
+  front: "What are `keyof unknown` and `keyof any`?"
+  back: "`keyof unknown` is `never`; `keyof any` is `string | number | symbol`."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: typeof-type-position
+  front: "What does `typeof x` do in a type position, and what can it not take?"
+  back: "It takes a value (variable, property or class) and gives its static type. It accepts only identifiers and their properties, not calls: `typeof f()` is a syntax error, so write `ReturnType<typeof f>`."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: keyof-class-static-side
+  front: "What is `keyof C` for a class `C`, and how do you get the static side's keys?"
+  back: "`keyof C` is the instance keys. The static side needs `keyof typeof C`, which also includes `\"prototype\"`."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: indexed-access-forms
+  front: "What can `K` be in an indexed access type `T[K]`?"
+  back: "A union (`Config[\"host\" | \"port\"]` is `string | number`), `keyof T` for all values, or `number` for arrays and tuples (`Item[number]` is the element type)."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: indexed-access-value-as-key
+  front: "Why does `Config[key]` fail when `const key = \"port\"`?"
+  back: "`key` is a value, not a type (TS2538, TS2749). Write `Config[typeof key]` or declare `type Key = \"port\"`."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: union-from-as-const-array
+  front: "Why do you need `as const` for `(typeof roles)[number]` to give literal roles?"
+  back: "Without it `typeof roles` is `string[]` and `[number]` gives `string`. With it, adding a role updates both the runtime list and the type."
+  question: typescript/generics/keyof-typeof-indexed-access
+- id: const-type-parameter-effect
+  front: "What does `function f<const T>(x: T)` do (TS 5.0)?"
+  back: "Literal expressions in the argument get the most precise type, like `as const`: literals, `readonly` properties and `readonly` tuples. Callers no longer need to write `as const`."
+  question: typescript/generics/const-type-params-noinfer
+- id: const-type-parameter-where-allowed
+  front: "Where is the `const` modifier allowed on a type parameter?"
+  back: "On type parameters of functions, methods and classes. On interfaces and type aliases it is error TS1277."
+  question: typescript/generics/const-type-params-noinfer
+- id: const-type-parameter-variable-argument
+  front: "Does `<const T>` affect an argument passed as a variable?"
+  back: "No. It only affects literals written directly in the call, so `names(list)` with `const list = [\"a\", \"b\"]` stays `string[]`."
+  question: typescript/generics/const-type-params-noinfer
+- id: const-type-parameter-readonly-constraint
+  front: "Why constrain a `const T` array parameter as `readonly string[]` rather than `string[]`?"
+  back: "The readonly tuple candidate fails a mutable constraint. TS 5.0 falls back to `string[]`, while 5.9.3 and 7.0.2 gave the tuple. The `readonly` constraint gives the precise result everywhere."
+  question: typescript/generics/const-type-params-noinfer
+- id: noinfer-fallback-example
+  front: "How does `fallback?: NoInfer<C>` change `light(colors: C[], fallback?: C)`?"
+  back: "Without it a stray `\"blue\"` becomes another candidate and widens `C`, so the call is accepted. With it only `colors` supplies candidates, and `\"blue\"` is checked against them and rejected."
+  question: typescript/generics/const-type-params-noinfer
+- id: noinfer-before-54
+  front: "What was the pre-5.4 alternative to `NoInfer`, and why is it a smell?"
+  back: "A second type parameter `D extends C`. It is a type parameter used only once."
+  question: typescript/generics/const-type-params-noinfer
+- id: noinfer-placement
+  front: "Where should `NoInfer` be placed?"
+  back: "On the dependent positions only, not on the one you want to infer from. It blocks candidates at its position. Below TS 5.4 it is `Cannot find name 'NoInfer'` (TS2304)."
+  question: typescript/generics/const-type-params-noinfer
+
+# 04 Type-level programming
+- id: conditional-type-semantics
+  front: "When does `T extends U ? X : Y` resolve to `X`, and what is a deferred conditional?"
+  back: "It resolves to `X` when `T` is assignable to `U`, else `Y`. While `T` or `U` still contains an unresolved type parameter it is deferred: it stays as written until instantiated."
+  question: typescript/type-level-programming/conditional-types
+- id: deferred-conditional-return
+  front: "Why can't a function returning `T extends string ? \"s\" : \"n\"` simply return `\"s\"`?"
+  back: "The conditional is deferred, so the compiler cannot know which branch applies and reports TS2322. Use an overload, or a single assertion at the boundary, and keep the conditional in the public signature."
+  question: typescript/type-level-programming/conditional-types
+- id: distribution-naked-parameter
+  front: "When is a conditional type distributive?"
+  back: "When the checked type is a naked type parameter, just `T`, not `T[]`, `keyof T` or `[T]`. Instantiated with a union, it applies to each member and unions the results."
+  question: typescript/type-level-programming/conditional-types
+- id: distribution-boolean-result
+  front: "What is `IsString<string | number>` for `type IsString<T> = T extends string ? true : false`?"
+  back: "`boolean`, because it distributes to `true | false`."
+  question: typescript/type-level-programming/conditional-types
+- id: distribution-over-never
+  front: "What does a distributive conditional type give for `never`?"
+  back: "`never`, not either branch, because `never` is the empty union. Use `[T] extends [never]` to detect it."
+  question: typescript/type-level-programming/conditional-types
+- id: distribution-over-any
+  front: "What does a conditional type evaluate to when given `any`?"
+  back: "The union of both branches."
+  question: typescript/type-level-programming/conditional-types
+- id: disable-distribution
+  front: "How do you turn off distribution in a conditional type?"
+  back: "Wrap both sides in a tuple: `[T] extends [U]`. The union is then compared as one type."
+  question: typescript/type-level-programming/conditional-types
+- id: non-generic-no-distribution
+  front: "What is `string | number extends string ? 1 : 2` written directly, with no type parameter?"
+  back: "`2`. Distribution happens at instantiation of a naked type parameter, depending on the written form of the check type. The same check through a naked `T` gives a union."
+  question: typescript/type-level-programming/conditional-types
+- id: wrapped-never-true
+  front: "Why is `[T] extends [string]` true when `T` is `never`?"
+  back: "`never` is assignable to everything, so the non-distributive check succeeds."
+  question: typescript/type-level-programming/conditional-types
+- id: exclude-extract-distribution
+  front: "Which built-in utilities rely on distribution to filter unions?"
+  back: "`Exclude<T, U>` and `Extract<T, U>`. `Exclude<boolean, true>` leaves `false`, because `boolean` is `true | false`."
+  question: typescript/type-level-programming/conditional-types
+- id: detect-any
+  front: "How do you detect `any` with a conditional type?"
+  back: "`0 extends 1 & T ? true : false`. `1 & any` is `any`, to which `0` is assignable; for other `T` the intersection is `1` or `never`."
+  question: typescript/type-level-programming/conditional-types
+- id: infer-semantics
+  front: "What does `infer` do, and where is it in scope?"
+  back: "It introduces a type variable in the `extends` clause, solved by matching the checked type against the pattern. It is in scope only in the true branch; anywhere else it is a syntax error (TS1338)."
+  question: typescript/type-level-programming/infer-keyword
+- id: return-type-implementation
+  front: "How is `ReturnType<T>` implemented?"
+  back: "`T extends (...args: any) => infer R ? R : any`, constrained to `T extends (...args: any) => any`. It matches a function returning something and names that something `R`."
+  question: typescript/type-level-programming/infer-keyword
+- id: awaited-lib-version
+  front: "How does the lib `Awaited` (TS 4.5) differ from a simple `PromiseLike<infer U>` unwrap?"
+  back: "It only unwraps object types with a callable `then`, and special-cases `null | undefined`, mirroring `await`. For a thenable object the simple version returns it unchanged while the lib version gives the resolved value."
+  question: typescript/type-level-programming/infer-keyword
+- id: infer-multiple-candidates
+  front: "What happens when the same `infer U` appears in several positions?"
+  back: "In covariant positions (properties, returns) the candidates become a union. In contravariant positions (function parameters) they become an intersection."
+  question: typescript/type-level-programming/infer-keyword
+- id: infer-overloads
+  front: "Which signature does `infer` see on an overloaded function?"
+  back: "The last one. Generic signatures are inferred with their type parameters as `unknown`. So `ReturnType` and `Parameters` see only the last overload."
+  question: typescript/type-level-programming/infer-keyword
+- id: infer-extends-constraint
+  front: "What does `infer X extends C` (TS 4.7) do?"
+  back: "It constrains the inferred variable and falls to the false branch if it does not fit, replacing a nested conditional. From TS 4.8, in template literals it also parses literals: `\"42\"` infers `42`."
+  question: typescript/type-level-programming/infer-keyword
+- id: infer-readonly-array
+  front: "Why is `Elem<readonly string[]>` `never` for `T extends (infer E)[]`?"
+  back: "A readonly array is not assignable to a mutable array. Write `readonly (infer E)[]` to accept both arrays and tuples."
+  question: typescript/type-level-programming/infer-keyword
+- id: infer-parameters-tuple
+  front: "What does `infer P` yield in a function parameter list position?"
+  back: "A tuple of the parameter types. Positions that work include return slot, parameter list, tuple head and tail (`[infer H, ...infer T]`), array element, object property and template literal segments."
+  question: typescript/type-level-programming/infer-keyword
+- id: returntype-constraint-any
+  front: "Why does the constraint on `ReturnType` use `(...args: any) => any` rather than `unknown`?"
+  back: "Parameters are contravariant: `(x: string) => void` is not assignable to `(...args: unknown[]) => unknown`, but is to the `any` and `never[]` forms. The handbook version uses `never[]`."
+  question: typescript/type-level-programming/infer-keyword
+- id: mapped-type-basics
+  front: "What does a mapped type like `{ [K in \"a\" | \"b\"]: number }` do?"
+  back: "It iterates a union of keys and builds one property per member. The key union is usually `keyof T`, and `T[K]` reads the original property type."
+  question: typescript/type-level-programming/mapped-types
+- id: homomorphic-mapped-type
+  front: "What makes a mapped type homomorphic, and what does that copy?"
+  back: "Its key source is `keyof T`, or a type parameter constrained to `keyof T`. The compiler then copies each property's `readonly` and `?` from `T`."
+  question: typescript/type-level-programming/mapped-types
+- id: mapped-modifier-prefixes
+  front: "What do the `+` and `-` prefixes do in mapped types?"
+  back: "`-readonly` removes readonly, `+readonly` adds it. `-?` makes a property required, `?` or `+?` optional. This is how `Partial`, `Required` and `Readonly` are defined."
+  question: typescript/type-level-programming/mapped-types
+- id: required-strips-undefined
+  front: "What does `-?` do to `undefined` on a homomorphic mapped type?"
+  back: "It removes the `undefined` that `?` had added, so `Required<{ a?: string }>` is `{ a: string }`."
+  question: typescript/type-level-programming/mapped-types
+- id: key-remapping-as
+  front: "What does the `as` clause in `[K in keyof T as NewKey]` do (TS 4.1)?"
+  back: "`NewKey` can be any type computed from `K`, typically a template literal. If it resolves to `never` for a key, that property is dropped. Modifiers are still copied."
+  question: typescript/type-level-programming/mapped-types
+- id: non-homomorphic-loses-modifiers
+  front: "What happens when you iterate `Exclude<keyof T, X>` directly instead of using `as`?"
+  back: "The mapped type is not homomorphic and loses `readonly` and `?`. Keep `keyof T` and filter with `as`, or use `Pick`."
+  question: typescript/type-level-programming/mapped-types
+- id: mapped-over-arrays-primitives
+  front: "How do homomorphic mapped types treat unions, primitives, arrays and tuples?"
+  back: "They distribute over unions, leave primitives unchanged, and map the elements of arrays and tuples while keeping the array or tuple shape."
+  question: typescript/type-level-programming/mapped-types
+- id: mapped-extra-properties
+  front: "Can you declare extra properties next to the `[K in ...]` part of a mapped type?"
+  back: "No, it is TS7061. Intersect two types instead."
+  question: typescript/type-level-programming/mapped-types
+- id: mapped-template-key-symbol
+  front: "Why write `string & K` in a template literal key remap like `` `get${Capitalize<string & K>}` ``?"
+  back: "`K` may include `symbol` or `number`, and template literal placeholders do not accept `symbol`. Intersecting with `string` narrows the key."
+  question: typescript/type-level-programming/mapped-types
+- id: mapped-types-shallow
+  front: "Are mapped types deep?"
+  back: "No. They touch only the first level; nested objects need recursion."
+  question: typescript/type-level-programming/mapped-types
+- id: template-literal-cross-product
+  front: "How does a template literal type handle union placeholders?"
+  back: "They are cross-multiplied: `` `${\"en\" | \"ja\"}_${\"title\" | \"body\"}` `` is four literals. If the result grows too large the compiler errors with TS2590."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-literal-patterns
+  front: "What does a `string`, `number` or `bigint` placeholder in a template literal type do?"
+  back: "It makes a non-literal pattern: `` `${number}px` `` accepts `\"12px\"` and rejects `\"12em\"`; `` `--${string}` `` accepts any string with that prefix. A `boolean` placeholder just expands to `\"true\" | \"false\"`."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-infer-matching
+  front: "How does `` S extends `${infer A}-${infer B}` `` split a string?"
+  back: "`A` takes the shortest match up to the first delimiter and the last placeholder takes the rest. There is no backtracking: `\"a-b-c\"` gives `\"a\"` and `\"b-c\"`."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-adjacent-infer
+  front: "What does an `infer` capture when placeholders are adjacent, as in `` `${infer A}${infer B}` ``?"
+  back: "Each non-final `infer` captures a single character. `\"abc\"` gives `\"a\"` and `\"bc\"`."
+  question: typescript/type-level-programming/template-literal-types
+- id: intrinsic-string-types
+  front: "What are `Uppercase`, `Lowercase`, `Capitalize` and `Uncapitalize`?"
+  back: "Intrinsic string types, implemented inside the compiler (`intrinsic` in `lib.es5.d.ts`), not in TypeScript. They distribute over unions and turn `name` into `getName` with `Capitalize`."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-pattern-not-runtime
+  front: "Is a template literal pattern type like `` `${number}px` `` checked at runtime?"
+  back: "No. It only checks literals the compiler can see; a `string` variable is not assignable to it without a cast or guard."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-placeholder-types
+  front: "Which types may appear as template literal placeholders?"
+  back: "`string | number | bigint | boolean | null | undefined`. `` `x${symbol}` `` is TS2322; use `string & K` for a key type that may include symbols."
+  question: typescript/type-level-programming/template-literal-types
+- id: template-route-params
+  front: "What are typical uses of template literal types?"
+  back: "Typed event or route names, parsing route params such as `/users/:id`, typed `on(\"xChanged\")` APIs, CSS unit strings, and key renaming in mapped types."
+  question: typescript/type-level-programming/template-literal-types
+- id: utility-types-are-aliases
+  front: "What are the built-in utility types, implementation-wise?"
+  back: "Ordinary generic aliases in `lib.es5.d.ts`, each a mapped type, a conditional type or `infer`. For example `Pick<T, K extends keyof T> = { [P in K]: T[P] }`."
+  question: typescript/type-level-programming/utility-types
+- id: omit-implementation
+  front: "How is `Omit` defined, and which key type does it accept?"
+  back: "`Pick<T, Exclude<keyof T, K>>`, with `K extends keyof any`. So a typo like `Omit<User, \"nope\">` compiles silently, while `Pick<User, \"nope\">` is an error."
+  question: typescript/type-level-programming/utility-types
+- id: nonnullable-definition
+  front: "How has `NonNullable<T>` been defined since TS 4.8, and why?"
+  back: "`T & {}`. Intersections can be simplified and assigned to, unlike conditional types, so narrowing a `T` by `!= null` yields `T & {}`, which is `NonNullable<T>`."
+  question: typescript/type-level-programming/utility-types
+- id: utility-types-shallow
+  front: "Are `Partial` and `Readonly` deep?"
+  back: "No. They are shallow: `Partial<User>` leaves `address` as a full object, and `frozen.a.b = 2` compiles on `Readonly<{ a: { b: number } }>`. For nesting use a recursive type."
+  question: typescript/type-level-programming/utility-types
+- id: omit-pick-union-collapse
+  front: "What happens when you apply `Omit` or `Pick` to a union?"
+  back: "They collapse it, because `Omit` is not distributive: `Omit<Shape, \"kind\">` is `{}`. Distribute with a helper: `T extends unknown ? Omit<T, K> : never`."
+  question: typescript/type-level-programming/utility-types
+- id: record-string-vs-union
+  front: "How do `Record<string, T>` and `Record<\"a\" | \"b\", T>` differ?"
+  back: "`Record<string, T>` is an index signature. `Record<\"a\" | \"b\", T>` is an object with exactly those keys. Indexing the former gives `T` unless `noUncheckedIndexedAccess` is on."
+  question: typescript/type-level-programming/utility-types
+- id: utility-infer-family
+  front: "Which utilities follow the same `infer` pattern as `ReturnType`?"
+  back: "`Parameters`, `Awaited`, `InstanceType` and `ConstructorParameters`."
+  question: typescript/type-level-programming/utility-types
+- id: recursive-alias-lazy-positions
+  front: "Where can a type alias reference itself?"
+  back: "In a lazily resolved position: an object property, an array or tuple element (TS 3.7), a mapped type's property type, or a conditional branch (TS 4.1). `type A = A | string` is TS2456."
+  question: typescript/type-level-programming/recursive-types
+- id: deep-partial-function-branch
+  front: "Why does `DeepPartial` need a branch for function types?"
+  back: "The naive mapped recursion turns function properties into mapped types that are not callable. A first branch `T extends (...args: any) => any ? T` keeps them callable."
+  question: typescript/type-level-programming/recursive-types
+- id: deep-partial-builtin-classes
+  front: "What goes wrong when `DeepPartial` recurses into `Date`, `Map` or `Set`?"
+  back: "They are objects, so every method is mapped into an optional one. Add a branch for the types you want treated as leaves."
+  question: typescript/type-level-programming/recursive-types
+- id: deep-partial-array-elements
+  front: "Why do arrays under `DeepPartial` get `(T | undefined)[]` elements?"
+  back: "The mapped type is homomorphic so arrays keep their shape, but `?` is applied per element."
+  question: typescript/type-level-programming/recursive-types
+- id: recursion-depth-cap-ts2589
+  front: "What error does a deep non-tail-recursive conditional type produce?"
+  back: "TS2589, \"excessively deep and possibly infinite\", after only dozens of levels, when the result is built from the recursive call (`C | GetChars<R>`). Recursive types also slow checking."
+  question: typescript/type-level-programming/recursive-types
+- id: tail-recursion-accumulator
+  front: "How do you make a recursive conditional type tail recursive (TS 4.5)?"
+  back: "Put the recursive call in a branch with nothing wrapped around it and carry partial results in an accumulator parameter. The compiler then loops, allowing about a thousand iterations."
+  question: typescript/type-level-programming/recursive-types
+- id: json-type-self-reference
+  front: "Why can `Json` refer to itself but `type Circ = Circ | string` cannot?"
+  back: "In `Json` the self-references sit inside an array element and an object index signature, which the compiler resolves lazily. `Circ` must be resolved just to know what it is."
+  question: typescript/type-level-programming/recursive-types
+- id: recursion-limit-implementation-detail
+  front: "Is the recursion depth limit a documented constant?"
+  back: "No. PR 45711 describes a depth of 100 and 1000 tail iterations, and measurements here matched about 1000, but these are implementation details that may change."
+  question: typescript/type-level-programming/recursive-types
+
+# 05 Classes, enums, and runtime output
+- id: enum-type-and-object
+  front: "What does an `enum` declare, unlike most TypeScript features?"
+  back: "Both a type and a runtime object. The Handbook says an enum is not a type-level extension of JavaScript."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: numeric-enum-reverse-mapping
+  front: "What does a numeric enum emit, and why does `Object.keys` on it return names and numbers?"
+  back: "`E[E[\"A\"] = 0] = \"A\"`: an object with a forward map and a reverse mapping (`E[0] === \"A\"`). So `Object.keys(Role)` is `['0', '1', 'Admin', 'User']`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: string-enum-no-reverse-mapping
+  front: "Does a string enum get a reverse mapping?"
+  back: "No, only the forward map is emitted, because two names could share a value. `as const` objects have no reverse entries either."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: string-enum-rejects-literal
+  front: "Why does `const c: Color = \"RED\"` fail for `enum Color { Red = \"RED\" }`?"
+  back: "An enum type is not its literals: a string enum rejects the matching plain string (TS2322). Values from JSON or an API need a cast or a validator."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: numeric-enum-accepts-number
+  front: "Is a numeric enum a closed type?"
+  back: "Not fully. Since TS 5.0 an out-of-domain literal like `5` is an error, but any value typed `number` is still assignable, so an arbitrary number can reach a `Role`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: enum-union-of-members-50
+  front: "What did TS 5.0 change about enum types?"
+  back: "Every enum became a union of its member types. Constant members get literal types and computed members get a unique type each. Only type checking changed; emit is unchanged."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: const-enum-emit
+  front: "What does a `const enum` emit by default?"
+  back: "No enum object: members are inlined at use sites, so `Level.High` becomes `2 /* Level.High */`. `preserveConstEnums` keeps the object too."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: const-enum-library-hazard
+  front: "Why is `const enum` risky in a published library?"
+  back: "Consumers inline your values at their compile time and can disagree with the runtime version. `isolatedModules` also rejects ambient const enums (TS2748)."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: const-enum-isolated-modules-emit
+  front: "What happens to an own `export const enum` under `isolatedModules`?"
+  back: "It was emitted as a normal object and the use site was not inlined, on TS 7.0.2 and 5.9.3. `preserveConstEnums` defaults to true under `isolatedModules`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: union-of-literals-no-emit
+  front: "What does a union of literals like `\"active\" | \"banned\"` give you over an enum?"
+  back: "It emits nothing, accepts plain strings, and narrows and exhausts well. It interoperates with JSON and other packages without conversion."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: as-const-object-union
+  front: "How do you get both runtime values and a union type from one declaration?"
+  back: "Use an `as const` object plus `type T = (typeof Obj)[keyof typeof Obj]`. The object stays plain JavaScript and `Object.values` works on it."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: as-const-object-needs-const
+  front: "What is the derived type if the object omits `as const`?"
+  back: "`string`. The properties widen, so `(typeof Dir)[keyof typeof Dir]` is just `string` instead of `\"UP\" | \"DOWN\"`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: enum-when-to-use
+  front: "When is an enum still a reasonable choice over a union or `as const` object?"
+  back: "For numeric bit flags with computed members, or when the codebase already uses them. Enums give a namespaced type and autocomplete, but are not allowed under `erasableSyntaxOnly`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: keyof-typeof-enum
+  front: "Why is `keyof typeof Role` the enum's names, while `keyof Role` is not?"
+  back: "`Role` the value is an object, so `typeof Role` has keys `Admin` and `User`. `keyof Role` (the enum type) gives the keys of `number`, such as `\"toFixed\"`."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: enum-constant-vs-computed
+  front: "Which enum member expressions are constant versus computed?"
+  back: "`1 << 2` is a constant enum expression; `\"123\".length` is computed. The Handbook lists the allowed operators."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: enum-emit-iife-merge
+  front: "How does an emitted enum let two declarations of the same enum merge?"
+  back: "It compiles to an immediately invoked function whose argument is `Role || (Role = {})`, so a second declaration fills the existing object."
+  question: typescript/classes-enums-runtime-output/enums-vs-unions
+- id: ts-private-soft
+  front: "How enforced is TypeScript's `private`?"
+  back: "Only at compile time. Bracket access `a[\"secret\"]` passes the checker, and at runtime it is an ordinary own property visible to `Object.keys` and `JSON.stringify`."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: protected-meaning
+  front: "What does `protected` allow, and what do `private` and `protected` allow across instances?"
+  back: "Access from the class and its subclasses. Both still allow cross-instance access inside the class, such as `other.secret`."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: hash-private-hard
+  front: "How does `#name` differ from `private`?"
+  back: "It is ECMAScript's hard private field, enforced at runtime (a syntax error outside the class) and invisible to `Object.keys`. TypeScript emits it as-is for ES2022+, or as a `WeakMap` for older targets."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: hash-vs-private-choice
+  front: "When do you choose `#` over `private`?"
+  back: "When privacy must hold at runtime: libraries, or secrets in objects that get serialised or inspected. Choose `private` for test access or where `WeakMap` emit is unwanted."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: readonly-class-member
+  front: "What does `readonly` on a class member enforce?"
+  back: "Compile-time only: assignment outside the constructor is TS2540. It changes nothing at runtime."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: parameter-properties-emit
+  front: "What is a parameter property, and what makes it unusual among modifiers?"
+  back: "`constructor(public id: string)` declares a field and assigns it. It is one of the few class features that emits code (`this.id = id`)."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: override-modifier
+  front: "What do `override` and `noImplicitOverride` do?"
+  back: "`override` (TS 4.3) asserts the base class has that member. `noImplicitOverride` makes it mandatory: omitting it is TS4114, while `override` on a missing base member is TS4113 regardless."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: private-members-nominal
+  front: "How do `private` or `#` members affect class assignability?"
+  back: "Those members are compared nominally. Two unrelated classes with an identically named private member are not assignable, and a class with a private member is not assignable to an object type with the same public-looking property."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: protected-widens-in-subclass
+  front: "What happens to a `protected` member that a subclass redeclares without a modifier?"
+  back: "It becomes public. The Handbook calls this \"Exposure of protected members\"."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: parameter-property-field-initializer
+  front: "Why can a field initializer using a parameter property give `NaN` with target ES2022?"
+  back: "`useDefineForClassFields` is true from ES2022, so fields initialise before the constructor body assigns the parameter property. It errors as TS2729; `new A(2).y` printed `NaN` for ES2022 but `4` for ES2021."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: mixin-pattern
+  front: "What is the TypeScript mixin pattern, and what can mixins not declare?"
+  back: "A function that takes a constructor type and returns a class expression extending it, such as `Timestamped(User)`. Per the Handbook, mixins cannot declare `private` or `protected` members; use `#` fields."
+  question: typescript/classes-enums-runtime-output/class-members-access
+- id: implements-compile-time-only
+  front: "What does `implements Interface` actually do?"
+  back: "It checks at compile time that the class is assignable to the interface, and emits nothing. A class can implement several, and you cannot `instanceof` an interface."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: implements-no-member-typing
+  front: "Does `implements` give a class's methods their parameter types?"
+  back: "No. It adds no members and infers no parameter types, so `log(msg)` is still an implicit `any` (TS7006). The clause only checks assignability afterwards."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-class-runtime
+  front: "What does an `abstract class` emit?"
+  back: "An ordinary JavaScript class. `abstract` members have no body and emit nothing. It can hold constructor logic, fields and concrete methods."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-checker-rules
+  front: "What does the checker enforce for abstract classes?"
+  back: "`new` on one is TS2511, and a concrete subclass must implement every abstract member (TS2515). A class can `extends` only one base."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: template-method-pattern
+  front: "What is the template method pattern in an abstract class?"
+  back: "A concrete method calls abstract ones, so the base enforces an order of steps and the subclass supplies the pieces."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-instanceof
+  front: "Which of an abstract class and an interface works with `instanceof`?"
+  back: "The abstract class, so it can serve as a runtime type check. A class that merely `implements` the same shape is not an instance."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-constructor-type
+  front: "Why does passing `Shape` to `new (side: number) => Shape` fail, and what accepts it (TS 4.2)?"
+  back: "The callee could `new` it, so an abstract constructor type is not assignable to a non-abstract one. Type the parameter `abstract new (...args) => T`, which accepts abstract and concrete classes."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: implements-class-private
+  front: "Why does `implements` on a class with `private` or `#` members fail?"
+  back: "`implements` treats the class as an interface including its private members, which can only come from the declaration itself (TS2720). Use `extends`."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-not-runtime-enforced
+  front: "Is `abstract` enforced at runtime?"
+  back: "No. After a cast, `new` works and calling an abstract member gave `this.area is not a function`. Anything arriving through `any`, a cast or plain JavaScript is unchecked."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: abstract-implements-interface
+  front: "How can an abstract class implement an interface without defining its members?"
+  back: "By redeclaring them as `abstract`. `abstract class A implements Named {}` alone is TS2420; the concrete subclass then does the work."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: extends-and-implements
+  front: "Can a class both `extends` and `implements`?"
+  back: "Yes: `class C extends Base implements A, B`. `extends` brings runtime code; `implements` only adds compile-time checks."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: interface-vs-abstract-rule
+  front: "What is the rule of thumb for interface versus abstract class?"
+  back: "Start with an interface. Use an abstract class when subclasses genuinely share implementation, or the base must enforce an order of steps. Composition is often better than either."
+  question: typescript/classes-enums-runtime-output/abstract-classes-implements
+- id: declaration-meanings
+  front: "What can a single declaration create?"
+  back: "A namespace, a type, a value, or a mix. A class makes a type and a value, an interface only a type, a namespace a namespace and a value. Merging needs compatible meanings."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: interface-merge-overloads
+  front: "How are same-named function members ordered when interfaces merge?"
+  back: "They become overloads with later declarations first. A signature with a single string-literal parameter bubbles to the top."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: interface-merge-property-conflict
+  front: "What happens when merged interfaces declare the same non-function property with different types?"
+  back: "TS2717: subsequent property declarations must have the same type."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespace-merge-exports
+  front: "What is visible across merged namespace blocks?"
+  back: "Only exported members. A non-exported member is local to the block that declared it, so the second block gets TS2304 rather than a runtime `ReferenceError`."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespace-merge-with-function
+  front: "What does a namespace declared after a function, class or enum do?"
+  back: "It adds properties to the function, inner types or statics to the class, or helper functions to the enum. It is the way to type a callable-with-properties built in plain JavaScript."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespace-must-follow
+  front: "Where must the namespace go when merging with a class, function or enum?"
+  back: "After it. The namespace extends the existing value, so declaring it first fails."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: interface-class-merge-undefined
+  front: "What is the trap of merging `interface Foo` with `class Foo`?"
+  back: "The interface types members the class does not initialise, but nothing assigns them. `f.extra` is typed `number` and is `undefined` at runtime."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: no-merge-cases
+  front: "Which declarations do not merge?"
+  back: "`type` aliases, class plus class, and class plus variable. A `type T` and an `interface T` of one name give a duplicate identifier error (TS2300), which is why libraries expose augmentable interfaces."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: module-augmentation-limits
+  front: "What can module augmentation (`declare module \"./x\"`) not do?"
+  back: "Introduce new top-level names or augment `default` exports. It patches existing declarations only, and merges across files."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespaces-still-used
+  front: "Are namespaces still used for organising application code?"
+  back: "No: a file is already a module, so wrapping exports in a `namespace` is \"needless namespacing\" and forces `shapes.Shapes.Triangle`. They remain for `declare namespace` typings, function and enum merging, and legacy code."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespace-emit-iife
+  front: "What does a namespace containing values emit?"
+  back: "An IIFE that receives the existing object, or `{}` if none, via `X || (X = {})`. That is why it is runtime code and a second block extends the first."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: namespace-erasable-flag
+  front: "Which namespaces survive `erasableSyntaxOnly`?"
+  back: "Type-only and `declare` namespaces. One with values is TS1294. TS 7.0.2 also reports `module Old {}` as TS1540; 5.9.3 did not."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: declare-namespace-emits-nothing
+  front: "What does an ambient `declare namespace` emit, and where is it used?"
+  back: "Nothing. It only describes a global, which is why typings for script-tag libraries use it."
+  question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
+- id: decorator-definition
+  front: "What is a decorator, and when does it run?"
+  back: "A function applied to a class or class element when the class is defined. `@dec` conceptually turns `member` into `dec(member, context) ?? member`. It runs once, not per call or instance."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: standard-decorator-signature
+  front: "What is the signature of a standard decorator (TS 5.0+)?"
+  back: "`(value, context)`. `value` is the method, class or accessor, or `undefined` for a field. It may return a replacement of the same kind, or nothing. No flag is needed."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-context-object
+  front: "What does a standard decorator's `context` object contain?"
+  back: "`kind`, `name`, `static`, `private`, `addInitializer`, and since TS 5.2 `metadata`. TypeScript types each kind, e.g. `ClassMethodDecoratorContext`."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: legacy-decorators
+  front: "What are `experimentalDecorators`?"
+  back: "The older, incompatible system based on the old Stage 2 design: `(target, key, descriptor)`, parameter decorators and `emitDecoratorMetadata`. It has a separate type-check and a separate emit."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: standard-decorators-lack
+  front: "What do standard decorators not support?"
+  back: "Parameter decorators and `emitDecoratorMetadata`. The 5.0 notes also say existing legacy decorators are unlikely to work as standard ones."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-order
+  front: "In what order do multiple decorators on one member run?"
+  back: "Expressions evaluate top to bottom; application is bottom to top. For `@d(\"A\") @d(\"B\")` the output was `eval A`, `eval B`, `apply B`, `apply A`."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: accessor-keyword
+  front: "What is `accessor x = 1`?"
+  back: "The proposal's auto-accessor keyword, which decorators can wrap."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-proposal-status
+  front: "What is the TC39 stage of the decorators proposal, and what did TS 5.0 implement?"
+  back: "The proposal README and tc39/proposals list Stage 2.7 (fetched 2026-10). TS 5.0 implemented the then-Stage-3 version (PR 50820)."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-runtime-support
+  front: "Can native Node 24 run `@dec` syntax, and how does TypeScript emit it?"
+  back: "No, it is a SyntaxError, so you need TypeScript, Babel or a bundler. TS downlevels with `__esDecorate` and `__runInitializers` for `--target es2022`; `--target esnext` kept the `@` syntax (7.0.2)."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-mixing-errors
+  front: "What errors appear when a legacy-style decorator is used without `experimentalDecorators`?"
+  back: "A three-argument decorator gives TS1241 (the runtime passes 2 arguments), and a parameter decorator gives TS1206."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-per-instance-work
+  front: "Where does per-instance decorator work go?"
+  back: "In `context.addInitializer` or a returned field initializer, because the decorator itself runs once at class definition."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: decorator-metadata-52
+  front: "What is `context.metadata` (TS 5.2)?"
+  back: "A shared object per class, readable afterwards via `Class[Symbol.metadata]`. Node 24 printed `Symbol.metadata` as `undefined`, so the check needed a polyfill."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: reflect-metadata-not-builtin
+  front: "Is `reflect-metadata` built into decorator metadata?"
+  back: "No. `emitDecoratorMetadata` is legacy-only, and `__decorate` calls `Reflect.decorate` only when something has defined it."
+  question: typescript/classes-enums-runtime-output/decorators
+- id: erased-syntax-list
+  front: "Which TypeScript syntax is erased, leaving valid JavaScript?"
+  back: "Annotations, interfaces, type aliases, generics, `as`, `satisfies`, `private`/`readonly`/`abstract`/`override`, and `declare`."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: runtime-generating-syntax
+  front: "Which constructs generate JavaScript rather than being erased?"
+  back: "`enum` and `const enum`, `namespace`/`module` with values, parameter properties, `import x = require()`, `import A = B.C`, `export =`, and angle-bracket assertions `<T>expr`."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: angle-bracket-assertion-not-erasable
+  front: "Is `as` erasable, and is `<T>expr`?"
+  back: "`as` is erasable. The angle-bracket form is a different syntax, and `erasableSyntaxOnly` flags it as TS1294."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: node-type-stripping
+  front: "What does Node 24's type stripping do?"
+  back: "It blanks out type syntax without checking or transforming anything, and does not read `tsconfig.json`. Constructs needing generated code fail with `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-syntax-only-flag
+  front: "What does `erasableSyntaxOnly` (TS 5.8) do?"
+  back: "It makes `tsc` report the runtime-generating constructs at compile time as TS1294, so editor and CI see them before `node` does."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-allowed-ambient
+  front: "Which enum and namespace forms pass `erasableSyntaxOnly`?"
+  back: "`declare enum`, `declare` namespaces and type-only namespaces, since they emit nothing."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-decorators-gap
+  front: "Does a clean `erasableSyntaxOnly` build guarantee Node can run the file?"
+  back: "No. Decorators are not flagged, yet Node cannot parse them (SyntaxError), and path aliases are ignored because Node does not read `tsconfig.json`."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-pair-verbatim
+  front: "Which flag should you pair with `erasableSyntaxOnly`, and why?"
+  back: "`verbatimModuleSyntax`, so imports are not silently elided. Importing a type without `type` is TS1484; otherwise Node fails with \"does not provide an export named 'Foo'\". The Node docs suggest both."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: const-enum-not-safe
+  front: "Is a `const enum` safe under `erasableSyntaxOnly` because it is erased?"
+  back: "No. It is still flagged (TS1294), and Node rejects it with the same enum error."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: transform-types-flag
+  front: "Can `node --experimental-transform-types` replace erasable syntax?"
+  back: "It handled an enum and a parameter property on Node 24.19.0, but the latest docs say it was removed in v26.0.0, so do not build on it."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-rewrites
+  front: "What replaces an enum, a parameter property and a value namespace under this flag?"
+  back: "An `as const` object plus a derived union type; explicit fields assigned in the constructor; and module exports (or a plain `const`)."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: erasable-version-5-8
+  front: "Which TypeScript version added `erasableSyntaxOnly`?"
+  back: "TS 5.8 (PR 61011). It is for runtimes that strip types, such as Node, Amaro and ts-blank-space, not a style flag."
+  question: typescript/classes-enums-runtime-output/erasable-syntax-only
