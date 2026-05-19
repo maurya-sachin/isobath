@@ -131,11 +131,11 @@
   question: javascript/values-and-types/typeof-null
 - id: document-all-typeof
   front: "What is the surprising `typeof` of `document.all`?"
-  back: "`'undefined'`, although it is an object. The spec allows it through the `[[IsHTMLDDA]]` internal slot, a willful violation kept for web compatibility."
+  back: "`'undefined'`, although it is an object. Once a willful violation of the original ECMAScript standard, it is now allowed by the spec through the `[[IsHTMLDDA]]` internal slot."
   question: javascript/values-and-types/typeof-null
 - id: undefined-vs-null-origin
   front: "Who produces `undefined` and who produces `null`?"
-  back: "The language produces `undefined` (unassigned variable, missing argument or property, no `return`). `null` is usually assigned by a programmer; the language yields it mainly as the end of the prototype chain."
+  back: "The language produces `undefined` (unassigned variable, missing argument or property, no `return`). `null` mostly comes from program code, JSON and host APIs such as `querySelector`; the language yields it in few places, such as the end of the prototype chain."
   question: javascript/values-and-types/null-vs-undefined
 - id: default-parameter-null
   front: "Does a default parameter value apply when the argument is `null`?"
@@ -163,7 +163,7 @@
   question: javascript/values-and-types/primitive-wrappers
 - id: primitive-property-write-lost
   front: "What happens when you write `str.foo = 1` on a string primitive?"
-  back: "The write lands on a throwaway wrapper and is lost. Strict mode throws `TypeError`; sloppy mode silently ignores it."
+  back: "Nothing is stored. The `[[Set]]` receiver is the primitive, not a wrapper, and ordinary `[[Set]]` won't create a property on a non-object. Strict mode throws `TypeError`; sloppy mode silently ignores it."
   question: javascript/values-and-types/primitive-wrappers
 - id: null-undefined-no-wrapper
   front: "Why does `undefined.x` throw?"
@@ -375,7 +375,7 @@
   question: javascript/strings-and-unicode/graphemes-and-code-points
 - id: grapheme-cluster-definition
   front: "What is a grapheme cluster?"
-  back: "A user-perceived character, defined by Unicode UAX #29. It can span several code points: `e` plus a combining accent, a flag (two regional indicators), or a family emoji joined by U+200D."
+  back: "Unicode UAX #29's approximation of a user-perceived character. It can span several code points: `e` plus a combining accent, a flag (two regional indicators), or a family emoji joined by U+200D."
   question: javascript/strings-and-unicode/graphemes-and-code-points
 - id: spread-length-not-characters
   front: "Why is `[...s].length` not a count of user-visible characters?"
@@ -457,7 +457,7 @@
 # 05 Coercion and equality
 - id: loose-equality-null-undefined
   front: "What does `==` do with `null` and `undefined`?"
-  back: "They are equal to each other and to nothing else, so `null == 0` is `false`. This rule applies before any numeric conversion."
+  back: "They are equal to each other and to nothing else, so `null == 0` is `false`. No rule converts `null` to a number, so that comparison falls through to `false`."
   question: javascript/coercion-and-equality/loose-equality
 - id: loose-equality-boolean-first
   front: "How does `==` handle a Boolean operand?"
@@ -477,7 +477,7 @@
   question: javascript/coercion-and-equality/loose-equality
 - id: loose-equality-bigint-string
   front: "How does `==` compare a BigInt with a String?"
-  back: "It parses the string as a BigInt; if it is not a valid BigInt literal the result is `false`. So `1n == '1'` is `true` and `2n == '2.5'` is `false`."
+  back: "It parses the string as a BigInt (`StringToBigInt`); if it is not a valid integer string the result is `false`. So `1n == '1'` is `true` and `2n == '2.5'` is `false`."
   question: javascript/coercion-and-equality/loose-equality
 - id: falsy-values-list
   front: "List the exact falsy values in JavaScript."
@@ -533,7 +533,7 @@
   question: javascript/coercion-and-equality/addition-operator-coercion
 - id: minus-always-numeric
   front: "Why does `'5' - 2` give `3` while `'5' + 2` gives `'52'`?"
-  back: "Only `+` has a string-concatenation branch. `-`, `*` and `/` always convert operands to numbers."
+  back: "Only `+` has a string-concatenation branch. `-`, `*` and `/` always convert operands with `ToNumeric`."
   question: javascript/coercion-and-equality/addition-operator-coercion
 - id: empty-block-plus-array
   front: "Why does a console often show `0` for `{} + []` but `'[object Object]'` for `console.log({} + [])`?"
@@ -618,7 +618,7 @@
   question: javascript/operators-and-syntax/nullish-and-optional-chaining
 - id: for-in-keys-and-order
   front: "What does `for…in` enumerate, and in what order?"
-  back: "Enumerable string keys, own and inherited through the prototype chain, as strings. Integer-like keys come first in ascending order, then other keys in insertion order. Symbols and non-enumerable keys are skipped."
+  back: "Enumerable string keys, own and inherited, as strings; symbols and non-enumerable keys are skipped. Each object's own keys come integer-like ascending, then insertion order, then its prototype's. The spec drops that guarantee when a Proxy, TypedArray or other listed exotic object is on the chain."
   question: javascript/operators-and-syntax/loop-statements
 - id: for-of-iterator-return
   front: "What does `break` inside `for…of` do to the iterable?"
@@ -699,7 +699,7 @@
   question: javascript/scope-and-execution-contexts/temporal-dead-zone
 - id: lexical-scope-definition
   front: "What does 'lexical scope' mean, and what is the contrast case?"
-  back: "Variable visibility is fixed by the nesting of the source text, not by the call stack. Dynamic scope, where a function sees its caller's variables, does not exist for identifiers; only `this` depends on the call site."
+  back: "Variable visibility is fixed by the nesting of the source text, not by the call stack. Dynamic scope, where a function sees its caller's variables, does not exist for identifiers; `this` is the main thing the call site chooses."
   question: javascript/scope-and-execution-contexts/lexical-scope-chain
 - id: scope-chain-outerenv-lookup
   front: "How is a function's scope chain built and walked in spec terms?"
@@ -719,7 +719,7 @@
   question: javascript/scope-and-execution-contexts/execution-context-call-stack
 - id: lexical-vs-variable-environment
   front: "What is the difference between LexicalEnvironment and VariableEnvironment?"
-  back: "`var` bindings live in the VariableEnvironment, fixed for the context's lifetime. LexicalEnvironment is where lookups start and is swapped for a new record when execution enters a block."
+  back: "`var` bindings live in the VariableEnvironment, which blocks never swap. LexicalEnvironment is where lookups start and is swapped for a new record when execution enters a block."
   question: javascript/scope-and-execution-contexts/execution-context-call-stack
 - id: execution-context-per-call
   front: "Does a function have one execution context, or one per call?"
@@ -763,7 +763,7 @@
   question: javascript/scope-and-execution-contexts/global-object-globalthis
 - id: stack-overflow-cause
   front: "What causes 'Maximum call stack size exceeded', and does the spec define the limit?"
-  back: "Each call pushes an execution context onto a fixed-size host stack. Too-deep or endless recursion throws `RangeError` in V8 and JavaScriptCore. The spec defines neither the limit nor the error type."
+  back: "Each call pushes an execution context onto a fixed-size stack set by the engine or host. Too-deep or endless recursion throws `RangeError` in V8 and JavaScriptCore. The spec defines neither the limit nor the error type."
   question: javascript/scope-and-execution-contexts/stack-overflow-tail-calls
 - id: proper-tail-calls-support
   front: "Does the spec require proper tail calls, and which engines implement them?"
