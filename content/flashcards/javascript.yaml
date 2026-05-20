@@ -2615,7 +2615,7 @@
   question: javascript/dates-temporal-intl/intl-formatting
 - id: intl-datestyle-conflict
   front: "Can `dateStyle` and `timeStyle` be combined with field options like `hour`?"
-  back: "No. V8 throws a `TypeError` at construction. `hour12` overrides `hourCycle`."
+  back: "No. ECMA-402 requires a `TypeError` at construction. `hour12` overrides `hourCycle`."
   question: javascript/dates-temporal-intl/intl-formatting
 - id: intl-pluralrules-categories
   front: "Why select plural forms with `Intl.PluralRules` instead of `n === 1`?"
@@ -2667,7 +2667,7 @@
   question: javascript/dates-temporal-intl/time-zones
 - id: tz-abbreviation-ambiguity
   front: "Why avoid `EST` or `IST` as time zone identifiers?"
-  back: "Abbreviations are ambiguous, and IANA says to prefer ids like `America/New_York`. Engines also format them only for some locale and zone combinations."
+  back: "Abbreviations are ambiguous, as the IANA database's notes warn, so use ids like `America/New_York`. Engines also format them only for some locale and zone combinations."
   question: javascript/dates-temporal-intl/time-zones
 - id: tz-day-length
   front: "Can a calendar day be 23 or 25 hours long?"
@@ -2692,7 +2692,7 @@
   question: javascript/json-and-binary-data/json-stringify-edge-cases
 - id: json-stringify-bigint-throws
   front: "What does `JSON.stringify` do with a BigInt value, and why is there no default?"
-  back: "It throws `TypeError`. Most consumers read JSON numbers as doubles, so you choose a format: a string, `BigInt.prototype.toJSON` or a replacer."
+  back: "It throws `TypeError`. Many consumers read JSON numbers as doubles, so you choose a format: a string, `BigInt.prototype.toJSON` or a replacer."
   question: javascript/json-and-binary-data/json-stringify-edge-cases
 - id: json-stringify-own-enumerable
   front: "Which properties does `JSON.stringify` write for an object?"
@@ -2744,7 +2744,7 @@
   question: javascript/json-and-binary-data/json-parse-reviver
 - id: arraybuffer-no-indexing
   front: "What is an `ArrayBuffer`, and how do you read it?"
-  back: "A fixed block of zero-filled raw bytes with a `byteLength` and no indexing. You read and write through a view: a typed array or a `DataView`."
+  back: "A block of zero-filled raw bytes with a `byteLength` and no indexing. You read and write through a view: a typed array or a `DataView`."
   question: javascript/json-and-binary-data/arraybuffer-typed-arrays
 - id: typedarray-slice-subarray
   front: "How do `slice()` and `subarray()` differ on a typed array?"
@@ -2784,7 +2784,7 @@
   question: javascript/json-and-binary-data/modern-binary-data
 - id: float16-range
   front: "What is `Float16Array`'s precision and range?"
-  back: "Half precision: 1 sign, 5 exponent and 10 fraction bits, about 3 decimal digits. The largest finite value is 65504, and larger values round to `Infinity`. ES2025, Node 24+."
+  back: "Half precision: 1 sign, 5 exponent and 10 fraction bits, about 3 decimal digits. The largest finite value is 65504; 65519 rounds down to it, and values from 65520 up round to `Infinity`. ES2025, Node 24+."
   question: javascript/json-and-binary-data/modern-binary-data
 - id: base64-uint8array-guard
   front: "What is the status of `Uint8Array` base64 and hex methods, and how should you guard them?"
@@ -2901,7 +2901,7 @@
   question: javascript/memory-and-gc/weakref-finalizationregistry
 - id: weakref-keepduringjob
   front: "What does the spec's KeepDuringJob guarantee for `WeakRef`?"
-  back: "`new WeakRef(target)` and `deref()` hold the target strongly until the end of the current synchronous job. It cannot vanish between two `deref()` calls in the same job, but can between jobs."
+  back: "`new WeakRef(target)` and `deref()` hold the target strongly until the host calls `ClearKeptObjects` after the synchronous run. HTML does that after the microtask checkpoint, so the pin survives an `await` in the same task; the target can vanish between tasks."
   question: javascript/memory-and-gc/weakref-finalizationregistry
 - id: finalization-no-guarantee
   front: "Is a `FinalizationRegistry` callback guaranteed to run?"
@@ -3005,8 +3005,8 @@
   back: "Uninitialised, monomorphic (one Map), polymorphic (a few) and megamorphic (too many). For property loads, 2-4 shapes were polymorphic and 5 megamorphic on Node 24.19 / V8 13.6; this is an observation, not a spec."
   question: javascript/inside-the-engine/hidden-classes-inline-caches
 - id: delete-dictionary-mode
-  front: "What does `delete` on a property other than the last added do to a V8 object?"
-  back: "It switched the object to slow dictionary mode in the Node 24.19 run, where inline caches do not work and the Map is no longer shared. Assign `undefined` or build a new object instead."
+  front: "What does `delete` on a property do to a V8 object?"
+  back: "It switched the object to slow dictionary mode in every case tried on V8 13.6 (Node 24.19), even deleting the most recently added property, where inline caches do not work and the Map is no longer shared. Assign `undefined` or build a new object instead."
   question: javascript/inside-the-engine/hidden-classes-inline-caches
 - id: conditional-field-two-maps
   front: "Why does conditionally adding a field in a constructor hurt V8 performance?"
@@ -3042,7 +3042,7 @@
   question: javascript/inside-the-engine/elements-kinds
 - id: elements-kinds-one-way
   front: "In which direction do V8 elements kind transitions go?"
-  back: "One way, from specific to general: Smi to double to generic, and packed to holey. Pushing `4.5` makes a Smi array double; a string makes it generic. Emptying the array does not reset the kind."
+  back: "One way, from specific to general: Smi to double to generic, and packed to holey. Pushing `4.5` makes a Smi array double; a string makes it generic. Emptying the array does not reset the kind. A 2025 V8 change exempts `fill`: `new Array(3).fill(0)` is `PACKED_SMI_ELEMENTS`."
   question: javascript/inside-the-engine/elements-kinds
 - id: elements-kinds-minus-zero-nan
   front: "Does `-0` or `NaN` keep an array as `PACKED_SMI_ELEMENTS`?"
