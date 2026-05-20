@@ -1393,7 +1393,7 @@
   question: javascript/classes/composition-vs-inheritance
 - id: mixin-subclass-factory
   front: "What is the subclass-factory mixin pattern, and why does `instanceof` fail on it?"
-  back: "`const M = (Base) => class extends Base { ... }` keeps the chain linear and `super` working. Each call returns a distinct class, so `instanceof M` is unreliable."
+  back: "`const M = (Base) => class extends Base { ... }` keeps the chain linear and `super` working. Each call returns a distinct class, so there is no single class to test, and `x instanceof M` throws `TypeError`: the arrow factory has no `prototype`."
   question: javascript/classes/composition-vs-inheritance
 - id: object-assign-mixin-flaw
   front: "Why is `Object.assign(Target.prototype, mixin)` a flawed mixin?"
@@ -1870,7 +1870,7 @@
   question: javascript/async-and-the-event-loop/event-loop
 - id: event-loop-iteration-order
   front: "What does one browser event-loop iteration do?"
-  back: "Runs one task, then a microtask checkpoint that drains the microtask queue (including microtasks queued by microtasks), then the browser may render, and the loop continues."
+  back: "Runs one task, then a microtask checkpoint that drains the microtask queue (including microtasks queued by microtasks), and the loop continues. Rendering is not a step after every task: at a rendering opportunity the browser queues a separate *update the rendering* task."
   question: javascript/async-and-the-event-loop/event-loop
 - id: run-to-completion
   front: "What does run-to-completion mean for a running function?"
@@ -2526,7 +2526,7 @@
   question: javascript/regular-expressions/regex-methods
 - id: replace-dollar-patterns
   front: "Why pass a function instead of user text as the `replace` replacement?"
-  back: "A replacement string expands `$&`, `$1`, `$<name>` and similar patterns. A function such as `() => userText` is used verbatim."
+  back: "A replacement string expands `$&`, `$$`, `` $` `` and `$'`, plus `$1` when the pattern is a regex with groups. A function such as `() => userText` is used verbatim."
   question: javascript/regular-expressions/regex-methods
 - id: split-capture-groups
   front: "What does `split` do with a capturing group in the regex?"
