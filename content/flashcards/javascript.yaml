@@ -107,6 +107,62 @@
   front: "What do target environments (Browserslist, esbuild `target`) control?"
   back: "Which transforms and polyfills are applied: only those the listed engines lack. A wider target means larger, slower output."
   question: javascript/how-javascript-runs/polyfill-vs-transpiler
+- id: hashbang-comment-definition
+  front: "What is a hashbang comment, and where is it allowed?"
+  back: "A line starting with `#!` as the first two code points of a Script or Module, such as `#!/usr/bin/env node`. The engine discards it like a comment. One leading space or blank line makes it a SyntaxError."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-two-readers
+  front: "Who reads a hashbang line, and what does each reader do with it?"
+  back: "On Unix-like systems the OS uses the rest of the line as the interpreter command. The engine treats it as a single-line comment with no effect on how the code runs."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-why-in-grammar
+  front: "Why did the hashbang move into the ECMAScript grammar (ES2023)?"
+  back: "CLI hosts such as Node.js already accepted the line but each stripped it before handing the text to the engine. The Hashbang Grammar proposal made every engine parse the same text the same way."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-eval-vs-function
+  front: "Does `eval` accept a hashbang? Does `new Function`?"
+  back: "`eval` accepts it because it parses a Script. `new Function` parses a function body, so a hashbang there is a SyntaxError."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-bom-node24
+  front: "What happens to a hashbang file that starts with a byte order mark in Node.js 24?"
+  back: "The spec treats U+FEFF as white space, so the hashbang is not at the start. Hosts may strip a BOM first: Node.js 24 runs such a file as an ES module but throws a SyntaxError for it as CommonJS."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-env-node-reason
+  front: "Why `#!/usr/bin/env node` rather than `#!/usr/local/bin/node`?"
+  back: "`env` looks `node` up on the `PATH`, so the script runs whichever Node.js the user has installed (system, nvm, Homebrew) instead of failing when Node.js lives somewhere else."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: hashbang-chmod-executable
+  front: "What else must be true for the OS to honour a hashbang when you run `./cli.js`?"
+  back: "The file must be executable (`chmod +x`)."
+  question: javascript/how-javascript-runs/hashbang-comments
+- id: annex-b-definition
+  front: "What is Annex B of ECMA-262, and when is it required?"
+  back: "A normative annex of legacy web-compatibility features. It is required when the host is a web browser and optional for other hosts. The spec says to avoid using or assuming it in new code."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-three-parts
+  front: "What are Annex B's three parts?"
+  back: "B.1 additional syntax (HTML-like comments, lenient regex patterns), B.2 additional built-ins (`escape`, `substr`, HTML string methods and others), B.3 other semantics (sloppy block-function rules, `[[IsHTMLDDA]]`, and more)."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-with-octal-not-annex
+  front: "Are `with` and legacy octal literals like `010` part of Annex B?"
+  back: "No. They are specified in the main body and required in every host, but only in sloppy mode."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-proto-moved
+  front: "Where are `__proto__` and `__defineGetter__` specified now versus in ES2019?"
+  back: "In ES2019 they were in Annex B. The current spec has them in the main body, marked *Normative Optional, Legacy*."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-html-comments
+  front: "How do Annex B HTML-like comments behave in scripts versus modules?"
+  back: "In a classic script `<!--` starts a line comment, and `-->` does at the start of a line. In a module they are a SyntaxError."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-ishtmldda
+  front: "What does the `[[IsHTMLDDA]]` slot do to `document.all`?"
+  back: "Such objects are falsy in `ToBoolean`, loosely equal to `null` and `undefined`, and report `\"undefined\"` from `typeof`. The spec says it exists for web compatibility and no other object should have it."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
+- id: annex-b-block-function-var
+  front: "In sloppy code, what extra binding does a function declaration inside a block get under Annex B?"
+  back: "A function-scoped `var` binding, assigned when the block's declaration is evaluated. Strict mode doesn't create it."
+  question: javascript/how-javascript-runs/annex-b-legacy-features
 
 # 02 Values and types
 - id: eight-language-types
@@ -229,6 +285,38 @@
   front: "Why prefer `Number.isNaN` over the global `isNaN`?"
   back: "Global `isNaN` coerces its argument first, so `isNaN('x')` is `true`. `Number.isNaN` does not coerce."
   question: javascript/values-and-types/type-checking
+- id: records-tuples-what-proposed
+  front: "What did the Records & Tuples proposal (`#{ x: 1 }`, `#[1, 2]`) propose?"
+  back: "Two new primitive types, deeply immutable, holding only primitives and other records and tuples. `typeof` would report `\"record\"` and `\"tuple\"`, and `===` would compare them by content."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: records-tuples-why-stalled
+  front: "Why did Records & Tuples stall at Stage 2?"
+  back: "Per Ashley Claymore's February 2025 summary, any design must not add new primitives, and there was no appetite to overload `===` with content comparison. A committee view was that object-like non-objects would confuse users."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: records-tuples-withdrawn
+  front: "What is the status of Records & Tuples, and what subsumes it?"
+  back: "The committee agreed to withdraw it at the April 2025 plenary. TC39's inactive-proposals list says *Subsumed by Composites*. Its syntax is a SyntaxError in every engine."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: composites-design
+  front: "What is a Composite in the Composites proposal?"
+  back: "An ordinary frozen object that can hold any value, so only shallowly immutable. Equal composites are treated as the same key by `Map` and `Set`. `typeof` stays `\"object\"`."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: composites-status-interning
+  front: "What is Composites' status, and how does the current draft make equal composites the same key?"
+  back: "Stage 2 as of October 2026. The current draft interns, so equal composites are literally the same object. The README warns the design will change."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: frozen-objects-identity-equality
+  front: "Does `Object.freeze` give an object value semantics for `===` or `Set`?"
+  back: "No. A frozen object is still compared by identity, and freezing is shallow. Two frozen objects with equal fields are unequal and stay separate in a `Set`."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: json-stringify-compound-key-fragile
+  front: "Why is `JSON.stringify` a fragile compound `Map` key?"
+  back: "Property order changes the string, `undefined` and functions are dropped, and `BigInt` throws."
+  question: javascript/values-and-types/why-no-records-and-tuples
+- id: typescript-record-unrelated
+  front: "Is TypeScript's `Record<K, V>` related to the Records proposal?"
+  back: "No. It is a compile-time utility type for an object with keys `K` and values `V`. Because of that precedent, the Composites champion told TC39 \"Record\" is the one name it shouldn't use."
+  question: javascript/values-and-types/why-no-records-and-tuples
 
 # 03 Numbers and BigInt
 - id: number-is-binary64
@@ -347,6 +435,90 @@
   front: "Why is `-0` the additive identity for floating-point addition?"
   back: "`-0 + x` is `x` for every `x`, including `-0`, whereas `0 + -0` is `0`."
   question: javascript/numbers-and-bigint/math-sumprecise
+- id: tofixed-vs-toprecision-vs-tolocalestring
+  front: "What do `toFixed(d)`, `toPrecision(p)` and `toLocaleString` each count or do?"
+  back: "`toFixed` gives exactly `d` digits after the point. `toPrecision` gives `p` significant digits. `toLocaleString` formats through `Intl.NumberFormat` (ECMA-402). All three return strings."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: tofixed-large-values
+  front: "What does `toFixed` return for values of 10²¹ or more?"
+  back: "It gives up and returns the normal `toString` form, such as `\"1e+21\"`."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: toprecision-exponent-switch
+  front: "When does `toPrecision` switch to exponent notation?"
+  back: "When the exponent is below −6 or at least `precision`, so `(123456).toPrecision(2)` is `\"1.2e+5\"`."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: tolocalestring-rounds-shortest-decimal
+  front: "Why does `(1.005).toLocaleString('en-US', { maximumFractionDigits: 2 })` give `\"1.01\"` when `toFixed(2)` gives `\"1.00\"`?"
+  back: "ECMA-402 first converts the Number with `Number::toString`, the shortest round-trip decimal `\"1.005\"`, then rounds it with the default `roundingMode` `\"halfExpand\"`. `toFixed` rounds the exact stored binary value."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: tofixed-ties-larger-magnitude
+  front: "How does `toFixed` break ties, and when can a tie happen?"
+  back: "Ties go to the larger magnitude. They are only possible when the stored value is exactly halfway, like `1.25`, so `(1.25).toFixed(1)` and `(-1.25).toFixed(1)` give `\"1.3\"` and `\"-1.3\"`."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: tolocalestring-default-locale-hydration
+  front: "What goes wrong when you call `toLocaleString()` without a locale?"
+  back: "It uses the host's default locale, so a server and a browser can format the same number differently, a classic hydration mismatch. Locale output also depends on the ICU and CLDR data shipped."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: intl-numberformat-rounding-mode
+  front: "Which rounding modes can `Intl.NumberFormat`'s `roundingMode` option choose?"
+  back: "`\"halfExpand\"` (default), `\"halfEven\"` (banker's rounding), `\"ceil\"`, `\"floor\"`, `\"trunc\"` and others. `toFixed` and `toPrecision` have one fixed rule."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: tofixed-exact-value-vs-tostring
+  front: "Why can `toFixed(0)` print more digits than `toString`?"
+  back: "`toString` prints only enough digits to identify the double; `toFixed` prints the exact value's digits. The spec's example: `(1000000000000000128).toString()` is `\"1000000000000000100\"`, `toFixed(0)` gives `\"1000000000000000128\"`."
+  question: javascript/numbers-and-bigint/number-formatting
+- id: bitwise-operands-32-bit
+  front: "What happens to a Number operand of a bitwise operator before the operation?"
+  back: "`ToNumber`, then truncation toward zero (`NaN` becomes `0`), then `±Infinity` becomes `0` and everything else is taken modulo 2³². `ToInt32` reads the result as signed, `ToUint32` as unsigned."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: bitwise-unsigned-right-shift
+  front: "Which bitwise operator returns an unsigned result, and what is the idiom for \"as uint32\"?"
+  back: "`>>>` converts the left side with `ToUint32` and fills with zeros, so its result is unsigned. `x >>> 0` is the idiom, e.g. `-1 >>> 0` is `4294967295`."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: bitwise-shift-count-mod-32
+  front: "How is a shift count used in `<<`, `>>` and `>>>`?"
+  back: "It goes through `ToUint32` and then modulo 32, so only its low five bits matter. `1 << 32` is `1`, not `0`."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: bitwise-or-zero-truncation-wraps
+  front: "Why is `x | 0` or `~~x` unsafe for truncating large numbers?"
+  back: "It matches `Math.trunc` only inside the int32 range. Larger values wrap silently: `2 ** 31 | 0` is −2147483648 and `1e10 | 0` is 1410065408."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: bitwise-bigint-differences
+  front: "How do bitwise operators differ for BigInts?"
+  back: "`&`, `|`, `^`, `~`, `<<`, `>>` use arbitrary-width two's complement with no truncation. `>>>` throws a `TypeError` since there is no fixed width, and mixing BigInt and Number in one bitwise operation also throws."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: bitwise-result-never-negative-zero
+  front: "Can a bitwise `|` result be a fraction or `-0`?"
+  back: "No. Every result is an integral Number exactly representable in 32 bits, and `ToInt32` never produces `-0`, so `-0 | 0` is `0`."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: math-imul-purpose
+  front: "What does `Math.imul(a, b)` do that `a * b` doesn't?"
+  back: "It returns the low 32 bits of the product as a signed integer, like C. Plain `a * b` multiplies doubles, which loses low bits once the product passes 2⁵³."
+  question: javascript/numbers-and-bigint/bitwise-and-int32
+- id: math-random-spec-guarantee
+  front: "What does the spec require of `Math.random`?"
+  back: "A Number in [0, 1) \"chosen randomly or pseudo randomly with approximately uniform distribution\", from an implementation-defined algorithm, with distinct sequences for distinct realms. Nothing about predictability."
+  question: javascript/numbers-and-bigint/math-random-not-secure
+- id: math-random-v8-xorshift
+  front: "What generator does V8 use for `Math.random`, and is it secure?"
+  back: "xorshift128+ (since V8 4.9, Chrome 49), with 128 bits of state. It passes statistical tests, but the V8 team states it is still not cryptographically secure."
+  question: javascript/numbers-and-bigint/math-random-not-secure
+- id: csprng-alternatives-to-math-random
+  front: "What should you use instead of `Math.random` for tokens, IDs and secrets?"
+  back: "A CSPRNG: `crypto.getRandomValues(typedArray)`, `crypto.randomUUID()` (random v4 UUID), or in Node.js `crypto.randomInt(min, max)` and `crypto.randomBytes`."
+  question: javascript/numbers-and-bigint/math-random-not-secure
+- id: random-uuid-secure-context
+  front: "What restricts `crypto.randomUUID()` in browsers, and `getRandomValues`?"
+  back: "`randomUUID` is marked `[SecureContext]`, so it doesn't exist on plain-HTTP pages. `getRandomValues` isn't restricted, though it accepts at most 65,536 bytes."
+  question: javascript/numbers-and-bigint/math-random-not-secure
+- id: random-modulo-bias
+  front: "Why is mapping random bytes to a range with `%` a mistake?"
+  back: "`byte % 6` over 256 values is biased toward the low results (faces 1–4 get 43 byte values, 5–6 get 42). Use `crypto.randomInt` or reject values above the largest multiple of the range."
+  question: javascript/numbers-and-bigint/math-random-not-secure
+- id: math-random-seeding
+  front: "Can you seed `Math.random` for reproducible tests?"
+  back: "Not from JavaScript, since the language has no seeding API. In V8 the `--random-seed` flag fixes the seed for the whole process. Otherwise inject a small seeded PRNG you control."
+  question: javascript/numbers-and-bigint/math-random-not-secure
 
 # 04 Strings and Unicode
 - id: string-is-utf16-code-units
