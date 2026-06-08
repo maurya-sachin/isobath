@@ -625,6 +625,74 @@
   front: "What does `compare` guarantee about its return value?"
   back: "Only the sign. Do not assume exactly `-1`, `0` or `1`; engines may return other magnitudes."
   question: javascript/strings-and-unicode/locale-comparison-normalization
+- id: slice-negative-index
+  front: "How does `slice(start, end)` treat negative and out-of-order arguments?"
+  back: "A negative index becomes `length + index`, then clamps to `[0, length]`. If `start ≥ end` the result is `\"\"`. So `'JavaScript'.slice(-6)` is `\"Script\"`."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: substring-clamps-and-swaps
+  front: "How does `substring(start, end)` treat negative, `NaN` and out-of-order arguments?"
+  back: "It clamps each argument to `[0, length]` first, so negatives and `NaN` become `0`, then swaps them if `start > end`. `'JavaScript'.substring(-6)` is the whole string."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: string-at-vs-charat
+  front: "How do `at(index)` and `charAt(index)` differ out of range or with negatives?"
+  back: "`at` (ES2022) counts negatives from the end and returns `undefined` out of range. `charAt` doesn't accept negatives and returns `\"\"` out of range."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: string-bracket-negative-index
+  front: "Why can't `str[-1]` mean the last character, and what was added instead?"
+  back: "Bracket access is property lookup on any object, so `-1` becomes the key `\"-1\"`, which strings don't have. The relative-indexing proposal added `at` to strings, arrays and typed arrays."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: padstart-behaviour
+  front: "How does `padStart(targetLength, padString)` work?"
+  back: "ES2017. It repeats and truncates `padString` (default a space) to reach `targetLength`. A string already that long comes back unchanged. `'7'.padStart(3, '0')` is `\"007\"`."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: replaceall-dollar-patterns
+  front: "Do `$` patterns still apply in a `replaceAll` replacement string?"
+  back: "Yes. `'$1.00'.replaceAll('.', '$&$&')` gives `\"$1..00\"`. Pass a function to insert text literally."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: string-at-last-code-unit
+  front: "Does `at(-1)` return the last character?"
+  back: "No, the last UTF-16 code unit, so a trailing emoji gives a lone surrogate. Use `[...str].at(-1)` for code points or `Intl.Segmenter` for graphemes."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: indexof-negative-position
+  front: "What do `indexOf`, `includes` and `startsWith` do with a negative position?"
+  back: "They accept it but don't count from the end: it is clamped to `0`, so the search starts at the beginning. Only `slice`, `at` and Annex B's `substr` count negatives from the end."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: string-method-index-conversion
+  front: "How do these string methods treat fractional or `NaN` indices?"
+  back: "Through `ToIntegerOrInfinity`: fractions truncate toward zero and `NaN` becomes `0`. So `s.slice(2.9, 5.1)` is `s.slice(2, 5)` and `s.at(NaN)` is the first code unit."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: replaceall-empty-search
+  front: "Why does `'x'.replaceAll('', '-')` return `\"-x-\"`?"
+  back: "An empty search string matches at every position, including both ends. The spec advances by at least one code unit after each match so the loop terminates."
+  question: javascript/strings-and-unicode/everyday-string-methods
+- id: string-concat-spec-vs-cost
+  front: "What does the spec say about the cost of string `+`?"
+  back: "It defines `+` as producing a new String value, the concatenation of the operands' code units, and never modifies a string in place. It says nothing about cost. A naive `s += piece` loop would copy O(n²) characters."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: v8-consstring-rope
+  front: "In V8, what does `a + b` usually do instead of copying?"
+  back: "It creates a ConsString, a pair of pointers to the two strings, which may themselves be ConsStrings, forming a rope. A `+=` loop costs about one allocation per iteration. Results under 13 characters are copied flat."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: v8-string-flattening
+  front: "When does V8 copy the characters of a ConsString, and how?"
+  back: "Once, on flattening: it allocates one sequential string with all the characters and turns the original into a degenerate cons whose first part is that flat string. It happens when an operation needs contiguous characters."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: v8-slicedstring-retention
+  front: "What is a V8 SlicedString and what memory risk does it carry?"
+  back: "For substrings of 13+ characters it stores a pointer to the parent plus offset and length instead of copying. The source notes it can't yet truncate, so a short slice can keep a huge parent alive."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: concat-in-loop-practical-advice
+  front: "What is the practical advice on `+=` versus `array.join('')` for building strings?"
+  back: "Write the clear version: `+=`, template literals and `join` all perform well in V8, so profile before optimising. Ropes are a V8 detail; SpiderMonkey and JavaScriptCore have their own representations."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: node24-max-string-length
+  front: "What is Node.js 24's maximum string length, and what happens past it?"
+  back: "`buffer.constants.MAX_STRING_LENGTH` is 536,870,888 code units. Exceeding it throws a `RangeError`."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
+- id: plus-vs-concat-objects
+  front: "How do `+` and `concat` differ when the operand is an object?"
+  back: "`+` calls `ToPrimitive` with no hint (`valueOf` first). `concat` and `${}` call `ToString` (`toString` first). With `{ valueOf: () => 1, toString: () => 'two' }`, `'a' + o` is `\"a1\"` but `'a'.concat(o)` is `\"atwo\"`."
+  question: javascript/strings-and-unicode/string-concatenation-ropes
 
 # 05 Coercion and equality
 - id: loose-equality-null-undefined
@@ -735,6 +803,50 @@
   front: "Does `Object.is` coerce its arguments?"
   back: "No. `Object.is('1', 1)` and `Object.is(1n, 1)` are both `false`. For non-Number types the three equality algorithms agree."
   question: javascript/coercion-and-equality/equality-algorithms
+- id: relational-islessthan-algorithm
+  front: "What single abstract operation do `<`, `>`, `<=` and `>=` share, and what can it return?"
+  back: "IsLessThan(x, y), returning `true`, `false` or undefined (\"not comparable\"). Operands go through `ToPrimitive` with the number hint, so objects try `valueOf` before `toString`."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-two-strings-code-units
+  front: "How are two strings compared with `<`, and why is `'10' < '9'` true?"
+  back: "Code unit by code unit, with a proper prefix counting as less. No conversion to numbers happens when both primitives are strings."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-bigint-string
+  front: "How does IsLessThan compare a BigInt with a string?"
+  back: "It parses the string with `StringToBigInt`; if that fails the result is undefined. So `1n < '2'` is `true` but `1n < '1.5'` is `false`."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-operator-mapping
+  front: "How do the four relational operators map IsLessThan's result?"
+  back: "`x < y` is IsLessThan(x, y) and `x > y` is IsLessThan(y, x), with undefined becoming `false`. `x >= y` is *not* IsLessThan(x, y) and `x <= y` is *not* IsLessThan(y, x), with undefined also becoming `false`."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-nan-undefined-all-false
+  front: "What do `<` and `>=` return when an operand is `NaN` or `undefined`?"
+  back: "Both `false`. `undefined` converts to `NaN`, the result is undefined, and every operator reports it as `false`, so `undefined >= 0` is `false` too."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-leftfirst-order
+  front: "Why does `a > b` still convert `a` before `b`?"
+  back: "`x > y` swaps the operands, so the spec passes a `leftFirst` flag that keeps left-to-right conversion order for side effects."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-chained-comparison
+  front: "What does `3 > 2 > 1` evaluate to, and why?"
+  back: "`false`. It is `(3 > 2) > 1`, which is `true > 1`, which is `1 > 1`."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-objects-compare
+  front: "What does `{} < {}` give, and what about `{} >= {}`?"
+  back: "`false` and `true`. Plain objects become `\"[object Object]\"`, the strings are equal, so \"not less than\" holds. Arrays become their joined string, compared as text."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-date-vs-equality
+  front: "Why do `Date` objects compare correctly with `<` but not with `==`?"
+  back: "`<` uses the number hint, so `valueOf` returns the time value and the numbers are compared. `==` between two objects compares identity."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-symbol-throws
+  front: "What happens when you compare a Symbol with `<`?"
+  back: "The Symbol survives `ToPrimitive`, then `ToNumeric` throws a `TypeError`."
+  question: javascript/coercion-and-equality/relational-comparison
+- id: relational-strings-user-text-sort
+  front: "Why shouldn't you sort user-facing text with `<`?"
+  back: "It compares UTF-16 code units, so `'Z' < 'a'` and accented letters sort after `z`. Use `Intl.Collator` or `localeCompare`."
+  question: javascript/coercion-and-equality/relational-comparison
 # 06 Operators and syntax
 - id: destructuring-default-trigger
   front: "In destructuring, which values trigger a default: `undefined`, `null`, `0`, `''`?"
@@ -820,6 +932,74 @@
   front: "Which semicolon insertions does ASI refuse to make?"
   back: "One that would become an empty statement, and one that would become either semicolon in a `for(;;)` header. So `for (let i = 0⏎i < 3⏎i++)` is a `SyntaxError`; ASI cannot repair real syntax errors."
   question: javascript/operators-and-syntax/automatic-semicolon-insertion
+- id: precedence-from-grammar
+  front: "Where does the spec define operator precedence?"
+  back: "It has no precedence table. Precedence falls out of the expression grammar, where each level is a nonterminal built from the next tighter one. MDN's table summarises that grammar."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: right-associative-operators
+  front: "Which operators are right-associative in JavaScript?"
+  back: "`**` (`2 ** 3 ** 2` is `2 ** 9`), the conditional operator (`a ? b : c ? d : e` chains like `else if`), and assignment (`a = b = 5`). Most binary operators are left-associative."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: precedence-vs-evaluation-order
+  front: "Does precedence decide which operand is evaluated first?"
+  back: "No. Precedence only decides grouping. Binary operators evaluate the left operand before the right, so in `f() + g() * h()` the calls still run `f`, `g`, `h`."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: plus-binds-tighter-than-conditional
+  front: "Why is `'Role: ' + isAdmin ? 'admin' : 'user'` always `'admin'`?"
+  back: "`+` binds tighter than `?:`, so the condition is the non-empty string `'Role: false'`, which is truthy."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: not-binds-tighter-than-in
+  front: "What does `!key in obj` test, and how do you fix it?"
+  back: "Unary `!` binds tighter than `in` (and `instanceof`), so it tests `false in obj`. Negate the whole test: `!(key in obj)`."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: equality-binds-tighter-than-bitwise-and
+  front: "Why is `n & 1 === 0` wrong for an even check?"
+  back: "Equality binds tighter than bitwise AND, so it computes `n & false`, and `false` converts to `0`. Write `(n & 1) === 0`."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: negative-base-exponent-syntaxerror
+  front: "Why is `-2 ** 2` a SyntaxError, and how do you write it?"
+  back: "The left operand of `**` must be an update expression, not a unary one. Write `(-2) ** 2` or `-(2 ** 2)`. `typeof x ** 2` and `await x ** 2` are rejected for the same reason."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: nullish-mix-needs-parentheses
+  front: "Why is `a ?? b || c` a SyntaxError while `a && b || c` is fine?"
+  back: "`&&` is a level inside the `||` grammar. `??` sits beside `||` in `ShortCircuitExpression`, not inside it, so a mixed chain has no parse. Parentheses are required."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: new-member-access-binding
+  front: "Does `new Foo.Bar()` construct `Foo` or `Foo.Bar`?"
+  back: "`Foo.Bar`. Member access binds as part of the `new` expression, so `Foo.Bar` is the constructor and `()` its argument list. To construct the result of a call, write `new (getClass())()`."
+  question: javascript/operators-and-syntax/operator-precedence
+- id: comma-operator-semantics
+  front: "What does the comma operator `a, b` do, and which commas are not it?"
+  back: "It evaluates `a`, calls `GetValue` on it (getters still run), discards it, then evaluates and returns `b`. It has the lowest precedence. Commas in argument lists, array and object literals and `let a = 1, b = 2` are separators."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: comma-operator-for-update-clause
+  front: "Where is the comma operator typically seen?"
+  back: "In the update clause of a `for` loop, such as `i++, j--`, and in `(0, fn)()` or `(0, eval)(code)`, which call without a `this` or as an indirect eval."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: void-operator-uses
+  front: "What does `void expr` do, and what are its uses today?"
+  back: "It evaluates `expr` and returns `undefined`. `void 0` is an unshadowable `undefined`. It marks a discarded result, as in `() => void save()`, and typescript-eslint's `no-floating-promises` accepts `void promise` as deliberately not awaited, though rejections still go unhandled."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: labels-break-continue
+  front: "What do `break name` and `continue name` do with a label?"
+  back: "`break name` jumps past the end of the labelled statement, even a plain block. `continue name` starts the next iteration of a labelled loop. Labels don't cross function boundaries, so you can't `break` out of a `forEach` callback."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: switch-strict-equality-lazy-cases
+  front: "How does `switch` compare cases, and how are case expressions evaluated?"
+  back: "The discriminant is evaluated once, then `case` expressions top to bottom, lazily, compared with `IsStrictlyEqual`. So `'1'` never matches `1` and `NaN` never matches anything."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: switch-fall-through-default
+  front: "Where does `switch` execution start, and where can `default` sit?"
+  back: "At the first match, falling through every later clause until `break`, `return` or `throw`. `default` runs only when no `case` matches, but it can sit anywhere, and fall-through enters it in source order."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: switch-block-scope-let
+  front: "What scope does `let` have inside `switch` clauses, and how do you get per-clause scope?"
+  back: "The whole `{ … }` is one block scope, so `let x` in two clauses is a SyntaxError. Wrap each clause body in braces for its own Declarative Environment Record."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
+- id: switch-true-pattern
+  front: "What does `switch (true)` do, and what is its catch?"
+  back: "Each `case` expression is evaluated in order and compared to `true` with strict equality, so it works like an `if`/`else if` chain. A truthy non-boolean such as `1` doesn't match."
+  question: javascript/operators-and-syntax/comma-void-labels-switch
 # 07 Scope and execution contexts
 - id: var-let-const-scope-redeclare
   front: "How do `var`, `let` and `const` differ in scope and redeclaration?"
