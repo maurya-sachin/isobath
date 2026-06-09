@@ -1141,6 +1141,54 @@
   front: "Is a `node:vm` context a security boundary?"
   back: "No. It shares the process, and its objects can reach back into yours. Node's docs say not to use it as a sandbox for untrusted code."
   question: javascript/scope-and-execution-contexts/realms
+- id: sloppy-eval-var-lands-in-caller
+  front: "Where do `var` and function declarations from sloppy direct `eval` go?"
+  back: "Into the caller's VariableEnvironment, so `eval('var x = 1')` in a function creates a new local `x` at run time, possibly shadowing an outer `x`. They are created as deletable bindings."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: eval-let-const-never-leak
+  front: "Do `let`, `const` and `class` declared inside `eval` leak into the caller?"
+  back: "No. `PerformEval` gives the eval code a fresh declarative record for them. Only sloppy `var` and function declarations reach the caller."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: strict-eval-var-stays-inside
+  front: "What changes when the caller or the eval code is strict?"
+  back: "The spec step \"If strictEval is true, set variableEnv to lexicalEnv\" applies, so the eval's `var`s stay inside it. Strict direct eval still reads and writes the caller's existing bindings but can't create new ones."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: eval-var-collides-with-let
+  front: "What happens when sloppy `eval('var y = 2')` runs where a `let y` sits between the eval and the function scope?"
+  back: "`EvalDeclarationInstantiation` throws a SyntaxError, because the hoisted `var` would collide with the `let` or `const`."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: eval-var-delete-returns-true
+  front: "What does `delete n` return for a `var n` created by sloppy direct eval, versus an ordinary `var`?"
+  back: "`true` for the eval-created binding, which is deletable. For an ordinary `var`, `delete` returns `false`."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-object-environment-record
+  front: "What does `with (obj) stmt` do to name resolution?"
+  back: "It wraps the current scope in an Object Environment Record whose bindings are `obj`'s properties, own and inherited. Each free identifier first asks `HasProperty(obj, name)`; if found and not marked in `obj[Symbol.unscopables]`, reads and writes go to `obj`."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-assignment-missing-property
+  front: "Inside `with (cfg)`, where does assigning to a name `cfg` lacks go?"
+  back: "Lookup continues outward, so it assigns to the outer scope or, in sloppy code, creates an implicit global. Functions found on `obj` are called with `obj` as `this`."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-strict-mode-syntaxerror
+  front: "Where is `with` a SyntaxError?"
+  back: "In strict code, so it can't appear in modules or classes."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: array-unscopables-hides-methods
+  front: "Why does `Array.prototype` have a `Symbol.unscopables` object?"
+  back: "ES2015 and later added methods such as `values`, `keys` and `includes`. Old code like `with (arr) { values.push(x) }` meant an outer `values`. The null-prototype object lists names `with` must skip, so such code keeps working."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-eval-engine-deopt-v8
+  front: "In V8, why are functions using `with` or direct `eval` optimised worse?"
+  back: "Names inside `with` can't be statically resolved, and any variable an inner direct `eval` might reach is forced into a heap context instead of a stack slot and marked as possibly assigned."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-proxy-has-trap-spy
+  front: "Why can a Proxy `has` trap observe free names inside `with (proxy)`?"
+  back: "`GetIdentifierReference` calls `HasBinding` on each record outward, and for a `with` record that is `HasProperty`, user-observable through the trap. `Math.max(1, 2)` records only `Math`, since `max` is a property access."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
+- id: with-eval-modern-replacements
+  front: "What replaces `with` and direct `eval` in modern code?"
+  back: "Destructuring replaces `with` for short names. `new Function` with explicit parameters, or an indirect eval, runs generated code without touching local scope. Strict code (modules and classes) removes these effects."
+  question: javascript/scope-and-execution-contexts/with-and-direct-eval-scope
 # 08 Functions
 - id: function-forms-creation-time
   front: "When does the function object exist for a declaration versus an expression?"
@@ -1246,6 +1294,70 @@
   front: "What happens to a second argument passed to a composed function?"
   back: "It is dropped. Only one value flows through the chain, so `pipe(parseInt)('10', 2)` uses the default radix. Adapt other shapes with currying or partial application."
   question: javascript/functions/compose-and-pipe
+- id: function-name-length-descriptor
+  front: "What property attributes do a function's `name` and `length` have?"
+  back: "Own data properties with `{ writable: false, enumerable: false, configurable: true }`. Assignment fails (a TypeError in strict code) but `Object.defineProperty` can replace them."
+  question: javascript/functions/function-name-and-length
+- id: namedevaluation-positions
+  front: "In which positions does the spec name an anonymous function (NamedEvaluation)?"
+  back: "Initializers of a plain identifier (including parameter and destructuring defaults), assignment to a plain identifier (including `||=`, `&&=`, `??=`), object-literal properties and class fields (the key), and `export default function () {}`, which gives `'default'`."
+  question: javascript/functions/function-name-and-length
+- id: function-name-prefixes
+  front: "What `name` do getters, setters, Symbol-keyed methods, private methods and `new Function` get?"
+  back: "Getters and setters get `'get x'` and `'set x'`, Symbol keys become `'[description]'`, private methods `'#x'`, bound functions `'bound f'`, and `new Function` gives `'anonymous'`."
+  question: javascript/functions/function-name-and-length
+- id: function-name-comma-expression
+  front: "Does `(() => {})` in parentheses get an inferred name? What about `(0, () => {})`?"
+  back: "Parentheses still count as an anonymous function definition, so `const wrapped = (() => {})` is named `wrapped`. A comma expression isn't a function definition, so its `name` is `''`."
+  question: javascript/functions/function-name-and-length
+- id: function-length-destructuring-pattern
+  front: "How does a destructuring parameter count toward `length`?"
+  back: "Each destructuring pattern counts as one parameter, so `({ x, y }, [z]) => {}` has `length` 2. Built-ins have a `length` fixed by their spec entry: `Math.max.length` is `2`."
+  question: javascript/functions/function-name-and-length
+- id: function-name-length-no-behaviour
+  front: "Do `name` and `length` change how a function behaves, and why are they fragile for tooling?"
+  back: "No, any function can be called with any number of arguments. `name` is fragile because minifiers may rename functions. Adding a default parameter silently lowers `length`."
+  question: javascript/functions/function-name-and-length
+- id: stack-trace-name-vs-name-property
+  front: "Why can a stack trace show `api.load` when `api.load.name` is `''`?"
+  back: "Stack traces are an engine and host feature. V8's parser runs its own name inference for anonymous functions and uses it in traces, while the spec-visible `name` stays `''`."
+  question: javascript/functions/function-name-and-length
+- id: class-static-name-override
+  front: "Can a class's `name` differ from its binding?"
+  back: "Yes. `class A { static name = 'X' }` defines a static field after `SetFunctionName` has run, so `A.name` is `'X'`. A named class expression keeps its own name: `const B = class Inner {}` gives `'Inner'`."
+  question: javascript/functions/function-name-and-length
+- id: pure-function-two-conditions
+  front: "What two conditions make a function pure?"
+  back: "Same inputs give the same output (no reliance on mutable outer variables, the clock, randomness, DOM or network), and no side effects: nothing that existed before the call is changed, logged, requested or timed."
+  question: javascript/functions/pure-functions
+- id: pure-function-local-mutation
+  front: "Can a pure function mutate local state?"
+  back: "Yes. Building an array with `push` inside its own body is still pure, because nobody else can observe it."
+  question: javascript/functions/pure-functions
+- id: pure-function-benefits
+  front: "Why does purity matter?"
+  back: "Referential transparency (calls can be cached, skipped, repeated or reordered), testing without mocks, reference-based change detection in React state and memoised selectors, and safe re-runs such as Strict Mode's double-calling of components in development."
+  question: javascript/functions/pure-functions
+- id: pure-function-js-no-enforcement
+  front: "Does JavaScript enforce purity, and which built-ins break it?"
+  back: "No marker or compiler check exists, and objects are passed by sharing. `sort`, `reverse`, `splice` and `fill` mutate their receiver. ES2023 added `toSorted`, `toReversed`, `toSpliced` and `with`."
+  question: javascript/functions/pure-functions
+- id: pure-function-effects-at-edges
+  front: "What is the practical goal regarding side effects in real programs?"
+  back: "Keep the core computation pure and push effects (I/O, state writes, logging) to the edges, like event handlers, where they are explicit and few."
+  question: javascript/functions/pure-functions
+- id: pure-function-const-spread-shallow
+  front: "Do `const` or a spread make data immutable?"
+  back: "No. `const` fixes the binding, and spread copies one level, so nested objects are still shared."
+  question: javascript/functions/pure-functions
+- id: pure-function-getter-proxy
+  front: "Is `(item) => item.price` always pure?"
+  back: "Only for plain data. Property access can run a getter or a Proxy trap, so a caller can pass an object that counts reads or throws."
+  question: javascript/functions/pure-functions
+- id: pure-function-throws-and-console
+  front: "Are a deterministic throw and `console.log` inside a function side effects?"
+  back: "A function that throws deterministically is usually treated as pure; functional style often returns errors as values instead. `console.log` is a side effect: a memoised or double-invoked function logs a different number of times than it is called in source."
+  question: javascript/functions/pure-functions
 # 09 Closures
 - id: closure-spec-mechanism
   front: "In spec terms, how does a function become a closure?"
@@ -1331,6 +1443,70 @@
   front: "Why does debouncing alone not prevent stale search results?"
   back: "It only limits when requests start. Two requests can still be in flight and resolve out of order. Abort the previous one with an `AbortController` as well."
   question: javascript/closures/debounce-throttle-once
+- id: memoize-basic-implementation
+  front: "How does a basic `memoize(fn)` work?"
+  back: "It creates a `Map` and returns a wrapper closing over it: on `cache.has(arg)` return `cache.get(arg)`; otherwise call `fn`, store the result and return it. Each memoized function gets its own private cache."
+  question: javascript/closures/memoization
+- id: memoize-has-not-truthy
+  front: "Why test `cache.has(arg)` instead of `if (cache.get(arg))`?"
+  back: "A truthiness test treats cached `0`, `''` or `undefined` as misses, so they are recomputed on every call."
+  question: javascript/closures/memoization
+- id: memoize-map-not-object
+  front: "Why use a `Map` rather than an object as the memoize cache?"
+  back: "Object keys convert to strings, so `1` and `'1'` (or `null` and `'null'`) would share an entry. A `Map` keeps keys distinct."
+  question: javascript/closures/memoization
+- id: memoize-negative-zero-key
+  front: "How does a `Map`-keyed memoize treat `NaN` and `-0`?"
+  back: "SameValueZero lets `NaN` find `NaN`. But `Map.prototype.set` canonicalises `-0` to `+0`, so a function that distinguishes them returns the wrong cached value."
+  question: javascript/closures/memoization
+- id: memoize-json-stringify-key-lossy
+  front: "Why is `JSON.stringify(args)` a lossy memoize key?"
+  back: "`undefined`, `NaN` and functions become `null`, a `Map` becomes `{}`, BigInt throws, and equal objects with different key order give different keys."
+  question: javascript/closures/memoization
+- id: memoize-join-key-collision
+  front: "Why does `args.join(',')` collide as a memoize key?"
+  back: "`(1, 2)` and `('1,2')` produce the same string. A collision-free option is a nested `Map` per argument position."
+  question: javascript/closures/memoization
+- id: memoize-object-args-identity-vs-structure
+  front: "What is the trade-off between identity keys and structural keys for object arguments?"
+  back: "Identity keys are fast but miss mutation: change the object and you get a stale result. Structural keys cost a deep serialisation per call. Immutable data makes identity keys correct."
+  question: javascript/closures/memoization
+- id: memoize-pure-and-bounded
+  front: "What two rules surround memoization?"
+  back: "Only memoize pure functions, since anything reading time, randomness or mutable state returns stale data. And bound the cache with an LRU, a TTL, or a `WeakMap` when keys are objects."
+  question: javascript/closures/memoization
+- id: memoize-this-not-keyed
+  front: "What goes wrong when memoizing a method shared across instances?"
+  back: "Wrappers forward `this` but don't key on it, so one instance's answer is returned to another. Key on `this` first, or memoize per instance."
+  question: javascript/closures/memoization
+- id: memoize-throw-not-cached
+  front: "What happens to the cache if the memoized `fn` throws?"
+  back: "Nothing is stored, so the next call retries."
+  question: javascript/closures/memoization
+- id: memoize-recursion-wrapper
+  front: "In a memoized recursive function like `fib`, what must the recursion call?"
+  back: "The memoized wrapper, not the raw function."
+  question: javascript/closures/memoization
+- id: lodash-memoize-first-arg-key
+  front: "How does lodash's `_.memoize` choose the key by default?"
+  back: "It uses only the first argument, so `f(1, 2)` and `f(1, 3)` share an entry. Pass a resolver to build the key from all arguments. The cache is exposed as `memoized.cache`."
+  question: javascript/closures/memoization
+- id: usememo-vs-memoize
+  front: "How does React's `useMemo` differ from a general memoize cache?"
+  back: "It is per component instance and keeps only the latest value. Each render compares dependencies with their previous values using `Object.is`; if none changed it returns the stored value. It is a render optimisation, not a general cache."
+  question: javascript/closures/memoization
+- id: memoize-async-cache-promise
+  front: "How should an async function be memoized?"
+  back: "Cache the promise, not the resolved value, so concurrent callers share one request, and delete the entry on rejection so a failure isn't cached forever. Production versions add a TTL."
+  question: javascript/closures/memoization
+- id: memoize-weakmap-primitives-trie
+  front: "How can a multi-argument memoize avoid retaining object arguments, and why do both collections matter?"
+  back: "Use a trie of maps: a `WeakMap` for object keys and a `Map` for primitives at each level, since a `WeakMap` can't hold primitives. A private symbol can mark the stored result at the end of the path."
+  question: javascript/closures/memoization
+- id: memoize-bad-trade
+  front: "When is memoization a bad trade?"
+  back: "When the function is cheaper than building and looking up the key, when inputs rarely repeat, or when results are large. You pay memory for every entry and time for every key, hit or miss."
+  question: javascript/closures/memoization
 # 10 this
 - id: this-binding-order
   front: "In what order are the `this` binding rules checked for a non-arrow function?"
