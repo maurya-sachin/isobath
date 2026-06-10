@@ -3026,6 +3026,98 @@
   front: "What do `import.meta.filename` and `import.meta.dirname` replace, and where do they exist?"
   back: "They replace CommonJS `__filename` and `__dirname`. They are Node.js-only conventions, defined for `file:` modules."
   question: javascript/modules/import-meta
+- id: tree-shaking-who-does-it
+  front: "Who performs tree shaking, and what does ECMAScript contribute?"
+  back: "Bundlers and minifiers (esbuild, Rollup, webpack with Terser), not the language. ECMAScript contributes static syntax: `import` and `export` appear only at module top level with string-literal specifiers, so tools can build the import graph without running code."
+  question: javascript/modules/tree-shaking
+- id: tree-shaking-conservative
+  front: "What top-level code does a tree shaker keep even when its result is unused?"
+  back: "Code that might have a side effect: calls, property reads (a getter could run) and global writes. Removal is conservative. In the esbuild 0.28.2 example, an unannotated `makeTable()` call was kept while a `/*#__PURE__*/` one was dropped."
+  question: javascript/modules/tree-shaking
+- id: pure-annotation-meaning
+  front: "What does `/*#__PURE__*/` before a call promise?"
+  back: "Only that the call can be removed if its result is unused. It doesn't mean the function is pure in the functional sense, doesn't make repeated calls cacheable, and covers only the call, not side effects in its arguments."
+  question: javascript/modules/tree-shaking
+- id: package-sideeffects-field
+  front: "What does `\"sideEffects\": false` in `package.json` do, and who reads it?"
+  back: "It is a webpack convention, also honoured by esbuild: a module whose exports are all unused can be skipped entirely, top-level code included. Rollup's core doesn't read it; `@rollup/plugin-node-resolve` passes it on."
+  question: javascript/modules/tree-shaking
+- id: sideeffects-false-pitfall
+  front: "Why is `\"sideEffects\": false` dangerous on a package that imports CSS or polyfills?"
+  back: "Those files exist for their effect, so they're dropped in production. List them instead: `\"sideEffects\": [\"*.css\", \"./src/polyfills.js\"]`."
+  question: javascript/modules/tree-shaking
+- id: tree-shaking-commonjs
+  front: "Why does CommonJS defeat tree shaking, and how do esbuild and webpack 5 treat it?"
+  back: "`require` is an ordinary call that can take a computed path, and `module.exports` is a mutable object with computed keys. esbuild doesn't shake CommonJS at all; webpack 5 recognises a few static patterns (`exports.x = …`, `require('a').x`) and bails out on anything else."
+  question: javascript/modules/tree-shaking
+- id: tree-shaking-other-blockers
+  front: "Besides CommonJS, what else stops tree shaking?"
+  back: "Compiling ESM to CommonJS too early (e.g. a Babel config transforming modules before bundling), exporting one big object like `export default { a, b, c }` (the object is used, so all of it stays), and top-level side effects such as patching prototypes on import."
+  question: javascript/modules/tree-shaking
+- id: tree-shaking-mode-dependent
+  front: "When do webpack and esbuild actually tree shake?"
+  back: "webpack enables `usedExports` by default only in `production` mode. esbuild shakes only when bundling or emitting `iife`. An unused export isn't gone in every build."
+  question: javascript/modules/tree-shaking
+- id: usedexports-vs-sideeffects
+  front: "How do webpack's `usedExports` and `sideEffects` differ?"
+  back: "`usedExports` marks unused exports so they aren't generated, and the minimizer (Terser) removes the dead declarations if it can prove them side-effect-free. `sideEffects` skips whole modules and their dependency subtrees when none of their exports are used; webpack's guide calls it the more effective."
+  question: javascript/modules/tree-shaking
+- id: no-side-effects-annotation
+  front: "How do you mark a whole function as removable, and did esbuild 0.28.2 honour it across modules?"
+  back: "Put `/*#__NO_SIDE_EFFECTS__*/` before the function declaration; Rollup then treats every unused call as removable across modules. esbuild 0.28.2 also reads it, but in a test it removed only calls in the declaring file, not calls to an imported function."
+  question: javascript/modules/tree-shaking
+- id: dynamic-import-tree-shaking
+  front: "Does dynamic `import()` prevent tree shaking?"
+  back: "It limits it: `import('./x.js')` yields the whole namespace object and a tool can't always see which properties are read. With `--splitting`, esbuild 0.28.2 put every export of the example's `math.js` into the lazy chunk, unused ones included."
+  question: javascript/modules/tree-shaking
+- id: sideeffects-false-esbuild-example
+  front: "With `\"sideEffects\": false`, esbuild 0.28.2 bundles an app importing only `Button` from `fake-ui`. What happens to `chart.js`, which logs on load?"
+  back: "`index.js` and `chart.js` are dropped, log included, because `sideEffects: false` promises unused modules have no effects. With `\"sideEffects\": true`, esbuild keeps `console.log(\"chart loaded\")` but still drops the unused `Chart` binding."
+  question: javascript/modules/tree-shaking
+- id: import-map-bare-specifier-error
+  front: "What happens when a browser module imports a bare specifier like `'chart'` with no import map?"
+  back: "A `TypeError`. ECMAScript leaves specifiers to the host, and HTML's *resolve a module specifier* algorithm has no URL meaning for a bare specifier. Relative and absolute URLs resolve against the importing module's URL."
+  question: javascript/modules/import-maps
+- id: import-map-imports-prefix
+  front: "How does an import map's `imports` key ending in `/` behave, and what does a `null` value do?"
+  back: "A trailing-`/` key maps a whole prefix: `\"chart/\": \"/vendor/chart@4/\"` sends `chart/helpers.js` to `/vendor/chart@4/helpers.js`. A `null` value blocks the specifier. Mapping `\"chart\"` alone matches only the exact specifier."
+  question: javascript/modules/import-maps
+- id: import-map-scopes
+  front: "How do import map `scopes` work, and what do they match against?"
+  back: "A URL prefix maps to its own specifier map, used only when the *importing module's* URL matches the prefix, not the imported module's. Scopes are tried most-specific first, then `imports`. This lets two versions of one package coexist."
+  question: javascript/modules/import-maps
+- id: import-map-integrity
+  front: "What does an import map's `integrity` key cover?"
+  back: "It maps URL to an SRI hash, applied to modules fetched through `import` and `import()`. A top-level `<script src>` still uses its own `integrity` attribute."
+  question: javascript/modules/import-maps
+- id: import-map-resolution-order
+  front: "In what order does a browser resolve a specifier with an import map?"
+  back: "Matching scopes, then `imports`, then plain URL resolution, else `TypeError`. Within a map the most specific key wins, and a prefix match can't climb above its prefix with `../`."
+  question: javascript/modules/import-maps
+- id: import-map-multiple-merge
+  front: "How do multiple import maps in one document merge, and when is a rule dropped?"
+  back: "Each is merged into one global map when registered, even after modules have loaded. A new rule is dropped if its scope and specifier already exist or if it would change an already-resolved specifier; the existing rule wins, and Chrome logs a console warning."
+  question: javascript/modules/import-maps
+- id: import-map-external-src
+  front: "Can an import map be loaded with `<script type=\"importmap\" src=\"map.json\">`?"
+  back: "No. External import maps aren't supported: the `src` attribute fires an `error` event and the map is ignored. It must be inline JSON."
+  question: javascript/modules/import-maps
+- id: import-map-support
+  front: "What is the browser support status of import maps and of multiple import maps?"
+  back: "Import maps are Baseline widely available, in every major engine since March 2023. Multiple import maps aren't Baseline yet: Chrome 133 and Safari 18.4 ship them, Firefox only behind a flag."
+  question: javascript/modules/import-maps
+- id: import-map-node-and-workers
+  front: "Do import maps work in Node.js or in workers?"
+  back: "Node.js has no built-in import maps; its docs show a resolve hook implementing a subset, and package.json `\"imports\"` covers in-package aliases. In workers, *resolve a module specifier* uses an empty map (the import map applies only when the global is a `Window`), so bare specifiers throw."
+  question: javascript/modules/import-maps
+- id: import-map-late-map-pitfall
+  front: "What happens if you add an import map remapping a specifier that code has already resolved?"
+  back: "The merge silently drops that rule (Chrome logs a console warning). Declare maps before the first module that needs them."
+  question: javascript/modules/import-maps
+- id: import-map-why-with-bundlers
+  front: "Why use import maps when bundlers resolve bare specifiers anyway?"
+  back: "Unbundled or partly bundled apps, CDN-hosted dependencies, and cache busting: map `\"app/\"` to a hashed folder and only the map changes on deploy. They also let module code shared with Node.js and bundlers keep bare specifiers in the browser."
+  question: javascript/modules/import-maps
 # 21 Metaprogramming
 - id: proxy-no-trap-forwards
   front: "What happens when a Proxy handler lacks the trap for an operation?"
@@ -3578,6 +3670,66 @@
   front: "When is `SharedArrayBuffer` unnecessary?"
   back: "When one thread owns the data at a time. A `postMessage` transfer list moves an `ArrayBuffer` without copying and is race-free."
   question: javascript/json-and-binary-data/sharedarraybuffer-atomics
+- id: memory-model-atomic-vs-data-access
+  front: "What are the two kinds of shared-memory access in the ECMAScript memory model?"
+  back: "Atomic (`Atomics.load`, `store`, `add`, `compareExchange`, …) is sequentially consistent: all agents agree on one total order. Data (plain `view[i]` reads and writes) is unordered between agents. There is no weaker acquire/release ordering."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: happens-before-edges
+  front: "What builds happens-before in the ECMAScript memory model?"
+  back: "Program order within an agent (*agent-order*) plus *synchronizes-with* edges. A SeqCst write synchronizes-with a SeqCst read of the same range that reads its value. Hosts add edges, such as sending a buffer with `postMessage` or starting and stopping a worker."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: data-race-definition
+  front: "When do two shared-memory accesses race, and when is it a data race?"
+  back: "They race when neither happens-before the other and they are two writes to overlapping bytes, or a read and the write it reads from. It is a data race unless both are atomic with identical ranges."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: drf-sequential-consistency
+  front: "What does the memory model guarantee for a data-race-free program?"
+  back: "It is sequentially consistent: every execution looks like some interleaving of each agent's steps. That is the model to program to."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: racy-no-undefined-behaviour
+  front: "Unlike C++, what happens when a JavaScript read races with a write?"
+  back: "No undefined behaviour. The read can't return arbitrary garbage or break the engine; it returns bytes some write to that location produced (or the initial zeros), though not necessarily the latest, and agents may disagree on order."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: aligned-integer-no-tearing
+  front: "Which racing accesses are tear-free, and which can mix bytes?"
+  back: "A racing read through an integer typed array gets all its bytes from one of the equal-sized writes when aligned. `Float64Array` and `DataView` carry no such promise, and overlapping writes of different sizes can always mix bytes."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: plain-flag-publish-race
+  front: "Why can't a plain flag safely publish data (`data = 42; ready = 1`) to another agent?"
+  back: "Without a SeqCst write and read there is no happens-before edge, so the reader may see `ready` as 1 and still read the old `data`. Use `Atomics.store` and `Atomics.load` on the flag; that creates the edge."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: spin-loop-plain-read-hoisting
+  front: "Why is spinning on a plain read (`while (flag[0] === 0) {}`) unsafe?"
+  back: "The spec lets compilers hoist non-atomic reads out of loops \"even if that affects termination\", so the loop may never see the change. Use `Atomics.load` or `Atomics.wait`. In a Node.js 24 test the loop did exit, but that is an engine choice."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: mixing-atomic-and-plain-access
+  front: "What do the spec's shared-memory guidelines advise about mixing access kinds and sizes?"
+  back: "Treat shared memory as strongly typed: one access size and kind per location. Mixing atomic and plain accesses, or different sizes, on the same bytes risks data races and mixed bytes."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: atomics-load-cost
+  front: "Does `Atomics.load` cost more than a plain read?"
+  back: "It can. The spec's implementer notes say atomic loads and stores compile to sequentially consistent instructions, or to bare accesses with memory barriers where none exist. Compilers may not remove or reorder SeqCst operations, so atomics block optimizations plain accesses allow."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: no-acquire-release-in-js
+  front: "Why doesn't JavaScript offer acquire/release orderings like C++?"
+  back: "The spec just states that no ordering between SeqCst and unordered is supported, with no rationale. One strong ordering is simpler to reason about, but you can't ask for cheaper acquire/release barriers on weakly ordered CPUs."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: data-race-needs-sharedarraybuffer
+  front: "Is a data race possible without `SharedArrayBuffer`?"
+  back: "No. Ordinary objects are never shared between agents; `postMessage` copies or transfers them. Shared Data Blocks, reachable only through `SharedArrayBuffer`, are the only memory several agents access at once."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: valid-execution-conditions
+  front: "What makes a candidate execution valid in the memory model?"
+  back: "Reads are coherent (a read can't see a write that happens after it, or one already overwritten by a write that happens-before the read), aligned integer reads don't tear, and a total memory order consistent with happens-before exists for all SeqCst events. SeqCst writes also become visible in finite time."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: reads-must-be-stable
+  front: "What may compilers not do to shared-memory accesses?"
+  back: "Turn one source read into several reads that observe different values (rematerialization), or invent writes the program couldn't make. Racy code is unpredictable in timing, not in which values exist."
+  question: javascript/json-and-binary-data/memory-model-data-races
+- id: atomics-on-non-shared-buffers
+  front: "Do `Atomics` work on ordinary `ArrayBuffer`s?"
+  back: "Yes, with no other agent to race. `Atomics.wait` is stricter: it requires an `Int32Array` or `BigInt64Array` on shared memory."
+  question: javascript/json-and-binary-data/memory-model-data-races
 # 25 Memory and garbage collection
 - id: gc-reachability-not-refcount
   front: "When does a JavaScript engine free an object: when its reference count hits zero, or when it is unreachable?"
@@ -3836,3 +3988,397 @@
   front: "What does V8 pointer compression do, and does Node 24.19 use it?"
   back: "Per V8's post it cut heap size by up to 43% and limits the heap to a 4 GB range. In the Node 24.19 build, `v8_enable_pointer_compression` was `0`."
   question: javascript/inside-the-engine/smi-and-heap-numbers
+- id: code-cache-vs-snapshot
+  front: "What do V8 code caching and startup snapshots each skip, and are they in ECMAScript?"
+  back: "Neither is in ECMAScript; both are V8 and embedder optimizations. Code caching skips *compiling*: V8 deserializes serialized bytecode instead of parsing and compiling. Startup snapshots skip *executing*: a context is built from a pre-initialized heap."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: code-cache-rejection
+  front: "When does V8 reject a code cache and compile normally?"
+  back: "When the cache doesn't pass its check: a different V8 version, different flags or a source mismatch. In Node.js, `vm.Script` reports this as `cachedDataRejected`."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: chrome-code-cache-runs
+  front: "In Chrome, which load of a script creates and which uses a code cache?"
+  back: "The first load just compiles (cold); the second compiles again and stores a cache beside the HTTP cache entry (warm); the third and later loads use it (hot). Scripts under 1 KiB and inline scripts aren't cached, and the cache is keyed by URL, so a changed query string starts over."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: chrome-66-cache-timing
+  front: "What changed about code cache creation in Chrome 66?"
+  back: "The cache is created after the script's top-level code runs, so it includes every function compiled by then, not just those compiled right after parsing. The V8 team measured a 20–40% reduction in parse and compile time on most pages."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: code-cache-lazy-functions
+  front: "Are lazily compiled functions, such as a click handler first called later, in Chrome's code cache?"
+  back: "Only functions compiled by the end of the top-level run are cached, so code first called by a click handler is compiled on each load."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: service-worker-code-cache
+  front: "How does a service worker affect Chrome's code cache?"
+  back: "Scripts a service worker caches during its install event get a full code cache immediately, without waiting for the second and third loads."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: startup-snapshot-context-time
+  front: "What did the V8 team's 2015 post measure for context creation with startup snapshots?"
+  back: "Context creation dropping from 40 ms to under 2 ms on desktop. V8 builds each new context from a heap where built-ins and the global object are already set up. A custom snapshot serializes your app's setup heap too."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: node-code-cache-and-snapshot-apis
+  front: "Which Node.js 24 APIs expose code caches and startup snapshots?"
+  back: "`vm.Script` `cachedData` and `createCachedData()`; the module compile cache (`module.enableCompileCache()` or `NODE_COMPILE_CACHE`), which stores code caches on disk for CommonJS, ESM and TypeScript; `--build-snapshot`/`--snapshot-blob` and `v8.startupSnapshot`; and single executable applications (`useCodeCache`, `useSnapshot`)."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: node-code-cache-source-length
+  front: "In Node.js 24 (V8 13.6), what does V8's code cache acceptance check compare, and what follows?"
+  back: "Source length plus whether the script is a module or a wrapped function, not content. An edited script of the same length gives `cachedDataRejected: false` and runs the stale cached bytecode. Key caches by a content hash. V8's main branch adds an optional SHA-256 source hash behind a flag."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: snapshot-freezes-state
+  front: "What happens to state like `Date.now()`, `Math.random()` or `process.pid` in a startup snapshot?"
+  back: "It is frozen at build time, so recompute it in a deserialize callback. Node.js adds `addSerializeCallback` and `addDeserializeCallback` so applications can close handles before serialization and reopen them on start."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: snapshot-version-binding
+  front: "What does a Node.js snapshot refuse to load?"
+  back: "A blob from a different Node.js version, architecture or platform, or one built with incompatible V8 flags or CPU features. Node.js then exits with status 1, per its `--snapshot-blob` docs."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: node-snapshot-stability
+  front: "How stable are Node.js 24's snapshot, compile cache and single executable features?"
+  back: "`v8.startupSnapshot` became stable in 24.0.0, and `--build-snapshot` stopped being experimental in 24.13.1, though the `--snapshot-blob` entry is still marked experimental. Compile cache APIs are stable since 24.15.0. Single executable applications are Stability 1.1."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: code-cache-no-optimized-code
+  front: "Does code caching make hot code run faster?"
+  back: "No. It removes parse and compile time at load. V8's code serializer stores bytecode and deliberately avoids optimized code, which depends on runtime feedback; Maglev and TurboFan produce it again in each process."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: snapshot-custom-limits
+  front: "What limits did the V8 team's 2015 post give for custom startup snapshots?"
+  back: "They couldn't contain API callbacks or typed arrays with memory outside V8's heap, and values from `Math.random` or `Date.now` are fixed at build time."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: cli-startup-speedup-order
+  front: "In what order does the question suggest speeding up a CLI's startup with Node.js 24 features?"
+  back: "First call `module.enableCompileCache()` at the entry point (later runs reuse on-disk code caches; the first run is slightly slower). If initialization dominates, bundle and build a snapshot with `--build-snapshot`, using `v8.startupSnapshot.setDeserializeMainFunction()`. Build it per platform and Node.js version."
+  question: javascript/inside-the-engine/code-caching-and-snapshots
+- id: engine-tiers-not-ecmascript
+  front: "What shape do V8, SpiderMonkey and JavaScriptCore share in their tiers, and are they in ECMAScript?"
+  back: "Not in ECMAScript. Bytecode runs in an interpreter first, inline caches record the types and shapes each operation sees, and hot code is recompiled by progressively more expensive compilers. Optimized code speculates on that feedback and falls back to a lower tier when a guard fails."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: engine-tier-names
+  front: "Name SpiderMonkey's and JavaScriptCore's tiers against V8's Ignition, Sparkplug, Maglev, TurboFan."
+  back: "SpiderMonkey: C++ interpreter then Baseline Interpreter, Baseline Compiler, WarpMonkey (no middle optimizer). JavaScriptCore: LLInt, Baseline JIT, DFG, FTL."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: spidermonkey-baseline-interpreter
+  front: "What is SpiderMonkey's Baseline Interpreter (Firefox 70) and what does it buy over the C++ interpreter?"
+  back: "It runs the same bytecode but uses the same inline caches and frame layout as the Baseline Compiler, so moving between them is cheap. Mozilla's 2019 post measured Google Docs loading in 901 ms with only the C++ interpreter and 676 ms with it; Speedometer went from 31 to 52."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: warpmonkey-design
+  front: "What is WarpMonkey (Firefox 83) and how does it differ from IonMonkey's old front end?"
+  back: "WarpMonkey builds Ion's MIR from a snapshot of CacheIR inline-cache data, off the main thread, and keeps Ion's back end. It replaced IonMonkey's type-inference front end."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: jsc-ftl-pipeline
+  front: "How does JavaScriptCore's FTL relate to the DFG?"
+  back: "The FTL reuses the DFG's pipeline, taking its IR into SSA form and lowering through B3 IR and Assembly IR (Air) for more optimizations, spending far more compile time for peak throughput. The DFG speculates from the profile with cheap compilation."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: engine-fallback-targets
+  front: "Where does each engine fall back when an optimizer's speculation fails?"
+  back: "V8 deoptimizes to bytecode. SpiderMonkey's Warp bails out to the Baseline Interpreter. JavaScriptCore OSR-exits to Baseline, or to the LLInt if Baseline code was discarded."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: spidermonkey-warmup-thresholds
+  front: "What default warmup counts do SpiderMonkey's in-tree docs give, and what do they count?"
+  back: "10, 100 and 1500, counting function entries plus loop iterations. Thresholds are tuning, not contracts."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: jsc-thresholds
+  front: "What tier-up thresholds did WebKit's 2020 post give for JavaScriptCore, and what does a current jsc list?"
+  back: "Static thresholds of 500, 1000 and 100000 points (a call scores 15, a loop iteration 1), adjusted dynamically. The `jsc` shell on macOS 26.6.2 lists `thresholdForFTLOptimizeAfterWarmUp=64000`, so don't quote thresholds as facts about the engine."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: baseline-compilers-not-optimizing
+  front: "Are Sparkplug and SpiderMonkey's Baseline Compiler optimizing compilers?"
+  back: "No. They translate bytecode to machine code without type speculation; their win is removing interpreter dispatch."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: why-many-tiers
+  front: "Why have more than two compiler tiers? Give WebKit's 2020 speedups."
+  back: "Compile time and code quality trade off. WebKit's measurements put Baseline about 2× faster than LLInt, DFG about 5× faster than Baseline and FTL about 1.5× faster than DFG, each compiler slower to run. A middle tier gets warm code fast without waiting for the top one."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: repeated-failed-speculation
+  front: "What does JavaScriptCore do when an optimized function's speculation keeps failing?"
+  back: "Per WebKit's post, it throws the optimized code away, re-profiles in lower tiers, and counts recompilations to back off from recompiling. V8 and SpiderMonkey also drop back to lower tiers and may recompile once the function warms up again."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: maglev-compile-speed
+  front: "Per the V8 team's 2023 post, how does Maglev's compile speed compare?"
+  back: "Maglev compiles roughly 10× slower than Sparkplug and 10× faster than TurboFan, filling the gap between them. V8 introduced Maglev in Chrome 117, in 2023."
+  question: javascript/inside-the-engine/other-engine-tiers
+- id: engine-tier-memory-cost
+  front: "What is the cost of having more tiers?"
+  back: "Engineering and memory: each compiled version of a function occupies memory, and SpiderMonkey's docs note Baseline machine code needs memory protection changes and cache flushing. Fewer tiers mean longer waits or worse code in the middle."
+  question: javascript/inside-the-engine/other-engine-tiers
+# 27 Functional programming
+- id: immutable-update-path-copying
+  front: "What is path copying for an immutable update?"
+  back: "Copy each object between the root and the thing you change, and point the copies at the original, unchanged siblings. The old version stays untouched and unchanged subtrees keep their identity."
+  question: javascript/functional-programming/immutable-updates
+- id: object-spread-copydataproperties
+  front: "What does `{ ...obj }` copy, and how deep?"
+  back: "`CopyDataProperties`: own enumerable string and symbol keys, read with `Get`, so getters run and their results become plain values. One level only; nested objects are shared."
+  question: javascript/functional-programming/immutable-updates
+- id: structuredclone-not-update-tool
+  front: "Why is `structuredClone` not an update tool, and where is it defined?"
+  back: "It is defined by the HTML Standard, not ECMAScript. It copies the whole tree and shares nothing, so every unchanged branch gets a new identity and memoised consumers all re-render. It suits snapshots, not updates."
+  question: javascript/functional-programming/immutable-updates
+- id: immutable-update-cost
+  front: "What does one immutable update cost, and what does it preserve?"
+  back: "One new node per level of the path, each copying all its own keys or elements: changing one item in a 10,000-element array copies 10,000 slots. Unchanged subtrees stay the same objects, so React, Redux selectors or `memo` can skip them with one `===`."
+  question: javascript/functional-programming/immutable-updates
+- id: freeze-silent-in-sloppy-mode
+  front: "What happens when sloppy-mode code writes to a frozen object's property?"
+  back: "The write fails silently instead of throwing. `Object.freeze` is also a guard rather than a copy, and it freezes one level only."
+  question: javascript/functional-programming/immutable-updates
+- id: immer-produce
+  front: "How does Immer's `produce(base, recipe)` work, and is it a language feature?"
+  back: "It is a library. It hands your recipe a draft (a Proxy), records the writes, and builds the next state by copying only changed paths; its docs say unchanged parts are shared with the previous version."
+  question: javascript/functional-programming/immutable-updates
+- id: copy-methods-species
+  front: "Do `toSorted` and `with` preserve an `Array` subclass, unlike `map` and `filter`?"
+  back: "No. They create the result with `ArrayCreate`, so you always get a plain `Array`. `map` and `filter` use `ArraySpeciesCreate` and return the subclass."
+  question: javascript/functional-programming/immutable-updates
+- id: with-negative-index
+  front: "How does `arr.with(i, v)` treat a negative index?"
+  back: "It runs `ToAbsoluteIndex`, so `-1` means the last element. If the resulting index is outside `0…length - 1` it throws a `RangeError`, so unlike assignment it can't grow the array."
+  question: javascript/functional-programming/immutable-updates
+- id: persistent-meaning
+  front: "What does \"persistent\" mean in a persistent data structure?"
+  back: "Every version survives, not \"saved to disk\". `set`, `push` and `delete` return a new version and anyone holding the old one still sees it unchanged, giving undo, time travel and safe sharing between readers."
+  question: javascript/functional-programming/persistent-data-structures
+- id: structural-sharing-cost
+  front: "How does structural sharing keep a persistent update cheap?"
+  back: "Data is a tree of small, never-mutated nodes. An update copies only the nodes from the root to the changed leaf and reuses every other node, so the cost is the tree's depth times the node width, not the collection size."
+  question: javascript/functional-programming/persistent-data-structures
+- id: hamt-structure
+  front: "What is a HAMT as described in Bagwell's *Ideal Hash Trees* (2001)?"
+  back: "A hash array mapped trie: hash the key, use 5 bits of the hash per level to pick one of 32 branches, and store only present branches in a compact array indexed by a 32-bit bitmap and a population count."
+  question: javascript/functional-programming/persistent-data-structures
+- id: persistent-32-way-four-nodes
+  front: "Why does updating a million-entry persistent collection copy only about four nodes?"
+  back: "With 32-way nodes a million entries fit in four levels (32⁴ = 1,048,576), so path copying copies about four nodes. In Immutable.js 5's source, `SHIFT = 5`, so nodes are 32 wide."
+  question: javascript/functional-programming/persistent-data-structures
+- id: immutablejs-structures
+  front: "What does Immutable.js's README say its `Map` and `List` use, and does JavaScript have built-in persistent collections?"
+  back: "Structural sharing via hash map tries and vector tries. JavaScript has no built-in persistent collections; the Records & Tuples proposal was withdrawn."
+  question: javascript/functional-programming/persistent-data-structures
+- id: spread-freeze-not-persistent
+  front: "Why aren't spread-and-freeze copies truly persistent structures?"
+  back: "Old versions survive, but each node is a flat copy, so updating one slot of an n-element array still costs O(n). Persistent structures bound the node size."
+  question: javascript/functional-programming/persistent-data-structures
+- id: immutablejs-equality
+  front: "How do you compare two Immutable.js collections for equal content?"
+  back: "Not with `===`: two separately built maps with the same content are different objects. Its docs say to use `Immutable.is()` or `.equals()`."
+  question: javascript/functional-programming/persistent-data-structures
+- id: immutablejs-noop-update
+  front: "Does a no-op update, such as `map.set('a', 1)` where `a` is already `1`, allocate in Immutable.js?"
+  back: "No. Its README says it avoids creating new objects when the value doesn't change, so the same reference comes back. Your own path-copying code should do the same check to keep identity stable."
+  question: javascript/functional-programming/persistent-data-structures
+- id: persistent-tojs-pitfall
+  front: "Why is converting with `toJS()` and `fromJS()` on every render a pitfall?"
+  back: "Each conversion walks the whole structure and throws away the sharing you paid for."
+  question: javascript/functional-programming/persistent-data-structures
+- id: persistent-read-cost-tradeoff
+  front: "What do persistent structures trade away, and when do they pay off?"
+  back: "Read speed and interoperability: every lookup walks several levels of pointers, and they cross poorly into JSON, most UI libraries and `structuredClone`. They pay off for large collections, frequent updates and old versions that stay alive; for small state, spread is simpler."
+  question: javascript/functional-programming/persistent-data-structures
+- id: vector-trie-index-bits
+  front: "How does a vector trie find element *i*, and what does the HAMT bitmap do?"
+  back: "It slices the index into 5-bit chunks, most significant first; each chunk picks a child at one level. In a HAMT, a node holds a bitmap of which slots exist and a packed array of those children; a child's position is the number of set bits below its slot."
+  question: javascript/functional-programming/persistent-data-structures
+- id: functor-laws
+  front: "What is a functor and what two laws must its `map` obey (Fantasy Land)?"
+  back: "A container with `map` where mapping the identity function changes nothing, and `m.map(x => f(g(x)))` equals `m.map(g).map(f)`. Fantasy Land is a community spec, not part of ECMAScript."
+  question: javascript/functional-programming/functors-and-monads
+- id: monad-laws
+  front: "What does a monad add to a functor, and which laws does it obey (Fantasy Land)?"
+  back: "`of` (wrap a value) and `chain` (map with a function that returns a wrapped value, then remove one layer). Laws: left identity (`of(a).chain(f)` equals `f(a)`), right identity (`m.chain(of)` equals `m`) and associativity."
+  question: javascript/functional-programming/functors-and-monads
+- id: array-as-monad
+  front: "How do arrays map onto functor and monad operations, and how deep does `flatMap` flatten?"
+  back: "`map` is the functor operation, `x => [x]` is `of`, `flatMap` is `chain`. `flatMap` calls `FlattenIntoArray` with depth 1: each result passing `IsArray` is spread one level, anything else appended as a value."
+  question: javascript/functional-programming/functors-and-monads
+- id: promise-monad-like
+  front: "Is a Promise a lawful monad? How does `then` play `map` and `chain`?"
+  back: "Monad-like, not lawful. `Promise.resolve` is `of`; `then` acts as `map` if the callback returns a plain value and as `chain` if it returns a promise. The resolve function adopts any thenable recursively, so laws fail whenever a value happens to be thenable."
+  question: javascript/functional-programming/functors-and-monads
+- id: promise-resolve-steps
+  front: "What are the steps of the promise resolve function that decide between `map` and `chain`?"
+  back: "If the result is the derived promise itself, reject with `TypeError`. If not an object, fulfil with it. Otherwise `Get(resolution, \"then\")`: if that throws, reject; if not callable, fulfil with the object; if callable, queue `NewPromiseResolveThenableJob`, applied recursively."
+  question: javascript/functional-programming/functors-and-monads
+- id: no-promise-of-promise
+  front: "Why can't you have a `Promise<Promise<T>>`?"
+  back: "`Promise.resolve(p)` returns `p` itself when it's already a promise from the same constructor, and the resolve function adopts any thenable it's given, so the outer promise takes on the inner one's state. Nesting collapses at every step."
+  question: javascript/functional-programming/functors-and-monads
+- id: thenable-module-namespace
+  front: "What happens when a module exports a function named `then` and is loaded with dynamic `import()`?"
+  back: "The namespace is treated as a thenable: `import()` calls its `then` and unwraps the result instead of returning the namespace. The same applies to an object with a `then` method returned from a `then` callback or `async` function."
+  question: javascript/functional-programming/functors-and-monads
+- id: flatmap-isarray-vs-concat
+  front: "Does `flatMap` spread array-likes, and how does it differ from `concat`?"
+  back: "No. `FlattenIntoArray` checks `IsArray`, so only real arrays (and proxies of arrays) are spread. `concat` checks `IsConcatSpreadable`, which also honours `Symbol.isConcatSpreadable`, so the two disagree on such objects."
+  question: javascript/functional-programming/functors-and-monads
+- id: flatmap-as-filter
+  front: "Why does `flatMap` double as a filter?"
+  back: "Non-array results are appended as values and an empty array contributes nothing: `[1, 2, 3, 4].flatMap(n => n % 2 ? [] : [n * 10])` gives `[20, 40]`. That is `chain` with an empty result: a map and a filter in one pass."
+  question: javascript/functional-programming/functors-and-monads
+- id: then-law-behaviour
+  front: "Which monad laws does `then` keep for non-thenable values?"
+  back: "It settles to the values the laws predict: `p.then(x => x)` settles like `p`, and chains associate. It always returns a new promise, so \"equal\" means equal settled outcome, and settling takes extra microtask ticks when a callback returns a promise."
+  question: javascript/functional-programming/functors-and-monads
+# 28 Design patterns
+- id: module-pattern-iife-closure
+  front: "How does the pre-ES2015 module pattern work, and what is the revealing variant?"
+  back: "Wrap the file in an IIFE so state and helpers are locals of that call, and return an object whose methods close over them; dependencies come in as IIFE arguments. The revealing variant writes everything as private locals and ends with `return { add, increment }`."
+  question: javascript/design-patterns/module-pattern
+- id: esm-takes-over-module-pattern
+  front: "Which pieces of the module pattern did ES modules take over?"
+  back: "Scope (a Module Environment Record per module, no global properties), API (`export` replaces the returned object; imports are immutable indirect bindings), run-once evaluation, static `import` instead of IIFE parameters, and always-strict code."
+  question: javascript/design-patterns/module-pattern
+- id: esm-run-once-scope
+  front: "How often does an ES module body run, and what gives a second copy?"
+  back: "Once per Module Record: a host returns the same record for the same request, in practice once per resolved URL per realm. A different resolved URL (even a different query string in Node.js) or a different realm gives a second copy."
+  question: javascript/design-patterns/module-pattern
+- id: iife-survives-where
+  front: "Where does the IIFE module pattern still survive, and what if you need many instances?"
+  back: "Classic `<script>` tags and bundler output (esbuild's `iife` format keeps bundle variables out of the global scope). If you need many instances, use a factory function, not a module."
+  question: javascript/design-patterns/module-pattern
+- id: revealing-module-primitive-copy
+  front: "Why does returning a primitive in a module API object (`return { count }`) go stale?"
+  back: "It copies the value once, so later changes are invisible. Use a getter or function, or an ES module `export`, which stays live."
+  question: javascript/design-patterns/module-pattern
+- id: revealing-module-override
+  front: "Does replacing a public method of a revealing module change internal calls?"
+  back: "No. Internal code calls the private functions, so replacing a public property changes only external callers: after `counter.add = () => 'patched'`, `counter.increment()` still uses the private `add`."
+  question: javascript/design-patterns/module-pattern
+- id: unexported-binding-privacy
+  front: "Is an unexported module variable truly private?"
+  back: "From other modules, yes: no import or reflection API reaches a binding the module didn't export. Code in the same module can use it freely, and debuggers can inspect it, as with closures. It can only be tested through the public API."
+  question: javascript/design-patterns/module-pattern
+- id: iife-args-dependencies
+  front: "Why did the module pattern pass dependencies as IIFE arguments?"
+  back: "To make dependencies explicit and local: the body refers to a parameter instead of a global looked up at call time. Static `import` does the same, but the host loads and links imports before any code runs."
+  question: javascript/design-patterns/module-pattern
+- id: observer-vs-pubsub
+  front: "How does observer differ from publish/subscribe?"
+  back: "Observer: the subject owns its list of observers and calls them directly, so each side holds a reference to the other. Pub/sub: publishers and subscribers know only a broker and a topic name. The list lives in the subject versus in the broker; the same emitter can be either."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-five-requirements
+  front: "What five things does an interview-grade event emitter do?"
+  back: "`on` appends and returns an unsubscribe function; `off` removes and deletes the entry when the list is empty; `once` registers a self-removing wrapper that remembers the original; `emit` calls listeners synchronously in registration order; `emit` iterates a snapshot."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-once-wrapper
+  front: "Why must a `once` wrapper remove itself before calling the listener and remember the original?"
+  back: "Removing first stops a listener that re-emits the same event from re-entering itself. Storing the original (e.g. on `wrapper.listener`) lets `off(event, original)` match; without it the wrapper fires later anyway. Node.js's `once` wrappers keep a `listener` property too."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-snapshot-splice
+  front: "Why is mutating the listener array in place while `emit` loops over it a bug?"
+  back: "Removing the current listener shifts the next one into its slot, and the loop skips it. Iterate a snapshot: copy-on-write in `on`/`off`, or copy the list in `emit`."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-copy-on-write-tradeoff
+  front: "What is the trade-off of copy-on-write listener arrays versus copying in `emit`?"
+  back: "Copy-on-write puts the O(n) cost in each `on`/`off` and lets `emit` allocate nothing. Mutating in place and copying the list (`[...list]`) on every `emit` is cheaper when emits are rare and listeners change often. Behaviour is the same."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emit-sync-vs-async
+  front: "Should `emit` deliver synchronously or asynchronously?"
+  back: "Node.js's `EventEmitter` and DOM `dispatchEvent` are synchronous: `emit` returns after every listener ran, in order, keeping ordering obvious and stack traces useful. A listener can defer its own work; Node.js's docs suggest `setImmediate()` or `process.nextTick()`."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-error-policy
+  front: "How do Node.js's `EventEmitter` and the DOM differ when a listener throws?"
+  back: "In `EventEmitter` the exception propagates out of `emit` and later listeners don't run. The DOM reports the exception and continues, and Node.js's `EventTarget` follows that, treating the error as an uncaught exception on the next tick."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: eventtarget-no-error-special-case
+  front: "Does Node.js's `EventTarget` treat an `'error'` event specially like `EventEmitter`?"
+  back: "No. The `'error'` special case, where `emit('error', err)` with no listener throws `err`, is specific to `EventEmitter`."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: addeventlistener-once-signal-dedupe
+  front: "How does the DOM make unsubscribing easier than a hand-rolled emitter?"
+  back: "`addEventListener` takes `{ once: true }` and `{ signal }`: aborting the `AbortController` removes the listener. It also ignores a second registration with the same type, callback and capture flag, so duplicates can't pile up."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: off-duplicate-registration
+  front: "If the same function is registered twice, what does `off` remove?"
+  back: "It is a design choice. The question's emitter removes every registration; Node.js's `removeListener` removes one, the most recently added; DOM `EventTarget` never stores duplicates."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: remove-during-emit-disagreement
+  front: "If a listener removes another during an emit, does the removed one still run in Node.js `EventEmitter` and in `EventTarget`?"
+  back: "In Node.js's `EventEmitter` it still runs: every listener attached at the moment of emitting is called, and removals take effect from the next emit. `EventTarget` skips it, because the DOM's remove step sets a *removed* flag that the invoke loop checks."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-isolate-with-aggregateerror
+  front: "How can your own emitter isolate throwing listeners?"
+  back: "Call each listener in `try`/`catch`, collect the errors, and after the loop throw them together as an `AggregateError`, so later listeners still run."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: emitter-unsubscribe-leak
+  front: "Why is never unsubscribing from a global bus a leak?"
+  back: "The emitter's list keeps each listener, and everything its closure references, reachable as long as the emitter lives. A component subscribed on mount and not on unmount stays reachable through the bus. Make `on` return an unsubscribe function or use an `AbortSignal`."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: node-max-listeners-warning
+  front: "When does Node.js warn about listeners on one emitter, and is it a hard limit?"
+  back: "By default it warns once (`MaxListenersExceededWarning`) when more than 10 listeners are added for one event on one emitter. Its docs describe this as a hint for finding leaks, not a hard limit; raise it with `setMaxListeners` only when many listeners are legitimate."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: events-tradeoff-decoupling
+  front: "What is the cost of event-based decoupling, and when prefer a direct call?"
+  back: "\"Who reacts to this?\" is no longer answerable from the call site, and pub/sub decouples further, so a typo in a topic name fails silently. Prefer a direct call or a subject-owned observer when there is one known receiver; use a bus when receivers genuinely come and go."
+  question: javascript/design-patterns/observer-and-pub-sub
+- id: singleton-module-export
+  front: "What is the idiomatic JavaScript singleton, and why does a `static` getter class not fully enforce one?"
+  back: "Export an instance from a module (`export const config = createConfig();`); every importer gets the same object because the module body runs once. JavaScript can't make a constructor private, so with a class `new` still makes a second instance."
+  question: javascript/design-patterns/singleton
+- id: singleton-once-means-module-record
+  front: "What does \"once\" mean for a module singleton in Node.js, bundles, and browsers?"
+  back: "Once per module record. Node.js caches CommonJS by resolved filename and ES modules by URL, so two copies of a package or a different query string give two instances, and `require` plus `import` can load a package twice. Two bundles each carry a copy. Each window, iframe and worker has its own module map."
+  question: javascript/design-patterns/singleton
+- id: singleton-symbol-for-globalthis
+  front: "Does storing a singleton under a `Symbol.for` key on `globalThis` solve duplicate copies?"
+  back: "It is a workaround. The global symbol registry belongs to the agent, so copies in the same thread, even across realms, get the same symbol. But `globalThis` is per realm, so an iframe still has its own slot, and a worker is another agent."
+  question: javascript/design-patterns/singleton
+- id: singleton-when-mistake
+  front: "When is a singleton a mistake, and what does the question suggest instead?"
+  back: "A singleton is a global variable with an import statement: any module can change it, tests leak into each other, and fakes need module mocking. A stateless logger or one connection pool per process is reasonable; mutable app state usually isn't. Create the instance once at the entry point and pass it in."
+  question: javascript/design-patterns/singleton
+- id: singleton-constructor-return-subclass
+  front: "What goes wrong when a constructor returns the existing instance and a subclass calls `new`?"
+  back: "`new Subclass()` silently returns the base instance: the implicit `super()` call binds the returned object as `this`, so the result is the base object, never a `Subclass`, and `instanceof Subclass` is `false`."
+  question: javascript/design-patterns/singleton
+- id: singleton-duplicate-detection
+  front: "How do you check whether duplicate copies of a package are your problem, and how do you fix them?"
+  back: "Run `npm ls <package>` to see every path to it in the dependency tree, and look for it twice in bundle analysis. Copies usually come from incompatible version ranges; deduplicating, or making it a peer dependency of your library, fixes that."
+  question: javascript/design-patterns/singleton
+- id: singleton-testing-injection
+  front: "How do you avoid singleton state leaking between tests?"
+  back: "Create the instance in a factory and inject it as a parameter, constructor argument or context, so tests build a fresh one each time. If you keep a module-level instance, export the factory too. A reset method is a test-only API in production code."
+  question: javascript/design-patterns/singleton
+- id: vm-context-symbol-for
+  front: "In a `node:vm` context, is `Symbol.for('x')` the same symbol, and is `Map` the same function?"
+  back: "The symbol is the same and `Map` is a different function. A `node:vm` context is a new realm in the same agent, so it has its own built-ins, but `Symbol.for` reads the agent-wide registry."
+  question: javascript/design-patterns/singleton
+- id: factory-vs-class-where-methods-live
+  front: "Where do methods and state live in a factory function versus a class?"
+  back: "Factory: state is a local variable and methods are closures over the call's environment, so no `this`. Class: methods are defined once on `Class.prototype` and shared by every instance, and state lives in fields read through `this`."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: factory-benefits
+  front: "What does a factory function give you that a class doesn't?"
+  back: "Privacy by scope; methods that survive being passed as callbacks or destructured; and freedom to return a cached object, a different implementation or a composition, with no `new`. The cost: new function objects per call and no `instanceof`."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: class-benefits
+  front: "What does a class give you that a factory doesn't?"
+  back: "Language-enforced `#private` fields (access on an object without the field throws `TypeError`; `#x in obj` is a brand check), plus `instanceof`, `extends`, `super` and `static`. Calling a class without `new` throws, and a detached method loses `this`."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: factory-vs-class-choice
+  front: "How does the question say to choose between a factory and a class?"
+  back: "A judgement call. Many instances, a real is-a hierarchy, `instanceof` checks, or an API built around subclassing (custom elements extend `HTMLElement`): class. A few long-lived objects, callbacks, composition, or hidden construction logic: factory."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: private-class-scoped-not-instance
+  front: "Is `#private` instance-scoped or class-scoped, and how does that compare to closure privacy?"
+  back: "Class-scoped: one instance's methods can read another instance's `#x` (e.g. `other.#x` for equality or merging), which closures can't do. Closure state belongs to one call. Both are unreachable from outside and invisible to reflection and proxies."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: arrow-field-per-instance
+  front: "What happens when you convert class handlers to arrow-function class fields?"
+  back: "A field initializer runs once per instance, so each instance gets its own function as an own property, the factory's memory cost without its other benefits. Bind only the methods you pass around."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: private-fields-proxy-typeerror
+  front: "What happens when you call a method on a class with `#private` fields through a `Proxy`, versus a factory object?"
+  back: "The class method throws `TypeError`: `this` is the proxy, which has no private elements. A factory's arrow function never looks at `this`; it reads state from its closure, so the proxy is irrelevant."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: factory-memory-cost-detail
+  front: "What exactly costs memory in a factory, and what does V8 share between closures?"
+  back: "Each evaluation of a function expression creates a new function object (`OrdinaryFunctionCreate`), so n instances with m methods means n × m functions. In V8, closures from the same source share compiled code through a `SharedFunctionInfo`; each is a `JSFunction` referencing its context. It only matters at scale, so measure."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: factory-instanceof-rebuild-class
+  front: "Can a factory support `instanceof`?"
+  back: "Only if instances inherit from a shared prototype that some function's `prototype` points to, or that function defines `Symbol.hasInstance`. At that point you've rebuilt a class: the `Object.create` delegation style gets shared methods but still no `instanceof` or `#private`."
+  question: javascript/design-patterns/factory-functions-vs-classes
+- id: mixed-factory-this-bug
+  front: "Why is a factory whose methods use `this` a mistake?"
+  back: "You get per-instance functions and lost-`this` bugs together, the costs of both styles."
+  question: javascript/design-patterns/factory-functions-vs-classes
