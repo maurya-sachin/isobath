@@ -965,7 +965,7 @@
   question: typescript/classes-enums-runtime-output/enums-vs-unions
 - id: string-enum-no-reverse-mapping
   front: "Does a string enum get a reverse mapping?"
-  back: "No, only the forward map is emitted, because two names could share a value. `as const` objects have no reverse entries either."
+  back: "No, only the forward map is emitted. `as const` objects have no reverse entries either."
   question: typescript/classes-enums-runtime-output/enums-vs-unions
 - id: string-enum-rejects-literal
   front: "Why does `const c: Color = \"RED\"` fail for `enum Color { Red = \"RED\" }`?"
@@ -989,7 +989,7 @@
   question: typescript/classes-enums-runtime-output/enums-vs-unions
 - id: const-enum-isolated-modules-emit
   front: "What happens to an own `export const enum` under `isolatedModules`?"
-  back: "It was emitted as a normal object and the use site was not inlined, on TS 7.0.2 and 5.9.3. `preserveConstEnums` defaults to true under `isolatedModules`."
+  back: "It was emitted as a normal object and the use site was not inlined, on TS 7.0.2 and 6.0.3. `preserveConstEnums` defaults to true under `isolatedModules`."
   question: typescript/classes-enums-runtime-output/enums-vs-unions
 - id: union-of-literals-no-emit
   front: "What does a union of literals like `\"active\" | \"banned\"` give you over an enum?"
@@ -1060,8 +1060,8 @@
   back: "`useDefineForClassFields` is true from ES2022, so fields initialise before the constructor body assigns the parameter property. It errors as TS2729; `new A(2).y` printed `NaN` for ES2022 but `4` for ES2021."
   question: typescript/classes-enums-runtime-output/class-members-access
 - id: mixin-pattern
-  front: "What is the TypeScript mixin pattern, and what can mixins not declare?"
-  back: "A function that takes a constructor type and returns a class expression extending it, such as `Timestamped(User)`. Per the Handbook, mixins cannot declare `private` or `protected` members; use `#` fields."
+  front: "What is the TypeScript mixin pattern, and why does the Handbook advise `#` fields in it?"
+  back: "A function that takes a constructor type and returns a class expression extending it, such as `Timestamped(User)`. With `declaration` on, an exported mixin's class cannot have `private` or `protected` members (TS4094)."
   question: typescript/classes-enums-runtime-output/class-members-access
 - id: implements-compile-time-only
   front: "What does `implements Interface` actually do?"
@@ -1097,7 +1097,7 @@
   question: typescript/classes-enums-runtime-output/abstract-classes-implements
 - id: abstract-not-runtime-enforced
   front: "Is `abstract` enforced at runtime?"
-  back: "No. After a cast, `new` works and calling an abstract member gave `this.area is not a function`. Anything arriving through `any`, a cast or plain JavaScript is unchecked."
+  back: "No. After a cast, `new` works and calling an abstract member gave a `TypeError` (`this.area is not a function` in Node.js 24). Anything arriving through `any`, a cast or plain JavaScript is unchecked."
   question: typescript/classes-enums-runtime-output/abstract-classes-implements
 - id: abstract-implements-interface
   front: "How can an abstract class implement an interface without defining its members?"
@@ -1157,7 +1157,7 @@
   question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
 - id: namespace-erasable-flag
   front: "Which namespaces survive `erasableSyntaxOnly`?"
-  back: "Type-only and `declare` namespaces. One with values is TS1294. TS 7.0.2 also reports `module Old {}` as TS1540; 5.9.3 did not."
+  back: "Type-only and `declare` namespaces. One with values is TS1294. Separately, `module Old {}` is TS1540 on 6.0.3 and 7.0.2 with or without the flag: 6.0 made the `module` keyword for namespaces a hard deprecation."
   question: typescript/classes-enums-runtime-output/declaration-merging-namespaces
 - id: declare-namespace-emits-nothing
   front: "What does an ambient `declare namespace` emit, and where is it used?"
@@ -1197,7 +1197,7 @@
   question: typescript/classes-enums-runtime-output/decorators
 - id: decorator-runtime-support
   front: "Can native Node 24 run `@dec` syntax, and how does TypeScript emit it?"
-  back: "No, it is a SyntaxError, so you need TypeScript, Babel or a bundler. TS downlevels with `__esDecorate` and `__runInitializers` for `--target es2022`; `--target esnext` kept the `@` syntax (7.0.2)."
+  back: "No, it is a SyntaxError, so you need TypeScript, Babel or a bundler. TS downlevels with `__esDecorate` and `__runInitializers` for `--target es2022`; `--target esnext` kept the `@` syntax (6.0.3 and 7.0.2)."
   question: typescript/classes-enums-runtime-output/decorators
 - id: decorator-mixing-errors
   front: "What errors appear when a legacy-style decorator is used without `experimentalDecorators`?"
@@ -1266,8 +1266,8 @@
 
 # 06 Modules and declaration files
 - id: import-elision-default
-  front: "What is import elision, and why can a single-file transpiler not do it?"
-  back: "`tsc` drops an import it sees is never used as a value, because it has the whole program. Babel, `ts.transpileModule` and similar tools cannot see the other file, so they cannot tell a type from a class."
+  front: "What is import elision, and what can a single-file transpiler not see?"
+  back: "`tsc` drops an import it sees is never used as a value, because it has the whole program and knows whether `User` is an interface or a class. Babel, `ts.transpileModule` and similar tools cannot see the other file."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: import-type-erased
   front: "What does `import type` (TS 3.8) guarantee, and what error follows from using it as a value?"
@@ -1279,7 +1279,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: isolated-modules-errors-only
   front: "Does `isolatedModules` change emit?"
-  back: "No. It only adds errors for code a one-file-at-a-time transpiler could not compile correctly. Per the docs it does not change checking or emitting behavior, and does not turn off elision."
+  back: "Mostly it adds errors for code a one-file-at-a-time transpiler could not compile. The docs say it does not change emit, yet it implies `preserveConstEnums` and `tsc` stops inlining const enum values. It does not turn off elision."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: isolated-modules-reexport-type
   front: "What does `isolatedModules` report for `export { User }` where `User` is an interface?"
@@ -1291,7 +1291,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: verbatim-replaces-flags
   front: "Which options does `verbatimModuleSyntax` replace?"
-  back: "`importsNotUsedAsValues` and `preserveValueImports`. TS 5.9.3 reports them as removed (TS5102), and TS 7.0.2 reports them as unknown options."
+  back: "`importsNotUsedAsValues` and `preserveValueImports`. TS 6.0.3 reports them as removed (TS5102), and TS 7.0.2 reports them as unknown options (TS5023)."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: inline-type-keeps-side-effects
   front: "What does `import { type A } from \"./m\"` emit under `verbatimModuleSyntax`?"
@@ -1299,7 +1299,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: verbatim-commonjs-forbids-esm
   front: "What happens to ESM syntax in a file that compiles to CommonJS under `verbatimModuleSyntax`?"
-  back: "It is forbidden (TS1287). Use `import x = require()` and `export =` there."
+  back: "It is forbidden (TS1295, or TS1287 for `export const`). Use `import x = require()` and `export =` there."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: import-type-default-and-named
   front: "Why does `import type D, { N } from \"m\"` fail?"
@@ -1307,7 +1307,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: verbatim-recommended-new
   front: "Why enable `verbatimModuleSyntax` in new projects?"
-  back: "TS 5.9's `tsc --init` template already does, alongside `isolatedModules`, and your emit then matches what Node, Babel or a bundler will do with the source."
+  back: "`tsc --init` on 6.0 and 7.0 already does, alongside `isolatedModules`, and your emit then matches what Node, Babel or a bundler will do with the source."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: module-vs-module-resolution
   front: "What do `module` and `moduleResolution` each control?"
@@ -1347,19 +1347,19 @@
   question: typescript/modules-and-declaration-files/module-resolution
 - id: exports-types-condition-first
   front: "How do you order conditions in a package's `exports` entry for TypeScript?"
-  back: "List `types` before `default`: resolution matches the `types` condition first."
+  back: "List `types` before `default`: conditions are tried in object order, and `tsc` always matches both."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: exports-unlisted-subpath
   front: "What happens when you import a subpath not listed in `exports`?"
   back: "It cannot be resolved, in `tsc` (TS2307) or in Node (`ERR_PACKAGE_PATH_NOT_EXPORTED`)."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: module-resolution-unset-esnext
-  front: "What did leaving `moduleResolution` unset with `module: esnext` do?"
-  back: "On TS 5.9.3 it fell back to `classic` and `import \"dep\"` failed (TS2792). On 7.0.2 the same project compiled; the tsconfig reference does not document the 7.0 default."
+  front: "What does leaving `moduleResolution` unset give on TS 6.0 and 7.0?"
+  back: "`Bundler`, per `--traceResolution` on 6.0.3 and 7.0.2, for `module: esnext` and even `commonjs` (5.x picked `classic` or `node10`), so extensionless imports pass. The tsconfig reference's default table still describes 5.x."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: node10-ignores-exports
   front: "How does `node10` resolution treat a package with `exports`?"
-  back: "It ignores `exports`. On TS 5.9.3 it resolved through the top-level `types` field instead, and an unexported subpath like `dep/internal.js` was accepted."
+  back: "It ignores `exports`. On TS 6.0.3 (TS5107 unless `ignoreDeprecations: \"6.0\"`) it resolved through the top-level `types` field instead, and an unexported subpath like `dep/internal.js` was accepted."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: require-esm-nodenext
   front: "Can a CommonJS file `require()` an ESM-only package under `module: nodenext`?"
@@ -1387,7 +1387,7 @@
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: interop-flags-forced-6
   front: "What happened to setting `esModuleInterop` to `false` in TS 6.0 and 7.0?"
-  back: "TS 6.0 deprecated setting either interop flag to `false`. On TS 7.0.2, `--esModuleInterop false` is error TS5108."
+  back: "TS 6.0 deprecated setting either interop flag to `false` (TS5107 unless `ignoreDeprecations: \"6.0\"`). On TS 7.0.2 either `false` is error TS5108."
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: node-esm-default-import
   front: "What does `import x from \"./c.cjs\"` give in native Node ESM?"
@@ -1399,7 +1399,7 @@
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: import-star-call
   front: "Why should you not write `import * as fn from \"cjs\"` and call `fn()`?"
-  back: "A namespace import is not callable. TS 5.9.3 and 6.0.3 report TS2497; TS 7.0.2 accepts the import, typed `{ default: ... }`, and `fn()` is TS2349. Default-import `export =` modules instead."
+  back: "A namespace import is not callable. TS 6.0.3 reports TS2497; TS 7.0.2 accepts the import, typed `{ default: ... }`, and `fn()` is TS2349. Default-import `export =` modules instead."
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: export-equals-esm-file
   front: "What happens to `export =` in an ESM file under `module: nodenext`?"
@@ -1455,11 +1455,11 @@
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-package-import-found
   front: "Does `@types/foo` need a `types` entry in tsconfig to be found on `import`?"
-  back: "No. On TS 7.0.2 with `types` unset, `import ms from \"ms\"` found `@types/ms`, while the global `process` from `@types/node` needed `--types node` (TS2591)."
+  back: "No. On TS 6.0.3 and 7.0.2 with `types` unset, `import ms from \"ms\"` found `@types/ms`, while the global `process` from `@types/node` needed `--types node` (TS2591)."
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-vs-exports-precedence
   front: "A package has both `types` and `exports`. Which does `tsc` use?"
-  back: "Under `nodenext` and `bundler`, `exports` wins, with `types` as the first condition. The top-level `types` field still serves resolvers that ignore `exports`."
+  back: "Under `nodenext` and `bundler`, `exports` wins; list its `types` condition first, since conditions match in order. The top-level `types` field still serves resolvers that ignore `exports`."
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-deps-for-published-dts
   front: "Where should a package list `@types/*` its `.d.ts` files import?"
@@ -1479,7 +1479,7 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: declare-global-needs-module
   front: "Why does `declare global` fail in a file with no imports or exports?"
-  back: "TS2669: global augmentations can only be directly nested in external modules. Add `export {}` to make the file a module."
+  back: "TS2669: global augmentations can only be directly nested in external modules. Add `export {}` to make the file a module. Under `moduleDetection: force` (implied by `module: nodenext`) every file is a module and the error does not occur."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: augmentation-types-only
   front: "Does an augmentation provide the runtime implementation?"
@@ -1498,8 +1498,8 @@
   back: "`/// <reference types=\"node\" />` pulls in an `@types` package, `path` adds a file, and `lib` adds a built-in lib. Prefer imports or `tsconfig` `include`/`types`."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: triple-slash-not-emitted-55
-  front: "Are triple-slash directives emitted into outputs since TS 5.5?"
-  back: "Not unless marked `preserve=\"true\"`. On TS 5.9.3 and 7.0.2 a `types=\"mocha\" preserve=\"true\"` reference was kept in the `.d.ts`, while `types=\"node\"` was dropped."
+  front: "Are triple-slash directives kept in generated `.d.ts` files since TS 5.5?"
+  back: "Only when marked `preserve=\"true\"`; JavaScript output keeps them as comments. On TS 6.0.3 and 7.0.2 a `types=\"mocha\" preserve=\"true\"` reference was kept in the `.d.ts`, while `types=\"node\"` was dropped."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: triple-slash-position
   front: "Where must `/// <reference path>` appear to count?"
@@ -1507,15 +1507,15 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: global-file-import-breaks
   front: "What happens when you add an `import` to a script `.d.ts` that augments `Window`?"
-  back: "The file becomes a module, so `interface Window { viaModule: number }` stops being global (TS2551). Keep global augmentation in a file your `tsconfig` `include` covers."
+  back: "The file becomes a module, so `interface Window { viaModule: number }` stops being global (TS2339). Keep global augmentation in a file your `tsconfig` `include` covers."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: ts-check-levels
   front: "How do you opt in to checking JavaScript with TypeScript?"
-  back: "Per file with `// @ts-check` on the first line, or per project with `allowJs` plus `checkJs`. `checkJs` is the same as adding `// @ts-check` to every JavaScript file."
+  back: "Per file with `// @ts-check` on the first line, or per project with `checkJs`, which turns on `allowJs`. `checkJs` is the same as adding `// @ts-check` to every JavaScript file."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: checkjs-needs-allowjs
-  front: "Why set `allowJs` with `checkJs`?"
-  back: "`allowJs` includes `.js` files in the program and `checkJs` reports errors in them. The docs describe them as a pair."
+  front: "Do you need to set `allowJs` alongside `checkJs`?"
+  back: "No. `allowJs` alone adds `.js` files to the program but reports nothing in them; `checkJs` reports errors and turns `allowJs` on by itself."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: ts-check-scope
   front: "Does `// @ts-check` in one file check the others?"
@@ -1547,7 +1547,7 @@
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: noimplicitany-js
   front: "Does `noImplicitAny` apply to JavaScript under `checkJs`?"
-  back: "Yes: `function add(a, b)` reported TS7006 under `--strict`. Without `--strict` it was clean on TS 5.9.3 but an error on 7.0.2, because 7.0 turns `strict` on by default."
+  back: "Yes: `function add(a, b)` reported TS7006 under `--strict`. With no `strict` setting it is still an error on 6.0.3 and 7.0.2, because `strict` defaults to `true` since 6.0; `--strict false` made it clean."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: ts7-jsdoc-removed
   front: "Which old JSDoc forms does TS 7.0 no longer recognise?"
@@ -1605,7 +1605,7 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-flags-independent
   front: "Are the `strict` family flags layered?"
-  back: "No, they are independent switches. Setting one to `false` removes only its diagnostics; the others stay."
+  back: "No. Setting one of six flags to `false` removed only its diagnostic. The exception is `strictNullChecks: false`: it also silenced property initialization, which depends on it, and turned the catch-variable TS18046 into TS2339."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-null-narrowing-tools
   front: "How is `undefined` removed from a union under `strictNullChecks`?"
@@ -1617,11 +1617,11 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: always-strict-removed
   front: "Is `alwaysStrict: false` still allowed?"
-  back: "No. On TS 7.0.2 it is TS5108 (removed). The TS 6.0 notes deprecate it and say all code is assumed to be in strict mode."
+  back: "No. On TS 7.0.2 it is TS5108 (removed); 6.0.3 reports TS5107 unless `ignoreDeprecations: \"6.0\"` is set. The TS 6.0 notes deprecate it and say all code is assumed to be in strict mode."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: show-config-defaults
   front: "Does `tsc --showConfig` show the effective value of `strict`?"
-  back: "No. It prints only what the config sets, not defaults. For a config without `strict` it printed no `strict` key on TS 7.0.2."
+  back: "No. It prints only what the config sets, not defaults. For a config without `strict` it printed no `strict` key on TS 6.0.3 or 7.0.2."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-builtin-iterator-return
   front: "What does `strictBuiltinIteratorReturn` change?"
@@ -1629,7 +1629,7 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: flags-beyond-strict-defaults
   front: "Are the flags beyond `strict`, such as `noUncheckedIndexedAccess`, on by default?"
-  back: "No. None are part of `strict` or on by default; a strict-only config accepted every violation in the example on TS 5.9.3 and 7.0.2."
+  back: "No. None are part of `strict` or compiler defaults; a strict-only config accepted every violation in the example on TS 6.0.3 and 7.0.2. `tsc --init` does write `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` into new configs."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: no-unchecked-indexed-access-effect
   front: "What does `noUncheckedIndexedAccess` (TS 4.1) do to `nums[0]`?"
@@ -1641,7 +1641,7 @@
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: unchecked-index-for-loop
   front: "Is `nums[i]` safe inside `for (let i = 0; i < nums.length; i++)` under `noUncheckedIndexedAccess`?"
-  back: "No, it stays `number | undefined`. Use `for...of`, or read once into a `const` and narrow. Narrowing `nums[i]` works for a `const i` but not a `let j`."
+  back: "No, it stays `number | undefined`. Use `for...of`, or read once into a `const` and narrow. Narrowing `nums[i]` works for a `const i` (or a never-reassigned `let`) but not a reassigned `let` or loop counter."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: exact-optional-property-types-meaning
   front: "What does `exactOptionalPropertyTypes` (TS 4.4) change about `theme?: \"dark\" | \"light\"`?"
@@ -1672,8 +1672,8 @@
   back: "The linter can auto-fix and can be set per rule."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: flags-beyond-strict-versions
-  front: "Do these extra flags behave differently across TS 5.9, 6.0 and 7.0?"
-  back: "Not for the cases in the question: 5.9.3, 6.0.3 and 7.0.2 printed the same diagnostics for the same config."
+  front: "Do these extra flags behave differently across TS 6.0 and 7.0?"
+  back: "Not for the cases in the question: 6.0.3 and 7.0.2 printed the same diagnostics for the same config."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: target-meaning
   front: "What does `target` control?"
@@ -1716,20 +1716,20 @@
   back: "Yes, unless `noEmitOnError` is set. The `??` and `**` rewrites were emitted even though `lib` errors were reported."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: default-lib-file
-  front: "Which default `lib` file did `--listFiles` show by version?"
-  back: "`lib.d.ts` (ES5 plus `dom`) on TS 5.9.3, and `lib.es2025.full.d.ts` on 6.0.3 and 7.0.2. With `--target es2022` on 7.0.2 it was `lib.es2022.full.d.ts`."
+  front: "Which default `lib` file does `tsc` load by version?"
+  back: "Under 5.x's ES5 default, `lib.d.ts` (ES5 plus `dom`). On 6.0.3 and 7.0.2 `--explainFiles` named `lib.es2025.full.d.ts`; with `--target es2022` it was `lib.es2022.full.d.ts`."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: target-class-field-emit
   front: "How does `target` change `class Counter { count = 0 }`?"
-  back: "`es2015` emitted a constructor assignment and `es2022` emitted a `count = 0;` field, following `useDefineForClassFields` (TS 7.0.2)."
+  back: "`es2015` emitted a constructor assignment and `es2022` emitted a `count = 0;` field, following `useDefineForClassFields` (TS 6.0.3 and 7.0.2)."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: module-target-not-coupled
   front: "Do `module` and `target` move together?"
-  back: "No. On TS 7.0.2 and 6.0.3 `--module nodenext` still compiled `using` declarations down; on 5.9.3 it left them as written. The reference still says nodenext implies a floating `target esnext`, which looks out of date for 6.0+."
+  back: "No. On TS 7.0.2 and 6.0.3 `--module nodenext` still compiled `using` declarations down, and `--explainFiles` showed target ES2025. The 5.9 notes and the reference say nodenext implies a floating `target esnext`, which looks out of date for 6.0+."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: upgrade-no-target-module
   front: "What happens upgrading from 5.x with no `target` or `module` in the config?"
-  back: "The same file compiled to CommonJS on TS 5.9.3 and to ES module output on 6.0.3 and 7.0.2."
+  back: "5.x defaulted to CommonJS output for the ES5 target; on 6.0.3 and 7.0.2 the same file compiled to ES module output."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: tsconfig-bases
   front: "Where do community baseline tsconfigs live?"
@@ -1741,7 +1741,7 @@
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: paths-no-rewrite
   front: "Does `paths` rewrite the emitted import?"
-  back: "No. `@lib/util.js` is written to the output as typed, so the bundler or runtime must resolve the alias itself, or Node's `package.json` `\"imports\"`, which the docs recommend. Node threw `ERR_MODULE_NOT_FOUND`."
+  back: "No. `@lib/util.js` is written to the output as typed, so the bundler or runtime must resolve the alias itself, or Node's `package.json` `\"imports\"`, which the docs call a standard replacement for aliases. Node threw `ERR_MODULE_NOT_FOUND`."
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: paths-libraries-node-modules
   front: "Where should you avoid using `paths`?"
@@ -1753,7 +1753,7 @@
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: paths-nodenext-extension
   front: "Why did `@lib/util` fail while `@lib/util.js` resolved under `nodenext`?"
-  back: "The mapped path follows the normal relative-path rules for the `moduleResolution` mode, so extensionless aliases fail with TS2307 (checked on TS 5.9.3)."
+  back: "The mapped path follows the normal relative-path rules for the `moduleResolution` mode, so extensionless aliases fail with TS2307 (checked on TS 6.0.3 and 7.0.2)."
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: extends-semantics
   front: "How does `extends` work?"
@@ -1777,7 +1777,7 @@
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: root-dir-default-6
   front: "What changed for `rootDir` in TS 6.0?"
-  back: "It defaults to the config's directory instead of being inferred. With sources in `src/` and no `rootDir`, 6.0.3 and 7.0.2 reported TS5011; 5.9.3 reported no `rootDir` error."
+  back: "It defaults to the config's directory instead of being inferred. With sources in `src/` and no `rootDir`, 6.0.3 and 7.0.2 reported TS5011; 5.x inferred `src` silently."
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: project-reference-definition
   front: "What is a project reference, and what must the referenced project set?"
@@ -1805,7 +1805,7 @@
   question: typescript/tsconfig-and-strictness/project-references
 - id: build-continues-past-errors-56
   front: "How does `-b` handle errors in upstream projects since TS 5.6?"
-  back: "It continues and writes best-effort output. `--stopBuildOnErrors` stops at the first failing project. The 5.6 notes misname it `--stopOnBuildErrors`, which the CLI rejects (TS5072)."
+  back: "It continues and writes best-effort output. `--stopBuildOnErrors` stops at the first failing project. The 5.6 notes misname it `--stopOnBuildErrors`, which the CLI rejects (TS5072 on 7.0.2, TS5077 on 6.0.3)."
   question: typescript/tsconfig-and-strictness/project-references
 - id: builders-flag-7
   front: "What does TS 7.0's `--builders N` flag do?"
@@ -1825,7 +1825,7 @@
   question: typescript/tsconfig-and-strictness/project-references
 - id: build-not-no-emit-on-error
   front: "Does `-b` act as `noEmitOnError`?"
-  back: "Not per the 5.6 notes. On TS 5.9.3 and 7.0.2 a type error in core still wrote `core/dist` and built `app/dist`, contrary to the older Handbook statement."
+  back: "Not per the 5.6 notes. On TS 6.0.3 and 7.0.2 a type error in core still wrote `core/dist` and built `app/dist`, contrary to the older Handbook statement."
   question: typescript/tsconfig-and-strictness/project-references
 - id: tsbuildinfo-location
   front: "Where does the `.tsbuildinfo` file go?"
@@ -1919,11 +1919,11 @@
   question: typescript/the-compiler/type-erasure
 - id: erasure-enums-exception
   front: "Why are enums an exception to erasure?"
-  back: "An enum is also a runtime object, so the compiler must generate code for it. Node's type stripping rejects it for that reason."
+  back: "An enum is also a runtime object, so the compiler must generate code for it. Node.js 24's type stripping rejects it for that reason."
   question: typescript/the-compiler/type-erasure
 - id: erasure-type-import-elision
   front: "Why do `verbatimModuleSyntax` and `isolatedModules` exist, given type erasure?"
-  back: "A plain `import { Buffer }` used only as a type was removed from the 7.0.2 output, but a per-file tool cannot tell which imports are types."
+  back: "A plain `import { Buffer }` used only as a type was removed from the 6.0.3 and 7.0.2 output, but a per-file tool cannot tell which imports are types."
   question: typescript/the-compiler/type-erasure
 - id: narrowing-uses-real-values
   front: "Which narrowing checks survive into the JavaScript?"
@@ -1971,7 +1971,7 @@
   question: typescript/the-compiler/checking-vs-emitting
 - id: no-emit-exit-codes
   front: "Is the exit code of `tsc --noEmit` with a type error stable across versions?"
-  back: "No. It was 2 on TS 5.9.3 and 6.0.3 but 1 on 7.0.2. Treat any non-zero as failure."
+  back: "No. It was 2 on TS 6.0.3 but 1 on 7.0.2. Treat any non-zero as failure."
   question: typescript/the-compiler/checking-vs-emitting
 - id: esbuild-per-file-reason
   front: "Why can't esbuild just ask TypeScript for types?"
@@ -1979,7 +1979,7 @@
   question: typescript/the-compiler/checking-vs-emitting
 - id: isolated-modules-no-emit-change
   front: "Does `isolatedModules` change what `tsc` emits?"
-  back: "No. A file using only `import type`/`export type` emitted byte-identical output with and without it on TS 5.9.3, 6.0.3 and 7.0.2; the flag only adds diagnostics."
+  back: "Almost never: a file using only `import type`/`export type` emitted byte-identical output with and without it on TS 6.0.3 and 7.0.2. The exception is const enums: the flag implies `preserveConstEnums`, and `tsc` then emits `E.A` instead of inlining the value."
   question: typescript/the-compiler/checking-vs-emitting
 - id: node-strip-whitespace
   front: "How does `node file.ts` handle TypeScript syntax?"
@@ -2071,11 +2071,11 @@
   question: typescript/the-compiler/compiler-pipeline
 - id: extended-diagnostics
   front: "Which flag shows where compile time goes?"
-  back: "`--extendedDiagnostics`, printing Parse, Bind, Check and Emit time. In Microsoft's native-previews post, 5.8 spent 63.26s of 72.81s checking the Sentry codebase."
+  back: "`--extendedDiagnostics`, printing Parse, Bind, Check and Emit time. In Microsoft's native-previews post (May 2025), 5.8 spent 63.26s of 72.81s checking the Sentry codebase."
   question: typescript/the-compiler/compiler-pipeline
 - id: module-resolution-in-program
   front: "When does module resolution happen in the pipeline?"
-  back: "While building the Program, before binding: it follows imports and `/// <reference>` directives to find every file to parse. `--extendedDiagnostics` reports `ResolveModule time` separately."
+  back: "While building the Program, before binding: it follows imports and `/// <reference>` directives to find every file to parse. `--extendedDiagnostics` reports `ResolveModule time` separately on 6.0.3; 7.0.2 prints only parse, bind, check, emit and total times."
   question: typescript/the-compiler/compiler-pipeline
 - id: checker-single-file
   front: "Why is the checker one huge file, according to the compiler notes?"
@@ -2083,7 +2083,7 @@
   question: typescript/the-compiler/compiler-pipeline
 - id: ts7-no-compiler-api
   front: "Can you call `require(\"typescript\").createProgram` on TS 7.0?"
-  back: "No. On 7.0.2 it returned only `version` and `versionMajorMinor`; the announcement says 7.0 ships without a JavaScript API and expects one in 7.1."
+  back: "No. On 7.0.2 it returned only `version` and `versionMajorMinor`. 7.0 has no stable API, only experimental `typescript/unstable/*` entry points; the announcement expects a new, different one in 7.1."
   question: typescript/the-compiler/compiler-pipeline
 - id: native-port-what
   front: "What is the native port of TypeScript?"
@@ -2100,10 +2100,6 @@
 - id: native-speedup
   front: "Where do the native port's speed gains come from, and how large are they?"
   back: "Native code plus parallelism: 7.0 parses, type-checks and emits in parallel. The announcement reports 8x to 12x faster full builds on large projects (vscode 125.7s to 10.6s)."
-  question: typescript/the-compiler/native-compiler-port
-- id: native-speedup-small-app
-  front: "Did a small app get the announced 10x speedup?"
-  back: "No. On a 38-file app, `tsc --noEmit` went from about 1.1s to 0.16s, about 6x; the announced numbers are for large codebases and several cores."
   question: typescript/the-compiler/native-compiler-port
 - id: native-cli-flags
   front: "What new CLI flags does TS 7.0 add?"
