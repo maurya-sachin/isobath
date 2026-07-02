@@ -1435,6 +1435,182 @@
   front: "Which TypeScript version added `erasableSyntaxOnly`?"
   back: "TS 5.8 (PR 61011). It is for runtimes that strip types, such as Node, Amaro and ts-blank-space, not a style flag."
   question: typescript/classes-enums-runtime-output/erasable-syntax-only
+- id: field-define-vs-assign
+  front: "How do standard ES2022 class fields differ from TypeScript's original field emit?"
+  back: "Standard fields use `DefineField` (`CreateDataPropertyOrThrow` on the instance; static fields on the constructor). The original emit assigned (`this.x = 1`), which runs inherited setters and skips fields without initializers."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: field-init-timing
+  front: "When does a class field initialise relative to `super()` and the constructor body?"
+  back: "A derived class defines its fields right after `super()` returns; a base class does so before its constructor body."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: usedefineforclassfields-default
+  front: "What is the default of `useDefineForClassFields`, and what does each value emit?"
+  back: "`true` when `target` is ES2022 or later (the TS 6.0 default `target` is es2025, so on by default on 6.0.3 and 7.0.2). `true` keeps native fields, or `Object.defineProperty` below ES2022; `false` emits assignments."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: type-stripping-always-defines
+  front: "Does Node's type stripping use define or assign semantics for class fields?"
+  back: "It keeps fields as written, so it always defines."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: redeclared-field-wipes-base
+  front: "What does a subclass field redeclaration like `data!: User` do under define semantics, and what reports it?"
+  back: "It defines `data = undefined` after `super()`, wiping what the base constructor stored. TypeScript reports TS2612, only under define."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: field-over-accessor
+  front: "What happens when a subclass field overrides an inherited accessor?"
+  back: "It creates an own data property, so the setter never runs. TS2610 (TS2611 for the reverse) has been reported regardless of the flag since 4.0."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: declare-field-purpose
+  front: "What does a `declare` field (TS 3.7) do, and when do you use it?"
+  back: "`declare data: User` refines a property's type with no emit and no runtime property. Use it to narrow a base property or for a property something else creates (a base constructor, `Object.assign`)."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: declare-field-restrictions
+  front: "What can a `declare` field not have?"
+  back: "An initializer (TS1039, because `declare` emits nothing) or a `#private` name (TS18019, since a `#` name exists only if the class really defines it)."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: declare-runtime-invisible
+  front: "Is a `declare` field visible at runtime, and does Node's type stripping accept it?"
+  back: "No, it is erased like any annotation. It is erasable syntax, so Node's type stripping accepts it (checked on Node 24.19)."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: static-block-semantics
+  front: "When does a `static { ... }` block (ES2022, TS 4.4) run, and what can it access?"
+  back: "Once during class evaluation, in source order with static field initializers, with `this` bound to the class and access to its `#private` names. Below ES2022 it is emitted as an IIFE after the class."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: static-block-vs-initializer
+  front: "When use a static block over a static field initializer?"
+  back: "When initialisation needs statements: loops, `try`/`catch`, several related statics computed together, or giving an outside function access to a `#private` name, since the block runs inside the class's private scope."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: target-flips-define-flag
+  front: "Why is `target` not syntax-only for class fields?"
+  back: "Raising it flips the `useDefineForClassFields` default and changes behaviour. The same file at `--target es2021` ran the setter and `hasOwn` gave `false`, where ES2022 defined an own property."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: definite-assignment-not-declare
+  front: "Does silencing TS2612 with `!` fix the overwrite?"
+  back: "No. Definite assignment only affects checking; under define the field is still emitted. Use `declare`."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: define-false-emit-statics
+  front: "What does `useDefineForClassFields: false` emit for fields at `--target es2022`?"
+  back: "On both versions, instance fields became `this.x = 1` in the constructor and `static y = 2` became `static { this.y = 2; }`, a static block that assigns rather than defines."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: subclass-fields-in-base-constructor
+  front: "What does a base constructor see for a subclass field when it calls an overridden method?"
+  back: "`undefined`, in both define and assign modes, because subclass fields initialise only after `super()` returns."
+  question: typescript/classes-enums-runtime-output/class-field-semantics
+- id: mixin-constructor-type
+  front: "What is a mixin constructor type, and what is a mixin class?"
+  back: "The type has one construct signature with a single `...args: any[]` rest parameter and an object return: `new (...args: any[]) => T`. A mixin class `extends` a value whose type is a type parameter constrained to it."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-result-intersection
+  front: "What type does a mixin produce, and why is the base's constructor still checked?"
+  back: "`typeof C & TBase`. Resolving `new` on the intersection drops the mixin's `any[]` signature and merges its instance members into the base's signatures, so base arguments are still checked and statics remain."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: constrained-mixin
+  front: "How do you make a mixin require members from its base?"
+  back: "Constrain it: `TBase extends Constructor<{ x: number; y: number }>`. The body can use `this.x`; applying it to a class without those members fails at the call (TS2345)."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-constructor-rule
+  front: "What must a mixin class's own constructor look like, and what error otherwise?"
+  back: "`constructor(...args: any[])` passing them to `super(...args)`, otherwise TS2545. The constraint must be `any[]`, not `unknown[]` (also TS2545)."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-abstract-constraint
+  front: "What changes when a mixin's constraint is an `abstract new` signature (TS 4.2)?"
+  back: "The mixin class must be declared `abstract`. A plain `class extends Base` is TS2797 on both versions, because the result could otherwise be instantiated."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-declaration-emit
+  front: "What goes wrong with private members in a mixin under `declaration`, and what is the fix?"
+  back: "The returned class is an anonymous class type in the `.d.ts`, so `private`, `protected` and `#private` members are rejected (TS4094). Give an explicit return type: `TBase & Constructor<Disposable>`, with the members described by an interface."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-applymixins-alternative
+  front: "Why is the handbook's interface-merging plus `applyMixins` alternative unchecked?"
+  back: "The interface promises members that the runtime copy of prototype methods might not provide."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-own-constructor-params
+  front: "How do you pass configuration to a mixin, given it can't have its own constructor parameters?"
+  back: "Pass it to the mixin function (`Timestamped(Base, clock)`) or read it from the base."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-instanceof-per-call
+  front: "Why does `WithDispose(Conn) === WithDispose(Conn)` print `false`, and what about `instanceof`?"
+  back: "Each call creates a new class. An instance of one result is not `instanceof` the other, though both extend the same `Conn`. Add a brand or `Symbol.hasInstance` if you need it."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-tooltip-7-vs-6
+  front: "How do tooltips for a chained mixin type differ between 7.0.2 and 6.0.3?"
+  back: "7.0.2 printed `Movable.(Anonymous class) & Timestamped.(Anonymous class) & Point`; 6.0.3 printed the full instantiated chain. Name the type with `InstanceType<typeof Sprite>`."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-unknown-args
+  front: "Why `any[]` rather than `unknown[]` in a mixin constructor type?"
+  back: "The mixin's construct signature is meant to vanish into the base's (the TS 2.2 rule). With `unknown[]` it is no longer a mixin constructor type, so the class body is rejected with TS2545 on 6.0.3 and 7.0.2."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-decorators-typing
+  front: "Do decorators work for typing mixins?"
+  back: "No. The handbook's Constraints section says decorators cannot provide mixins through code-flow analysis: a class decorator that returns a subclass doesn't change the decorated class's type. Use the function form."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: mixin-generic-class
+  front: "Can a mixin class be generic (`class Boxed<V> extends Base`)?"
+  back: "No: TS2545 on 6.0.3 and 7.0.2. Move the type parameter to the function: `function Boxed<V, TBase extends Constructor>(Base: TBase) { return class extends Base { value?: V } }`."
+  question: typescript/classes-enums-runtime-output/mixins
+- id: decorator-metadata-object
+  front: "What is `context.metadata` (TS 5.2), and where does it end up?"
+  back: "Every standard decorator on a class and its members receives the same `context.metadata` object. After the class is defined it is stored on `Class[Symbol.metadata]`. It replaces the `reflect-metadata` global registry with plain objects."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: metadata-inheritance
+  front: "How does a subclass's `Symbol.metadata` relate to the parent's?"
+  back: "The object's prototype is the parent's metadata, so reads fall back to the parent while writes stay local."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: metadata-inherited-mutation
+  front: "Why does `ctx.metadata.list ??= []` in a subclass change the parent's metadata?"
+  back: "It finds the parent's array through the prototype, so `??=` assigns nothing and `push` modifies the parent's list. Copy into an own property before writing."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: metadata-stage
+  front: "What stage do decorator metadata and decorators show on the TC39 lists (checked 2026-10)?"
+  back: "The `tc39/proposals` list puts decorator metadata at Stage 2.7 while its README says Stage 3 (fetched 2026-10). Decorators are also listed at Stage 2.7."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: symbol-metadata-node-24
+  front: "What happens on Node 24.19 when decorated code reads `context.metadata`?"
+  back: "Node 24.19 has no `Symbol.metadata`, so TypeScript's helper passes `undefined` and `context.metadata.x` throws a TypeError. Polyfill before any decorated class is evaluated."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: metadata-lib-requirement
+  front: "What `lib` is needed for `context.metadata` to be typed, and what happens without it?"
+  back: "`lib` must include `esnext` or `esnext.decorators`. Without it `context.metadata` is typed `DecoratorMetadataObject | undefined` (TS18048)."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: metadata-polyfill-ts2540
+  front: "Why does copying the 5.2 release notes' `Symbol.metadata ??= Symbol(...)` polyfill fail?"
+  back: "TS2540 (\"Cannot assign to 'metadata' because it is a read-only property\") under `lib` esnext on both versions. Cast `Symbol` first, as `(Symbol as { metadata?: symbol })`."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: accessor-field-lowering
+  front: "What does `accessor status = \"new\"` (TS 4.9) turn into?"
+  back: "A `get`/`set` pair on the prototype over a private `#status_accessor_storage` field. Node 24.19 cannot parse `accessor` (SyntaxError), so TypeScript lowers it below `--target esnext`."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: accessor-decorator-result
+  front: "What does an accessor decorator receive and return, versus a field decorator?"
+  back: "It gets `{ get, set }` and returns any of `{ get, set, init }`, so it can observe or validate every write. A field decorator only sees the initial value (its `value` is `undefined`)."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: field-decorator-needs-accessor
+  front: "Why do field decorators need `accessor` to intercept writes?"
+  back: "A standard field is a data property defined on the instance (`[[Define]]`), so there is no setter to wrap. `accessor` puts a real getter/setter on the prototype that the decorator replaces."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: accessor-not-in-object-keys
+  front: "Do `accessor` fields show up in `Object.keys` or `JSON.stringify`?"
+  back: "No. The value lives in a private `#…_accessor_storage` field and the getter/setter sit on the prototype, so both skip it."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: emitdecoratormetadata-legacy
+  front: "What does `emitDecoratorMetadata` emit, and what does it need?"
+  back: "With `experimentalDecorators` (TS5052 without it), `tsc` adds `__metadata(\"design:paramtypes\", [...])` to decorated classes, plus `design:type` and `design:returntype` on members. Standard decorators do not support it."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: design-paramtypes-di
+  front: "How do DI containers use `design:paramtypes`, and what do interfaces and unions become?"
+  back: "They are runtime constructor references for erased types, read through `reflect-metadata`, so a container knows which classes to `new`. Interfaces, unions and type aliases become `Object`, so those dependencies need explicit tokens."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: design-paramtypes-example
+  front: "What did 6.0.3 and 7.0.2 emit for `constructor(logger: Logger, clock: Clock, id: string | number, n: number)`?"
+  back: "`__metadata(\"design:paramtypes\", [Logger, Object, Object, Number])` inside `__decorate`. The helper calls `Reflect.metadata` only if a polyfill defined it."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: legacy-flags-ts7
+  front: "Does TypeScript 7.0.2 still accept the legacy decorator flags?"
+  back: "Yes, both, with emit identical to 6.0.3."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
+- id: emitdecoratormetadata-isolated-modules
+  front: "Under `isolatedModules` with `emitDecoratorMetadata`, why does `import { Clock }` of an interface give TS1272?"
+  back: "Per-file emit can't tell whether `Clock` is a value it should reference. Use `import type` (or a namespace import)."
+  question: typescript/classes-enums-runtime-output/decorator-metadata
 
 # 06 Modules and declaration files
 - id: import-elision-default
@@ -1729,6 +1905,198 @@
   front: "What does `maxNodeModuleJsDepth` do?"
   back: "It makes `tsc` infer types from JavaScript inside `node_modules`. The docs advise leaving it at `0`."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
+- id: dual-one-declaration-per-js-file
+  front: "What is the handbook's rule for declaration files in a dual package, and how does `tsc` pick a declaration file's format?"
+  back: "Every declaration file represents exactly one JavaScript file, and its format must match it. `.d.mts` is ESM, `.d.cts` is CommonJS, and `.d.ts` follows the nearest `package.json` `\"type\"`."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-per-condition-types
+  front: "How do you wire types per condition in a dual package's `exports`?"
+  back: "Nest `types` inside each branch: `\"import\": { \"types\": \"./index.d.mts\", \"default\": \"./index.mjs\" }`, and the same for `require` with `.d.cts`. Put `types` first, since conditions match in key order."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-extension-substitution
+  front: "How can a dual package skip the `types` key entirely?"
+  back: "Extension substitution: for a target `./index.mjs`, `tsc` looks for `index.mts`, then `index.d.mts`. The same works with two `dist/` folders whose own `package.json` sets `\"type\"`."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-single-dts-bug
+  front: "What goes wrong when one `.d.ts` serves both the ESM and CJS builds?"
+  back: "Without `\"type\": \"module\"` it is read as CommonJS, so an ESM consumer's default import gets `module.exports` and the types claim the function sits on `.default` (masquerading as CJS). With `\"type\": \"module\"`, `require` users are misled (masquerading as ESM)."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-emit-twice
+  front: "Why must a dual package compile twice, and what does the handbook warn about dual emit?"
+  back: "A single `tsc` run emits one format per file. The handbook warns that any dual-emit setup checks only one output, so test both builds before publishing."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: arethetypeswrong
+  front: "What does arethetypeswrong (`npx @arethetypeswrong/cli`) do?"
+  back: "It reports type-resolution mismatches, such as masquerading, per resolution mode."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: require-esm-esm-only
+  front: "Why is shipping ESM only often the simpler answer for a package?"
+  back: "`require()` can load synchronous ES modules (unflagged in Node 22.12 and 20.19)."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-broken-error-ts2349
+  front: "What error does an ESM consumer see for a masquerading-as-CJS package's default import, and why is it false?"
+  back: "TS2349, not callable: the type has no call signatures. Node loads `index.mjs`, whose default export is the function. The \"fix\" `broken.default(...)` type-checks but throws a TypeError on Node 24.19.0."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-copy-dts-naming
+  front: "Why isn't copying one `.d.ts` to both formats enough?"
+  back: "The format comes from the extension or `\"type\"`, not the contents, so the copy must be named `.d.mts`/`.d.cts` or sit under the right `package.json`."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-types-last
+  front: "Why put `types` first in a conditional `exports` object?"
+  back: "Node's docs say it should always be included first. In a 6.0.3 trace, with `types` last `tsc` matched `import`, found no `index.d.mts`, then fell through to the later `types` key and used the CommonJS-format `.d.ts`, which works only by accident."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-masquerading-esm-node16
+  front: "Why test a dual package beyond `module: nodenext`?"
+  back: "A masquerading-as-ESM package type-checks there (6.0.3 and 7.0.2 allow `require` of ESM), but under `node16` the same `.cts` import is error TS1479."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-package-hazard
+  front: "What is the dual package hazard that Node's docs warn about?"
+  back: "Both builds can load in one process. On Node 24.19.0, `import` and `require` of `greet-fixed` gave two different functions (`===` was `false`), so `instanceof` and singletons can break."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: dual-require-esm-return
+  front: "What does `require()` of an ESM package return in Node 24?"
+  back: "The module namespace object; a default export appears as `.default` with `__esModule: true`. An ESM file can export a binding named `\"module.exports\"` to make `require()` return it directly."
+  question: typescript/modules-and-declaration-files/dual-package-types
+- id: declaration-shape-follows-loading
+  front: "What determines the shape of a declaration file for a library?"
+  back: "How the JavaScript is loaded, so read the library's code first. The handbook maps kinds to templates: `global.d.ts`, `module.d.ts`, `module-function.d.ts`, `module-class.d.ts`, plus plugin variants."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: global-library-dts
+  front: "How do you write the `.d.ts` for a global library, and what should you check first?"
+  back: "A script: no top-level `import`/`export`, just `declare function`, `declare namespace` and interfaces, which become global. The handbook warns most \"global\" libraries are really UMD, so check for `define`/`module.exports` first."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: export-equals-namespace-merge
+  front: "How do you declare a module whose export is one function (`module.exports = fn`) and also export types?"
+  back: "Write `export = fn` and declare a `namespace` with the same name. It merges with the function, so `fn.Options` is a type and `fn.version` a property."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: export-equals-consumers
+  front: "How do consumers import an `export =` module?"
+  back: "A default import (with `esModuleInterop`; 6.0.3 and 7.0.2 emitted `__importDefault` without the flag) or `import fn = require(...)`."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: umd-export-as-namespace
+  front: "How do you declare a UMD library, and what happens in a module file that uses the global?"
+  back: "Write the module form and add `export as namespace myLib;`. Script files can use `myLib` directly; module files must import it, or `tsc` reports TS2686 unless `allowUmdGlobalAccess` is on."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: es-style-module-dts
+  front: "How do you declare a plain ES-style module?"
+  back: "Named `export declare` statements (the `module.d.ts` template)."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: typesversions-first-match
+  front: "How does `typesVersions` in `package.json` work?"
+  back: "It maps a semver range of the TypeScript version to other files; first match wins, falling back to `types`."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: typesversions-ignored-with-exports
+  front: "What replaces `typesVersions` when `exports` is read?"
+  back: "The modules reference says `typesVersions` is ignored then; use versioned conditions such as `\"types@>=5.2\"`. In a test, `\"types@>=7.0\"` picked the new file on 7.0.2 and the plain `types` file on 6.0.3."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: import-star-merged-namespace
+  front: "Why does `import * as slug from \"slugify-lite\"; slug()` fail for an `export =` function with a merged namespace?"
+  back: "Both 6.0.3 and 7.0.2 report TS2349 (`Type 'typeof slugify' has no call signatures`). The template comment says \"WRONG! DO NOT DO THIS!\"."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: nodenext-module-detection-global-script
+  front: "Why does a global script file get TS2686 when tested under `module: nodenext`?"
+  back: "In 6.0.3's source, `moduleDetection` then defaults to `force`, so every file is a module. With `--moduleDetection auto` it passed. The tsconfig reference documents only `auto`."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: export-default-for-module-exports
+  front: "Why not write `export default` for a library that sets `module.exports = fn`?"
+  back: "It claims an `exports.default` property the runtime never sets."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: plugin-templates
+  front: "Which templates describe a module that adds methods to another library or to globals?"
+  back: "The plugin templates: `module-plugin.d.ts` augments another module with `declare module \"x\"`, and `global-modifying-module.d.ts` uses `declare global` inside a module."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: module-class-template
+  front: "How do you describe a module whose export is a class?"
+  back: "The `module-class.d.ts` template: `export = MyClass` with `declare class MyClass`, plus a same-named namespace for its option and result types, exactly like the function case."
+  question: typescript/modules-and-declaration-files/declaration-authoring-patterns
+- id: non-js-imports-bundler
+  front: "Why does importing `./logo.svg` give TS2307, and what changed in TS 6.0 for `import \"./global.css\"`?"
+  back: "A bundler turns the file into JavaScript, which `tsc` can't see, so a value import of an unknown file is TS2307. Since TS 6.0 `noUncheckedSideEffectImports` is on by default, so even a side-effect CSS import fails with TS2882."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: wildcard-ambient-module
+  front: "How do you type all `.svg` imports, and what does the declaration file need to be?"
+  back: "`declare module \"*.svg\" { const url: string; export default url; }` (one `*` wildcard) in a `.d.ts` the project includes, which must be a script file, not a module."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: css-side-effect-declaration
+  front: "What is enough to type side-effect CSS imports?"
+  back: "`declare module \"*.css\" {}`. Add it to a global declaration file rather than turning `noUncheckedSideEffectImports` off, which still catches typos in package side-effect imports."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: per-file-css-declarations
+  front: "How do per-file declarations for `button.module.css` work (TS 5.0+)?"
+  back: "`tsc` looks for `button.module.d.css.ts`, the pattern `{basename}.d.{extension}.ts`. It can list the real class names, so typos fail. It needs `allowArbitraryExtensions`; without it 6.0.3 and 7.0.2 report TS6263."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: wildcard-vs-per-file-tradeoff
+  front: "What is the trade-off between wildcard and per-file declarations?"
+  back: "A wildcard is one line and covers everything, but its types are generic (`{ readonly [className: string]: string }` accepts any class name). Per-file declarations are exact but must be generated and kept in sync."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: declarations-are-claims
+  front: "Do wildcard or per-file module declarations check that the file exists or what the bundler returns?"
+  back: "No, both are claims. If the bundler is configured differently (an SVG as a React component, say), the types lie. Match the declaration to the loader's real output."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: wildcard-needs-no-file
+  front: "Does `import missing from \"./nope.svg\"` error with a `*.svg` wildcard declaration?"
+  back: "No. No file is needed for a wildcard match."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: wildcard-order-longest-prefix
+  front: "What goes wrong with `\"*.css\"` declared before `\"*.module.css\"`?"
+  back: "Both have an empty prefix before `*`; 6.0.3's source picks the longest prefix and keeps the first on a tie. With `\"*.css\" {}` first, `styles.btn` was TS2339 on both versions."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: assets-dts-no-top-level-import
+  front: "What happens if the asset declarations file has a top-level `import` or `export`?"
+  back: "The modules reference says the same syntax is then a module augmentation. Adding `export {}` to `assets.d.ts` made the SVG import TS2307 on both versions."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: d-css-ts-naming-nodenext
+  front: "Why use `app.d.css.ts` rather than the older `app.css.d.ts` naming?"
+  back: "The tsconfig reference says the `.d.css.ts` form is what works with `node16`/`nodenext`, where relative imports keep their real extension."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: css-index-signature-unchecked
+  front: "How do you stop index-signature CSS class maps from hiding missing keys?"
+  back: "Turn on `noUncheckedIndexedAccess`, so `styles.btn` becomes `string | undefined`, or generate per-file declarations."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: json-import-typing
+  front: "Does a JSON import need a declaration, and what does `nodenext` add?"
+  back: "No. With `moduleResolution: bundler` or `nodenext`, 6.0.3 and 7.0.2 typed `import d from \"./d.json\"` from the file's contents. Under `nodenext` an ES module must add `with { type: \"json\" }`, or it is error TS1543."
+  question: typescript/modules-and-declaration-files/non-js-module-declarations
+- id: jsdoc-callback
+  front: "What does JSDoc `@callback Name` do, and where must `@template` go?"
+  back: "It declares a named function type, described by its own `@param` and `@returns` lines. Use with `@type {Name}` on an arrow function to infer parameters. `@template` must come before `@callback`; after it, TS8039."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-overload
+  front: "How does JSDoc `@overload` (TS 5.0) work, and what types the implementation?"
+  back: "Each JSDoc comment containing `@overload` becomes one overload signature of the function declaration that follows. The last, untagged comment types the implementation, which callers can't see."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-this
+  front: "What does JSDoc `@this {Type}` check?"
+  back: "Both ways: inside the function `this.prefix` is typed; at call sites, calling it detached from a matching object is TS2684."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-template-constraint
+  front: "How do you constrain a JSDoc `@template`, and what is the `@template {string} K, V` caveat?"
+  back: "Put a constraint in braces before the name: `@template {keyof T} K` is `K extends keyof T`. In `@template {string} K, V` only `K` is constrained; `V` is unconstrained."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-template-default
+  front: "How do you give a JSDoc `@template` a default?"
+  back: "`@template [T=string]`."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-closure-function-ts7
+  front: "What happens to Closure-style `{function(string): void}` in JSDoc on 6.0.3 versus 7.0.2?"
+  back: "6.0.3 accepts it; 7.0.2 fails to parse it (TS1005), since TS 7.0's JavaScript support was rewritten. Use `{(s: string) => void}` or a `@callback`."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-overload-arrow-ts7
+  front: "What does TS 7.0 do with `@overload` on an arrow function or function expression?"
+  back: "Ignores it, because TypeScript has no overloads for those. On 6.0.3 two overloads made `twice(2)` a `number`; on 7.0.2 it was `string | number`. Overload a `function` declaration, or put an overloaded type in `@type`."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-template-after-typedef
+  front: "What happens if `@template` follows `@typedef`, `@callback` or `@overload`?"
+  back: "TS8039 (\"A JSDoc '@template' tag may not follow a '@typedef', '@callback', or '@overload' tag\"), and every use of the type parameter then fails with TS2304."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-overload-error-ts2769
+  front: "How do overload errors read in JavaScript files on 6.0.3 versus 7.0.2?"
+  back: "TS2769 \"No overload matches this call\". 6.0.3 lists each overload's failure; 7.0.2 printed only \"The last overload gave the following error.\" for the same call."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
+- id: jsdoc-typedef-vs-callback
+  front: "When use `@typedef` with a function type instead of `@callback`?"
+  back: "`@typedef {(s: string) => boolean} Pred` is fine for short signatures. `@callback` reads better when parameters need names, descriptions or optional markers like `[index]`."
+  question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 
 # 07 tsconfig and strictness
 - id: strict-members
