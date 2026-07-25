@@ -33,8 +33,8 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 | 020 | [What's the difference between a live `HTMLCollection` and a static `NodeList`?](020-live-vs-static-collections.md) | medium | 🟡 draft |
 | 030 | [What's the difference between an attribute and a property?](030-attributes-vs-properties.md) | medium | 🟡 draft |
 | 040 | [How do you insert, move, and remove nodes efficiently?](040-inserting-and-moving-nodes.md) | medium | 🟡 draft |
-| 050 | [How do `innerHTML`, `textContent`, `innerText`, and `setHTML()` differ?](050-innerhtml-textcontent-innertext.md) | medium | 🔴 planned |
-| 060 | [How do `querySelector()`, `closest()`, `matches()`, and `TreeWalker` find nodes?](060-querying-and-traversal.md) | easy | 🔴 planned |
+| 050 | [How do `innerHTML`, `textContent`, `innerText`, and `setHTML()` differ?](050-innerhtml-textcontent-innertext.md) | medium | 🟡 draft |
+| 060 | [How do `querySelector()`, `closest()`, `matches()`, and `TreeWalker` find nodes?](060-querying-and-traversal.md) | easy | 🟡 draft |
 <!-- generated:questions:end -->
 
 ## Sources
@@ -47,4 +47,4 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 - [HTML — Reflecting content attributes in IDL attributes](https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes)
 - [HTML — `innerHTML`](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-innerhtml)
 - [HTML — `innerText`](https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute)
-- [HTML Sanitizer API](https://wicg.github.io/sanitizer-api/)
+- [HTML — `setHTML()`](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtml)
