@@ -1,0 +1,1298 @@
+# 01 Rendering model
+- id: jsx-is-syntax-not-react
+  front: "Is JSX a React feature? What turns it into runnable code?"
+  back: "No, it is syntax. A compiler (Babel, esbuild, SWC, TypeScript) turns every tag into a function call before the code runs."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-automatic-runtime-output
+  front: "What does the automatic runtime compile `<Greeting key=\"g1\" name=\"Ada\" />` to, and since which React version is it required?"
+  back: "`jsx(Greeting, { name: \"Ada\" }, \"g1\")`, with `jsx` imported from `react/jsx-runtime` by the compiler. The automatic runtime is required since React 19."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-type-host-vs-component
+  front: "In `jsx(type, props, key)`, what is `type` for a host tag versus a capitalised tag?"
+  back: "A string for host tags (`\"h1\"`), the component itself for capitalised tags. That is why `<greeting />` means a DOM tag called `greeting`."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-children-in-props
+  front: "Where do JSX children go in the compiled `jsx` call?"
+  back: "Inside `props`, as `props.children`."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-jsxs-purpose
+  front: "What is `jsxs` for in the automatic runtime?"
+  back: "It is used for several static children. It tells React the children array is fixed, so React skips the missing-`key` warning."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-key-separate-argument
+  front: "How does `key` travel in the compiled `jsx` call, and does it reach `props`?"
+  back: "It is a separate third argument and never reaches `props`. Reading `props.key` gives `undefined`, and development builds warn that `key` is not a prop."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-dev-runtime
+  front: "What do development builds call instead of `jsx`, and what does it add?"
+  back: "`jsxDEV` from `react/jsx-dev-runtime`. It adds the source location and a few checks."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-classic-transform
+  front: "What did the classic JSX transform compile to, and does that function still exist?"
+  back: "`React.createElement(type, props, ...children)`. `createElement` still exists for code written without JSX."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-element-shape
+  front: "What is a React element, and which fields does it have?"
+  back: "A plain object describing what to render: `$$typeof`, `type`, `key` (a string or `null`) and `props`."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-typeof-symbol
+  front: "What is `$$typeof` in React 19, and why can injected JSON not pose as an element?"
+  back: "`Symbol.for('react.transitional.element')`. React renders only objects carrying this tag, and a JSON payload cannot contain a symbol."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-creating-element-does-nothing
+  front: "What happens when you create an element such as `<Greeting />`?"
+  back: "Only an object is created. The component is not called and no DOM exists yet. React calls the component later, during rendering, when it reaches that element in the tree."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-elements-frozen-in-dev
+  front: "Are elements immutable? How does that differ between development and production builds?"
+  back: "They are immutable snapshots. Development builds shallowly freeze each element and its `props`; production builds skip the freeze for speed, so mutation goes unnoticed there. To change the UI, render again and return new elements."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-element-ref-react-19
+  front: "Why does React 19.3.1 warn when you read `element.ref` in development?"
+  back: "`ref` is now an ordinary prop, read as `element.props.ref`. In development `element.ref` is a getter that logs a warning; production builds still set a plain `ref` field."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-transitional-symbol-reason
+  front: "Why did React 19 change the element symbol from `react.element` to `react.transitional.element`?"
+  back: "React 19 changed what an element carries (`ref` moved into `props`). The new tag lets React reject elements made by an older copy of React; `react-dom/client` 19.3.1 throws \"A React Element from an older version of React was rendered.\""
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-handmade-element
+  front: "Can you build an element by hand, and should you?"
+  back: "Yes, any object with the right `$$typeof`, `type`, `key` and `props` renders, because elements are plain data. Do not: the shape is an implementation detail, and `jsx` or `createElement` are the supported APIs."
+  question: react/rendering-model/jsx-and-elements
+- id: jsx-spread-key
+  front: "Given `const props = { key: 'a', id: 1 }`, what are `element.key` and `element.props` for `<div {...props} />`?"
+  back: "`element.key` is `\"a\"` and `element.props` is `{ id: 1 }`. At runtime `jsx` moves `key` out of the config object, and development builds warn that keys must be passed directly to JSX."
+  question: react/rendering-model/jsx-and-elements
+
+- id: rc-three-steps
+  front: "Into which steps does React split an update, and whose job is painting?"
+  back: "Trigger, render and commit. Painting is the browser's job afterwards."
+  question: react/rendering-model/render-and-commit
+- id: rc-trigger-queues
+  front: "What does calling `setCount` do right away?"
+  back: "It does not change `count` or the DOM. It queues an update on the component and asks React to schedule a render, so code after it in the handler still sees the old state and old DOM."
+  question: react/rendering-model/render-and-commit
+- id: rc-render-meaning
+  front: "What does \"render\" mean in React?"
+  back: "Calling your components to get elements, not drawing pixels. React compares the elements with the previous render's output to work out which DOM changes are needed; nothing is applied yet."
+  question: react/rendering-model/render-and-commit
+- id: rc-render-must-be-pure
+  front: "Why must the render phase be free of side effects?"
+  back: "React can repeat it (Strict Mode), pause it, or throw the result away (concurrent rendering) without the user seeing anything."
+  question: react/rendering-model/render-and-commit
+- id: rc-commit-synchronous
+  front: "What is special about the commit phase?"
+  back: "React applies the minimal DOM operations in one synchronous pass that cannot be interrupted, so the page never shows half an update. Commit never yields."
+  question: react/rendering-model/render-and-commit
+- id: rc-commit-leaves-unchanged
+  front: "Why does an `<input>` keep its typed text when its parent re-renders?"
+  back: "Commit leaves unchanged nodes alone; only attributes, text and nodes whose output differed are changed."
+  question: react/rendering-model/render-and-commit
+- id: rc-layout-effects-timing
+  front: "What does React do after the DOM is applied in commit, and what can `useLayoutEffect` read?"
+  back: "It attaches refs and runs `useLayoutEffect` callbacks, which can read the new layout. `useLayoutEffect`, and any updates it schedules, complete before the browser paints."
+  question: react/rendering-model/render-and-commit
+- id: rc-paint-timing
+  front: "When does the browser paint relative to React's work?"
+  back: "Once React's JavaScript and the microtasks after it finish, the browser runs its rendering update: style, layout, paint. Everything up to layout effects finishes inside one task, so the next frame shows the committed DOM."
+  question: react/rendering-model/render-and-commit
+- id: rc-useeffect-vs-paint
+  front: "Does `useEffect` always run after paint?"
+  back: "No. It usually runs after paint, but after a discrete input such as a click React may run it before, and in practice does. Work that must wait for paint, such as an `alert()`, goes in a `setTimeout`."
+  question: react/rendering-model/render-and-commit
+- id: rc-same-output-no-dom-change
+  front: "What does a render that produces the same output commit?"
+  back: "No DOM changes at all. Effects still run if their dependencies changed."
+  question: react/rendering-model/render-and-commit
+- id: rc-event-order
+  front: "After a real click in the Counter example, in what order do handler, render, layout effect, `useEffect`, microtask and animation frame run?"
+  back: "Handler (DOM still shows the old value), render, layout effect (DOM shows the new value), effect, microtask, animation frame. Same in Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/rendering-model/render-and-commit
+- id: rc-render-before-handler-microtask
+  front: "Why did the render run before the handler's own microtask in the click example?"
+  back: "`setCount` had already queued React's scheduling microtask. That is an implementation detail."
+  question: react/rendering-model/render-and-commit
+- id: rc-flushsync
+  front: "How do you make the DOM update before the next line of a handler, and what does it cost?"
+  back: "Wrap the update in `flushSync(() => setCount(c => c + 1))` from `react-dom`. React renders and commits inside the call; in the test both effects had also run before it returned. It is a last resort: it defeats batching and can hurt performance."
+  question: react/rendering-model/render-and-commit
+- id: rc-interruptible-render
+  front: "Can the render phase be interrupted?"
+  back: "Yes, for non-urgent updates such as transitions: React can yield to the browser between components and restart with newer state. Urgent updates like typing and clicks render synchronously."
+  question: react/rendering-model/render-and-commit
+- id: rc-rerender-not-recreate-dom
+  front: "Does a re-render recreate the DOM?"
+  back: "No. On the initial render React creates and appends DOM nodes; on later renders it changes only the attributes, text and nodes whose output differed."
+  question: react/rendering-model/render-and-commit
+- id: rc-trigger-internals
+  front: "In React 19.3.1, what does `setState` do internally to schedule a render?"
+  back: "It adds an update to the component's fiber, marks a lane (a priority) on it and its ancestors, and calls `ensureRootIsScheduled`, which queues one microtask per batch. This is implementation detail; the documented contract is only that updates are queued and batched."
+  question: react/rendering-model/render-and-commit
+- id: rc-lanes-scheduling
+  front: "In the scheduling microtask, how are sync-lane work and default or transition lane work handled?"
+  back: "Sync-lane work (from discrete events like `click` and `keydown`) is rendered and committed right there. Default and transition lanes are handed to React's Scheduler as separate tasks."
+  question: react/rendering-model/render-and-commit
+- id: rc-render-walk
+  front: "How does the render phase treat fibers with and without pending work?"
+  back: "Fibers with no pending work and no changed inputs are reused; components with pending updates are called and their returned elements reconciled against existing child fibers. The result is a work-in-progress tree with flags for the DOM operations and effects the commit needs."
+  question: react/rendering-model/render-and-commit
+- id: rc-commit-passes
+  front: "What are the three passes of `commitRoot`?"
+  back: "Before mutation (reads the DOM before it changes, e.g. `getSnapshotBeforeUpdate`), mutation (inserts, updates, removes DOM nodes, detaches old refs, runs layout effect cleanups), and layout (attaches refs, runs `useLayoutEffect` setups, `componentDidMount`, `componentDidUpdate`)."
+  question: react/rendering-model/render-and-commit
+- id: rc-root-current-swap
+  front: "When does React make the work-in-progress tree the current one?"
+  back: "After the mutation pass and before the layout pass (`root.current = finishedWork`)."
+  question: react/rendering-model/render-and-commit
+- id: rc-passive-effects-flush
+  front: "When are passive effects (`useEffect`) flushed in React 19.3.1?"
+  back: "They run last. The source flushes them synchronously at the end of a commit that included the sync lane, \"so that the result is immediately observable\"; otherwise they wait until after paint. React 18 introduced that rule for discrete events."
+  question: react/rendering-model/render-and-commit
+- id: rc-flushsync-effects-run
+  front: "In Chrome 156 and Firefox 159 development, what had run when `flushSync` returned in the Counter example?"
+  back: "The whole render and commit, effects included: render, layout effect and effect logs all came before the line after `flushSync`."
+  question: react/rendering-model/render-and-commit
+- id: rc-timeout-update-order
+  front: "A `setState` in a `setTimeout` callback: does it render before the next animation frame?"
+  back: "It uses the default lane and renders in a Scheduler task. Chrome 156 rendered it before the next animation frame and Firefox 159 after it, so do not depend on either."
+  question: react/rendering-model/render-and-commit
+- id: rc-layout-effect-sets-state
+  front: "What happens when a layout effect sets state?"
+  back: "The update is processed synchronously before paint, so a measured-then-corrected position never flashes. That is the documented use of `useLayoutEffect`, at the cost of blocking paint."
+  question: react/rendering-model/render-and-commit
+- id: rc-scroll-new-item
+  front: "Why does `setItems(next)` followed by `listRef.current.lastChild.scrollIntoView()` scroll to the old last item?"
+  back: "The new `<li>` does not exist until commit. Wrap the update in `flushSync`, or move the scroll into an effect that runs after the commit."
+  question: react/rendering-model/render-and-commit
+- id: rc-default-subtree-rerender
+  front: "By default, what does an update re-render, and what are the opt-outs?"
+  back: "The whole subtree below the component that changed. `memo` and the React Compiler are the opt-outs, not the commit phase."
+  question: react/rendering-model/render-and-commit
+
+- id: pure-render-contract
+  front: "What must a component do during render, as far as React is concerned?"
+  back: "Be a pure calculation: given the same props, state and context it must return the same elements, and it must not change anything that existed before the call (module variables, props, state objects, the DOM, a network request)."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-why-needed
+  front: "Why does React need render to be pure?"
+  back: "React does not promise one call per update. It may render and discard the result (interrupted transition, Suspense retry), render twice (Strict Mode), skip the component (`memo`, React Compiler), or render on the server. Each is safe only if calling the component has no effect beyond its return value."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-local-mutation-ok
+  front: "Is mutation allowed during render?"
+  back: "Local mutation is fine: building a new array and pushing into it during render changes nothing anyone else can see. Lazy initialisation (a `useState` initializer) is fine too."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-side-effects-where
+  front: "Where do side effects belong if not in render?"
+  back: "In event handlers, or in effects as a last resort; they run outside rendering."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-double-invoked
+  front: "What does Strict Mode call twice in development builds?"
+  back: "The component body (not event handlers); functions passed to `useState`, `useReducer` and `useMemo`, and reducer and updater functions; and some class methods such as `constructor`, `render` and `shouldComponentUpdate`."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-which-result-kept
+  front: "How does double invocation reveal impurity, and which result does React keep?"
+  back: "A pure function returns the same thing twice, so nothing changes; an impure one shows the difference (an item pushed twice, a counter that skips numbers). React keeps one result and ignores the other."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-extra-effect-cycle
+  front: "What other checks does Strict Mode add, and what do they test?"
+  back: "An extra effect setup and cleanup cycle, and an extra ref callback setup and cleanup on mount. Those test cleanup, not purity."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-dev-only
+  front: "Does Strict Mode double-invocation happen in production builds?"
+  back: "No. It is development only."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-limits
+  front: "What kind of impurity does double rendering catch, and what slips through?"
+  back: "Only impurity that changes the result between two back-to-back calls. An in-place `sort()` of a props array returns the same order twice, so it passes, yet still mutates the parent's data."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-counter-id-example
+  front: "A component computes `field-${nextId++}` from a module variable. What do ids look like in a development build of React 19.3.1 with Strict Mode, versus production?"
+  back: "Development: `field-1, field-3` then `field-5, field-7`, because each body ran twice. Production: `field-0, field-1` then `field-2, field-3`. The ids drift on every render either way, and a server render would differ from the client; Strict Mode just makes it visible on the first render."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-useid-fix
+  front: "How do you replace a module-counter id so it is pure?"
+  back: "Use `useId`, which derives the id from the component's position in the tree and gives the same id each time."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-dont-remove-to-silence
+  front: "Is removing `<StrictMode>` or adding a \"has run\" flag a fix for double logs?"
+  back: "No. It hides the bug; production can still call the component more than once."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-no-props-mutation
+  front: "How do you avoid mutating props during render, such as `items.push(extra)` on an array from props?"
+  back: "Copy first, or compute a new array."
+  question: react/rendering-model/purity-and-strict-mode
+- id: pure-unstable-reads
+  front: "Where should values that change between calls, like `Math.random()` or `new Date()`, be read?"
+  back: "Not in render. Move them into an effect, a handler or a lazy initializer."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-console-log
+  front: "Does `console.log` in a component print twice in Strict Mode in React 19.3.1?"
+  back: "Yes, both calls printed in Chrome and Firefox. With React DevTools installed the second log is dimmed, and a DevTools setting can hide it. Legacy: React 17 suppressed console logs during the second call."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-usememo-not-four
+  front: "Does Strict Mode run the `useMemo` calculation four times on mount?"
+  back: "No. In React 19.3.1 the `useState` initializer and the `useMemo` calculation each ran twice during the first body call, and the second body call reused their results, as the React 19 upgrade guide describes."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-handlers-not-doubled
+  front: "Are event handlers double-invoked in Strict Mode?"
+  back: "No. They do not run during rendering, so they need not be pure; that is where side effects belong. Only the component body and functions React calls while rendering are doubled."
+  question: react/rendering-model/purity-and-strict-mode
+- id: strict-call-order
+  front: "In a development build, in what order do two sibling components `Item a` and `Item b` push their names under Strict Mode?"
+  back: "`a a b b`. Each component body is called twice in a row before React moves to the next component. A production build gives `a b`."
+  question: react/rendering-model/purity-and-strict-mode
+
+- id: hooks-order-slots
+  front: "How does React know which state variable a `useState` call refers to?"
+  back: "By order. React keeps a list of hook slots per component instance and hands them out one by one as hooks are called; the first `useState` gets slot 1, the next hook slot 2, every render."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-rule-top-level
+  front: "What does \"call hooks only at the top level\" exclude?"
+  back: "Conditions, loops, nested functions, `try`/`catch`/`finally`, and anything after an early `return`."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-rule-react-functions
+  front: "Where may hooks be called from?"
+  back: "Only React functions: components and custom hooks (functions named `use…`). Never plain functions, class components, event handlers or effects."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-shift-same-count
+  front: "What happens when a condition skips a hook but the number and types of hooks stay the same?"
+  back: "It is silent: every later hook shifts one slot, so a variable shows another variable's state, with no error or warning in either build."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-shift-different-count
+  front: "What errors does React throw when the hook count changes between renders?"
+  back: "\"Rendered more hooks than during the previous render.\" or \"Rendered fewer hooks than expected. This may be caused by an accidental early return statement.\" When hook kinds at a position differ, development builds also log \"React has detected a change in the order of Hooks\"."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-fix-structural
+  front: "How do you fix a conditionally needed hook?"
+  back: "Call the hook unconditionally and put the condition inside it (in the effect body or the value you use), or move the conditional part into a child component that renders conditionally, so it gets its own slots."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-lint-rule
+  front: "Which lint rule enforces the Rules of Hooks, and which hook is exempt?"
+  back: "`react-hooks/rules-of-hooks` in `eslint-plugin-react-hooks`. `use` is the exception: it can be called in conditions and loops."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-minified-errors
+  front: "What do production builds throw instead of the hook-count messages in React 19.3.1?"
+  back: "Minified React error #310 for \"more hooks\" and #300 for \"fewer hooks\"; #311 replaces \"Should have a queue…\" for a `useState`/`useRef` kind swap."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-early-return-pitfall
+  front: "Why is `if (!user) return null;` above a `useEffect` a bug even though it works at first?"
+  back: "It works until the condition flips, then the hook count changes and React throws."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-custom-hook-conditional
+  front: "Is calling a custom hook conditionally allowed?"
+  back: "No. It is the same violation: all the hooks inside it shift."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-use-exception
+  front: "Why does `use` get an exception from the Rules of Hooks?"
+  back: "It does not take a slot in the hook list; it reads a promise or context passed to it directly, so its position does not matter. It cannot go inside `try`/`catch`, and React 19.3 added a warning for some incorrect conditional uses."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-outside-component
+  front: "What happens in React 19.3.1 if you call `useState` outside a component?"
+  back: "There is no dispatcher. Development builds log \"Invalid hook call. Hooks can only be called inside of the body of a function component.\" and then a `TypeError` is thrown; production builds throw only the `TypeError`."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-fixed-length-loop
+  front: "Why not call a hook in a loop of fixed length?"
+  back: "The order would be stable, but the lint rule rejects it and a later change to the length breaks it. Render one child component per item instead; each gets its own hook list."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-impl-linked-list
+  front: "The docs describe hooks as an array plus an index. How does React 19.3.1 implement it?"
+  back: "As a linked list (an implementation detail): the fiber's `memoizedState` points to the first `Hook` object, and each holds `memoizedState`, `baseState`, `baseQueue`, `queue` and `next`."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-impl-mount-update
+  front: "How do mount and update differ for hooks in React 19.3.1?"
+  back: "Mount: `mountWorkInProgressHook` creates a new `Hook` for each call and appends it. Update: `updateWorkInProgressHook` walks the previous list in step with the calls, so the nth call clones the nth hook. Nothing checks which hook created the slot; only position counts."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-impl-wrong-kind
+  front: "What error appears when a `useState` call lands on a slot created by `useRef`?"
+  back: "It finds no update queue and throws \"Should have a queue. You are likely calling Hooks conditionally, which is not allowed.\" (production: error #311), after a development warning."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-dev-order-warning
+  front: "How do development builds produce the \"change in the order of Hooks\" warning?"
+  back: "They record the name of every hook called and compare it with the last render, printing a two-column table of previous and next hook names."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-queue-belongs-to-slot
+  front: "After a hook-order shift, which variable does a state setter update?"
+  back: "The same slot. Each update queue belongs to the hook object, not to the variable name, so the setter keeps updating that slot even when a different variable now reads it."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-zero-then-one
+  front: "What happens when a component has 0 hooks on one render and 1 on the next?"
+  back: "No error: a fiber with no hooks yet takes the mount path. A component whose early `return` comes before every hook therefore does not crash, so the bug ships; the lint rule still reports it."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-lint-message-version
+  front: "What does the lint rule report for a `useMemo` after an early return, and with which tool versions was it measured?"
+  back: "\"React Hook \"useMemo\" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?\" From `eslint-plugin-react-hooks` 7.1.1 with ESLint 10.13."
+  question: react/rendering-model/rules-of-hooks
+- id: hooks-tradeoff
+  front: "What do order-based hooks buy, and what do they cost?"
+  back: "A terse API: no keys to invent, and custom hooks compose without name clashes because two calls take different slots. The price is a static rule the language cannot enforce, so it falls to the linter. When modes need different state, render different components or reset one with a `key`."
+  question: react/rendering-model/rules-of-hooks
+
+- id: rerender-three-reasons
+  front: "What are the three reasons a component re-renders after the first render?"
+  back: "Its own state changed, its parent re-rendered, or a context it reads changed. External stores read through `useSyncExternalStore` work like state."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-state-object-is
+  front: "How does React decide whether a state setter call re-renders?"
+  back: "It compares the new value with `Object.is`. If it is the same, React skips the component and its children, though it may still call the component once before bailing out."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-parent-recursive
+  front: "When a component renders, which child components render, and does React compare props by default?"
+  back: "Every component in the JSX it returns renders too, whether or not their props changed. Each call creates a new props object, and by default React does not compare props."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-context-value
+  front: "When does a context change re-render consumers?"
+  back: "When the provider's `value` changes by `Object.is`, every component that reads that context with `useContext` or `use` re-renders, even if everything between them skipped rendering."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-props-backwards
+  front: "Why is \"it re-renders because its props changed\" backwards?"
+  back: "Props come from the parent's render, so they can only change when the parent renders, and that render alone is enough. Mutating an object passed as a prop triggers nothing."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-same-element-skip
+  front: "How can a component skip rendering without `memo`?"
+  back: "React skips a component whose element is the same object as last time. Elements received as `children` were created by the parent, so if only the component's own state changed they are unchanged. Moving state down, or passing parts of the tree as `children`, limits re-renders."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-memo-compiler
+  front: "How can you skip rendering when props are shallowly equal?"
+  back: "Wrap the child in `memo`; the React Compiler does the equivalent automatically."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-key-change
+  front: "What does a changed `key` do?"
+  back: "React unmounts and mounts a new instance instead of re-rendering."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-example-click-sequence
+  front: "In the theme example, what renders on the first, second and third click of \"dark\"?"
+  back: "First: `ThemeProvider`, `Footer` (identical props, but its parent rendered), and `ThemedLabel` (through context alone); `Sidebar` is skipped. Second: only `ThemeProvider`. Third: nothing. Same in Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-memo-fresh-props
+  front: "Why does `memo` fail when you pass a fresh object, array or arrow function each render?"
+  back: "`Object.is` sees a new reference every time."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-mutate-same-ref
+  front: "Why does `todos.push(x); setTodos(todos)` not render?"
+  back: "`todos` is the same array object, so `Object.is` says nothing changed and React drops the update. Use `setTodos([...todos, 'eggs'])`."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-lift-state-pitfall
+  front: "What is the cost of lifting state to the top of the tree \"just in case\"?"
+  back: "Every update then re-renders everything below it."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-strict-counting
+  front: "Why count renders outside Strict Mode?"
+  back: "Development builds call each component twice per render in Strict Mode. Strict Mode does not add re-renders, so the trigger rules are the same; count in production or outside `<StrictMode>`."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-context-passthrough
+  front: "Does a component re-render if it only passes a context's provider down?"
+  back: "No. Only components that read the context re-render because of it; `Sidebar` between provider and `ThemedLabel` was skipped."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-eager-bailout
+  front: "Why did the second same-value \"dark\" click still call `ThemeProvider` in React 19.3.1?"
+  back: "`setState` compares eagerly only when neither copy of the component's fiber has pending work. Right after the first update one still did, so React rendered `ThemeProvider`, found the state unchanged, and skipped its children. By the third click the eager comparison applied and nothing was scheduled."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-not-dom-change
+  front: "Does a re-render mean the DOM changed?"
+  back: "No. Re-rendering means React called the component. The commit then applies only the differences, often none."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-fiber-lanes
+  front: "How does React 19.3.1 know which subtrees contain pending work?"
+  back: "A state update marks a lane on the component's fiber and a `childLanes` marker on every ancestor (implementation detail, `ReactFiberBeginWork.js` and `ReactFiberHooks.js`)."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-props-reference-check
+  front: "How does React 19.3.1 compare props for a fiber, and what is the result after a parent renders?"
+  back: "By reference: `oldProps !== newProps`. A parent that rendered created new elements with new props objects, so the check fails and the child renders. A fiber whose element was not recreated keeps the same props object."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-bailout-childlanes
+  front: "On a bailout with same props, no pending update and no changed context, what does React do with the subtree?"
+  back: "It does not call the component. If no descendant has pending work (`childLanes`), it skips the entire subtree; otherwise it reuses this fiber and keeps walking to the descendants that do."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-context-marks-consumers
+  front: "How do context consumers render inside a bailed-out subtree?"
+  back: "When a provider's value changes, React finds the fibers that depend on that context and marks updates on them."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-dispatch-eager
+  front: "How does `dispatchSetState` handle a same-value update?"
+  back: "When the fiber's queue is empty it computes the next state immediately and, if `Object.is` says unchanged, drops the update without scheduling. When the queue is not empty, React must render the component to find out, then bails out on its children."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-updater-returns-prev
+  front: "Does an updater function that returns the previous state bail out?"
+  back: "Yes, the same way. `setTodos((t) => t)` logged nothing on two clicks."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-context-object-value
+  front: "Why does `<Theme value={{ theme, toggle }}>` re-render every consumer?"
+  back: "It creates a new object every time the provider renders, so consumers re-render even if `theme` did not change. Memoize the value or split the context."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-search-box-scenario
+  front: "How do you stop each keystroke re-rendering header, results and footer when `query` lives in the top-level component?"
+  back: "Move `query` into a `<SearchBox>` component, or have the layout take the slow parts as `children`. Reach for `memo` when the structure cannot change."
+  question: react/rendering-model/when-components-rerender
+- id: rerender-tradeoff
+  front: "Why does React re-render children by default, and what does it cost?"
+  back: "It is simple and correct: React never has to know whether a child depends on something the parent did not pass as a prop. The cost is CPU time for components whose output did not change; the optimisation is left to `memo`, `useMemo`, composition or the React Compiler, which memoizes automatically when code follows the Rules of React."
+  question: react/rendering-model/when-components-rerender
+
+# 02 State
+- id: snap-const-binding
+  front: "What is `count` in `const [count, setCount] = useState(0)`, and where does React keep the real state?"
+  back: "An ordinary local constant. React keeps the real state outside your component and hands your function the value for that render. Everything the render creates, from JSX to handlers, closes over that value: the docs call it a snapshot."
+  question: react/state/state-as-snapshot
+- id: snap-setter-does-not-reassign
+  front: "Why can `setCount(count + 1)` not change `count` in the running handler?"
+  back: "`count` is a `const` inside a function call that already ran. The setter queues an update and asks React to render again; the next render is a new call with a new `count` binding. The running handler keeps the old value, even after an `await` or in a late timeout."
+  question: react/state/state-as-snapshot
+- id: snap-symptoms
+  front: "What are the usual symptoms of the state snapshot?"
+  back: "`console.log(count)` right after the setter prints the old value; `setCount(count + 1)` three times in one handler adds 1; a `setInterval` created once in an effect with `[]` reads the first render's value forever."
+  question: react/state/state-as-snapshot
+- id: snap-getting-new-value
+  front: "How do you get the new value when you need it?"
+  back: "In the same handler, compute it into a variable and keep using it. Based on previous state, pass an updater `setCount(c => c + 1)`, which receives the latest queued state. From a long-lived callback, let the effect re-subscribe when the value changes, or keep the latest value in a ref."
+  question: react/state/state-as-snapshot
+- id: snap-deliberate
+  front: "Why is the snapshot behaviour deliberate?"
+  back: "A handler acts on what the user saw when they clicked, not on whatever state has become after an async step. For discrete events like clicks React also renders before the next one, so the next click's handler already sees the new value."
+  question: react/state/state-as-snapshot
+- id: snap-timeout-example
+  front: "In the Counter example, a click calls `setCount(count + 1)` and logs `count` in the handler and in a 1-second timeout. What is logged on the first click?"
+  back: "`handler 0`, then `render 1`, then `timeout 0`: the timeout closed over the first render's `count`. The second click ran the second render's handler. Same in Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/state/state-as-snapshot
+- id: snap-check-after-set
+  front: "Why is `setItems(next); if (items.length > 10) …` wrong?"
+  back: "It checks the old array. Use `next`."
+  question: react/state/state-as-snapshot
+- id: snap-no-hide-stale-closure
+  front: "Is removing a variable from an effect's dependencies, or suppressing the lint rule, a fix for a stale read?"
+  back: "No. It hides the stale closure instead of fixing it."
+  question: react/state/state-as-snapshot
+- id: snap-class-components
+  front: "Do class components behave like the hook snapshot?"
+  back: "Only partly. Right after `this.setState`, `this.state` still holds the old value, but React replaces `this.state` on the instance when it renders the update, so a timeout reading `this.state.count` logged `1` where the hook version logged `0`. Hooks have no instance for React to update."
+  question: react/state/state-as-snapshot
+- id: snap-not-a-bug
+  front: "Is the stale value a React bug?"
+  back: "No, it is how closures work: each render is a function call and callbacks keep the bindings of the call that created them. React could only \"fix\" it by mutating your variables, which would make one render's output disagree with its own handlers."
+  question: react/state/state-as-snapshot
+- id: snap-interval-latest
+  front: "How do you read the latest state inside an interval?"
+  back: "To compute the next state, use an updater: `setSeconds(s => s + 1)`. If you need the value for something else, such as sending it, list it as a dependency so the effect recreates the interval, or mirror it in a ref."
+  question: react/state/state-as-snapshot
+- id: snap-impl-hook-object
+  front: "Where does React 19.3.1 store a `useState` call's value, and how does your local constant get it?"
+  back: "In a hook object on the component's fiber, matched to the call by position (implementation detail). The hook holds the committed value (`memoizedState`) and a queue of pending updates; `useState` returns `[hook.memoizedState, setter]` and your destructuring copies the value into a local constant."
+  question: react/state/state-as-snapshot
+- id: snap-setter-identity
+  front: "Why does the state setter's identity never change?"
+  back: "It is `dispatchSetState`, bound to that fiber and queue when the component mounted. It appends an update and schedules a render, and never touches your variable."
+  question: react/state/state-as-snapshot
+- id: snap-await-example
+  front: "A handler does `setStatus('sending')`, awaits a 200ms promise, then logs `status`. What does it log, and why?"
+  back: "The old value, `idle`, although the component had already rendered with `'sending'`. The variable belongs to the call, not to the moment. Same in Chrome 156 and Firefox 159, development and production."
+  question: react/state/state-as-snapshot
+- id: snap-objects-by-reference
+  front: "Is the state snapshot a deep copy of objects?"
+  back: "No, the snapshot is the reference. If someone mutates the object, an old closure sees the mutation, which is one more reason to update state immutably."
+  question: react/state/state-as-snapshot
+- id: snap-refs-not-snapshotted
+  front: "Are refs snapshotted like state?"
+  back: "No. `ref.current` read in a timeout returns whatever it holds at that moment, which is why refs are the escape hatch for \"latest value\" reads and why reading them during render is discouraged."
+  question: react/state/state-as-snapshot
+- id: snap-autosave-scenario
+  front: "An autosave interval created in an effect with `[]` saves the empty initial draft. Why does adding `draft` as a dependency not fully fix it, and what does?"
+  back: "It fixes the value but restarts the timer on every keystroke, so a fast typist never triggers a save. Keep the interval stable and read the current draft from a ref the component keeps updated, or from an Effect Event."
+  question: react/state/state-as-snapshot
+- id: snap-tradeoff
+  front: "What do snapshots buy, and what do they cost?"
+  back: "Each render is internally consistent (output, handlers and effects agree on one set of values), and React can prepare a render with newer state, as concurrent rendering does, without changing handlers already on screen. The cost lands on long-lived callbacks, which must opt into fresh values via updaters, dependencies or refs."
+  question: react/state/state-as-snapshot
+- id: snap-timer-stops
+  front: "A `Timer` runs `setInterval(() => setSeconds(seconds + 1), 1000)` in an effect with `[]`. What does it show over time, and what fixes it?"
+  back: "It shows `1` after a second and stays at `1`: the callback closed over `seconds = 0`, so every tick calls `setSeconds(1)` and React bails out once unchanged. `setSeconds((s) => s + 1)` counts up."
+  question: react/state/state-as-snapshot
+
+- id: batch-what
+  front: "What is batching, and in which contexts does it apply since React 18 with `createRoot`?"
+  back: "A setter appends an update to a queue and schedules a render; when the running code finishes, React renders once, applying all queued updates across all state and components. It holds in React event handlers, `setTimeout`, promise callbacks and native `addEventListener` handlers. Separate user events each get their own render."
+  question: react/state/batching-and-updater-functions
+- id: batch-value-vs-updater
+  front: "How does React treat a value versus an updater function in the update queue?"
+  back: "A value, `setN(n + 1)`, means \"replace with this\", computed from the render's snapshot. An updater, `setN(m => m + 1)`, means \"compute from the state so far\": React passes it the previous update's result. Updates are processed in the order queued."
+  question: react/state/batching-and-updater-functions
+- id: batch-queue-results
+  front: "With `n = 0`, what do `setN(n + 1)` twice, `setN(m => m + 1)` twice, and `setN(n + 5); setN(m => m + 1)` give?"
+  back: "`1`, `2` and `6`. A later `setN(42)` in the same handler replaces all of that with `42`."
+  question: react/state/batching-and-updater-functions
+- id: batch-when-updater
+  front: "When should you use an updater function?"
+  back: "When the next state depends on the previous one and more than one update can queue before the next render: several updates in one handler, or a timer or subscription created in an earlier render. For a single update per click both forms behave the same, since React renders before the next click."
+  question: react/state/batching-and-updater-functions
+- id: batch-updaters-pure
+  front: "Why must updater functions be pure?"
+  back: "They run during rendering (React may run the first one early, as an optimization), so no side effects and no other setters. Strict Mode calls them twice in development."
+  question: react/state/batching-and-updater-functions
+- id: batch-flushsync
+  front: "How do you opt out of batching, and when?"
+  back: "`flushSync(() => setN(1))` from `react-dom` renders and commits before returning, so the next line sees the updated DOM. It is a last resort for code that must read the DOM immediately."
+  question: react/state/batching-and-updater-functions
+- id: batch-legacy-react17
+  front: "How did batching work before React 18 and with `ReactDOM.render`?"
+  back: "Only React event handlers batched. `ReactDOM.render` was removed in React 19."
+  question: react/state/batching-and-updater-functions
+- id: batch-one-render-per-click
+  front: "In the Counter example, how many renders does each click log, and what do `replaceTwice`, `updateTwice` and `mixed` render from 0?"
+  back: "Exactly one render each, whatever the number of setter calls: `1`, `2` and `6`; `mixed` followed by `setN(42)` renders `42`. Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/state/batching-and-updater-functions
+- id: batch-loop-same-snapshot
+  front: "Why does `setCount(count + 1)` called several times in a row not accumulate?"
+  back: "Every call reads the same snapshot."
+  question: react/state/batching-and-updater-functions
+- id: batch-updater-wrong-variable
+  front: "What does `setN(m => n + 1)` do?"
+  back: "It reads the snapshot `n` instead of the argument, ignores the queue and behaves like a plain value."
+  question: react/state/batching-and-updater-functions
+- id: batch-dom-next-line
+  front: "Does the DOM reflect a state change on the next line of a handler?"
+  back: "No, not until React renders; use `flushSync` only when you really must."
+  question: react/state/batching-and-updater-functions
+- id: batch-setstate-async
+  front: "Is `setState` asynchronous?"
+  back: "Not in the Promise sense: it returns `undefined` and cannot be awaited. It queues an update synchronously; the render happens later, after the running code finishes. For a click, React 19.3.1 renders in a microtask it queues on the first update."
+  question: react/state/batching-and-updater-functions
+- id: batch-two-timeouts
+  front: "Do two separate `setTimeout` callbacks get batched together?"
+  back: "Each callback's updates are batched within it. Whether two callbacks share a render depends on whether React's scheduled render ran between them, so do not rely on it either way."
+  question: react/state/batching-and-updater-functions
+- id: batch-unstable-batchedupdates
+  front: "What does `unstable_batchedUpdates` do with `createRoot`?"
+  back: "Nothing; it is unnecessary because everything is already batched. The React 18 working group kept the export for libraries, and `react-dom` 19.3.1 still exports it."
+  question: react/state/batching-and-updater-functions
+- id: batch-impl-queue
+  front: "How does React 19.3.1 store and schedule pending state updates?"
+  back: "As a circular linked list (`queue.pending`) on the hook; each update records its `action` and lane. The setter `dispatchSetState` appends an update and calls `scheduleUpdateOnFiber`. Scheduling is per root: the first update queues one microtask and later updates find the render already scheduled. Implementation details from `ReactFiberHooks.js`."
+  question: react/state/batching-and-updater-functions
+- id: batch-impl-reducer
+  front: "What reducer does `useState` run the update queue through?"
+  back: "Literally `typeof action === 'function' ? action(state) : action`: a value ignores the state it is given, an updater uses it."
+  question: react/state/batching-and-updater-functions
+- id: batch-lanes-skipped
+  front: "What happens to updates whose lane is not part of the current render?"
+  back: "They are skipped and kept, then re-applied in their original order in a later render, so the final state is the same as if everything had run in order."
+  question: react/state/batching-and-updater-functions
+- id: batch-two-setters-one-render
+  front: "Two setters called in one callback, run from a handler, a `setTimeout`, a promise or a native listener: how many renders?"
+  back: "One render in every case, in development and production, Chrome 156 and Firefox 159. A synthetic `button.click()` from script also gave one."
+  question: react/state/batching-and-updater-functions
+- id: batch-updater-runs-early
+  front: "When do updaters actually run in React 19.3.1, compared with the docs?"
+  back: "The docs say during the next render. React 19.3.1 adds an optimization in `dispatchSetState`: when the component has no pending update, it computes the first update immediately at the setter call so it can drop no-op updates. Later updates wait for the render. Pure code cannot tell the difference."
+  question: react/state/batching-and-updater-functions
+- id: batch-early-updater-sequence
+  front: "Two updaters in one handler: what order do they run on the first click after mount versus the second click?"
+  back: "First click: updater 1 gets 0, handler done, updater 2 gets 1, render 2. Second click: handler done, then updater 1 gets 2 and updater 2 gets 3, render 4, because the fiber's other copy still had work marked so nothing ran early. Chrome 156 and Firefox 159, development and production, no Strict Mode."
+  question: react/state/batching-and-updater-functions
+- id: batch-flushsync-splits
+  front: "What does `flushSync(() => setA(...))` followed by `setB(...)` in one handler do?"
+  back: "It splits the batch: render with new `a`, the DOM already shows the new `a` on the next line, then a second render for `setB`. Development and production, both browsers. Per the docs, `flushSync` may also flush other pending updates and effects first, and can force a Suspense fallback to show."
+  question: react/state/batching-and-updater-functions
+- id: batch-render-phase-updates
+  front: "When is calling a setter during render allowed?"
+  back: "Only for the component that is rendering; React discards the output and re-renders immediately. That is the \"store information from previous renders\" pattern, not batching."
+  question: react/state/batching-and-updater-functions
+- id: batch-likes-scenario
+  front: "A like button does `setLikes(likes + 1)` and rolls back with `setLikes(likes)` on failure. What goes wrong after two clicks and a failed first request?"
+  back: "The rollback restores the first click's snapshot, 0, wiping out the second like too. With `setLikes(l => l + 1)` and rollback `setLikes(l => l - 1)` the count ends at 1, because each change applies to the state as React finds it."
+  question: react/state/batching-and-updater-functions
+- id: batch-tradeoff
+  front: "What does batching trade, and when does a reducer read better than updaters?"
+  back: "It trades immediacy for consistency and speed: one render per event and no half-updated UI, but nothing is observable until React renders. When several state variables must change together by rules, a reducer usually reads better than a chain of updaters. The docs treat always using updaters for derived updates as a reasonable style, not a requirement."
+  question: react/state/batching-and-updater-functions
+- id: batch-predict-render
+  front: "From `n = 0`, a handler runs `setN(n + 1)`, `setN(m => m * 2)`, `setN(n + 10)`, `setN(m => m + 1)`. What renders, and after a second click?"
+  back: "`11`: replace with 1, double (2), replace with 10, add 1. A second click from 11 renders 22: replace with 12, double (24), replace with 21, add 1."
+  question: react/state/batching-and-updater-functions
+
+- id: reducer-signature
+  front: "What does `useReducer(reducer, initialArg, init?)` do?"
+  back: "It moves update logic out of handlers into one pure function `(state, action) => nextState`. Handlers say what happened (`dispatch({ type: 'submitted' })`); the reducer decides how state changes."
+  question: react/state/use-reducer
+- id: reducer-same-as-usestate
+  front: "What behaves the same in `useReducer` as in `useState`?"
+  back: "Each render sees a snapshot, dispatches are queued and batched, an unchanged result (by `Object.is`) skips the children, and `dispatch` keeps the same identity across renders."
+  question: react/state/use-reducer
+- id: reducer-when-values-together
+  front: "Why use a reducer when several values change together?"
+  back: "A form's status, error and data move as one: one action updates them consistently, where three setters can leave them disagreeing."
+  question: react/state/use-reducer
+- id: reducer-sees-whole-state
+  front: "What does a reducer see that an updater function does not?"
+  back: "The whole state object. An updater only sees its own variable."
+  question: react/state/use-reducer
+- id: reducer-many-handlers
+  front: "Why does a reducer help when many handlers make similar updates?"
+  back: "One function is easier to read, log (\"which action caused this?\") and unit-test without rendering anything."
+  question: react/state/use-reducer
+- id: reducer-dispatch-context
+  front: "Why is `dispatch` convenient to pass through context?"
+  back: "It is stable, so it can go through context once and every consumer can send actions without new callbacks each render."
+  question: react/state/use-reducer
+- id: reducer-vs-usestate-choice
+  front: "When should you stay with `useState`, and how do the two relate?"
+  back: "For independent, simple values such as a toggle, an input or a counter. They mix freely in one component, and `useState` is a reducer whose actions are values or updater functions."
+  question: react/state/use-reducer
+- id: reducer-rules
+  front: "What rules apply to reducers because they run during rendering?"
+  back: "Keep them pure (no requests, timeouts or mutation; Strict Mode calls them twice in development), return a new object for a change and the same `state` for a no-op, throw on unknown actions instead of returning `undefined`, and name actions after interactions (`reset_form`), not field assignments."
+  question: react/state/use-reducer
+- id: reducer-form-example-order
+  front: "In the SignupForm example, when does the reducer run relative to `dispatch`, and what does Strict Mode do in development?"
+  back: "After `dispatched` is logged, during the render. Under Strict Mode in development every line but `dispatched` appeared twice. Chrome 156 and Firefox 159, development and production builds of React 19.3.1."
+  question: react/state/use-reducer
+- id: reducer-mutate-return-same
+  front: "What happens if a reducer mutates `state` and returns it?"
+  back: "The result is the same object, so React discards the render."
+  question: react/state/use-reducer
+- id: reducer-no-side-effects
+  front: "Why not fetch or write `localStorage` in a reducer?"
+  back: "They run during render, and twice in Strict Mode development. Do them in the handler that dispatches."
+  question: react/state/use-reducer
+- id: reducer-partial-state
+  front: "What is wrong with `return { status: 'error' }` from a reducer?"
+  back: "It drops `error` and anything else. Spread the rest, or return complete states."
+  question: react/state/use-reducer
+- id: reducer-state-after-dispatch
+  front: "Does `state` change right after `dispatch`?"
+  back: "No. Like a setter, it only affects the next render."
+  question: react/state/use-reducer
+- id: reducer-same-state-renders-component
+  front: "When a reducer returns the same state in React 19.3.1, does the component itself render?"
+  back: "Yes. React skips the children, but `dispatch` does not pre-compute the result the way `useState`'s setter can, so the component renders each time: a no-op action logged `reducer noop` and `render error` on every click while a child stayed silent."
+  question: react/state/use-reducer
+- id: reducer-not-faster
+  front: "Is `useReducer` faster than `useState`?"
+  back: "No. In React 19.3.1 `useState` goes through the same code path with a built-in reducer (implementation detail). The choice is about where update logic lives."
+  question: react/state/use-reducer
+- id: reducer-init-arg
+  front: "What is the third argument of `useReducer` for?"
+  back: "`init` computes the initial state once: `useReducer(reducer, userId, createInitialState)` calls `createInitialState(userId)` on mount instead of rebuilding the initial value every render. Strict Mode calls it twice in development."
+  question: react/state/use-reducer
+- id: reducer-toggle-mutation
+  front: "A toggle reducer does `state.on = !state.on; return state;`. What happens on a click without Strict Mode, and with it in development?"
+  back: "Without Strict Mode the first click logs `render true` yet the button still says `off`: same object, `Object.is` finds no change, React throws the output away. Under Strict Mode the reducer runs twice, flips `on` back, and logs `render false`. Fix: `return { ...state, on: !state.on }`."
+  question: react/state/use-reducer
+
+- id: immut-object-is
+  front: "How does React decide whether state changed, and what must you do to change it?"
+  back: "It compares new and old values with `Object.is`, a reference check for objects and arrays. Treat state as read-only and pass the setter a new object or array."
+  question: react/state/immutable-updates
+- id: immut-no-render
+  front: "What happens with `todo.done = true; setTodos(todos)`?"
+  back: "The same array is passed, React sees no change and drops the update."
+  question: react/state/immutable-updates
+- id: immut-appears-later
+  front: "Why do mutated updates sometimes appear later at random?"
+  back: "The mutation stays in the object, so the next unrelated render shows it."
+  question: react/state/immutable-updates
+- id: immut-memoization-miss
+  front: "Why do `memo`, `useMemo`, `useCallback` and effect dependencies miss a mutation?"
+  back: "They all compare by reference, so a mutated object looks unchanged. The React Compiler's automatic memoization relies on the same rule of React: props and state are immutable."
+  question: react/state/immutable-updates
+- id: immut-past-rewritten
+  front: "How does mutation rewrite the past?"
+  back: "Earlier renders' closures, logged objects and any undo history share the mutated object. Strict Mode's double calls also repeat mutations inside updaters and reducers."
+  question: react/state/immutable-updates
+- id: immut-objects-spread
+  front: "How do you update a nested object immutably?"
+  back: "Spread copies one level, so copy each level on the path: `{ ...person, address: { ...person.address, city } }`."
+  question: react/state/immutable-updates
+- id: immut-arrays
+  front: "Which array operations are safe on state, and which should you avoid?"
+  back: "Add with `[...items, item]`, remove with `filter`, replace with `map`, insert with `toSpliced` or slices, sort with `toSorted` or a copy. Avoid `push`, `splice`, `sort`, `reverse` and index assignment on the state array."
+  question: react/state/immutable-updates
+- id: immut-object-in-array
+  front: "How do you mark one object in a state array as done?"
+  back: "`items.map(i => i.id === id ? { ...i, done: true } : i)`."
+  question: react/state/immutable-updates
+- id: immut-local-mutation
+  front: "Is mutating a copy created in the same handler allowed?"
+  back: "Yes: `const next = [...items]; next.push(item); setItems(next)` never touches the state."
+  question: react/state/immutable-updates
+- id: immut-deep-nesting
+  front: "What can you do when state nesting gets deep?"
+  back: "Flatten the state, or use Immer, which lets you write mutating code against a draft and produces the copies for you."
+  question: react/state/immutable-updates
+- id: immut-example-click-sequence
+  front: "In the TodoList example, what happens on \"Done\" (which mutates and sets the same array) and then on \"Show done\"?"
+  back: "\"Done\" logs nothing and the paragraph still says \"Milk: to do\". \"Show done\" renders `true` and the paragraph then says \"Milk: done\". Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/state/immutable-updates
+- id: immut-shallow-copy-pitfall
+  front: "What goes wrong when you copy only the top level and mutate a nested object through the copy?"
+  back: "The parent re-renders, but anything that compares the nested reference misses the change."
+  question: react/state/immutable-updates
+- id: immut-sort-in-place
+  front: "Why is `setItems(items.sort())` wrong?"
+  back: "`items.sort()` mutates the state array even when you pass the result to the setter. Use `toSorted()` or sort a copy."
+  question: react/state/immutable-updates
+- id: immut-strict-updater-push
+  front: "What happened with a `push` inside an updater in Strict Mode development?"
+  back: "It ran twice and took a list from 2 items to 4."
+  question: react/state/immutable-updates
+- id: immut-deep-clone
+  front: "Why not deep-clone the whole state \"to be safe\"?"
+  back: "Every object gets a new identity, so every memoized child and effect sees a change."
+  question: react/state/immutable-updates
+- id: immut-copy-cost
+  front: "Isn't copying slow?"
+  back: "Spread copies one level, so an update costs the objects on the changed path, not the whole state; unchanged branches are reused by reference, which also keeps `Object.is` checks cheap. Huge nested structures are a reason to flatten state."
+  question: react/state/immutable-updates
+- id: immut-mutation-sometimes-shows
+  front: "Why does a mutation sometimes show up and sometimes not?"
+  back: "It shows wherever a component happens to render and read the mutated object. A plain child of a re-rendering parent shows it; a `memo` child receiving the same object reference skips rendering and keeps the old output."
+  question: react/state/immutable-updates
+- id: immut-no-deep-compare
+  front: "Why does React not deep-compare state?"
+  back: "A deep comparison costs time proportional to the whole structure on every update. With immutable updates `prev === next` already proves nothing inside changed, so one reference check suffices and React needs no proxies or property tracking."
+  question: react/state/immutable-updates
+- id: immut-half-copied
+  front: "A `memo` `Address` child gets `person.address`; `moveToOslo` does `const next = { ...person }; next.address.city = 'Oslo'; setPerson(next)`. What shows after the click?"
+  back: "The heading says `Oslo`, the `Address` paragraph still says `Lima`: `next` is new so `Profile` re-renders, but `next.address` is the same mutated object, so `memo` skips `Address`. Copy the nested level too."
+  question: react/state/immutable-updates
+
+- id: struct-two-decisions
+  front: "What are the two decisions in structuring state?"
+  back: "Where each piece of state lives, and whether it should be state at all."
+  question: react/state/structuring-state
+- id: struct-lift-up
+  front: "Where should state live, and what does \"lift it up\" mean?"
+  back: "In the closest common parent of every component that reads or changes it. When two siblings need the same value, move it into their parent and pass down the value plus a callback to change it, so each piece of state has one owner."
+  question: react/state/structuring-state
+- id: struct-dont-lift-too-high
+  front: "Why not lift state higher than needed?"
+  back: "An update re-renders the owner's whole subtree, and unrelated components become coupled to one owner. Values many distant components need can go through context; shared stores outside React are read with `useSyncExternalStore`."
+  question: react/state/structuring-state
+- id: struct-derive-dont-store
+  front: "What should you do with a value that can be calculated from props or other state?"
+  back: "Compute it during render (`useMemo` only if slow). Do not sync it with an effect."
+  question: react/state/structuring-state
+- id: struct-prop-copy
+  front: "What does `useState(props.color)` do when the prop later changes?"
+  back: "It uses the prop only as the initial value and ignores later changes. Read the prop directly, name it `initialColor` if only the first value matters, or reset with a `key` to start over when an identity changes."
+  question: react/state/structuring-state
+- id: struct-selected-id
+  front: "How should you store a selected item from a list?"
+  back: "Store `selectedId`, not a copy of the selected object, and find the object during render."
+  question: react/state/structuring-state
+- id: struct-contradicting-values
+  front: "How do you avoid state values that can contradict each other, such as `isSending` and `isSent`?"
+  back: "Replace them with one `status: 'typing' | 'sending' | 'sent'`."
+  question: react/state/structuring-state
+- id: struct-group-and-flatten
+  front: "What do you do with values that always change together, and with deeply nested state?"
+  back: "Group the values into one object or a reducer. Flatten deep nesting into objects keyed by id."
+  question: react/state/structuring-state
+- id: struct-aim
+  front: "What is the aim of good state structure?"
+  back: "A structure where invalid combinations cannot be represented and every change is made in exactly one place."
+  question: react/state/structuring-state
+- id: struct-greeting-example
+  front: "In the Greeting example, `useState(name)` and `name.toUpperCase()`: what renders after name changes from Ana to Bo?"
+  back: "`render Ana BO`. `useState` ignores its argument after the first render, so `label` kept `Ana`, while the derived `shout` was right without extra code. Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/state/structuring-state
+- id: struct-effect-sync-extra-render
+  front: "What is the cost of `useEffect(() => setFullName(first + ' Lee'), [first])`?"
+  back: "After a change the component rendered once with `Bo | Ana Lee`, then again with `Bo | Bo Lee`: an extra render that shows inconsistent values."
+  question: react/state/structuring-state
+- id: struct-stale-selected-copy
+  front: "Why does storing the selected object next to the list it came from go stale?"
+  back: "Edits to the list create new objects that never reach the copy; the paragraph kept showing `pretzels` after the rename. Store `selectedId` and derive the object with `items.find(...)` during render."
+  question: react/state/structuring-state
+- id: struct-adjust-on-prop-change
+  front: "How do you adjust state when a prop changes, without an effect?"
+  back: "First try deriving it instead. To reset all of a component's state, give it a `key` from the prop. For the rare partial adjustment, keep the previous prop in state and call the setter during render when it differs; React re-renders immediately, before the children."
+  question: react/state/structuring-state
+- id: struct-controlled
+  front: "After lifting state up, what makes a child \"controlled\"?"
+  back: "Its important information comes from props rather than its own state, so the parent decides what it shows. An uncontrolled component keeps that state locally: simpler to use, harder to coordinate."
+  question: react/state/structuring-state
+- id: struct-derive-cost
+  front: "Isn't calculating in every render wasteful compared to storing it?"
+  back: "Usually not: string joins and filters over small lists are cheap, and storing means keeping copies in sync. When profiling shows a slow calculation, wrap it in `useMemo`."
+  question: react/state/structuring-state
+- id: struct-other-state-kinds
+  front: "Which kinds of state have their own tools rather than plain component state?"
+  back: "Server data, URL state and form libraries."
+  question: react/state/structuring-state
+
+# 03 Effects
+- id: efftime-purpose
+  front: "What is an effect for, and where do interaction-caused logic and computed values belong instead?"
+  back: "Keeping the component synchronized with an external system while it is on screen (a chat connection, a browser event subscription, a non-React widget, `document.title`). Logic caused by one interaction belongs in its event handler; values computed from props and state belong in render."
+  question: react/effects/effect-timing
+- id: efftime-when-runs
+  front: "When does `useEffect` run relative to render, commit and layout effects, and what does it see?"
+  back: "Never during rendering. React renders, commits the DOM, runs layout effects, then `useEffect` setups, children before parents. The effect sees the committed DOM and the props and state of the render that created it."
+  question: react/effects/effect-timing
+- id: efftime-non-discrete
+  front: "When is a `useEffect` flushed after a non-discrete update (initial `root.render`, a timer, a network response)?"
+  back: "React schedules effects in a separate task, so the browser can paint between the commit and the effect: the documented \"usually after paint\"."
+  question: react/effects/effect-timing
+- id: efftime-discrete
+  front: "When do effects run after a discrete input such as a click or key press?"
+  back: "At the end of the same task, before paint, so their result is observable straight away. `flushSync`, or a layout effect that sets state, also flush pending effects synchronously."
+  question: react/effects/effect-timing
+- id: efftime-after-paint-tendency
+  front: "Is \"effects run after paint\" a guarantee?"
+  back: "No, it is a tendency. Visual work that must not flicker goes in `useLayoutEffect`."
+  question: react/effects/effect-timing
+- id: efftime-deps-frequency
+  front: "How often does an effect run with no array, with `[]`, and with `[a, b]`?"
+  back: "No array: after every commit. `[]`: only after mount. `[a, b]`: after commits where `a` or `b` changed by `Object.is`. Before re-running, React calls the previous cleanup."
+  question: react/effects/effect-timing
+- id: efftime-not-lifecycle
+  front: "Should you read an effect as a lifecycle method, and where do effects not run?"
+  back: "No: read it as \"keep this in sync with these values\", not \"run on mount\"; Strict Mode tests that in development with an extra setup and cleanup. Effects never run during server rendering, so they are the place for browser-only APIs."
+  question: react/effects/effect-timing
+- id: efftime-example-order
+  front: "In the Inbox example, what order do render, layout effect, its microtask and the effect run on mount, and does a re-render with the same `unread` run the effect?"
+  back: "Render, layout effect, microtask, then effect: the effect ran in a later task. A re-render with the same `unread` skips the effect. Same in Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/effects/effect-timing
+- id: efftime-empty-deps-stale
+  front: "What goes wrong when `[]` is read as \"on mount\" while the effect uses props?"
+  back: "The effect keeps the first render's values forever. List every value it reads."
+  question: react/effects/effect-timing
+- id: efftime-ssr-window
+  front: "Why is touching `window` or `document` during render \"because effects don't run on the server\" wrong?"
+  back: "Render runs on the server too. Browser-only code goes in the effect."
+  question: react/effects/effect-timing
+- id: efftime-order-tree
+  front: "In what order do effects run across a tree?"
+  back: "Children before parents, siblings in order. A parent's effect can rely on its children's effects having already run."
+  question: react/effects/effect-timing
+- id: efftime-no-dom-change
+  front: "Does an effect run when the render produced no DOM change?"
+  back: "Yes, if its dependencies changed: effects follow dependencies, not DOM output. A component that did not render at all runs no effects."
+  question: react/effects/effect-timing
+- id: efftime-not-in-body
+  front: "Why not put the side effect in the component body?"
+  back: "Render must be pure: React can call it twice, discard it, or run it on the server. An effect runs only after a committed render, once per commit."
+  question: react/effects/effect-timing
+- id: efftime-passive-flag
+  front: "How does React 19.3.1 mark and flush passive effects (implementation detail)?"
+  back: "`useEffect` flags the effect passive when its dependencies changed; passive effects are outside the synchronous commit passes. At the end of commit: if the committed lanes include the sync lane (discrete events, `flushSync`), React calls `flushPendingEffects()` \"so that the result is immediately observable\"; otherwise it schedules `flushPassiveEffects` as a normal-priority Scheduler task."
+  question: react/effects/effect-timing
+- id: efftime-flush-order
+  front: "How does `flushPassiveEffects` order cleanups and setups, and what happens to pending effects before another commit?"
+  back: "It runs every pending cleanup in the tree first, then every setup. Before React commits another update it flushes any effects still pending from the previous commit, so they never pile up or run out of order."
+  question: react/effects/effect-timing
+- id: efftime-layout-sets-state
+  front: "When a layout effect sets state, what happens to pending `useEffect` callbacks?"
+  back: "React finishes them first, synchronously: both effects logged before the first microtask. This is what the `useLayoutEffect` caveats describe. Chrome 156 and Firefox 159, development and production builds."
+  question: react/effects/effect-timing
+- id: efftime-raf-race
+  front: "How reliable is \"usually after paint\" in the separate-task case?"
+  back: "It is a race. A `requestAnimationFrame` registered in a layout effect ran before the effect in 10 of 10 headless Firefox 159 runs (both builds), but in only 2 of 10 headless Chrome 156 runs (development build; 0 of 10 in production)."
+  question: react/effects/effect-timing
+- id: efftime-alert
+  front: "Why can an `alert()` in an effect from a discrete event block the screen?"
+  back: "Such effects may run before paint, so the alert can appear before the update shows. Defer it with `setTimeout`."
+  question: react/effects/effect-timing
+- id: efftime-render-to-string
+  front: "Do effects run in `renderToString`?"
+  back: "No effect of any kind ran and no warning printed (Node 24, React 19.3.1)."
+  question: react/effects/effect-timing
+- id: efftime-title-vs-buy
+  front: "Which is an effect: setting `document.title` or sending an order on \"Buy\"?"
+  back: "`document.title` and page-view reporting synchronize the outside world with what is on screen. Sending the order belongs to the click; in an effect it would rerun on remount and be sent twice in development."
+  question: react/effects/effect-timing
+- id: efftime-tradeoff
+  front: "What does deferring effects trade?"
+  back: "A short commit, so the browser can show the new screen sooner, against a possible frame without the effect applied, which for visual corrections is a flicker (use `useLayoutEffect`). Synchronous effects after discrete events trade paint latency for predictability."
+  question: react/effects/effect-timing
+
+- id: effdeps-reactive-values
+  front: "What does the dependency array list?"
+  back: "Every reactive value the effect reads: props, state and anything declared in the component body, functions included. It is not a \"when to run\" switch; it describes the code."
+  question: react/effects/effect-dependencies
+- id: effdeps-three-forms
+  front: "What do no array, `[]` and `[a, b]` mean for dependencies?"
+  back: "No array: runs after every commit. `[]`: reads nothing reactive, runs after mount only. `[a, b]`: React compares each item with the previous render's using `Object.is` and re-runs if any differs."
+  question: react/effects/effect-dependencies
+- id: effdeps-new-each-render
+  front: "Why do objects and functions created during render always trigger the effect?"
+  back: "They are new every render, so `Object.is` always sees a difference."
+  question: react/effects/effect-dependencies
+- id: effdeps-stale-closure
+  front: "What is a stale closure in an effect?"
+  back: "Every render creates a new effect function closed over that render's values. When dependencies are unchanged React does not run the new effect, so what the old one set up keeps running with the values it saw: omit `count` from an interval effect and it reads the first render's `count` forever."
+  question: react/effects/effect-dependencies
+- id: effdeps-dont-silence-lint
+  front: "How should you respond to a `react-hooks/exhaustive-deps` warning?"
+  back: "Do not silence it; change the code so it no longer needs the value."
+  question: react/effects/effect-dependencies
+- id: effdeps-fix-list-it
+  front: "What is the usual fix for a missing dependency?"
+  back: "List it, when the effect should re-sync when the value changes."
+  question: react/effects/effect-dependencies
+- id: effdeps-fix-updater
+  front: "What do you do if a value is only used to compute the next state?"
+  back: "Use an updater, `setCount(c => c + 1)`. The effect no longer reads `count`."
+  question: react/effects/effect-dependencies
+- id: effdeps-fix-object
+  front: "How do you handle an object or function made during render as a dependency?"
+  back: "Create it inside the effect, depend on its primitive parts, or move static ones out of the component. `useMemo`/`useCallback` work but move the problem to their own dependencies."
+  question: react/effects/effect-dependencies
+- id: effdeps-fix-effect-event
+  front: "What if the effect needs the latest value without re-syncing on it?"
+  back: "Read it in an Effect Event, `useEffectEvent` (for example a theme in a \"connected\" notification)."
+  question: react/effects/effect-dependencies
+- id: effdeps-stable-identities
+  front: "Which values can be omitted from dependencies, and when?"
+  back: "`useRef` objects and `useState` setters have stable identities, so they can be omitted; the linter knows that when it can see where they come from. A ref passed as a prop must be listed."
+  question: react/effects/effect-dependencies
+- id: effdeps-ref-current
+  front: "Should `ref.current` be a dependency?"
+  back: "No. Mutating it does not re-render, so React never compares a new value. The linter warns that mutable values like `ref.current` are not valid dependencies."
+  question: react/effects/effect-dependencies
+- id: effdeps-ticker-example
+  front: "A `StaleTicker` calls `setCount(count + 1)` every 100ms with `[]`, and a `Ticker` uses `setCount(c => c + 1)`. What do they show after 550ms?"
+  back: "Stale: `1`; fresh: `5`. The stale interval sets `0 + 1` every tick, and after the first React bails out because the state is already `1`. 10 of 10 runs each in Chrome 156 and Firefox 159, development and production builds of React 19.3.1."
+  question: react/effects/effect-dependencies
+- id: effdeps-suppress-comment
+  front: "Why is `// eslint-disable-next-line` on the dependency rule risky?"
+  back: "The bug may not exist yet, but the next edit to the effect will not be checked."
+  question: react/effects/effect-dependencies
+- id: effdeps-object-loop
+  front: "What happens when an object or function created in render is a dependency?"
+  back: "The effect re-runs every render, and loops forever if it also sets state."
+  question: react/effects/effect-dependencies
+- id: effdeps-no-deep-compare
+  front: "Does the dependency comparison go deep?"
+  back: "No. `{ id: 1 }` and `{ id: 1 }` differ under `Object.is`; `NaN` and `NaN` do not. Also `0` to `-0` does re-run the effect (confirmed in the test)."
+  question: react/effects/effect-dependencies
+- id: effdeps-updater-two-values
+  front: "Does an updater work when the effect needs two state values?"
+  back: "Only for computing one state from its own previous value. When the next state depends on several values, move the logic into a reducer with `useReducer` and dispatch an action; `dispatch` is stable too."
+  question: react/effects/effect-dependencies
+- id: effdeps-impl-compare
+  front: "How does React 19.3.1 compare dependencies (implementation detail)?"
+  back: "`updateEffectImpl` compares the arrays in `areHookInputsEqual`, a loop of `Object.is`. If all match, the new effect is stored without the `HasEffect` flag, so the commit skips it and the last run's cleanup stays. If any differs, the commit runs the old cleanup, then the new setup. Without an array, `deps` is `null` and nothing is compared."
+  question: react/effects/effect-dependencies
+- id: effdeps-size-change-warning
+  front: "What does a development build log if the dependency array length changes between renders?"
+  back: "\"The final argument passed to useEffect changed size between renders\"."
+  question: react/effects/effect-dependencies
+- id: effdeps-stale-not-cache
+  front: "Is \"stale\" a React cache?"
+  back: "No. The interval callback is still the function created by the first render's effect, and closures keep the bindings they were created with. React has a newer effect function each render; it just never runs it."
+  question: react/effects/effect-dependencies
+- id: effdeps-chatroom-options
+  front: "In ChatRoom, `options` is built in render and listed as a dependency. What happens over three renders with the same `roomId`?"
+  back: "Connect, disconnect, connect, disconnect, connect: it reconnects every render (production build, Chrome 156 and Firefox 159). Creating the object inside the effect with `[roomId]` connected once. The linter says to move the object inside the effect callback."
+  question: react/effects/effect-dependencies
+- id: effdeps-filters-scenario
+  front: "A dashboard fetches with `[filters]` where the parent builds `filters` as an object literal. What is the fix?"
+  back: "Depend on the primitives, `[filters.status, filters.page]`, and build the request inside the effect, or have the parent memoize the object. Removing `filters` from the array stops the refetching and also stops refetching when filters really change."
+  question: react/effects/effect-dependencies
+- id: effdeps-tradeoff-lint-rules
+  front: "What does the `recommended` preset of eslint-plugin-react-hooks 7.1.1 add besides `exhaustive-deps`?"
+  back: "Compiler-based rules such as `react-hooks/set-state-in-effect`, which flags calling a setter synchronously in an effect body."
+  question: react/effects/effect-dependencies
+
+- id: effclean-why-twice
+  front: "Why does Strict Mode run an effect's setup, cleanup, setup in development?"
+  back: "React may unmount and remount a component without the user noticing (navigating away and back, `<Activity>` hiding a tree, saving the file in development), and an effect with no teardown leaks a connection, listener or timer each time. State is kept, so only effects (and, since React 19, ref callbacks) repeat. Production builds run setup once."
+  question: react/effects/effect-cleanup
+- id: effclean-right-question
+  front: "What is the right question about the Strict Mode double run?"
+  back: "Not \"how do I run it once?\" but \"does my effect survive a remount?\" A user should not be able to tell one setup from setup, cleanup, setup."
+  question: react/effects/effect-cleanup
+- id: effclean-what-it-does
+  front: "What should a cleanup function do, and when does React call it?"
+  back: "Stop or undo the setup: disconnect, remove the listener, clear the interval, destroy the widget, ignore or abort the request. React calls it before re-running the effect because a dependency changed (the closure from the previous render, so it sees the previous values) and once on unmount."
+  question: react/effects/effect-cleanup
+- id: effclean-cleanups-before-setups
+  front: "Within one commit, how do pending cleanups and new setups order?"
+  back: "React runs every pending cleanup in the tree before any new setup."
+  question: react/effects/effect-cleanup
+- id: effclean-fetch-race
+  front: "What is the data-fetching race in an effect?"
+  back: "When `query` changes from `r` to `re`, two requests are in flight and the older may answer last; without cleanup its `setResults` overwrites the newer result. Set an `ignore` flag in cleanup, or abort with an `AbortController`, so only the latest effect's response is applied."
+  question: react/effects/effect-cleanup
+- id: effclean-no-hasrun-ref
+  front: "Why is a `hasRun` ref or module flag the wrong way to stop the double run?"
+  back: "It hides the missing cleanup in development, and the leak still happens on real remounts. Work that must happen once per page load belongs outside components, at module level."
+  question: react/effects/effect-cleanup
+- id: effclean-search-example
+  front: "In the SearchResults example under Strict Mode (query `r` answers in 300ms, `re` in 100ms), what ends on screen, and what without the ignore check?"
+  back: "`results for \"re\"`: Strict Mode fetched `r` twice and the first effect was cleaned up immediately; both `r` responses were ignored. Without `if (!ignore)` the screen ended on `results for \"r\"`. Development build of React 19.3.1, Chrome 156 and Firefox 159; the production build logs one `r` line."
+  question: react/effects/effect-cleanup
+- id: effclean-mirror-setup
+  front: "What is a common mistake in cleanup that does not mirror setup?"
+  back: "Removing a listener with a different function than the one added, or clearing a different timer."
+  question: react/effects/effect-cleanup
+- id: effclean-previous-closure
+  front: "Does cleanup read the new props?"
+  back: "No. It is the previous render's closure, which lets it disconnect from the old room."
+  question: react/effects/effect-cleanup
+- id: effclean-dev-fetch-twice
+  front: "Is \"fetched twice in development\" a production problem?"
+  back: "No. It is one extra request in development; fix it with cleanup or a caching layer."
+  question: react/effects/effect-cleanup
+- id: effclean-ignore-vs-abort
+  front: "How do an ignore flag and `AbortController` differ?"
+  back: "An ignore flag lets the request finish and drops its result. `controller.abort()` in cleanup cancels the request; `fetch` then rejects with an `AbortError`, which you must catch. Abort also frees the network."
+  question: react/effects/effect-cleanup
+- id: effclean-partial-strictmode
+  front: "Does wrapping only part of the app in `<StrictMode>` double its effects on the initial mount?"
+  back: "Not on the initial mount: React only does what can happen in production, and a child cannot remount without its parent. Components mounted inside it later do get the extra cycle."
+  question: react/effects/effect-cleanup
+- id: effclean-layout-insertion-doubled
+  front: "Are layout effects and insertion effects doubled by Strict Mode?"
+  back: "Layout effects yes, in the same cycle. `useInsertionEffect` did not repeat in the test (React 19.3.1)."
+  question: react/effects/effect-cleanup
+- id: effclean-impl-double-invoke
+  front: "How does React 19.3.1's development build double-invoke effects (implementation detail)?"
+  back: "After the first commit of a tree inside `<StrictMode>` it walks the newly mounted fibers and, for each, disconnects its layout effects, refs and passive effects, then reconnects them (`doubleInvokeEffectsOnFiber`). Nothing re-renders, so state and DOM survive."
+  question: react/effects/effect-cleanup
+- id: effclean-strict-sequence
+  front: "For a component with a layout effect, an effect and a ref callback, what is the development Strict Mode order?"
+  back: "First mount: ref callback, layout effect, effect. Simulated unmount: layout cleanup, ref cleanup, effect cleanup. Simulated mount: ref callback, layout effect, effect. Chrome 156 and Firefox 159."
+  question: react/effects/effect-cleanup
+- id: effclean-update-two-passes
+  front: "On a normal update, in which order do passive cleanups and setups run for Parent with children A and B?"
+  back: "Two passes over the whole tree: every cleanup (A, B, Parent, carrying the old `v=1`), then every setup (A, B, Parent, `v=2`). The cleanups are the functions the previous render's effects returned. Same in both browsers and builds."
+  question: react/effects/effect-cleanup
+- id: effclean-unmount-order
+  front: "In what order do cleanups run when the whole tree unmounts, and can you depend on it?"
+  back: "Observed: `cleanup Parent` before `cleanup A`, also in Strict Mode's simulated unmount; updates ran children's cleanups first. These orders are observations, not documented guarantees, so do not let cleanups depend on each other."
+  question: react/effects/effect-cleanup
+- id: effclean-abort-strict
+  front: "What happens with `AbortController` in Strict Mode when the query then changes?"
+  back: "The first `r` request was aborted by the simulated unmount and the second by the query change: two `AbortError` rejections, and the server saw both requests closed early."
+  question: react/effects/effect-cleanup
+- id: effclean-analytics-twice
+  front: "Should you disable Strict Mode because an analytics page view is sent twice in development?"
+  back: "No. It is development only and acceptable."
+  question: react/effects/effect-cleanup
+- id: effclean-chat-scenario
+  front: "A chat effect has no disconnect cleanup. How does the bug show in development versus production?"
+  back: "Development shows two \"Connecting…\" logs. In production it appears only after the user goes to Settings and back, and two connections receive every message. `() => connection.disconnect()` fixes both."
+  question: react/effects/effect-cleanup
+- id: effclean-tradeoff
+  front: "What does the double cycle cost and buy, and what avoids fetch-in-effect problems?"
+  back: "It costs development time (duplicate requests, louder logs) but makes missing cleanup fail on the first mount instead of after an untested navigation pattern. Fetching in effects leaves caching, deduplication and races to you; a framework's data layer, or a cached promise read with `use`, avoids most of it."
+  question: react/effects/effect-cleanup
+
+- id: efflayout-same-api
+  front: "How do `useLayoutEffect` and `useEffect` differ?"
+  back: "Only in timing; they take the same arguments and follow the same dependency and cleanup rules."
+  question: react/effects/layout-effects
+- id: efflayout-timing
+  front: "When does `useLayoutEffect` run, and what happens to state updates it schedules?"
+  back: "Inside the commit: after React has changed the DOM and attached refs, before the browser can paint. Updates it schedules are rendered and committed synchronously, still before paint, and React runs pending `useEffect` callbacks first. The user only sees the final result."
+  question: react/effects/layout-effects
+- id: efflayout-useeffect-flicker
+  front: "Why can `useEffect` cause a flicker?"
+  back: "It usually runs in a later task and the browser may paint in between; if the effect corrects something visible, that painted frame is the flicker."
+  question: react/effects/layout-effects
+- id: efflayout-use-cases
+  front: "When should you use `useLayoutEffect`?"
+  back: "When you must read layout and render based on it before the user sees anything: measure a tooltip or popover and place it above or below its anchor; restore or adjust a scroll position after new content renders; synchronise DOM state that must never be shown half-done."
+  question: react/effects/layout-effects
+- id: efflayout-cost
+  front: "What is the cost of `useLayoutEffect`?"
+  back: "The browser cannot paint until the layout effect and its updates finish, so slow work delays every frame of that update. Measuring also forces the browser to compute style and layout synchronously. Prefer `useEffect`; switch only for a visible flicker."
+  question: react/effects/layout-effects
+- id: efflayout-server
+  front: "What happens with `useLayoutEffect` on the server in React 19?"
+  back: "Neither hook runs on the server, and React 19 removed the old server warning. The problem remains: server HTML cannot contain the measured result, so it jumps after hydration. Render such components only on the client, or accept `useEffect`."
+  question: react/effects/layout-effects
+- id: efflayout-insertion-effect
+  front: "What is `useInsertionEffect` for and what are its limits?"
+  back: "It runs before any layout effect, for CSS-in-JS libraries that inject `<style>` tags at runtime so styles are in place before layout effects read layout. Refs are not attached yet, it cannot schedule updates, and it may run before or after the DOM is updated. Application code should not need it."
+  question: react/effects/layout-effects
+- id: efflayout-tooltip-example
+  front: "In the Tooltip example, what is logged and what does the next frame show, with `useLayoutEffect` and with `useEffect`?"
+  back: "Render `top = 100`, render `top = 60`, next frame shows `60px`, in 10 of 10 headless runs each in Chrome 156 and Firefox 159, development and production builds of React 19.3.1. With `useEffect` the next frame showed `top = 100px` first in 3 of 10 Chrome runs (both builds) and 0 of 10 Firefox runs: a race."
+  question: react/effects/layout-effects
+- id: efflayout-not-default
+  front: "Why not make `useLayoutEffect` the default \"to be safe\"?"
+  back: "It delays paint for every update that triggers it."
+  question: react/effects/layout-effects
+- id: efflayout-test-fast-machine
+  front: "Why is testing a measuring `useEffect` on a fast machine misleading?"
+  back: "Whether the wrong frame shows depends on frame timing."
+  question: react/effects/layout-effects
+- id: efflayout-read-then-write
+  front: "How should you order reads and writes in a layout effect?"
+  back: "Read first, then write. Alternating style writes and geometry reads forces another synchronous layout on each read."
+  question: react/effects/layout-effects
+- id: efflayout-ssr-fix
+  front: "Does a layout effect fix content before display in a server-rendered component?"
+  back: "No. The server HTML shows the unmeasured state until the client runs it."
+  question: react/effects/layout-effects
+- id: efflayout-ref-current
+  front: "Is `ref.current` set inside `useLayoutEffect` and `useInsertionEffect`?"
+  back: "Inside `useLayoutEffect` yes: React attaches refs in the same commit phase before layout effects run. In `useInsertionEffect`, `ref.current` was still `null` on mount."
+  question: react/effects/layout-effects
+- id: efflayout-insertion-sets-state
+  front: "What happens if `useInsertionEffect` sets state?"
+  back: "It is unsupported. React 19.3.1's development build logged \"useInsertionEffect must not schedule updates.\" Do not rely on what happens next."
+  question: react/effects/layout-effects
+- id: efflayout-server-warning-removed
+  front: "Does `renderToString` still warn about `useLayoutEffect`?"
+  back: "No. React 19.0's changelog lists \"Remove layout effect warning on server\". In Node 24 with React 19.3.1, rendering a component with all three effect hooks printed nothing and ran none of them."
+  question: react/effects/layout-effects
+- id: efflayout-insertion-cleanup
+  front: "How do insertion effects clean up compared with other effects?"
+  back: "One component at a time: cleanup then setup per component, interleaved. Other effect types run every cleanup in the tree before any setup."
+  question: react/effects/layout-effects
+
+- id: noeffect-purpose
+  front: "What are effects for, and when is an effect usually in the wrong place?"
+  back: "Synchronizing with an external system: the network, a browser API, a non-React widget. When an effect only reads React state and sets other React state, it is usually in the wrong place."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-derived
+  front: "What goes wrong when a derived value is computed in an effect and stored in state?"
+  back: "It renders once with the stale value, commits, then renders again. Compute it during render; wrap an expensive calculation in `useMemo`."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-reset-key
+  front: "How do you reset state when a prop changes, instead of `useEffect(() => setComment(''), [userId])`?"
+  back: "Render the component with `key={userId}` so React gives it fresh state. To adjust only part of the state, store an id and derive the rest."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-event-logic
+  front: "Where does event-specific logic, such as a POST on submit or a toast after \"Buy\", belong?"
+  back: "In the handler, because a click is its cause. In an effect it also fires on remount, and twice in development."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-chains
+  front: "What is wrong with chains of effects that set state to trigger other effects?"
+  back: "They re-render the tree once per link. Compute all the next state in the handler and derive what you can."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-notify-parent
+  front: "Why is calling a parent's `onChange` from an effect worse than calling it in the handler?"
+  back: "The effect runs after the child already committed, so the parent renders in a second pass. Call it in the same handler as the child's own `setState`; React batches both. Or lift the state up."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-init-once
+  front: "Where does initialization once per app load belong?"
+  back: "At module level, not in an effect."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-external-store
+  front: "What replaces an effect that copies an external store's values into state?"
+  back: "`useSyncExternalStore`."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-fetch-fine
+  front: "Can data fetching be an effect?"
+  back: "Yes, it is synchronization, with cleanup for races. Frameworks and caching libraries, or `use` with a cached promise, do it better."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-lint-rule
+  front: "Which rule flags the most common wrong effect in eslint-plugin-react-hooks 7?"
+  back: "The recommended `react-hooks/set-state-in-effect`, which flags a setter called synchronously in an effect body."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-todos-example
+  front: "In the Todos example, what is logged when an effect-derived list and a render-derived list mount?"
+  back: "`with effect: 0 open`, `derived: 2 open`, then `with effect: 2 open`: the effect version committed \"0 open\" to the DOM first, then rendered again. Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-copy-prop
+  front: "Why is copying a prop into state with an effect a mistake?"
+  back: "It is always one render behind. Read the prop."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-submitted-flag
+  front: "What goes wrong sending a request from an effect that watches a `submitted` flag?"
+  back: "Strict Mode sends it twice in development, and a remount re-sends it."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-key-vs-effect-reset
+  front: "Why is resetting state with an effect worse than a `key`?"
+  back: "The subtree renders with stale state first, and nested state is not reset."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-setstate-ok
+  front: "When is `setState` in an effect fine?"
+  back: "When the value comes from outside React: a DOM measurement in a layout effect, a subscription callback, a fetch response. The `set-state-in-effect` docs accept a value read from a ref; only synchronous calls in the effect body are flagged."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-event-vs-effect
+  front: "How do you tell an event from an effect?"
+  back: "Say why the code should run. \"The user clicked Buy\" names an interaction: handler. \"The chat is visible, so stay connected\" names a state of the screen: effect. A notification shown after connecting is an event fired from an effect: an Effect Event."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-compute-slower
+  front: "Is computing during render slower than caching in state?"
+  back: "Usually not: the effect version computes it too, then renders twice. If the calculation is expensive, `useMemo` caches it between renders without an extra pass."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-second-render-steps
+  front: "What are the steps of the extra render caused by an effect that sets state, and when can the browser paint?"
+  back: "Render with the stale value and commit; run the effect, whose `setState` schedules another update; render the component and its whole subtree again and commit again. After a timer or initial render the browser can paint the stale commit; after a click React flushes the effect before paint, so the cost is the extra render and commit."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-toggle-passes
+  front: "In the Toggle example, how many render passes does a click take with `onChange` called from an effect versus from the handler?"
+  back: "From an effect: `render Toggle true`, `render Settings true`, `render Toggle true` (three). From the handler next to `setIsOn`: `render Settings true`, `render Toggle true`, one pass, because React batched both updates. Chrome 156 and Firefox 159, development and production builds, trusted clicks."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-adjust-during-render
+  front: "How can you adjust state during render when it must change with a prop?"
+  back: "Store the previous prop and call the setter during render: `if (items !== prevItems) { setPrevItems(items); setSelection(null); }`. React re-renders that component immediately, before its children or the DOM see the stale value. Prefer deriving: store `selectedId` and compute the selection."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-key-remount-cost
+  front: "What does resetting with `key` cost?"
+  back: "A changed key remounts the subtree: state, DOM and effects start over. That is a feature for \"different entity\" and a cost for large trees."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-once-per-app
+  front: "How do you run something once per app, not per component lifecycle?"
+  back: "Module-level code runs once per page load, and so does a top-level `didInit` flag checked in an effect. Both are outside the component's lifecycle on purpose."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-toast-scenario
+  front: "A toast \"Added to cart\" is shown from an effect watching `product.isInCart`. What goes wrong, and what stays an effect?"
+  back: "Reloading the page with the item already in the cart shows the toast again, and so does navigating back. The toast belongs in the \"Add to cart\" handler. A \"page viewed\" analytics call stays an effect: it is caused by the page being displayed."
+  question: react/effects/you-might-not-need-an-effect
+- id: noeffect-tradeoff
+  front: "What does removing unneeded effects give, and what does it cost?"
+  back: "One render per update, data that cannot drift out of sync, and code that reads top to bottom. The cost is restructuring: lifting state up, splitting a component to put a `key` on it, writing handlers that compute several values at once. Real synchronization still needs effects."
+  question: react/effects/you-might-not-need-an-effect
+
+- id: effev-reactive-vs-event
+  front: "How do code in an effect and code in an event handler differ in reactivity?"
+  back: "Effect code is reactive: every prop, state or render-scope value it reads is a dependency, and a change re-runs the effect. Handler code is not: it runs when the user acts and reads the latest values."
+  question: react/effects/effect-events
+- id: effev-theme-problem
+  front: "A chat effect keyed on `roomId` shows a notification in the current `theme` on connect. What goes wrong if `theme` is listed, and if it is omitted?"
+  back: "Listed: every theme switch disconnects and reconnects. Omitted: `react-hooks/exhaustive-deps` warns, and the notification uses the theme from when the effect ran, a stale closure."
+  question: react/effects/effect-events
+- id: effev-what-it-does
+  front: "What does `useEffectEvent` do, and since which React version is it stable?"
+  back: "It wraps event-like logic so that, when called from the effect, it runs the callback from the latest committed render and sees current values without being a dependency. It is stable since React 19.2."
+  question: react/effects/effect-events
+- id: effev-where-callable
+  front: "Where may an Effect Event be called?"
+  back: "Only inside `useEffect`, `useLayoutEffect`, `useInsertionEffect`, or another Effect Event in the same component. Not from handlers, not during render (that throws), not passed to children or other hooks. Enforced by eslint-plugin-react-hooks."
+  question: react/effects/effect-events
+- id: effev-not-dependency
+  front: "Should an Effect Event be listed as a dependency, and why is its identity unstable?"
+  back: "Never. Its identity changes on every render, deliberately, so misuse shows up as an effect re-running each render. The linter warns that functions returned from `useEffectEvent` must not be in the dependency array."
+  question: react/effects/effect-events
+- id: effev-only-for-events
+  front: "When is `useEffectEvent` the wrong tool?"
+  back: "When used only to drop a dependency the effect should react to. It hides bugs: a visit logged without `url` in its dependencies misses page changes. Use it only for logic that really is an event fired by the effect."
+  question: react/effects/effect-events
+- id: effev-before-it-existed
+  front: "What did most code do before `useEffectEvent` existed?"
+  back: "Disabled the lint rule and left the value out, as the React 19.2 announcement notes; the linter then stopped checking that effect."
+  question: react/effects/effect-events
+- id: effev-chatroom-example
+  front: "In the ChatRoom example, `theme` changes from light to dark before the connection opens. What is logged with `useEffectEvent`, with `theme` listed, and with `theme` read directly but not listed?"
+  back: "Effect Event: `connect general`, `connected, notify in dark`. Listed: connect, disconnect, connect, then `dark`. Not listed: `light`. Chrome 156 and Firefox 159, development and production builds of React 19.3.1, no Strict Mode; ESLint 7.1.1 recommended preset reported nothing for the Effect Event version."
+  question: react/effects/effect-events
+- id: effev-silence-lint
+  front: "Why is using `useEffectEvent` to silence `exhaustive-deps` for a value that should re-sync the effect a mistake?"
+  back: "The linter goes quiet and the bug stays."
+  question: react/effects/effect-events
+- id: effev-pass-to-child
+  front: "What does the linter do when an Effect Event is passed to a child or a custom hook?"
+  back: "It reports an error. Declare the Effect Event next to the effect that uses it."
+  question: react/effects/effect-events
+- id: effev-call-in-render
+  front: "What happens when an Effect Event is called during render?"
+  back: "React throws \"A function wrapped in useEffectEvent can't be called during rendering.\""
+  question: react/effects/effect-events
+- id: effev-unstable-identity-impl
+  front: "How does React 19.3.1 implement the unstable identity of the returned function (implementation detail)?"
+  back: "Each render returns a new wrapper that calls a shared, internal ref, updated during the commit; identity checks between renders were `false`. A stable identity would let misuse go unnoticed."
+  question: react/effects/effect-events
+- id: effev-call-from-handler
+  front: "What happens if you call an Effect Event from a click handler?"
+  back: "The linter reports it can only be called from Effects and Effect Events in the same component. At runtime in React 19.3.1 a call outside render did not throw, but that is unsupported; use a normal function."
+  question: react/effects/effect-events
+- id: effev-layout-effect-values
+  front: "Which values does an Effect Event see inside a layout effect?"
+  back: "The latest committed render's. In the test, a layout effect and an effect both saw the current render's props through it."
+  question: react/effects/effect-events
