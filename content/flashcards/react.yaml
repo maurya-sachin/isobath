@@ -1296,3 +1296,1435 @@
   front: "Which values does an Effect Event see inside a layout effect?"
   back: "The latest committed render's. In the test, a layout effect and an effect both saw the current render's props through it."
   question: react/effects/effect-events
+# 04 Refs
+- id: ref-vs-state-rule
+  front: "What is the rule for choosing between a ref and state?"
+  back: "If the value affects the rendered output, it is state. If only event handlers and effects need it, it is a ref."
+  question: react/refs/refs-vs-state
+- id: ref-vs-state-survive-rerenders
+  front: "What do refs and state have in common across re-renders?"
+  back: "Both survive re-renders, and each mounted component instance has its own. They differ in what happens when the value changes."
+  question: react/refs/refs-vs-state
+- id: state-is-snapshot-after-set
+  front: "After calling `setCount`, does the `count` your handler can see change?"
+  back: "No. State is a snapshot. `setCount` queues a render, and the next call of the component receives the new value."
+  question: react/refs/refs-vs-state
+- id: use-ref-returns-same-object
+  front: "What does `useRef(initial)` return on the first render and on later renders?"
+  back: "`{ current: initial }` on the first render, and the same object on every render after."
+  question: react/refs/refs-vs-state
+- id: ref-assignment-no-rerender
+  front: "What happens when you assign `ref.current`?"
+  back: "It takes effect immediately. React is not told, and nothing re-renders."
+  question: react/refs/refs-vs-state
+- id: typical-ref-uses
+  front: "Name the typical things to keep in a ref."
+  back: "Timeout and interval ids, DOM nodes, instances React does not manage (a map widget, a `WebSocket`, an `AbortController`), and flags a callback checks later without needing a re-render."
+  question: react/refs/refs-vs-state
+- id: ref-read-render-impure
+  front: "Why is reading `ref.current` during render a bug?"
+  back: "A component must be a pure function of props, state and context, and `ref.current` is none of those. React does not re-render when it changes, so JSX built from it shows whatever it held the last time something else caused a render."
+  question: react/refs/refs-vs-state
+- id: ref-write-render-strict-mode
+  front: "Why is writing a ref during render worse than reading it?"
+  back: "Strict Mode runs the body twice in development, and a render React discards still leaves its write behind."
+  question: react/refs/refs-vs-state
+- id: react-hooks-refs-lint
+  front: "Which lint reports reading or writing refs during render, and what is it built on?"
+  back: "`react-hooks/refs`, built on the React Compiler. `eslint-plugin-react-hooks` 7.1.1 reports it as \"Cannot access refs during render\"."
+  question: react/refs/refs-vs-state
+- id: ref-lazy-init-exception
+  front: "What is the one documented exception to not touching a ref during render?"
+  back: "Lazy initialisation: `if (ref.current === null) ref.current = new Player()`. It runs once per instance and always gives the same result, so render stays predictable."
+  question: react/refs/refs-vs-state
+- id: use-ref-arg-ignored-after-mount
+  front: "Why does `useRef(new Player())` waste work even though only the first value is kept?"
+  back: "The argument is ignored after mount, but `new Player()` is still evaluated on every render and thrown away. Lazy initialisation avoids that."
+  question: react/refs/refs-vs-state
+- id: ref-escape-hatch
+  front: "What does it suggest if much of a component's logic flows through refs?"
+  back: "Refs are an escape hatch. That data probably belongs in state."
+  question: react/refs/refs-vs-state
+- id: ref-let-variable-timer-bug
+  front: "Why does keeping a timer id in a plain `let` inside the component break `clearTimeout`?"
+  back: "Every render creates a fresh variable, so a later render's `clearTimeout` gets `null`. In the debounce exercise nothing was cleared and every keystroke logged its search."
+  question: react/refs/refs-vs-state
+- id: ref-has-run-flag-strict-mode
+  front: "Why is a \"has run\" ref to stop Strict Mode's second effect run a pitfall?"
+  back: "It hides a missing cleanup instead of fixing it."
+  question: react/refs/refs-vs-state
+- id: ref-latest-value-use-effect-event
+  front: "What replaces writing `latestRef.current = value` in the body to read the latest value in an effect?"
+  back: "`useEffectEvent`. Writing the ref in the body is a render-time write; `useEffectEvent` covers the latest-props case without the ref."
+  question: react/refs/refs-vs-state
+- id: use-ref-as-use-state-docs
+  front: "How do the React docs describe `useRef` conceptually, and how does React 19.3.1 actually implement it?"
+  back: "Docs: `useState({ current: initialValue })` with the setter unused. React 19.3.1 implements it as its own hook that stores the object on mount and returns that stored object on every update."
+  question: react/refs/refs-vs-state
+- id: dom-ref-null-first-render
+  front: "What does a DOM ref hold during the first render, and when does React set it?"
+  back: "`null`, because the node does not exist until the commit. React sets `current` in the commit, before layout effects run, and back to `null` when the node is removed. Read it in handlers and effects."
+  question: react/refs/refs-vs-state
+- id: ref-per-instance-not-shared
+  front: "Is a ref shared between instances of a component?"
+  back: "No. Each mounted instance gets its own object, and a remount (for example a new `key`) creates a new one. A module-level variable is the shared one, and it survives unmounts too."
+  question: react/refs/refs-vs-state
+- id: ref-closures-see-latest
+  front: "Why can every closure from every render see the latest `current`?"
+  back: "On update `useRef` returns the stored object and ignores its argument, so every closure holds the same object. There is no per-render snapshot, which suits a timeout callback but makes a ref unreliable as render input. This is an implementation detail of `ReactFiberHooks.js`."
+  question: react/refs/refs-vs-state
+- id: ref-render-counter-strict-mode
+  front: "In React 19.3.1, what did a render counter kept in a ref (`renders.current += 1`) show under Strict Mode versus production?"
+  back: "Development in `<StrictMode>` showed `2` after mount and added 2 per update; production showed `1` and added 1 (Chrome 156 and Firefox 159). Both Strict Mode calls received the same ref object, and the write ran twice."
+  question: react/refs/refs-vs-state
+- id: ref-strict-mode-docs-vs-observed
+  front: "What do the `useRef` docs say about Strict Mode's double render, and what did React 19.3.1 do?"
+  back: "The `useRef` reference says each ref is created twice and one discarded. In 19.3.1 both calls received the same ref object. Either way the render-time write ran twice."
+  question: react/refs/refs-vs-state
+- id: ref-write-discarded-render
+  front: "Besides Strict Mode, how can a render-time ref write persist from a render nobody saw?"
+  back: "Production can call a component without committing: a transition interrupted by a more urgent update, or a render that suspends. The write stays in the ref even though no user saw that render."
+  question: react/refs/refs-vs-state
+- id: ref-holds-render-data-mutation
+  front: "If a ref holds an object that state or props also use for rendering, is mutating it fine?"
+  back: "No. You may mutate `current` freely, but mutating an object that also feeds rendering is still mutating render data. Copy it, or keep it in state."
+  question: react/refs/refs-vs-state
+- id: ref-reset-on-remount
+  front: "When does a ref reset?"
+  back: "The object belongs to the mounted instance. Changing the component's `key` or moving it to another place in the tree creates a new instance and a new ref."
+  question: react/refs/refs-vs-state
+- id: use-previous-ref-problems
+  front: "What are the two problems with a `usePrevious` hook built on a ref?"
+  back: "It reads the ref during render, and it returns the value from the previous render, not the previous different value. An unrelated re-render (a theme change) makes \"previous\" equal the current price."
+  question: react/refs/refs-vs-state
+- id: previous-value-state-pattern
+  front: "What pattern from the `useState` reference replaces a ref-based `usePrevious`?"
+  back: "Store the previous value in state and compare during render: `if (price !== prevPrice)` then `setPrevPrice` and set the trend. It updates only when the price actually changes, so the trend stays \"up\" after a theme re-render."
+  question: react/refs/refs-vs-state
+- id: ref-module-variable-tradeoff
+  front: "When is a module-level variable the right choice instead of a ref?"
+  back: "For a true singleton. It is shared by every instance and outlives them, which is wrong for per-component data."
+  question: react/refs/refs-vs-state
+- id: ref-derived-values-neither
+  front: "Do derived values need a ref or state?"
+  back: "Neither. Compute them during render from props and state."
+  question: react/refs/refs-vs-state
+- id: ref-render-text-stale
+  front: "What goes wrong when you render `{ref.current}` and expect the screen to follow?"
+  back: "It changes only when something else re-renders, and then shows whatever the ref holds at that moment."
+  question: react/refs/refs-vs-state
+- id: callback-ref-what-and-when
+  front: "What is a ref callback and when does React call it with the node?"
+  back: "A function passed as `ref`, such as `<input ref={(node) => …} />`. React calls it during the commit, after the node is in the DOM and before layout effects run."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-detach-cleanup
+  front: "What does React do on detach if the ref callback returned a function (React 19+)?"
+  back: "It calls that cleanup instead of calling the callback again with `null`."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-detach-null
+  front: "What does React do on detach if the ref callback returned no function, and what do the docs say about it?"
+  back: "It calls the callback again with `null`. The docs say this fallback \"will be removed in a future version\"."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-detach-triggers
+  front: "When does a ref callback detach?"
+  back: "When the node is removed, or when the callback changes."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-inline-identity
+  front: "Why does an inline arrow ref callback detach and reattach on every commit?"
+  back: "React compares the `ref` value between renders, and an inline arrow is a new function each render. It detaches the old one and attaches the new one even for the same node."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-cleanup-no-prevent
+  front: "Does returning a cleanup stop an inline ref callback from reattaching every render?"
+  back: "No. It only replaces the `null` call. A stable function (outside the component, or wrapped in `useCallback`) runs only on mount and unmount."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-detach-before-attach
+  front: "In a commit with several ref callbacks changing, what order do detaches and attaches run in (React 19.3.1)?"
+  back: "Every detach ran before any attach: React detaches while it mutates the DOM and attaches afterwards (production, and development without Strict Mode)."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-list-map
+  front: "How do you hold refs to a list of items with ref callbacks?"
+  back: "Hooks cannot run per item, so give each item a callback that stores its node in a `Map` keyed by id and deletes it in the cleanup."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-index-array-bug
+  front: "Why is storing nodes by index in a ref array (`nodesByIndex.current[i] = node`) fragile?"
+  back: "After removing `a` from `[c, a, b]` to `[c, b]` it held `c`, `b`, `null` with length 3: all three old callbacks were called with `null`, then only two new ones wrote. A `Map` keyed by item with a `delete` cleanup held exactly `c` and `b`."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: ref-as-prop-react-19
+  front: "What changed in React 19 about `ref` on function components?"
+  back: "A function component receives `ref` in its props like any other prop and passes it to the element it exposes: `function MyInput({ ref }) { return <input ref={ref} />; }`. `forwardRef` is not needed."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: forward-ref-deprecation
+  front: "What do the React 19 post and React 19.3.1 say about `forwardRef`?"
+  back: "The post says new components \"will no longer need `forwardRef`\" and that \"In future versions we will deprecate and remove `forwardRef`.\" It still works in 19.3.1 without a warning."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: ref-prop-ignored-null
+  front: "What happens to a parent's ref if the child component ignores its `ref` prop?"
+  back: "`ref.current` stays `null`. The component must pass `ref` on to the element."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: class-component-ref-unchanged
+  front: "How do refs on class components differ from the React 19 function-component behaviour?"
+  back: "Class components are unchanged: `ref` points to the instance and is not in `this.props`. Reading `this.props.ref` gives `undefined`."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: element-ref-warns
+  front: "What happens when you read `element.ref` on a React 19 element?"
+  back: "It warns in development, since `ref` lives in `element.props`."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-strict-mode-extra
+  front: "What does Strict Mode add for ref callbacks in development?"
+  back: "One extra setup and cleanup on mount."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-typescript-implicit-return
+  front: "What does TypeScript do with implicit returns from ref callbacks in React 19?"
+  back: "They are type errors, which catches accidents like `ref={(el) => (saved = el)}`."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-side-effect-inline
+  front: "What goes wrong with `ref={(node) => node?.focus()}` inline?"
+  back: "It runs on every re-render. In the test, focus jumped back to that input after the user had moved to another one."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-null-teardown-with-cleanup
+  front: "Why is keeping `if (node === null)` teardown code and also returning a cleanup a mistake?"
+  back: "Once a function is returned, React never calls the callback with `null`, so the null branch is dead code."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-vs-effect
+  front: "Why use a ref callback instead of a ref object plus `useEffect`?"
+  back: "The callback runs exactly when that node attaches and detaches, including a conditionally rendered child the effect knows nothing about. An effect runs when its dependencies change, possibly before the node exists or long after it was replaced."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: ref-object-not-reattached
+  front: "Is a ref object detached and reattached on every render?"
+  back: "No. `useRef` returns the same object each render, so React sees no change. Only a different `ref` value, such as a new callback, triggers detach and attach."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: callback-ref-non-function-return
+  front: "What does React 19.3.1 do when a ref callback returns something that is not a function?"
+  back: "It ignores it as a cleanup and falls back to calling the callback with `null` on detach."
+  question: react/refs/ref-callbacks-and-ref-prop
+- id: imperative-handle-why
+  front: "Why not pass a parent's `ref` straight to your `<input>`?"
+  back: "The parent gets the whole DOM node. It can restyle it, read its value, or move it, and every caller now depends on your markup."
+  question: react/refs/imperative-handle
+- id: imperative-handle-signature
+  front: "What are the parameters of `useImperativeHandle`?"
+  back: "`useImperativeHandle(ref, createHandle, dependencies?)`: the parent's `ref`, a no-argument function returning the handle, and an optional dependency array."
+  question: react/refs/imperative-handle
+- id: imperative-handle-private-node
+  front: "Where does the child keep the DOM node when using `useImperativeHandle`?"
+  back: "In its own private `useRef` attached to the `<input>`. The parent never sees it; it receives the handle object instead."
+  question: react/refs/imperative-handle
+- id: imperative-handle-ref-prop
+  front: "How does the child receive `ref` for `useImperativeHandle` in React 19 versus earlier?"
+  back: "Since React 19 it is an ordinary prop. Earlier versions needed `forwardRef`."
+  question: react/refs/imperative-handle
+- id: imperative-handle-dependencies
+  front: "When does React call `createHandle` again?"
+  back: "When a dependency changes (by `Object.is`), or on every render if you omit the array. Methods close over the render that created them, so list every value they read."
+  question: react/refs/imperative-handle
+- id: imperative-handle-timing
+  front: "When does React set the imperative handle on `ref.current`?"
+  back: "It treats the handle like a layout effect: during the commit, after the child's own DOM refs are attached and before the parent's layout effects run."
+  question: react/refs/imperative-handle
+- id: imperative-handle-unmount
+  front: "What happens to the handle on unmount?"
+  back: "React sets the ref back to `null`, or runs the cleanup a ref callback returned."
+  question: react/refs/imperative-handle
+- id: imperative-handle-when-to-use
+  front: "When should you use `useImperativeHandle`?"
+  back: "Only for imperative actions that props cannot express: focusing, scrolling, selecting text, starting an animation, calling a third-party widget's method."
+  question: react/refs/imperative-handle
+- id: imperative-handle-modal-misuse
+  front: "What is the React docs' example of misusing `useImperativeHandle`?"
+  back: "A `Modal` exposing `{ open, close }`. Take an `isOpen` prop instead."
+  question: react/refs/imperative-handle
+- id: imperative-handle-expose-minimal
+  front: "Why expose only `focus` if the parent only needs to focus a field?"
+  back: "It keeps the component free to change its markup later."
+  question: react/refs/imperative-handle
+- id: imperative-handle-parent-sees-handle
+  front: "In the `SearchField` example, what could the parent do with the handle?"
+  back: "Call `focus()` and `clear()`. `searchRef.current` was not an `HTMLElement` and `value` was `undefined`, so it could not read `value` or touch the node (React 19.3.1, Chrome 156 and Firefox 159)."
+  question: react/refs/imperative-handle
+- id: imperative-handle-stale-empty-deps
+  front: "What goes wrong with `useImperativeHandle(ref, () => ({ read: () => count }), [])`?"
+  back: "The handle is created once, so `read` closes over the first render's `count`. It kept returning `0` after the count became `1`. `react-hooks/exhaustive-deps` warns about the missing `count`; `[count]` rebuilds the handle."
+  question: react/refs/imperative-handle
+- id: imperative-handle-updater-fine
+  front: "Why does `increment: () => setCount((c) => c + 1)` still work with `[]` dependencies?"
+  back: "The updater function does not read `count` from the closure."
+  question: react/refs/imperative-handle
+- id: imperative-handle-omit-deps
+  front: "What happens with a parent ref callback when you omit the dependency array?"
+  back: "A new handle is created on every render, and the parent ref callback runs with `null`, then the new handle, on each commit."
+  question: react/refs/imperative-handle
+- id: imperative-handle-state-as-methods
+  front: "Why is exposing `open()`, `close()` or `setValue()` as handle methods a pitfall?"
+  back: "Those are state transitions, which is data flow. Pass props and let the child render from them."
+  question: react/refs/imperative-handle
+- id: imperative-handle-call-in-render
+  front: "Why can you not call a handle method during the parent's render?"
+  back: "On the first render `ref.current` is still `null`. Call it from handlers and effects."
+  question: react/refs/imperative-handle
+- id: imperative-handle-return-node
+  front: "How can the parent get the DOM node while the child keeps its own ref?"
+  back: "`useImperativeHandle(ref, () => inputRef.current, [])`. The child's `<input>` ref is attached before the handle is created, so no manual ref merging is needed."
+  question: react/refs/imperative-handle
+- id: imperative-handle-inline-callback-rerun
+  front: "Why did `createHandle` run on every render even with `[]` when the parent passed an inline ref callback?"
+  back: "In React 19.3.1 the hook appends `ref` to your dependencies (an implementation detail), so a new callback identity re-runs it. Use a ref object or a stable callback."
+  question: react/refs/imperative-handle
+- id: imperative-handle-ref-callback-cleanup
+  front: "Does a ref callback cleanup work with an imperative handle?"
+  back: "Yes. The React 19 post lists `useImperativeHandle` among the places ref cleanups work: React calls the callback with the handle and, on detach, runs the returned cleanup instead of calling it with `null`."
+  question: react/refs/imperative-handle
+- id: fragment-ref-problem
+  front: "What two cases make a single DOM ref awkward, which Fragment refs solve?"
+  back: "A component rendering siblings with no common parent, and a child component (often from a library) that does not pass `ref` on. A wrapper `<div>` can break flex, grid or table layout."
+  question: react/refs/fragment-refs
+- id: fragment-ref-syntax
+  front: "How do you put a ref on a Fragment, and why not use `<>`?"
+  back: "Pass it to an explicit `<Fragment ref={ref}>`. The `<>` shorthand takes no props."
+  question: react/refs/fragment-refs
+- id: fragment-ref-stable-version
+  front: "Since which React version are Fragment refs stable?"
+  back: "React 19.3, announced in the React 19.3 post."
+  question: react/refs/fragment-refs
+- id: fragment-instance-what
+  front: "What does a Fragment ref hold, and which nodes does it work on?"
+  back: "A `FragmentInstance`, attached in the commit like any ref. It works on the Fragment's first-level DOM children: the nearest host nodes, found by looking through components."
+  question: react/refs/fragment-refs
+- id: fragment-instance-not-node
+  front: "Is a `FragmentInstance` a DOM node?"
+  back: "No. It is neither a `Node` nor an `EventTarget` (`instance instanceof Node` is `false`). There is no `style`, `classList`, `querySelector` or `contains`, and it cannot be passed where a node is expected."
+  question: react/refs/fragment-refs
+- id: fragment-instance-events
+  front: "What do `addEventListener` and `removeEventListener` do on a `FragmentInstance`?"
+  back: "They act on every first-level child. Children rendered later get the stored listeners, and removed children lose them."
+  question: react/refs/fragment-refs
+- id: fragment-instance-dispatch-event
+  front: "What does `dispatchEvent` on a `FragmentInstance` do?"
+  back: "It dispatches \"on the Fragment\", running the Fragment's listeners, and the event can bubble to its DOM parent."
+  question: react/refs/fragment-refs
+- id: fragment-instance-dispatch-internals
+  front: "How does React 19.3.1 implement `FragmentInstance.dispatchEvent` without a node?"
+  back: "It temporarily appends an empty text node to the parent, adds the Fragment's listeners to it, dispatches there, then removes it. This is an implementation detail; the documented behaviour is that the listeners run and the event may bubble."
+  question: react/refs/fragment-refs
+- id: fragment-instance-focus
+  front: "How do `focus()`, `focusLast()` and `blur()` work on a `FragmentInstance`?"
+  back: "`focus()` and `focusLast()` search nested descendants depth-first for something focusable; `blur()` only acts if focus is inside."
+  question: react/refs/fragment-refs
+- id: fragment-instance-observers
+  front: "What do `observeUsing` and `unobserveUsing` do?"
+  back: "They attach or detach an `IntersectionObserver` or `ResizeObserver` for each first-level child, following children added later."
+  question: react/refs/fragment-refs
+- id: fragment-instance-geometry
+  front: "Which geometry and position methods does a `FragmentInstance` have?"
+  back: "`getClientRects()` (one flat array), `getRootNode()`, `compareDocumentPosition()`, and `scrollIntoView(alignToTop)`."
+  question: react/refs/fragment-refs
+- id: fragment-reactfragments-set
+  front: "What is `reactFragments` on a first-level child?"
+  back: "A set naming the Fragment instances that own it, so one shared observer can route entries."
+  question: react/refs/fragment-refs
+- id: fragment-listeners-first-level-only
+  front: "Why did listening for `focus` on a Fragment ref not catch a nested `<input>`?"
+  back: "Listeners sit on first-level children only and `focus` does not bubble. In the test `focus` on a nested input never reached them; `focusin` did."
+  question: react/refs/fragment-refs
+- id: fragment-scroll-into-view-options
+  front: "What happens if you pass an options object to `FragmentInstance.scrollIntoView`?"
+  back: "React 19.3.1 throws \"FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions\". Pass `true` or `false`."
+  question: react/refs/fragment-refs
+- id: fragment-observe-text-only
+  front: "What happens when `observeUsing` is called on a Fragment holding only text?"
+  back: "Observers cannot watch text nodes; development builds log an error saying so."
+  question: react/refs/fragment-refs
+- id: fragment-children-targets
+  front: "With `<A />` rendering `<div id=\"B\"><button id=\"C\" /></div>`, then `<D />`, which nodes are targets?"
+  back: "A, B and D: the first host nodes under the Fragment, looking through components. C is not a target."
+  question: react/refs/fragment-refs
+- id: fragment-get-client-rects-text
+  front: "What did `getClientRects()` include for a bare text child in 19.3.1?"
+  back: "A rectangle for the text child too."
+  question: react/refs/fragment-refs
+- id: fragment-compare-position-empty
+  front: "What does `compareDocumentPosition` return for an empty Fragment?"
+  back: "The usual flags plus `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` (32). An empty Fragment before a `<span>` returned `36` (following 4 plus 32). A Fragment with children returned `2` for a node before it and `4` for one after."
+  question: react/refs/fragment-refs
+- id: fragment-once-listener
+  front: "Does `{ once: true }` on a Fragment ref listener fire once per child?"
+  back: "No. In 19.3.1 the first event on any child removed the listener from the whole group; clicking two buttons in turn called it once."
+  question: react/refs/fragment-refs
+- id: fragment-listener-later-child
+  front: "In the `ClickGroup` example, did a card rendered after the effect ran get the click listener?"
+  back: "Yes. Card `c` did not exist when the effect ran, yet it got the listener, and no wrapper element was added (React 19.3.1, development and production, Chrome 156 and Firefox 159)."
+  question: react/refs/fragment-refs
+# 05 Reconciliation
+- id: reconciliation-what
+  front: "What does reconciliation do?"
+  back: "It compares a render's new elements with the tree React committed last time to find the DOM changes. The commit then applies only those changes."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-on3-vs-on
+  front: "What does an exact minimal tree diff cost, and what does React run instead?"
+  back: "An exact diff costs O(n³); the older React docs note 1,000 elements would need about a billion comparisons. React runs an O(n) heuristic."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-two-assumptions
+  front: "Which two assumptions does React's O(n) diffing heuristic rest on?"
+  back: "Elements of different types produce different trees, and keys mark which children stay the same between renders."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-different-type
+  front: "What does React do when the element type at a position changes (`<div>` to `<section>`, `<Article>` to `<Comment>`)?"
+  back: "It does not look inside. It unmounts the whole old subtree (effect cleanups run, DOM nodes removed, state gone) and mounts the new one from scratch."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-same-dom-type
+  front: "What does React do for the same DOM element type at a position?"
+  back: "It keeps the DOM node, updates only the changed attributes (only the changed `style` properties too), then recurses into the children."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-same-component-type
+  front: "What happens for the same component type at a position?"
+  back: "The instance and its state stay. React renders it with the new props and recurses into its output."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-type-by-reference
+  front: "How is a \"type\" compared, and is `memo(Field)` the same type as `Field`?"
+  back: "By reference: the string `'div'`, or the component function itself. `memo(Field)` is a different type from `Field`. `forwardRef` wrappers also return new types."
+  question: react/reconciliation/diffing-heuristics
+- id: virtual-dom-faster-myth
+  front: "Does the virtual DOM make React faster than direct DOM updates?"
+  back: "No, that is a myth. The diff is extra work on top of the DOM calls you would write by hand. It buys a declarative model; React's speed comes from touching only changed nodes and skipping renders."
+  question: react/reconciliation/diffing-heuristics
+- id: virtual-dom-meaning
+  front: "What does the older docs' \"virtual DOM\" refer to?"
+  back: "The in-memory description (elements, plus fibers) that React keeps and syncs with the real DOM. The current docs call this render and commit."
+  question: react/reconciliation/diffing-heuristics
+- id: wrapper-flip-remounts
+  front: "Why does `{hint ? <Tooltip><Field /></Tooltip> : <Field />}` lose the input every time?"
+  back: "The slot's type flips between `Tooltip` and `Field`, so `Field` remounts."
+  question: react/reconciliation/diffing-heuristics
+- id: moved-subtree-different-parent
+  front: "What happens when a subtree moves to a different parent?"
+  back: "React does not notice the move. Keys match only among siblings; anywhere else it is an unmount plus a mount."
+  question: react/reconciliation/diffing-heuristics
+- id: component-defined-inside-component
+  front: "Why does defining a component inside another component cause remounts?"
+  back: "Each render creates a new function, which is a new type, so React remounts it."
+  question: react/reconciliation/diffing-heuristics
+- id: reconciliation-vs-rerender
+  front: "Is reconciliation the same as re-rendering?"
+  back: "No. Rendering calls components to get elements; reconciliation compares them with the previous tree during the render phase; the commit applies the result. A component can re-render and reconcile to zero DOM changes."
+  question: react/reconciliation/diffing-heuristics
+- id: fragment-wrap-state-depth
+  front: "Does wrapping a child in a Fragment reset it?"
+  back: "Not one level deep: `<Child />` to `<><Child /></>` kept state in React 19.3.1. Two levels, `<><><Child /></></>`, remounted it, as the Fragment docs' caveat says."
+  question: react/reconciliation/diffing-heuristics
+- id: heuristic-never-incorrect
+  front: "Can the diffing heuristic be wrong?"
+  back: "It is never incorrect, only sometimes wasteful. Two component types with nearly identical output are rebuilt rather than patched, and a moved subtree is recreated. The legacy docs suggest one type if you alternate between similar ones."
+  question: react/reconciliation/diffing-heuristics
+- id: reconcile-single-element
+  front: "How does React 19.3.1's `reconcileSingleElement` decide to reuse a fiber?"
+  back: "It finds an old child with the same `key` (both `null` when unkeyed), then checks `child.elementType === element.type`. A match reuses the fiber with new props; a mismatch deletes the old fiber and everything below it and creates a new one. Implementation detail from `ReactChildFiber.js`."
+  question: react/reconciliation/diffing-heuristics
+- id: render-records-flags-commit-applies
+  front: "What does the render phase record, and who performs it?"
+  back: "Flags: placement, update, deletion. The commit performs them, which a `MutationObserver` makes visible."
+  question: react/reconciliation/diffing-heuristics
+- id: mutation-observer-type-change
+  front: "In the `MutationObserver` demo, what happened when `<div>` became `<section>` with an identical `<b>` inside?"
+  back: "It logged remove DIV, insert SECTION. The `<b>` and its text were identical but sat under a new type, so they were rebuilt too. Same-type steps only set `class` or text."
+  question: react/reconciliation/diffing-heuristics
+- id: attribute-change-same-input-type
+  front: "Does changing `<input type=\"text\">` to `<input type=\"number\">` remount the input?"
+  back: "No, it is the same type. React updated `type` on the existing node."
+  question: react/reconciliation/diffing-heuristics
+- id: hot-reload-same-family
+  front: "How do development builds treat a hot-reloaded component?"
+  back: "They accept a hot-reloaded version of the same component as a match (`isCompatibleFamilyForHotReloading` in the source), so state can survive an edit."
+  question: react/reconciliation/diffing-heuristics
+- id: null-false-hold-positions
+  front: "Do `null` and `false` hold a position among siblings?"
+  back: "Yes. `{a && <X />}<Y />` keeps `Y` in the second slot whether or not `X` renders."
+  question: react/reconciliation/diffing-heuristics
+- id: responsive-layout-remount-fix
+  front: "A form empties when `isMobile ? <MobileLayout>{form}</MobileLayout> : <DesktopLayout>{form}</DesktopLayout>` flips. Why, and what are the fixes?"
+  back: "The layout types differ at the same position, so the form below was unmounted. Fixes, best first: one layout component that adapts with CSS or props; lift the form's state above the switch; or render the form outside the layout-specific wrapper."
+  question: react/reconciliation/diffing-heuristics
+- id: diff-too-slow-fix
+  front: "When the diff itself is too slow, what are the fixes?"
+  back: "Render less: `memo`, the React Compiler, moving state down. Not avoiding React's DOM updates."
+  question: react/reconciliation/diffing-heuristics
+- id: key-is-identity
+  front: "What is a key?"
+  back: "A child's identity among its siblings. React matches old and new children by key, or by index when there is none, and the match decides which instance, state and DOM node each item gets."
+  question: react/reconciliation/list-keys
+- id: stable-keys-benefit
+  front: "What happens with stable keys from the data when a list is reordered, filtered or inserted into?"
+  back: "React keeps the instance for every key still present, moves its DOM node if the order changed, creates nodes only for new keys and removes them only for missing ones."
+  question: react/reconciliation/list-keys
+- id: key-unique-among-siblings
+  front: "Must keys be globally unique?"
+  back: "No, only among siblings; the same id in two different lists is fine. Duplicates among siblings warn `Encountered two children with the same key` and may duplicate or drop children."
+  question: react/reconciliation/list-keys
+- id: key-stable-not-in-render
+  front: "When should a key be generated?"
+  back: "When the data is created, never during render. `key={crypto.randomUUID()}` in render remounts every item every time."
+  question: react/reconciliation/list-keys
+- id: key-not-a-prop
+  front: "Can a component read its own `key` from props?"
+  back: "No. Reading `props.key` gives `undefined` and a development warning. Pass the id as another prop: `<Profile key={id} userId={id} />`."
+  question: react/reconciliation/list-keys
+- id: missing-key-warning
+  front: "What happens when list children have no keys?"
+  back: "Development warns `Each child in a list should have a unique \"key\" prop.` and React falls back to the index."
+  question: react/reconciliation/list-keys
+- id: index-key-bug
+  front: "What goes wrong with index keys after inserting an item at the top?"
+  back: "Every item shifts to the next key. Each instance re-renders with its new neighbour's props, so text looks right, but state, uncontrolled input values, checked boxes and focus stay in the old position, now next to a different item."
+  question: react/reconciliation/list-keys
+- id: index-key-acceptable
+  front: "When are index keys acceptable?"
+  back: "Only for lists that never reorder, filter or insert anywhere but the end, and whose items hold no state or uncontrolled inputs, such as a fixed list of labels."
+  question: react/reconciliation/list-keys
+- id: random-key-remount
+  front: "What does `key={Math.random()}` do?"
+  back: "It never matches the previous render, so every item remounts on every render: slow, and typed input is lost."
+  question: react/reconciliation/list-keys
+- id: fragment-key-shorthand
+  front: "How do you key a group of several elements per item?"
+  back: "`<Fragment key={id}>`. The `<>` shorthand cannot take a key. It keys a group without adding a DOM wrapper."
+  question: react/reconciliation/list-keys
+- id: index-key-silence-warning
+  front: "Why is using `index` just to silence the key warning a pitfall?"
+  back: "The warning is about identity. Silencing it with the index keeps the bug."
+  question: react/reconciliation/list-keys
+- id: key-no-id-data
+  front: "What do you do when list data has no id?"
+  back: "Add one when the data enters the app (a counter, or `crypto.randomUUID()` when the item is created), or use a stable natural key such as a unique slug. Hashing content works only if the content never changes."
+  question: react/reconciliation/list-keys
+- id: key-change-resets-instance
+  front: "What does changing a component's `key` outside a list do?"
+  back: "React treats it as a different instance: it unmounts the old one and mounts a fresh one. That is the standard way to reset state on purpose."
+  question: react/reconciliation/list-keys
+- id: reconcile-children-array-passes
+  front: "What are the passes of React 19.3.1's `reconcileChildrenArray`?"
+  back: "Walk old and new children together while keys match at the same index; delete the rest of the old or create the rest of the new when one list runs out; otherwise put remaining old children in a `Map` by key (index when unkeyed), reuse matches and delete leftovers. Implementation detail."
+  question: react/reconciliation/list-keys
+- id: last-placed-index
+  front: "What is `lastPlacedIndex` in `placeChild`?"
+  back: "The highest old index kept in place so far. A reused child with a lower old index is flagged to move; otherwise it stays and raises the mark. The scan is forward only. Implementation detail."
+  question: react/reconciliation/list-keys
+- id: move-to-front-cost
+  front: "Moving item `A` from the front to the end of `[A, B, C, D]` versus the end to the front: how many DOM moves?"
+  back: "One move to the end; three to the front (`BCD`), because `A`'s old index was the highest. The forward-only algorithm sometimes moves more nodes than necessary."
+  question: react/reconciliation/list-keys
+- id: item-to-index-keys-remount
+  front: "What happened when keys switched from item keys to index keys on the same list?"
+  back: "All four items were created anew, since no key matched. Reordering with index keys afterwards produced four text edits on the same nodes, which is how state ends up on the wrong item."
+  question: react/reconciliation/list-keys
+- id: key-in-props-dev-vs-prod
+  front: "What did `'key' in props` return in development versus production?"
+  back: "`true` in development (React defines a warning getter) and `false` in production; the value is `undefined` in both."
+  question: react/reconciliation/list-keys
+- id: key-same-type-check-order
+  front: "In reconciliation, is the key or the type checked first, and what if the key matches but the type differs?"
+  back: "The key match is checked first, then the type. Same key, different type at the same spot still remounts."
+  question: react/reconciliation/list-keys
+- id: key-sortable-table-edit
+  front: "Why does `key={index}` break a sortable table with a per-row edit toggle?"
+  back: "Sorting leaves the editor open on whatever row is now at that position. With `key={row.id}` the open editor travels with its row, and a focused input stays focused after a sort."
+  question: react/reconciliation/list-keys
+- id: key-virtualization
+  front: "For very long lists, what matters more than the extra node moves keys can cause?"
+  back: "Rendering fewer items in the first place, with virtualization."
+  question: react/reconciliation/list-keys
+- id: groceries-index-key-checked
+  front: "With `key={index}`, you check \"milk\" and remove it from `milk, eggs, bread`. Which row is checked?"
+  back: "`eggs`. Removal deleted the last `<li>` (key `2`), and the first `<li>`, still key `0` with its checked box, now renders `eggs`. With `key={item}` the checked row is the one removed."
+  question: react/reconciliation/list-keys
+- id: state-tied-to-position
+  front: "Where does React store a component's state?"
+  back: "In its own tree, at the position where the component renders, not in the function or the JSX tag. Each render matches the new element at that position with the old one."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-kept-conditions
+  front: "When is state kept?"
+  back: "When the same type renders at the same position with the same key, even if props change."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-reset-conditions
+  front: "When is state reset?"
+  back: "When the component is removed, when a different type takes its position (or an ancestor's), or when its key changes."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-ternary-vs-and
+  front: "Does `{isA ? <Counter name=\"A\" /> : <Counter name=\"B\" />}` keep state, and what about `{isA && <Counter name=\"A\" />}{!isA && <Counter name=\"B\" />}`?"
+  back: "The ternary keeps it: one slot, one counter whose props changed. The `&&` pair resets it: two slots, where `false` holds the empty one, so each counter mounts and unmounts."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-keyed-ternary-resets
+  front: "In the counter demo, what did the keyed ternary do when toggled?"
+  back: "It reset, like the `&&` pair: keys `A` and `B` are two identities, so the hidden counter unmounted and `A` came back at `0`. Only the plain ternary kept its count."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-position-is-returned-tree
+  front: "Does position mean where JSX sits in code?"
+  back: "No, it means the returned tree. Two `return` statements that each put `<Counter />` first in a `<div>` are the same position."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-reset-with-key
+  front: "How do you reset a chat component's state when the contact changes?"
+  back: "Give it a key from that identity: `<Chat key={contact.id} contact={contact} />`. A new key unmounts the old subtree and mounts a fresh one: state, DOM and effects start over, all the way down."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-prop-change-no-reset
+  front: "Does a changed prop reset state?"
+  back: "No. `<Chat contact={bob} />` after `<Chat contact={alice} />` keeps Alice's draft. Re-rendering never resets state; only unmounting does, and `useState(initial)` reads `initial` on mount only."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-reset-effect-pitfall
+  front: "Why is resetting with `useEffect(() => setDraft(''), [contactId])` worse than a key?"
+  back: "It renders the stale draft first, and it does not reset nested children's state."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-nested-component-definition
+  front: "What happens to a component defined inside another component?"
+  back: "It is a new function, so a new type, on every parent render. Its state and DOM are thrown away each time and its effects re-run on mount. Define components at the top level."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-conditional-wrapper
+  front: "Why does conditionally wrapping a component in a new element or provider reset it?"
+  back: "The ancestor's type changes at that position, so everything below remounts."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-preserve-hidden
+  front: "How do you keep state for hidden UI?"
+  back: "Lift the state up, or hide the UI with `<Activity>`."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: key-change-reruns-effects
+  front: "Does a key change re-run effects?"
+  back: "Yes. The old instance unmounts so its cleanups run, and the new one mounts and runs its setups. Refs, DOM nodes and focus are new as well."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-hooks-analogy
+  front: "How is state-by-position like the Rules of Hooks?"
+  back: "Same idea one level up: hooks are matched to their state by call order inside a component, and components by position (and key) in the tree. Change the order or position and the state goes to someone else, or is dropped."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-lives-on-fiber
+  front: "Where does state live internally, and what does a type match do to it?"
+  back: "On the component's fiber for that position. A match clones the fiber, hook state included. A mismatch deletes the old fiber and subtree and creates a new fiber with fresh hooks (React 19.3.1, implementation detail)."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-conditional-empty-slot
+  front: "Does a conditional that renders nothing still occupy a slot?"
+  back: "Yes. `{isA && <Counter />}` leaves `false` in its slot, so the `&&` pair always occupies two slots."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-early-return-structure
+  front: "Do two early-return branches that each render `<div><Inner />…</div>` remount `Inner` on switch?"
+  back: "No. `Inner` stayed mounted across the switch because the structure matches."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-key-resets-whole-subtree
+  front: "What does putting a `key` on a form reset?"
+  back: "Every input inside it, not only the top component's state."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-key-different-type
+  front: "Does a matching key keep state if the type differs?"
+  back: "No. Same key, different type still resets: the key matches but the type does not."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-keys-not-cross-parents
+  front: "What happens to a keyed component moved to a different parent element?"
+  back: "It remounts. Keys do not cross parents."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: drafts-keep-in-parent
+  front: "If chat drafts should survive switching contacts, what do you do?"
+  back: "Keep them in the parent as `drafts[contactId]`. The key stays, since a chat with Alice is still a different thing from a chat with Bob."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-key-vs-derive-tradeoff
+  front: "What is the cost of resetting with a key, and what is the alternative for one field?"
+  back: "It is explicit and complete but remounts the whole subtree. When only one field should change, derive it or adjust it during render instead."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: state-structure-is-behaviour
+  front: "What is the downside of tying state to position?"
+  back: "Structure becomes behaviour. Changing a ternary to two `&&`s, adding a wrapper, or inlining a component definition can silently reset state."
+  question: react/reconciliation/preserving-and-resetting-state
+- id: create-portal-signature
+  front: "What does `createPortal(children, domNode, key?)` do?"
+  back: "It returns a React node that renders `children` and places their DOM nodes inside `domNode` instead of inside the component's parent DOM element. The target must already exist; switching to a different node later recreates the content."
+  question: react/reconciliation/portals
+- id: portal-only-dom-placement
+  front: "What does a portal change, and what stays the same?"
+  back: "Only the physical DOM placement. Context, React event bubbling, state and lifecycle still follow the React tree: the portal mounts and unmounts with its owning component."
+  question: react/reconciliation/portals
+- id: portal-context
+  front: "Does context reach components inside a portal?"
+  back: "Yes. A `ThemeContext` provider above the component reaches components in the portal."
+  question: react/reconciliation/portals
+- id: portal-react-events-bubble
+  front: "How do React events bubble from inside a portal?"
+  back: "Through the React tree. A click in a portal rendered into `document.body` reaches an `onClick` on the portal's React parent, although that element is nowhere near it in the DOM."
+  question: react/reconciliation/portals
+- id: portal-native-follows-dom
+  front: "What follows the DOM tree rather than the React tree for portal content?"
+  back: "Native listeners (`addEventListener`, `contains()` checks), CSS inheritance and selectors, and layout."
+  question: react/reconciliation/portals
+- id: portal-purpose
+  front: "Why use a portal for a tooltip, menu or modal?"
+  back: "Its content escapes an ancestor's `overflow: hidden` or a stacking context that would clip or bury it."
+  question: react/reconciliation/portals
+- id: portal-event-delegation
+  front: "Since React 17, where does React attach its listeners, and what happens for portals in 19.3.1?"
+  back: "On the root container instead of `document`. Mounting a portal in React 19.3.1 also attaches React's listeners to its container (`listenToAllSupportedEvents` in `preparePortalMount`). React then walks the fiber tree, not the DOM, to find handlers."
+  question: react/reconciliation/portals
+- id: portal-listeners-capture-bubble
+  front: "Which listeners did `#root` and `<body>` get in the portal test?"
+  back: "Each got a capture and a bubble `click` listener (React 19.3.1)."
+  question: react/reconciliation/portals
+- id: portal-native-root-listener-skipped
+  front: "In the tooltip example, why did a native click listener on `#root` not run for a portaled button?"
+  back: "In the DOM, the button is a child of `<body>`, outside `#root`. The React `onClick` on the card did run, since in the React tree the button is inside the card."
+  question: react/reconciliation/portals
+- id: portal-dialog-popover-alternative
+  front: "What may replace a portal for modals?"
+  back: "`<dialog>` opened with `showModal()`, and the `popover` attribute. They put an element in the browser's top layer, above every stacking context, from wherever it sits in the DOM. The modal still needs focus and keyboard handling."
+  question: react/reconciliation/portals
+- id: portal-still-useful
+  front: "When are portals still useful despite `<dialog>` and popover?"
+  back: "When rendering into a specific node, including one owned by non-React code."
+  question: react/reconciliation/portals
+- id: portal-click-outside-pitfall
+  front: "Why does a native `document` click-outside handler with `contains(event.target)` close a menu on clicks in a portaled submenu?"
+  back: "Portaled nodes are not DOM descendants of the menu. Handle it through React events, or check the portal's node too."
+  question: react/reconciliation/portals
+- id: portal-bubbling-stop
+  front: "Does a portal stop event bubbling to its React ancestors?"
+  back: "No. A click in a modal also triggers `onClick` handlers on its React ancestors. Call `e.stopPropagation()` at the portal's root, or render the portal higher up."
+  question: react/reconciliation/portals
+- id: portal-descendant-selectors
+  front: "Why do descendant selectors like `.card button` fail for portal content?"
+  back: "It is no longer inside `.card` in the DOM, and it inherits fonts and colours from its new parent."
+  question: react/reconciliation/portals
+- id: portal-target-existence-ssr
+  front: "What are the target-node pitfalls of `createPortal`?"
+  back: "Do not create the target during render or read `document` during server rendering. The node must exist before the portal mounts, and there is no `document` on the server."
+  question: react/reconciliation/portals
+- id: portal-body-native-listener
+  front: "Do native listeners on `document.body` see portal clicks?"
+  back: "Yes, by normal DOM bubbling, since the portal's DOM is inside `<body>`. A native listener on the same node as React's runs in registration order relative to React's."
+  question: react/reconciliation/portals
+- id: portal-non-react-node
+  front: "Can a portal target a node rendered by non-React code?"
+  back: "Yes, any existing DOM node, such as a map widget's popup element. React manages only the children it puts there."
+  question: react/reconciliation/portals
+- id: portal-stop-propagation-exercise
+  front: "A portal's `<div onClick={e => e.stopPropagation()}>` wraps a close button, with a `<section onClick>` above `Modal`. What logs on click?"
+  back: "Only `close`. The click bubbles through the React tree from the button to the portal's `<div>`, whose `stopPropagation()` stops it before `<section>`. Without it, `section` would log too."
+  question: react/reconciliation/portals
+- id: activity-hidden-keeps
+  front: "What does `<Activity mode=\"hidden\">` keep and what does it do?"
+  back: "It keeps the subtree's fibers (state preserved) and DOM nodes (typed text, scroll position, a `<video>`'s timecode), hides the top-level DOM nodes with `display: none`, and cleans up the children's effects as if they had unmounted."
+  question: react/reconciliation/activity
+- id: activity-hide-style
+  front: "How does React 19.3.1 hide Activity content?"
+  back: "`display: none` set as `!important` inline, in the test `<button style=\"display: none !important;\">`."
+  question: react/reconciliation/activity
+- id: activity-stable-modes
+  front: "Since which version is Activity stable, and what modes exist?"
+  back: "React 19.2. It has two modes, `visible` (the default) and `hidden`."
+  question: react/reconciliation/activity
+- id: activity-hidden-rerenders-low-priority
+  front: "Do hidden Activity children re-render when props change?"
+  back: "Yes, but at a lower priority, after the visible content has committed. In the test: `render shown 1`, `commit 1`, `render hidden 1`."
+  question: react/reconciliation/activity
+- id: activity-visible-mode
+  front: "What happens when Activity switches back to `visible`?"
+  back: "The nodes are shown again with their previous state, and the effects are re-created."
+  question: react/reconciliation/activity
+- id: activity-vs-conditional
+  front: "How does Activity differ from conditional rendering `{isOpen && <Sidebar />}`?"
+  back: "Conditional rendering unmounts, so state and DOM are gone and come back from scratch. Activity preserves state and DOM."
+  question: react/reconciliation/activity
+- id: activity-vs-css-hiding
+  front: "How does Activity differ from CSS-only hiding?"
+  back: "CSS hiding keeps everything mounted, including effects, so subscriptions, timers and connections keep running in invisible UI, and every update renders at full priority. Activity is preserved like CSS hiding but quiet like unmounting."
+  question: react/reconciliation/activity
+- id: activity-prerender
+  front: "What happens when a boundary is `hidden` on its first render?"
+  back: "It still renders its children, after the visible content and without running their effects. A likely-next tab can load its code and Suspense-based data in advance; data fetched in an effect is not, since the effect does not run."
+  question: react/reconciliation/activity
+- id: activity-hidden-first-render-order
+  front: "In the test, where did the hidden first render show up in the log?"
+  back: "`render hidden 0` came after the visible effects, the children's DOM was inserted already hidden, and no effects ran."
+  question: react/reconciliation/activity
+- id: activity-dom-side-effects
+  front: "What DOM side effects continue while Activity is hidden, and how do you stop them?"
+  back: "A `<video>` keeps playing and iframes stay loaded. Pause them in an effect cleanup, preferably `useLayoutEffect` since the cleanup is tied to the UI being hidden."
+  question: react/reconciliation/activity
+- id: activity-effects-with-cleanup
+  front: "Which effects already work correctly under Activity?"
+  back: "Effects with proper cleanup, the same ones that survive Strict Mode."
+  question: react/reconciliation/activity
+- id: activity-effect-cleanup-order
+  front: "In the Activity versus conditional demo, what order did hiding and showing run effects?"
+  back: "Hiding: conditional cleanup, then activity cleanup. Showing: activity setup, then conditional setup. The activity button kept its count (2); the conditional one restarted at 0."
+  question: react/reconciliation/activity
+- id: activity-which-effects-cleaned
+  front: "Which effects does hiding clean up?"
+  back: "All of them. Hiding ran the layout effect cleanup during the commit and the `useEffect` cleanup after it; showing re-ran both setups. State, refs and DOM nodes were kept."
+  question: react/reconciliation/activity
+- id: activity-effects-not-running-pitfall
+  front: "What happens to a chat connection or polling interval inside a hidden Activity?"
+  back: "It is disconnected, because hidden effects do not run. Keep work that must continue above the boundary."
+  question: react/reconciliation/activity
+- id: activity-text-only
+  front: "What does a hidden Activity render around a component returning only text?"
+  back: "Nothing. There is no element to put `display: none` on, so `'just text'` left no text in the DOM."
+  question: react/reconciliation/activity
+- id: activity-memory-cost
+  front: "Why not wrap every hidden screen in Activity?"
+  back: "Each keeps its whole DOM and state in memory and still re-renders on prop changes, just later. Unmount what the user is not likely to return to."
+  question: react/reconciliation/activity
+- id: activity-vs-lifting-state
+  front: "Why prefer Activity over lifting state up?"
+  back: "Lifting up keeps data but not DOM: scroll position, uncontrolled inputs, media playback and focus are lost on remount. Activity keeps both, at the cost of memory."
+  question: react/reconciliation/activity
+# 06 Context and composition
+- id: create-context-key
+  front: "What does `createContext(defaultValue)` return?"
+  back: "A context object that holds no value of its own. It is a key that ties providers to readers."
+  question: react/context-and-composition/context-propagation
+- id: context-provide-read-syntax
+  front: "How do you provide and read a context in React 19?"
+  back: "Provide with `<ThemeContext value={theme}>` (the older `<ThemeContext.Provider>` still works); read with `useContext(ThemeContext)` or `use(ThemeContext)`."
+  question: react/context-and-composition/context-propagation
+- id: use-vs-use-context-conditional
+  front: "How does `use(Context)` differ from `useContext`, and when do you need it?"
+  back: "`use` can be called inside a condition or loop, such as after an early return. Both find the nearest provider the same way. `use` also reads Promises, which is a separate question."
+  question: react/context-and-composition/context-propagation
+- id: context-lookup-nearest-above
+  front: "Which provider does a reader get, and does its own provider count?"
+  back: "The nearest provider above it; nested providers override outer ones for their subtree, like CSS inheritance. A provider rendered by the reading component itself does not count."
+  question: react/context-and-composition/context-propagation
+- id: context-default-only-no-provider
+  front: "When is the `createContext` default value used?"
+  back: "Only when there is no provider at all. `<ThemeContext value={undefined}>` gives readers `undefined`, not the default."
+  question: react/context-and-composition/context-propagation
+- id: context-skips-intermediate
+  front: "What does context do to the components between provider and reader?"
+  back: "Nothing. Context skips the intermediate layers, which is the point compared with prop drilling. They render only for their own reasons, like a parent render."
+  question: react/context-and-composition/context-propagation
+- id: context-object-is-rerender
+  front: "How does React decide whether context readers must re-render?"
+  back: "It compares the provider's new `value` with the previous one using `Object.is`. If it changed, React schedules a render for every component below that read this context."
+  question: react/context-and-composition/context-propagation
+- id: context-bypasses-memo
+  front: "Does `memo` stop a context change from re-rendering a reader?"
+  back: "No. The reader gets its own pending update and renders even inside a `memo` parent that skipped rendering. In the example `memo` skipped `Panel`, yet the `Label` inside it re-rendered."
+  question: react/context-and-composition/context-propagation
+- id: context-no-partial-subscription
+  front: "Can a reader subscribe to just one field of an object context value?"
+  back: "No. It re-renders as a whole even if it uses one field; there is no built-in way to subscribe to part of the value."
+  question: react/context-and-composition/context-propagation
+- id: context-is-channel-not-state
+  front: "Is context state?"
+  back: "No, it is a channel. Keep state in the provider's component and pass it as `value`."
+  question: react/context-and-composition/context-propagation
+- id: context-when-to-use
+  front: "What do the React docs suggest trying before context?"
+  back: "Passing props or JSX as `children` first. Use context when distant parts of the tree need the same data: theme, current user, router."
+  question: react/context-and-composition/context-propagation
+- id: context-undefined-provider-pitfall
+  front: "Why does a provider passing not-yet-loaded state `undefined` surprise people?"
+  back: "Readers get `undefined`, not the default. The default applies only with no provider above."
+  question: react/context-and-composition/context-propagation
+- id: context-own-provider-pitfall
+  front: "What does `useContext` see in the component that renders the provider?"
+  back: "The provider above it, not the one it returns."
+  question: react/context-and-composition/context-propagation
+- id: context-duplicate-module
+  front: "What happens with two copies of the module that calls `createContext`?"
+  back: "Provider and reader must use the same object by `===`; otherwise readers silently get the default (duplicated packages, symlinks)."
+  question: react/context-and-composition/context-propagation
+- id: context-provider-deprecated
+  front: "Is `<Context.Provider>` deprecated?"
+  back: "Not yet. The React 19 post says a codemod will convert providers and \"In future versions we will deprecate `<Context.Provider>`.\" In React 19.3.1 it works without a warning and `Theme.Provider === Theme` is `true`."
+  question: react/context-and-composition/context-propagation
+- id: context-server-component
+  front: "Can a Server Component provide context?"
+  back: "It cannot create or read context. Since React 19.3 it can render a `<Context value>` imported from a `'use client'` module, without a client wrapper component."
+  question: react/context-and-composition/context-propagation
+- id: context-value-stack
+  front: "How does React 19.3.1 track the current context value during the tree walk?"
+  back: "`pushProvider` saves the context's current value on a stack and sets `context._currentValue` to the provider's `value`; `popProvider` restores it. With no provider, `_currentValue` is the `createContext` default. Implementation detail."
+  question: react/context-and-composition/context-propagation
+- id: context-dependency-list
+  front: "What does `useContext` record on the reading fiber?"
+  back: "It reads `_currentValue` and appends `{ context, memoizedValue }` to the fiber's dependency list (React 19.3.1, implementation detail)."
+  question: react/context-and-composition/context-propagation
+- id: context-lazy-propagation
+  front: "How does React 19.3.1 propagate a changed provider value to readers?"
+  back: "Lazily. When about to skip a subtree, it collects ancestor providers whose `value` changed by `Object.is`, searches the subtree for fibers with a matching dependency, and gives each match an update lane plus `childLanes` markers on its ancestors. Implementation detail."
+  question: react/context-and-composition/context-propagation
+- id: context-missing-value-prop
+  front: "What happens with `<Theme>` and no `value` prop?"
+  back: "It provides `undefined`; development builds log \"The `value` prop is required for the `<Context.Provider>`…\", even for the new syntax."
+  question: react/context-and-composition/context-propagation
+- id: context-consumer-legacy
+  front: "What is `<Context.Consumer>`?"
+  back: "A render-prop way to read context: `<Theme.Consumer>{(theme) => …}</Theme.Consumer>`. The docs call it the legacy way."
+  question: react/context-and-composition/context-propagation
+- id: context-portal-unchanged
+  front: "Does a portal change which context a reader sees?"
+  back: "No. A reader inside a portal still sees providers above the portal in the React tree."
+  question: react/context-and-composition/context-propagation
+- id: context-equal-value-no-rerender
+  front: "What happens when a provider re-renders with an `Object.is`-equal value?"
+  back: "Nothing through context: a `memo` reader below it did not log when the provider's component re-rendered."
+  question: react/context-and-composition/context-propagation
+- id: context-nested-provider-rerender
+  front: "In 19.3.1, toggling the outer theme: do buttons under an inner `<Theme value=\"dark\">` re-render?"
+  back: "Yes, though they still read `dark`: the subtree search matches any reader of the context and does not stop at the inner provider. The output is correct; only the render count is higher."
+  question: react/context-and-composition/context-propagation
+- id: context-implicit-dependency
+  front: "What is the cost of context compared with props?"
+  back: "An implicit dependency: a component's output depends on where it is rendered, so tests and stories need the provider (a sensible default helps). Updates are coarse, at the granularity of the whole value."
+  question: react/context-and-composition/context-propagation
+- id: context-level-exercise
+  front: "A `Section` reads `Level` then renders `<Level value={level + 1}>`. What does a nested `Section` see, and does its own provider affect its own read?"
+  back: "Outer sees the default `0`, inner `1`, headings `1` and `2`. Its own provider does not affect its own `useContext` call."
+  question: react/context-and-composition/context-propagation
+- id: context-three-causes
+  front: "What are the three causes of excess context re-renders?"
+  back: "A new value every render, no selectors (readers subscribe to the whole value), and a provider re-rendering too much of the tree."
+  question: react/context-and-composition/context-performance
+- id: context-inline-object-value
+  front: "Why does `<Auth value={{ user, setUser }}>` re-render all readers on unrelated state?"
+  back: "It builds a new object every time the provider's component renders, so `Object.is` fails. Wrap the object in `useMemo` with the data as dependencies, and functions in `useCallback`."
+  question: react/context-and-composition/context-performance
+- id: context-stable-setters
+  front: "Which values need no memoizing in a context value?"
+  back: "State setters and `dispatch` are already stable, and a primitive value needs nothing."
+  question: react/context-and-composition/context-performance
+- id: context-split-state-dispatch
+  front: "What is the standard context split, and why does it help?"
+  back: "A reducer's state in one context and its `dispatch` in another. Components that only dispatch never re-render on state changes, because `dispatch` never changes."
+  question: react/context-and-composition/context-performance
+- id: context-split-by-change
+  front: "How should contexts be split to avoid theme readers re-rendering on `lang` changes?"
+  back: "By what changes together. A reader of `theme` from `{ theme, lang }` re-renders when `lang` changes, so give them separate contexts."
+  question: react/context-and-composition/context-performance
+- id: context-provider-children
+  front: "How do you stop a provider with state from re-rendering the whole page?"
+  back: "Move the state into a small provider component that takes `children`. An update re-renders the provider and the readers; the `children` elements, created by its parent, are skipped. Keep providers as low as the readers allow."
+  question: react/context-and-composition/context-performance
+- id: context-memo-no-help
+  front: "Does `memo` on components between provider and readers reduce context re-renders?"
+  back: "No. Readers get their own update and render anyway; `memo` only stops renders that come from a parent rendering."
+  question: react/context-and-composition/context-performance
+- id: context-compiler-limits
+  front: "What can the React Compiler fix for context, and what can it not?"
+  back: "It memoizes values like the inline object automatically; with `babel-plugin-react-compiler` 1.0.0 it cached `{ user, setUser }` keyed on `user` and readers stopped re-rendering. It cannot split a coarse context: a `theme` reader still re-rendered on `lang`."
+  question: react/context-and-composition/context-performance
+- id: context-external-store
+  front: "When is an external store better than context?"
+  back: "When many components each need a slice of data that changes often. A store read through `useSyncExternalStore`, typically via a state library with selectors, re-renders each component only when its own slice changes."
+  question: react/context-and-composition/context-performance
+- id: context-measure-first
+  front: "What do React's docs say about re-rendering context readers in smaller apps?"
+  back: "It is not a problem there. Measure first."
+  question: react/context-and-composition/context-performance
+- id: context-memo-rebuilt-dep
+  front: "Why does `useMemo` on a context value fail with an `options` object literal as a dependency?"
+  back: "The dependency is rebuilt every render, so the memo recomputes every time and fixes nothing."
+  question: react/context-and-composition/context-performance
+- id: context-split-single-hook-pitfall
+  front: "Why does reading both split contexts in one `useTodos()` hook defeat the split?"
+  back: "A component subscribes to every context it reads, so it re-renders on both."
+  question: react/context-and-composition/context-performance
+- id: context-fast-changing-value
+  front: "What should you do with a value that changes on every keystroke or pointer move?"
+  back: "Do not put it in a context read across the app. Keep it local, or use a store with selectors."
+  question: react/context-and-composition/context-performance
+- id: dispatch-stable-identity
+  front: "Why does the `dispatch` context need no `useMemo`?"
+  back: "`dispatch` from `useReducer` has a stable identity, documented in its reference. The provider passes the same function each render, so `Object.is` always matches and the context never notifies readers."
+  question: react/context-and-composition/context-performance
+- id: reducer-context-vs-library
+  front: "Is reducer plus context a replacement for a state library?"
+  back: "For app-level state read in a few places, often yes; the docs scale it with many context-reducer pairs. It still re-renders every reader of a context on each change, which is where libraries with selectors differ."
+  question: react/context-and-composition/context-performance
+- id: context-no-field-tracking
+  front: "Why can React not skip a reader that destructured an unchanged field?"
+  back: "React stores what each reader saw as the whole context value and compares by `Object.is`. It has no record of which fields a component used. Fixes change when the value changes (memoize) or which components read it (split)."
+  question: react/context-and-composition/context-performance
+- id: context-split-add-todo
+  front: "In the split-context todo demo, what logged on clicking \"add\" with one combined context versus split contexts?"
+  back: "One context: `AddTodo`, then `Count 1`. Split: only `Count 1`, since `AddTodo` reads only the stable `dispatch` context."
+  question: react/context-and-composition/context-performance
+- id: context-fix-tradeoffs
+  front: "What does each context-performance fix leave unsolved?"
+  back: "`useMemo` fixes identity but every field still notifies every reader. Splitting is the nearest thing to selectors, at the cost of more providers and hooks. Moving state down or composing with `children` reduces what re-renders around the provider, not who reads it. An external store lives outside React's state model and needs a server snapshot for SSR."
+  question: react/context-and-composition/context-performance
+- id: composition-four-ways
+  front: "What are the four ways a caller customizes what a component renders?"
+  back: "`children` and slot props, render props, compound components, and higher-order components."
+  question: react/context-and-composition/composition-patterns
+- id: composition-children-slots
+  front: "What are `children` and slot props, and what is their limit?"
+  back: "The caller passes elements (`<Card>{content}</Card>` or `<Layout header={<Header />} sidebar={<Nav />}>`) and the component decides where they go. The wrapper cannot pass its data into them."
+  question: react/context-and-composition/composition-patterns
+- id: composition-children-skip-rerender
+  front: "Why are `children` elements cheap to re-render?"
+  back: "The caller created them, so a re-render from the wrapper's own state skips them."
+  question: react/context-and-composition/composition-patterns
+- id: composition-render-props
+  front: "What is a render prop and when do you use it?"
+  back: "A function prop the component calls with its data, such as `renderItem={(item, isActive) => <Row … />}`, or `children` as a function. Use it when the component owns data the caller's markup needs. Costs: a new function each render, and nesting."
+  question: react/context-and-composition/composition-patterns
+- id: composition-compound
+  front: "What are compound components?"
+  back: "A set of parts used together, like `<Tabs>`, `<Tab>` and `<Panel>`. The parent provides shared state through context and each part reads it, so the caller controls structure and order."
+  question: react/context-and-composition/composition-patterns
+- id: composition-children-map-fragile
+  front: "Why does react.dev call `Children.map` plus `cloneElement` fragile?"
+  back: "They see only the elements passed directly, not what a wrapper component renders. Wrapping a `<Tab>` in a fragment or another component hides it from the parent; context does not care how deep a part sits."
+  question: react/context-and-composition/composition-patterns
+- id: composition-hoc
+  front: "What is a higher-order component?"
+  back: "`withX(Component)` returns a new component that renders the original with extra props."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-problems
+  front: "What are the problems with HOCs?"
+  back: "Extra wrapper layers, prop-name collisions resolved silently, static methods not copied, and a HOC applied during render creating a new component type every time, which remounts and resets state."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-status-docs
+  front: "Are HOCs deprecated?"
+  back: "No, but the legacy React docs say they \"are not commonly used in modern React code\". Hooks took over sharing logic; the Hooks FAQ says hooks are a simpler way to serve the single-child render prop and HOC use case."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-inside-render
+  front: "What happens when you call `withTheme(Counter)` inside a component body?"
+  back: "It makes a new component type each render, so React remounts it and its state resets. Call it once at module level. In the exercise, `count 1` went back to `count 0` after the parent re-rendered."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-prop-collision
+  front: "Two HOCs inject the same prop name. Which wins?"
+  back: "The one closest to the component (the inner wrapper), without a warning. In the example `withTheme`'s `dark` overwrote `withUser`'s `user-pref`."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-statics-not-copied
+  front: "What happens to static properties like `Input.validate` through a HOC?"
+  back: "They stay on the original component unless the HOC copies them; `typeof Enhanced.validate` was `'undefined'`."
+  question: react/context-and-composition/composition-patterns
+- id: hoc-forward-ref-19
+  front: "Does a HOC still need `forwardRef` in React 19?"
+  back: "Not for function components. `ref` arrives as an ordinary prop, so spreading props forwards it; a ref on the enhanced component reached the inner `<input>` in Chrome 156 and Firefox 159."
+  question: react/context-and-composition/composition-patterns
+- id: render-prop-memo-pitfall
+  front: "Why does an inline render prop defeat a `memo` component?"
+  back: "The new function each render fails the props comparison."
+  question: react/context-and-composition/composition-patterns
+- id: render-prop-vs-hook
+  front: "When does a render prop still beat a custom hook?"
+  back: "When the component owns the markup around the caller's piece: a virtualized list renders the scroll container and calls `renderItem` only for visible rows. A hook returns data; it cannot place the caller's JSX inside its structure."
+  question: react/context-and-composition/composition-patterns
+- id: compound-context-provider
+  front: "Why do compound components usually make the parent a context provider?"
+  back: "The parts can sit anywhere below it, wrapped in layout or other components, and still read the shared state. React's `cloneElement` page lists context as the alternative to injecting props into children."
+  question: react/context-and-composition/composition-patterns
+- id: compound-rerender-through-context
+  front: "In the Tabs example, why did `Profile` and `Billing` log only when mounted?"
+  back: "The root created those elements, so only `Tab` and `Panel` re-render through context."
+  question: react/context-and-composition/composition-patterns
+- id: compound-implicit-contract
+  front: "What is the trade-off of compound components?"
+  back: "Callers control layout, with an implicit contract: parts only work inside their parent, so throw a clear error when the context is missing."
+  question: react/context-and-composition/composition-patterns
+- id: composition-data-flow-tradeoffs
+  front: "How do `children`/slots and render props differ in data flow?"
+  back: "Slots are simplest and cheapest to re-render but data flows only from the caller into the slot. Render props let the component give data back to the caller's markup, at the cost of callbacks in JSX and nesting."
+  question: react/context-and-composition/composition-patterns
+- id: custom-hook-definition
+  front: "What is a custom hook?"
+  back: "A function whose name starts with `use` and that calls other hooks. It shares logic between components, such as an online-status subscription or a form field's state and handler."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-shares-logic-not-state
+  front: "What does a custom hook share between components?"
+  back: "Stateful logic, not state. Its body runs inside each caller's render, so its `useState` and `useEffect` calls become that component's own hooks; two components, or two calls in one component, get independent state."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-docs-independent-quote
+  front: "What do the docs say about separate calls to the same hook?"
+  back: "\"Each call to a Hook is completely independent from every other call to the same Hook.\""
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-share-state-how
+  front: "How do callers of a hook see the same data?"
+  back: "Only when the hook reads something outside them: a context (the provider's state), an external store, or the browser. `useOnlineStatus()` callers agree because both subscribe to the same browser events, but each holds its own state. To share state itself, lift it up or use context."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-part-of-component
+  front: "What follows from a custom hook's body running on every render?"
+  back: "It must be pure during render, it always receives the latest props and state, and the functions it returns are new each render unless memoized."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-name-rule
+  front: "What do the docs say about hook names, and which tools rely on it?"
+  back: "\"Hook names must start with `use` followed by a capital letter.\" The `rules-of-hooks` lint rule allows hook calls only in components and `use` functions and checks they are called unconditionally; the React Compiler by default compiles functions named like components or hooks."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-no-use-without-hooks
+  front: "Should a function that calls no hooks be named `use…`?"
+  back: "No. The docs: \"If your function doesn't call any Hooks, avoid the `use` prefix.\" Callers could then no longer call it conditionally, and the name misleads. A `useSorted(items)` with no hooks gets no lint error."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-get-name-lint
+  front: "What does `eslint-plugin-react-hooks` 7.1.1 report for `useState` inside `getCounter`?"
+  back: "React Hook \"useState\" is called in function \"getCounter\" that is neither a React function component nor a custom React Hook function. A conditional call to a `get`-named hook goes unchecked."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-compiler-get-name
+  front: "What did `babel-plugin-react-compiler` 1.0.0 do with a `getCounter()` that calls hooks?"
+  back: "It compiled without a diagnostic, treated it as an ordinary function and cached the result on the first render, so the button kept showing `0` (Chrome 156 and Firefox 159). Renamed `useCounter`, the call is not cached. Listed as perishable."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-conditional-lint
+  front: "What is reported for `if (show) { useCounter(); }`?"
+  back: "React Hook \"useCounter\" is called conditionally. Under a `get` name nothing would be reported."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-store-pitfall
+  front: "Why is a custom hook not a shared store?"
+  back: "Each caller gets its own state. Sharing needs lifted state, context or an external store."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-component-inside
+  front: "What goes wrong with declaring a component inside a hook and returning `<Inner />`?"
+  back: "Each render creates a new component type, so its state resets. The `static-components` lint rule reports \"Cannot create components during render\"."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-use-mount
+  front: "Why are \"lifecycle\" hooks like `useMount(fn)` discouraged?"
+  back: "The docs warn they hide dependencies from the `exhaustive-deps` rule, which checks only direct `useEffect` calls."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-shared-value
+  front: "How do you write a hook whose callers do share a value?"
+  back: "Read it from somewhere shared: `function useTheme() { return useContext(ThemeContext); }`, or wrap `useSyncExternalStore` for data outside React. The hook shares access while the state lives in one place."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-return-jsx
+  front: "Can a custom hook return JSX?"
+  back: "Yes, an element is a value. Return elements of components defined at module level: `<Field />` kept its typed text across re-renders. A component defined inside the hook lost it each re-render."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-callback-effect-event
+  front: "A hook uses an `onMessage` callback in an effect. What goes wrong and what is the fix?"
+  back: "A new callback every render is a changing dependency, so the effect re-subscribes each render. Wrap it in an Effect Event (`useEffectEvent`) inside the hook, as the docs show for `useChatRoom`."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-no-runtime-concept
+  front: "How does React 19.3.1 treat a custom hook at runtime?"
+  back: "It has no concept of one. Each built-in hook call appends a node to a list on the currently rendering component's fiber (`memoizedState`), and the next render matches calls by position. A custom hook just makes some of those calls. Implementation detail."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-rules-transitive
+  front: "Why do the Rules of Hooks apply transitively to custom hooks?"
+  back: "Calling a custom hook conditionally shifts the positions of every hook inside it. Its closures capture that render's props and state, like code written directly in the component."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-use-online-status
+  front: "What are the flaws of the docs' `useOnlineStatus` built on `useState` plus an effect, and the fix?"
+  back: "It assumes the user starts online, and reading `navigator.onLine` would not work during server rendering. Rewriting the body with `useSyncExternalStore` fixes both without touching any caller."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-extraction-advice
+  front: "What does the docs advise about extracting custom hooks?"
+  back: "Do not extract a hook for a single `useState`, or write generic wrappers that do not constrain the caller. Name the hook after the use case; if no clear name comes, it is not ready to be extracted."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-vs-hoc-render-prop
+  front: "Why did hooks replace most HOCs and render props for sharing logic?"
+  back: "No wrapper components, no prop-name collisions, and the data flow is visible at the call site. The costs are the Rules of Hooks for every caller, and over-abstraction."
+  question: react/context-and-composition/custom-hooks
+- id: custom-hook-score-exercise
+  front: "A `Score` component calls `useCounter('home')` and `useCounter('away')`. Clicking home twice logs what?"
+  back: "`home 0`, `away 0`, then `home 1`, `away 0`, then `home 2`, `away 0` (no Strict Mode). Updating `home` re-renders `Score`, which re-runs both calls; `away` is unchanged."
+  question: react/context-and-composition/custom-hooks
+# 07 Performance
+- id: memo-skip-condition
+  front: "When does `memo(Component)` skip a re-render?"
+  back: "When the parent re-renders and every prop is the same as last time: same keys, each value `Object.is`-equal."
+  question: react/performance/memoization
+- id: memo-are-props-equal
+  front: "What does the second argument of `memo`, `arePropsEqual(oldProps, newProps)`, do?"
+  back: "It replaces the default prop comparison."
+  question: react/performance/memoization
+- id: memo-blocks-only-parent-renders
+  front: "Which re-renders can `memo` not block?"
+  back: "Anything not caused by the parent. The component's own state updates and changes to contexts it reads still re-render it, because `memo` compares props only."
+  question: react/performance/memoization
+- id: use-memo-semantics
+  front: "What does `useMemo(calculate, deps)` return?"
+  back: "The cached result until one of `deps` changes, then it calls `calculate` again."
+  question: react/performance/memoization
+- id: use-callback-semantics
+  front: "What does `useCallback(fn, deps)` do, and does it ever call `fn`?"
+  back: "It returns the cached function until a dependency changes. It never calls `fn`. It is `useMemo(() => fn, deps)` with less typing."
+  question: react/performance/memoization
+- id: memo-three-helpful-cases
+  front: "Which three cases do the docs say justify `memo`, `useMemo` or `useCallback`?"
+  back: "A slow-to-render component re-rendering with the same props (`memo`); a value passed to a `memo` component or used as a hook dependency (stable identity); a noticeably slow calculation with rarely changing inputs (`useMemo`)."
+  question: react/performance/memoization
+- id: use-memo-slow-threshold
+  front: "What threshold do the docs suggest for a calculation worth `useMemo`, and in which build should you measure?"
+  back: "Around 1 ms, measured in a production build. Development builds and Strict Mode are slower, and Strict Mode renders twice."
+  question: react/performance/memoization
+- id: memo-fresh-props-defeat
+  front: "Why does `memo` fail when the parent passes an inline `{}`, `() => {}` or JSX `children`?"
+  back: "Each is a new object every render, so the `Object.is` comparison fails and the child re-renders anyway. The comparison cost is wasted."
+  question: react/performance/memoization
+- id: memo-children-is-a-prop
+  front: "Why does a `memo` component with `<b>!</b>` as `children` still re-render with its parent?"
+  back: "`children` is a prop, and the element is created anew on every parent render. Memoize the element with `useMemo`, or restructure so the parent of the component doesn't re-render."
+  question: react/performance/memoization
+- id: memo-restructure-before-memoizing
+  front: "What two restructurings should you try before reaching for `memo`?"
+  back: "Move state down into the component that uses it, so its updates skip the slow sibling. Or have the wrapper take the slow part as `children`: those elements come from its parent and are skipped."
+  question: react/performance/memoization
+- id: memo-optimization-not-correctness
+  front: "May correctness depend on `memo`, `useMemo` or `useCallback`?"
+  back: "No. They are optimizations, and React may drop a cache. If correctness depends on keeping a value, use state or a ref."
+  question: react/performance/memoization
+- id: use-memo-cache-discarded
+  front: "In which situations does React throw away a `useMemo` cache, per the docs?"
+  back: "In development and in production, if the component suspends during the initial mount. In development it also drops caches when you edit the file."
+  question: react/performance/memoization
+- id: memo-stale-custom-comparator
+  front: "What goes wrong with a custom `arePropsEqual` that skips function props, or one that always returns `true`?"
+  back: "The component never re-renders, so its handlers keep the first render's closure and log stale values. A custom comparison must compare every prop, functions included."
+  question: react/performance/memoization
+- id: memo-deep-compare-cost
+  front: "What is the risk of a custom `arePropsEqual` that deep-compares unbounded data?"
+  back: "The comparison can cost more than the render it avoids."
+  question: react/performance/memoization
+- id: memo-unstable-dependency
+  front: "What happens if a `useMemo` or `useCallback` dependency is itself rebuilt every render, such as an `options` object literal?"
+  back: "The cache misses every render, so the memoization does nothing."
+  question: react/performance/memoization
+- id: memo-mutation-silent
+  front: "What happens when a memoized child receives an array the parent mutated in place?"
+  back: "The reference is unchanged, so the child skips rendering and shows old data. Mutation defeats memoization silently."
+  question: react/performance/memoization
+- id: use-memo-missing-dependency
+  front: "What happens with `useMemo(() => filter(items, query), [items])` when `query` changes?"
+  back: "It keeps returning the result for the first `query`. Dependencies are compared, not read. The `exhaustive-deps` lint rule reports the missing dependency."
+  question: react/performance/memoization
+- id: memo-impl-shallow-equal
+  front: "In React 19.3.1, how does `shallowEqual` compare props, and does it look inside values?"
+  back: "Returns `true` if the objects are `Object.is`-equal. Otherwise it needs the same number of own keys and `Object.is` on every value. It never looks inside a value."
+  question: react/performance/memoization
+- id: memo-impl-bailout
+  front: "In 19.3.1, what does `updateMemoComponent` check before bailing out of a `memo` component?"
+  back: "That the component has no pending update of its own and no changed context. Then it compares props with `arePropsEqual` or `shallowEqual`, and checks the `ref` is unchanged. Equal means React reuses the previous output."
+  question: react/performance/memoization
+- id: memo-impl-hook-slot
+  front: "In React 19.3.1, what do `useMemo` and `useCallback` store in the hook slot?"
+  back: "Both store `[value, deps]`. Next render, `areHookInputsEqual` compares dependencies pairwise with `Object.is`. With no dependency array the deps are `null`, so the value is recomputed every render."
+  question: react/performance/memoization
+- id: use-memo-strict-mode-twice
+  front: "In Strict Mode, how often does a `useMemo` calculation run on mount, and in production?"
+  back: "Twice in Strict Mode (development): both calls happen during the first component call, and the second component call reuses the result. Production ran it once."
+  question: react/performance/memoization
+- id: memo-demo-log-result
+  front: "Four `Chart` components under `memo`: one with stable props, one with an inline `style`, one with an inline handler, one with `children`. Which re-render when the parent's state changes?"
+  back: "All but the stable one. Same logs in Chrome 156 and Firefox 159, development and production, React 19.3.1, no Strict Mode."
+  question: react/performance/memoization
+- id: memo-list-3000-rows
+  front: "Re-rendering 3,000 `Row` components per update, unmemoized versus wrapped in `memo`, in a production build?"
+  back: "Chrome 156: 0.59–0.60 ms versus 0.010–0.012 ms. Firefox 159: 1.28–1.29 ms versus 0.01–0.03 ms. Measured with `flushSync`, 5 page loads, 100 updates each."
+  question: react/performance/memoization
+- id: memo-fix-order
+  front: "For a keystroke re-rendering a large unrelated list, in what order should you try fixes?"
+  back: "Move the state down into its own component, then lift the content up as `children`, then `memo` the list with stable props. The first two need no comparison and can't be broken by a later new prop."
+  question: react/performance/memoization
+- id: memo-compiler-relationship
+  front: "How does the React Compiler change manual memoization?"
+  back: "It inserts memoization for you, caching values and JSX inside each component, so unchanged children receive the same elements and are skipped. It removes the manual dependency arrays."
+  question: react/performance/memoization
+- id: memo-tradeoff
+  front: "What does memoization cost, and when is it pure cost?"
+  back: "A comparison per render, memory for cached values, and dependency arrays that can go stale. It is pure cost for cheap subtrees or for props that change every time."
+  question: react/performance/memoization
+- id: compiler-package-and-release
+  front: "What is the React Compiler's package, and since when is it stable?"
+  back: "`babel-plugin-react-compiler`, stable since 1.0 in October 2025. It runs at build time."
+  question: react/performance/react-compiler
+- id: compiler-what-it-does
+  front: "What does the React Compiler do to each component and hook?"
+  back: "It works out which values depend on which props, state and context, and rewrites the function so each value, callback and JSX element is cached and recomputed only when its inputs change."
+  question: react/performance/react-compiler
+- id: compiler-skips-children
+  front: "How does the compiler make React skip an unchanged child, without adding `memo`?"
+  back: "The parent returns the same element object for the child, the same bailout `children` gets. It targets updates, not the first render, and can memoize where hooks can't, such as after an early return."
+  question: react/performance/react-compiler
+- id: compiler-requires-rules-of-react
+  front: "Why does the compiler require the Rules of React?"
+  back: "Caching is only safe for code that gives the same result anyway: pure render (no `Date.now()`, `Math.random()`, `ref.current`, outside reassignment) and no mutation of props, state, hook arguments or JSX values."
+  question: react/performance/react-compiler
+- id: compiler-default-infer
+  front: "In the default mode, which functions does the compiler compile?"
+  back: "Functions named like components (PascalCase, returning JSX or calling hooks) or hooks (`use…`, calling hooks). A lowercase `renderRow` returning JSX is not compiled by default."
+  question: react/performance/react-compiler
+- id: compiler-bailout-silent
+  front: "What does the compiler do on a violation it detects, and does the build say so?"
+  back: "It bails out of that one function and leaves it as written; the rest of the file is still compiled. By default the bail-out is silent: the build passes and prints nothing."
+  question: react/performance/react-compiler
+- id: compiler-undetected-violation
+  front: "What happens with a Rules of React violation the compiler can't detect?"
+  back: "It is compiled, and behaviour can change. For example, `items.push('x')` on a prop was compiled with no lint rule firing."
+  question: react/performance/react-compiler
+- id: compiler-lint-plugin
+  front: "Where do you see the problems the compiler's analysis finds, and does that need the compiler enabled?"
+  back: "In the lint rules of `eslint-plugin-react-hooks` 7 (`refs`, `purity`, `globals`, `set-state-in-render`, and more). The 1.0 post notes they don't need the compiler."
+  question: react/performance/react-compiler
+- id: compiler-escape-hatches
+  front: "What are the compiler's escape hatches?"
+  back: "`\"use no memo\"` opts one function out; `compilationMode: 'annotation'` compiles only functions marked `\"use memo\"`. `useMemo` and `useCallback` stay for precise control, such as a stable effect dependency."
+  question: react/performance/react-compiler
+- id: compiler-date-now-compiled
+  front: "In `babel-plugin-react-compiler` 1.0.0, what happened to `<p>{Date.now()}</p>` in render?"
+  back: "It was compiled, and the timestamp froze behind a sentinel check; uncompiled it changed. This disagrees with the installation guide's claim that a lint error means the compiler skips the component. The `purity` lint rule warns."
+  question: react/performance/react-compiler
+- id: compiler-compiled-not-correct
+  front: "Does \"compiled without errors\" mean the compiled component is correct?"
+  back: "No. The compiler skips only what it detects; `Date.now()` in JSX was compiled and frozen."
+  question: react/performance/react-compiler
+- id: compiler-memoization-for-correctness
+  front: "Why can code that relies on memoization for correctness break under the compiler?"
+  back: "The docs list it as the main way the compiler breaks apps, and a compiler upgrade can change what is memoized. Pin an exact version."
+  question: react/performance/react-compiler
+- id: compiler-keep-existing-memo
+  front: "Should you delete existing `useMemo` and `useCallback` when adopting the compiler?"
+  back: "Leave them, or test carefully, since removing them can change the output. For new code the docs recommend relying on the compiler, using `useMemo`/`useCallback` where needed for precise control."
+  question: react/performance/react-compiler
+- id: compiler-does-not-do
+  front: "What does the compiler not do?"
+  back: "It doesn't optimize helpers outside components and hooks, share cached results between components, or split a coarse context."
+  question: react/performance/react-compiler
+- id: compiler-memo-needed
+  front: "What do the docs say about `React.memo` once the compiler is enabled?"
+  back: "\"When you enable React Compiler, you typically don't need React.memo anymore.\""
+  question: react/performance/react-compiler
+- id: compiler-verify-compiled
+  front: "How do you check that a component was compiled?"
+  back: "Its build output calls `_c(n)` and has cache checks. A `logger` reports a `CompileSuccess` or `CompileError` event per function. The docs mention a \"Memo ✨\" badge in React DevTools (not checked there)."
+  question: react/performance/react-compiler
+- id: compiler-older-react-target
+  front: "How do you use the compiler with React 17 or 18?"
+  back: "Set `target: '18'` (or `'17'`) and add `react-compiler-runtime` as a runtime dependency. With that target the output imports `c` from `react-compiler-runtime` instead of React 19's `react/compiler-runtime`."
+  question: react/performance/react-compiler
+- id: compiler-panic-threshold
+  front: "What does `panicThreshold` change, and what do the docs say about production?"
+  back: "What a detected violation does. Default `'none'` skips the function and continues; `'critical_errors'` and `'all_errors'` fail the build. Production builds should always use `'none'`."
+  question: react/performance/react-compiler
+- id: compiler-memo-cache-hook
+  front: "What is `_c(n)` in compiled output, in React 19.3.1?"
+  back: "React 19's `useMemoCache(n)`, an implementation detail: an array of `n` slots kept on the component's fiber, filled with `Symbol.for(\"react.memo_cache_sentinel\")` on mount."
+  question: react/performance/react-compiler
+- id: compiler-scope-blocks
+  front: "How does the compiled output recompute a cached value?"
+  back: "Each scope becomes one `if` block that recomputes when any reactive input differs by `!==`, otherwise reads the cache. Values with no reactive inputs are checked against a sentinel, so they are created once."
+  question: react/performance/react-compiler
+- id: compiler-plugin-order-hoisting
+  front: "Where must the plugin run in the Babel pipeline, and what happens to functions that capture nothing?"
+  back: "It must run first. Functions that capture nothing are hoisted out of the component as `_temp`."
+  question: react/performance/react-compiler
+- id: compiler-existing-use-memo
+  front: "What does the compiler do with existing `useMemo` calls?"
+  back: "Compiles them into ordinary cache slots after checking that the dependencies it infers match those written. If they don't, it skips the function: \"Existing memoization could not be preserved\"."
+  question: react/performance/react-compiler
+- id: compiler-modes
+  front: "With `compilationMode`, which functions compile in `'infer'`, `'annotation'` and `'all'`: a plain component, a lowercase `renderRow` returning JSX, and `total()` marked `\"use memo\"`?"
+  back: "Component: `'infer'` and `'all'` yes, `'annotation'` no. `renderRow`: only `'all'`. `total()` with `\"use memo\"`: all three. A component with `\"use no memo\"` is never compiled."
+  question: react/performance/react-compiler
+- id: compiler-violations-skipped
+  front: "In compiler 1.0.0, which render violations were skipped, with the matching lint rule?"
+  back: "`ref.current++` (`refs`), reassigning a module variable (`globals`), `setN(n + 1)` (`set-state-in-render`), `useState` inside `if` (`rules-of-hooks`), and a `useMemo` it can't preserve (`exhaustive-deps`)."
+  question: react/performance/react-compiler
+- id: compiler-seeing-skips
+  front: "How can you see which functions the compiler skipped under `panicThreshold: 'none'`?"
+  back: "Use a `logger`: it receives `CompileError` events with a `reason`, category and location, and `CompileSkip` for `\"use no memo\"`."
+  question: react/performance/react-compiler
+- id: compiler-adoption-steps
+  front: "How should you adopt the compiler in an existing app?"
+  back: "Install `eslint-plugin-react-hooks` 7 first and fix what it reports; enable the compiler in stages (`'annotation'`, `\"use memo\"`, or `\"use no memo\"`); keep existing memoization; pin an exact version if test coverage is thin."
+  question: react/performance/react-compiler
+- id: compiler-debug-misbehaving
+  front: "A compiled component misbehaves. How do you find out whether the compiler is the cause?"
+  back: "Add `\"use no memo\"`. If the bug disappears, look for a Rules of React violation, often code that relied on memoization; then remove the directive."
+  question: react/performance/react-compiler
+- id: compiler-tradeoffs
+  front: "What does the compiler cost?"
+  back: "A Babel step in the build, larger output, a cache per component, and compiled code that's harder to step through. It makes the Rules of React load-bearing: breaking them can now freeze a value."
+  question: react/performance/react-compiler
+- id: compiler-hook-not-cached-exercise
+  front: "`useTotal(items)` calls no hooks and does a `reduce`. Does it run again when the parent re-renders with the same `items`, under the compiler?"
+  back: "Yes, every render: with no hook calls it isn't compiled in `'infer'` mode, and the compiler didn't cache the call in the component. Renamed `getTotal`, the call was cached on `items` (Chrome 156 and Firefox 159, both builds)."
+  question: react/performance/react-compiler
+- id: profiling-three-tools
+  front: "What are the three tools for finding slow React renders?"
+  back: "The React DevTools Profiler extension, React Performance Tracks (React 19.2) in the browser's Performance panel, and `<Profiler id onRender>` for collecting timings in code."
+  question: react/performance/profiling
+- id: profiling-devtools-profiler
+  front: "What does the React DevTools Profiler show for each commit?"
+  back: "A flame chart and ranked chart of the components that rendered and their durations. A setting records why each rendered (which props, state or hooks changed); another highlights components on screen as they render."
+  question: react/performance/profiling
+- id: profiling-performance-tracks
+  front: "What do React 19.2 Performance Tracks add to the browser's Performance panel?"
+  back: "A Scheduler ⚛ track (each update's priority, with Render, Commit and effects phases) and a Components ⚛ flame graph, next to the browser's main-thread data."
+  question: react/performance/profiling
+- id: profiling-tracks-dev-details
+  front: "What extra does a Performance Tracks entry show in development?"
+  back: "Clicking a render shows its changed props, and an update shows which component's `setState` scheduled it."
+  question: react/performance/profiling
+- id: profiling-on-render-signature
+  front: "What arguments does `<Profiler onRender>` receive?"
+  back: "`onRender(id, phase, actualDuration, baseDuration, startTime, commitTime)`, called after each commit. Use it for tests, dashboards and before/after comparisons."
+  question: react/performance/profiling
+- id: profiling-three-render-causes
+  front: "What are the three causes of a component rendering, and what does a new object each render look like in the profiler?"
+  back: "Its own state, its parent rendering, or a context it reads. A new object each render shows up as a changed prop. \"Parent rendered, props deeply equal\" is what `memo` or the compiler fixes."
+  question: react/performance/profiling
+- id: profiling-builds
+  front: "In which builds do the Profiler tools work, and which build should supply durations?"
+  back: "Development and the profiling build (`react-dom/profiling`), not plain production. Development is slower and Strict Mode renders twice, so use it for which and why; use the profiling build for how long."
+  question: react/performance/profiling
+- id: profiling-on-render-in-production
+  front: "What happens to `<Profiler onRender>` in a normal production build?"
+  back: "It is never called, silently. Confirmed on React 19.3.1."
+  question: react/performance/profiling
+- id: profiling-ask-why-first
+  front: "Why ask why a component rendered before speeding it up?"
+  back: "Often the fix is to stop the render, not to make it cheaper."
+  question: react/performance/profiling
+- id: profiling-wrapper-overhead
+  front: "What do the docs note about many `<Profiler>` wrappers?"
+  back: "Each one adds CPU and memory overhead, so don't leave many in the tree."
+  question: react/performance/profiling
+- id: profiling-production-build
+  front: "How do you profile a production build?"
+  back: "Import `createRoot` from `react-dom/profiling` instead of `react-dom/client`, or alias it in the bundler. Then `onRender` fires and the Scheduler track appears; the Components track lists only components inside a `<Profiler>`."
+  question: react/performance/profiling
+- id: profiling-nested-update
+  front: "What does the `\"nested-update\"` phase of `onRender` mean?"
+  back: "The commit was for an update scheduled synchronously during the previous commit. `setWidth` in `useLayoutEffect` produced it; the same call in `useEffect` reported `\"update\"`."
+  question: react/performance/profiling
+- id: profiling-actual-vs-base
+  front: "What are `actualDuration` and `baseDuration`?"
+  back: "`actualDuration` is the time spent rendering the subtree in this commit. `baseDuration` estimates re-rendering all of it, from each component's most recent render time. A gap between them is memoization working."
+  question: react/performance/profiling
+- id: profiling-headless
+  front: "Which profiling tools worked in headless tests?"
+  back: "`<Profiler>` and Performance Tracks: the example ran in headless browsers and the tracks were read from a recorded Chrome trace. The DevTools extension's Profiler and render highlighting are interactive and weren't run."
+  question: react/performance/profiling
+- id: profiling-demo-durations
+  front: "In the `Slow` / `MemoSlow` demo (5 ms of work), what durations did a click report on the profiling and development builds?"
+  back: "Chrome 156: `actualDuration` 5.0–5.3 ms, `baseDuration` 10.2–11.0 ms. Firefox 159 reported whole milliseconds, 5–6 and 10–11. Only `Slow` rendered; `MemoSlow` was skipped. 6 page loads each, React 19.3.1."
+  question: react/performance/profiling
+- id: profiling-phase-logs
+  front: "A `<Profiler>` around `App` and a `Measure` component calling `setWidth(1)` in `useLayoutEffect`: what phases are logged on mount and on a click?"
+  back: "Mount: `mount`, then `nested-update`. Click: `update`."
+  question: react/performance/profiling
+- id: profiling-impl-timing
+  front: "In React 19.3.1, how is `onRender`'s phase decided and how are the durations computed?"
+  back: "After commit: `\"mount\"` if the `<Profiler>` is new, `\"update\"` otherwise, `\"nested-update\"` if the previous commit left a synchronous update pending. `actualDuration` sums fibers that rendered; skipped fibers keep their previous self-duration for `baseDuration`. Implementation detail."
+  question: react/performance/profiling
+- id: profiling-tracks-api
+  front: "How does React write Performance Tracks, in 19.3.1?"
+  back: "Through Chrome DevTools' extensibility API: `console.timeStamp` with a track name, or `performance.measure` with a `detail.devtools` object when an entry carries properties. The trace here was recorded in Chrome."
+  question: react/performance/profiling
+- id: profiling-tracks-by-build
+  front: "Which tracks appeared in the Chrome trace for development, profiling with and without `<Profiler>`, and production builds?"
+  back: "Development: Scheduler and Components. Profiling with `<Profiler>`: both. Profiling without `<Profiler>`: Scheduler only. Production: neither."
+  question: react/performance/profiling
+- id: profiling-scheduler-subtracks
+  front: "What subtracks did the Scheduler ⚛ track have in the trace?"
+  back: "Blocking, Transition, Suspense and Idle, with entries such as Event: click, Update, Render and Commit."
+  question: react/performance/profiling
+- id: profiling-changed-props-real
+  front: "In the trace of a click with a changed `text` prop, what does the entry for `Label` list?"
+  back: "Changed Props: `- text 0`, `+ text 1`. A real change. The `Update` entry names `App` with method `setState()` as the cause."
+  question: react/performance/profiling
+- id: profiling-changed-props-deep-equal
+  front: "What does the trace say for a component given a new `style={{ color: 'teal' }}` object each render?"
+  back: "Changed Props: `style`, \"Referentially unequal but deeply equal objects. Consider memoization.\" (development build, Chrome 156). Hoist it, `useMemo` it, or let the compiler cache it."
+  question: react/performance/profiling
+- id: profiling-no-changed-props
+  front: "What does a component with no props that rendered only because its parent did show in the trace?"
+  back: "It renders with no changed props listed."
+  question: react/performance/profiling
+- id: profiling-deep-equal-warning
+  front: "What does the 19.3.1 source flag about deeply equal props?"
+  back: "Once per page load, a component without an update of its own whose props were all deeply equal and whose render took over 100 ms: \"This component received deeply equal props. It might benefit from useMemo or the React Compiler in its owner.\""
+  question: react/performance/profiling
+- id: profiling-tool-tradeoffs
+  front: "What are the trade-offs of the DevTools Profiler, Performance Tracks and `<Profiler>`?"
+  back: "DevTools Profiler: quickest why per commit, interactive only. Tracks: React's work next to the main thread; changed props in development only; Chrome-recorded here. `<Profiler>`: programmatic and aggregable, but durations, not reasons."
+  question: react/performance/profiling
