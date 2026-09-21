@@ -16,6 +16,7 @@ One Markdown file per question in `content/`; the client-only app in `app/` read
 - No narration, session logs, rationale paragraphs, or dates a task doesn't need.
 - Per-question progress lives in README status lines and `content:status`, never in `PLAN.md`.
 - Same applies to `.claude/notes/style.md`: remove anything outdated.
+- Ground rule, every session and every plan: trim the agent-facing docs of this repo as part of normal work. Whenever you read or edit `CLAUDE.md`, `PLAN.md`, `.claude/notes/style.md` or the memory index, and before ending any session, delete outdated, duplicated, narrative or unrelated lines; keep only what still guides work. Not README, templates or specs.
 
 ## Token rules
 - Never bulk-read `content/`, `app/public/data/`, or `app/dist/`. Find through READMEs, script output, or a title grep; open one file.
