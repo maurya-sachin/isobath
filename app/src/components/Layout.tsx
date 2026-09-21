@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { AppearanceMenu } from '@/components/AppearanceMenu'
 import { SearchDialog } from '@/components/SearchDialog'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TopicSwitcher } from '@/components/TopicSwitcher'
@@ -32,7 +33,12 @@ export function Layout() {
               <NavLink
                 key={to}
                 to={to}
-                className={({ isActive }) => cn('rounded-md px-2.5 py-1.5 hover:text-foreground', isActive ? 'font-medium text-foreground' : 'text-muted-foreground')}
+                className={({ isActive }) =>
+                  cn(
+                    'rounded-md px-2.5 py-1.5 hover:text-foreground',
+                    isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
+                  )
+                }
               >
                 {label}
               </NavLink>
@@ -41,6 +47,7 @@ export function Layout() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <SearchDialog />
+          <AppearanceMenu />
           <ThemeToggle />
         </div>
       </header>
