@@ -2,7 +2,9 @@
 // when the prompt is open. Browser-only: it reads the analytics client, so Node tests never load it.
 
 import { useSyncExternalStore } from 'react'
-import { getAnalytics, onAnalyticsReady } from './analytics.ts'
+import { getAnalytics, onAnalyticsReady, registerDisplaySettings, track } from './analytics.ts'
+import { consentDecline } from './analyticsEvents.ts'
+import { deviceOptedOut, subscribeDeviceOptOut } from './analyticsOptOut.ts'
 
 const listeners = new Set<() => void>()
 let reopened = false
@@ -22,8 +24,10 @@ function subscribe(listener: () => void): () => void {
   if (listeners.size === 0) window.addEventListener('storage', onStorage)
   listeners.add(listener)
   const stopWaiting = onAnalyticsReady(listener)
+  const stopWatchingOptOut = subscribeDeviceOptOut(listener)
   return () => {
     stopWaiting()
+    stopWatchingOptOut()
     listeners.delete(listener)
     if (listeners.size === 0) window.removeEventListener('storage', onStorage)
   }
@@ -36,7 +40,7 @@ function setReopened(next: boolean): void {
 
 function isPromptOpen(): boolean {
   const analytics = getAnalytics()
-  if (!analytics) return false
+  if (!analytics || deviceOptedOut()) return false
   return reopened || analytics.get_explicit_consent_status() === 'pending'
 }
 
@@ -50,6 +54,10 @@ export function chooseConsent(granted: boolean): void {
   if (!analytics) return
   if (granted) analytics.opt_in_capturing()
   else analytics.opt_out_capturing()
+  // Switching consent resets PostHog's stored properties, which drops the display settings registered at load.
+  registerDisplaySettings()
+  // After opting out, so a visitor withdrawing an earlier Accept is not recorded under their cookie id.
+  if (!granted) track(consentDecline())
   setReopened(false)
 }
 
