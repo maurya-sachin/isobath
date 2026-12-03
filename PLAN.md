@@ -46,6 +46,11 @@ Non-goals: backend service, accounts, paid AI.
 ### 6A — Theme "Chart" and accessibility (spec `docs/superpowers/specs/2026-11-05-theme-and-accessibility-design.md`)
 - [ ] T5 Remaining: screen-reader pass (VoiceOver, NVDA) and a forced-colours look on real Windows (maintainer)
 
+### 6B — Anki export (after the dev release; small, no spec needed)
+- [ ] Track the topic page's "Download for Anki" link as an analytics event (e.g. `anki_download`, topic slug as a property), so the dashboard shows whether anyone uses it [Sonnet]
+- [ ] Stable card ids in `anki.txt`: add a GUID column (check the header in Anki's text-import docs first) keyed to the card, so editing a card's front updates it on re-import instead of duplicating it and losing its history [Sonnet]
+- Later, only if the event shows real use: an `.apkg` export with our own note type and CSS (needs a spec: SQLite at build time, new dependency).
+
 ### 6 — Product features (parked until more topics exist; each gets a short spec + OK before code)
 In this order when picked up; model for the build in brackets:
 - [ ] 6.8 Cross-topic search with Pagefind (may replace minisearch) [Sonnet]
