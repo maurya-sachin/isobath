@@ -3,7 +3,7 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`, 11 commits ahead of `main` (the `state-and-data-fetching` spec and scaffold). Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- Branch `dev`, level with `main` (released 2026-12-03: `state-and-data-fetching` scaffold, `content:scaffold`, Next.js fixes). Next: 6B Anki tasks. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 - Done, all `draft`: Next.js 50 q / 731 cards, JS 183, TS 63, HTML and CSS 61, browser 51, React 54. `state-and-data-fetching` is scaffolded: 10 chapters, 51 `planned` stubs, spec approved (`2026-11-12-state-and-data-fetching-topic-design.md`).
 - Doing: nothing open. Maintainer paused Opus content agents, so no question writing yet. Analytics T6 done: dashboard "isobath — weekly" (PostHog id 1111663); bounce 62.8% and 121 s (were 89% / 26 s). Handoff from a non-Claude session (privacy checks, scaffold tool): `docs/superpowers/handoffs/2026-11-17-agent-session.md`.
 - Open: unchecked: event properties in PostHog; `dead-clicks-autocapture.js` is blocked by filename; `practice_*` and `flashcard_session_finish` fire locally (handoff doc) — confirm in PostHog after real use.
