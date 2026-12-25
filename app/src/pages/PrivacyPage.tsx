@@ -64,8 +64,8 @@ export function PrivacyPage() {
         <h2 className="mt-4 text-xl font-semibold">Change your choice</h2>
         <p>
           Use <strong>Cookie settings</strong> in the footer at any time (it is hidden while this device is not counted,
-          see below). Your progress and flashcard history stay in your browser; only the study actions listed above are
-          counted, anonymously. Comments are loaded from giscus, which is run by GitHub.
+          see below). Your reading progress, flashcard history and shaky questions stay in your browser; only the study
+          actions listed above are counted, anonymously. Comments are loaded from giscus, which is run by GitHub.
         </p>
         {analyticsEnabled && <DeviceOptOut />}
         {analyticsEnabled && (

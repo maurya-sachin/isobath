@@ -1,6 +1,7 @@
 // Loading and querying the data built by content:build: a manifest for every page, then one shard per topic.
 
 import { useRouteLoaderData } from 'react-router'
+import { selectShaky } from '../learning/shaky.ts'
 import type {
   Changelog,
   CheatsheetEntry,
@@ -79,6 +80,15 @@ export async function loadPractice(topicSlug: string | undefined, chapterSlug: s
     readable.map((question) => fetchData<QuestionData>(`questions/${question.id}.json`)),
   )
   return { topic, questions }
+}
+
+/** A session over saved question ids, from any topic; `gone` are ids the site no longer has. */
+export async function loadShakyQuestions(saved: readonly string[], limit: number) {
+  const slugs = [...new Set(saved.map((id) => id.split('/')[0]))]
+  const topics = new Map(await Promise.all(slugs.map(async (slug) => [slug, await loadTopic(slug)] as const)))
+  const { ids, gone } = selectShaky(saved, topics, limit)
+  const questions = await Promise.all(ids.map((id) => fetchData<QuestionData>(`questions/${id}.json`)))
+  return { questions, gone }
 }
 
 /** A chapter's readable questions with their 30-second answers, for the cheat sheet. */

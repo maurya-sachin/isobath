@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { loadReviews, saveReviews } from '@/questions/reviewStore'
 import { createBackup, mergeBackup, parseBackup } from '@/learning/backup'
 import { replaceProgress, useProgress } from '@/learning/progress'
+import { loadShakyIds, saveShaky } from '@/learning/shakyStore'
 
 /** Download and restore the learner's progress; this browser is the only place it is kept. */
 const MAX_BACKUP_BYTES = 5 * 1024 * 1024
@@ -14,9 +15,12 @@ export function ProgressBackup() {
 
   function download() {
     const now = new Date()
-    const blob = new Blob([JSON.stringify(createBackup(progress, loadReviews(), now), null, 2)], {
-      type: 'application/json',
-    })
+    const blob = new Blob(
+      [JSON.stringify(createBackup({ progress, reviews: loadReviews(), shaky: loadShakyIds() }, now), null, 2)],
+      {
+        type: 'application/json',
+      },
+    )
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -32,17 +36,19 @@ export function ProgressBackup() {
       return
     }
     try {
-      const merged = mergeBackup({ progress, reviews: loadReviews() }, parseBackup(await file.text()))
+      const current = { progress, reviews: loadReviews(), shaky: loadShakyIds() }
+      const merged = mergeBackup(current, parseBackup(await file.text()))
       const progressStored = replaceProgress(merged.progress)
       const reviewsStored = saveReviews(merged.reviews)
-      if (!progressStored || !reviewsStored) {
+      const shakyStored = saveShaky(merged.shaky)
+      if (![progressStored, reviewsStored, shakyStored].every(Boolean)) {
         setMessage("Imported for this visit only: this browser's storage is full or blocked.")
         return
       }
       const read = merged.progress.read.length
       const reviewed = Object.keys(merged.reviews).length
       setMessage(
-        `Progress imported: ${read} ${read === 1 ? 'question' : 'questions'} read, ${reviewed} ${reviewed === 1 ? 'card' : 'cards'} reviewed.`,
+        `Progress imported: ${read} ${read === 1 ? 'question' : 'questions'} read, ${reviewed} ${reviewed === 1 ? 'card' : 'cards'} reviewed, ${merged.shaky.length} shaky.`,
       )
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The file could not be read.')
@@ -55,8 +61,8 @@ export function ProgressBackup() {
         Your progress
       </h2>
       <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-        Reading progress and flashcard history live only in this browser. Download a copy to keep it, or to move it to
-        another device; importing adds to what is here.
+        Reading progress, shaky questions and flashcard history live only in this browser. Download a copy to keep them,
+        or to move them to another device; importing adds to what is here.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={download}>

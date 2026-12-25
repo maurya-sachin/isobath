@@ -20,6 +20,7 @@ export const PAGES: PageSpec[] = [
   { path: '/paths', status: 200 },
   { path: '/paths/frontend', status: 200 },
   { path: '/practice', status: 200 },
+  { path: '/practice/shaky', status: 200 },
   { path: '/practice/react', status: 200 },
   { path: '/practice/react/rendering-model', status: 200 },
   { path: '/flashcards/react', status: 200 },

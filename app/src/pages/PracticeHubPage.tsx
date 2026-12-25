@@ -1,4 +1,6 @@
+import { RotateCcw } from 'lucide-react'
 import { Link, useLoaderData } from 'react-router'
+import { useShaky } from '@/learning/shakyStore'
 import { PageShell } from '@/components/PageShell'
 import { ProgressBackup } from '@/components/ProgressBackup'
 import { TopicCover } from '@/components/TopicCover'
@@ -79,6 +81,7 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
 export function PracticeHubPage() {
   const { topics } = useLoaderData<ContentManifest>()
   const reviews = useReviews()
+  const shaky = useShaky()
   const practisable = topics.filter((topic) => topic.stats.readable > 0)
   const hydrated = useHydrated()
   const now = new Date()
@@ -115,6 +118,18 @@ export function PracticeHubPage() {
           </p>
         ) : (
           <ul className="mt-4 border-t">
+            {/* Always present, so nothing moves when the browser's list is read after hydration. */}
+            <li className="border-b">
+              <Link to="/practice/shaky" className="flex items-center gap-4 py-4 hover:text-link">
+                <RotateCcw aria-hidden="true" className="mx-3 size-6 shrink-0 text-muted-foreground" />
+                <span>
+                  <span className="block font-semibold">Shaky questions</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {shaky.length === 0 ? 'Questions you miss come back here' : `${shaky.length} to practise again`}
+                  </span>
+                </span>
+              </Link>
+            </li>
             {practisable.map(({ slug, title, chapterCount, stats }) => (
               <li key={slug} className="border-b">
                 <Link to={`/practice/${slug}`} className="flex items-center gap-4 py-4 hover:text-link">

@@ -1,5 +1,5 @@
 import { useState, type Ref } from 'react'
-import { Link, useLoaderData, useParams } from 'react-router'
+import { Link, useLoaderData, useLocation, useParams } from 'react-router'
 import { Html } from '@/components/question/Html'
 import { InlineHtml } from '@/components/question/InlineHtml'
 import { NotFound, PageShell } from '@/components/PageShell'
@@ -9,31 +9,45 @@ import { SegmentBar, SessionCard, SessionHeader } from '@/components/SessionLayo
 import { SessionProgress } from '@/components/SessionProgress'
 import { track } from '@/analytics/analytics'
 import { practiceAnswer, practiceSessionFinish } from '@/analytics/analyticsEvents'
+import { recordShaky } from '@/learning/shakyStore'
 import { SITE_NAME } from '@/lib/site'
 import { useSessionFocus } from '@/hooks/useSessionFocus'
 import { useShortcuts } from '@/hooks/useShortcuts'
 import { findChapter, type loadPractice } from '@/questions/index-data'
 import type { QuestionPage as QuestionData } from '@/questions/types'
+import type { ShakySession } from '@/routes'
 
 const CODE_STYLE = '[&_code]:font-mono [&_code]:text-[0.9em]'
 
+const SHAKY_TITLE = 'Shaky questions'
+/** Marks a session the reader chose from a summary, which takes focus: the link they pressed is gone. */
+const FROM_SUMMARY = { fromSummary: true }
+
 interface SessionProps {
+  title: string
   questions: QuestionData[]
   /** Where to go after the last question, when a later chapter has questions to practice. */
   next: { title: string; to: string } | undefined
 }
 
 function Summary({
+  title,
+  unsaved,
   questions,
   missed,
   next,
   headingRef,
   onRestart,
-}: SessionProps & { missed: QuestionData[]; headingRef: Ref<HTMLHeadingElement>; onRestart: () => void }) {
+}: SessionProps & {
+  missed: QuestionData[]
+  unsaved: boolean
+  headingRef: Ref<HTMLHeadingElement>
+  onRestart: () => void
+}) {
   const knew = questions.length - missed.length
   return (
     <>
-      <SessionHeader title="Questions" />
+      <SessionHeader title={title} />
       <SessionProgress done={questions.length} total={questions.length} label="Questions answered" />
       <SessionCard>
         <h1 ref={headingRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
@@ -50,7 +64,20 @@ function Summary({
         </div>
         {missed.length > 0 && (
           <>
-            <h2 className="mt-8 mb-2 text-sm font-semibold">Review these</h2>
+            <h2 className="mt-8 mb-1 text-sm font-semibold">Review these</h2>
+            <p className="mb-3 text-sm text-muted-foreground">
+              {unsaved ? (
+                "This browser's storage is full or blocked, so these are kept for this visit only."
+              ) : (
+                <>
+                  Saved to{' '}
+                  <Link to="/practice/shaky" state={FROM_SUMMARY} className="text-link underline">
+                    shaky questions
+                  </Link>{' '}
+                  until you get them.
+                </>
+              )}
+            </p>
             <ul className="divide-y rounded-lg border">
               {missed.map((question) => (
                 <li key={question.id}>
@@ -78,10 +105,17 @@ function Summary({
   )
 }
 
-function Session({ topic, chapter, questions, next }: SessionProps & { topic: string; chapter: string }) {
+function Session({
+  title,
+  questions,
+  next,
+  onFinish,
+  focusOnStart,
+}: SessionProps & { onFinish?: (knew: number, missed: number) => void; focusOnStart?: boolean }) {
   const [position, setPosition] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [missed, setMissed] = useState<QuestionData[]>([])
+  const [unsaved, setUnsaved] = useState(false)
 
   function restart() {
     setPosition(0)
@@ -91,10 +125,9 @@ function Session({ topic, chapter, questions, next }: SessionProps & { topic: st
 
   function record(gotIt: boolean) {
     track(practiceAnswer(questions[position].id, gotIt))
+    setUnsaved(!recordShaky(questions[position].id, gotIt))
     const missedCount = missed.length + (gotIt ? 0 : 1)
-    if (position + 1 === questions.length) {
-      track(practiceSessionFinish(topic, chapter, questions.length - missedCount, missedCount))
-    }
+    if (position + 1 === questions.length) onFinish?.(questions.length - missedCount, missedCount)
     if (!gotIt) setMissed((previous) => [...previous, questions[position]])
     setPosition(position + 1)
     setRevealed(false)
@@ -105,6 +138,7 @@ function Session({ topic, chapter, questions, next }: SessionProps & { topic: st
     position,
     revealed,
     finished,
+    focusOnStart,
   )
   useShortcuts(
     finished
@@ -115,12 +149,22 @@ function Session({ topic, chapter, questions, next }: SessionProps & { topic: st
   )
 
   if (finished)
-    return <Summary questions={questions} missed={missed} next={next} headingRef={doneRef} onRestart={restart} />
+    return (
+      <Summary
+        title={title}
+        unsaved={unsaved}
+        questions={questions}
+        missed={missed}
+        next={next}
+        headingRef={doneRef}
+        onRestart={restart}
+      />
+    )
 
   const question = questions[position]
   return (
     <>
-      <SessionHeader title="Questions" status={`${position + 1} of ${questions.length}`} />
+      <SessionHeader title={title} status={`${position + 1} of ${questions.length}`} />
       <SessionProgress done={position} total={questions.length} label="Questions answered" />
       <SessionCard>
         <h1 ref={promptRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
@@ -194,11 +238,39 @@ export function PracticePage() {
         <div className="mx-auto max-w-2xl">
           <Session
             key={chapter.slug}
-            topic={topic.slug}
-            chapter={chapter.slug}
+            title="Questions"
+            onFinish={(knew, missed) => track(practiceSessionFinish(topic.slug, chapter.slug, knew, missed))}
             questions={questions}
             next={nextChapter && { title: nextChapter.title, to: `/practice/${topic.slug}/${nextChapter.slug}` }}
           />
+        </div>
+      )}
+    </PageShell>
+  )
+}
+
+/** The questions marked "Missed it", from every topic. */
+export function ShakyPracticePage() {
+  // The list shrinks as answers are recorded; the loaded session stays as it was.
+  const { id, questions } = useLoaderData<ShakySession>()
+  const fromSummary = Boolean((useLocation().state as typeof FROM_SUMMARY | null)?.fromSummary)
+
+  return (
+    <PageShell crumbs={[{ label: 'Practice', to: '/practice' }]}>
+      <title>{`${SHAKY_TITLE} · ${SITE_NAME}`}</title>
+      {questions.length === 0 ? (
+        <>
+          <h1 className="font-serif text-3xl font-medium tracking-tight">{SHAKY_TITLE}</h1>
+          <p className="mt-3 text-muted-foreground">
+            Nothing is shaky. Questions you mark “Missed it” while practising come back here.
+          </p>
+          <Button asChild className="mt-5">
+            <Link to="/practice">Practise questions</Link>
+          </Button>
+        </>
+      ) : (
+        <div className="mx-auto max-w-2xl">
+          <Session key={id} title={SHAKY_TITLE} questions={questions} next={undefined} focusOnStart={fromSummary} />
         </div>
       )}
     </PageShell>

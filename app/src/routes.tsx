@@ -10,11 +10,26 @@ import {
   loadManifest,
   loadPractice,
   loadQuestion,
+  loadShakyQuestions,
   loadSiteIndex,
   loadTopic,
   SITE_ROUTE_ID,
   TOPIC_ROUTE_ID,
 } from '@/questions/index-data'
+import { SHAKY_PER_SESSION } from '@/learning/shaky'
+import { loadShakyIds, pruneShaky } from '@/learning/shakyStore'
+
+let shakyLoads = 0
+
+/** `id` changes with every load, so the page starts a new session exactly when the list was read again. */
+async function loadShakySession() {
+  const { questions, gone } = await loadShakyQuestions(loadShakyIds(), SHAKY_PER_SESSION)
+  pruneShaky(gone)
+  shakyLoads += 1
+  return { id: shakyLoads, questions }
+}
+
+export type ShakySession = Awaited<ReturnType<typeof loadShakySession>>
 
 // Each page is its own chunk, fetched in parallel with its loader.
 // Pages under `:topic` read the topic with `useTopic()`. Practice and Flashcards sit under their own
@@ -70,6 +85,12 @@ export const routes: RouteObject[] = [
             path: 'practice',
             lazy: async () => ({ Component: (await import('@/pages/PracticeHubPage')).PracticeHubPage }),
             loader: loadManifest,
+          },
+          // Client-only: the list is in this browser. vercel.json serves it the app shell, as `practice/:topic`.
+          {
+            path: 'practice/shaky',
+            lazy: async () => ({ Component: (await import('@/pages/PracticePage')).ShakyPracticePage }),
+            loader: loadShakySession,
           },
           {
             path: 'practice/:topic',

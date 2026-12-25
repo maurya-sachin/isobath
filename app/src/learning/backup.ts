@@ -2,6 +2,7 @@
 
 import { isValidCard, type Reviews } from '../questions/review.ts'
 import type { Progress } from './progressTypes.ts'
+import { isShakyList } from './shaky.ts'
 
 export const BACKUP_FORMAT = 'isobath-progress'
 const CARD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -13,15 +14,24 @@ export interface Backup {
   /** Only the read questions: where you left off is this browser's own, and no HTML is ever taken from a file. */
   progress: { read: string[] }
   reviews: Reviews
+  /** Practice questions to come back to. Added within v1: older builds ignore it, older files lack it. */
+  shaky: string[]
 }
 
-export function createBackup(progress: Progress, reviews: Reviews, now: Date): Backup {
+export interface Learning {
+  progress: Progress
+  reviews: Reviews
+  shaky: string[]
+}
+
+export function createBackup({ progress, reviews, shaky }: Learning, now: Date): Backup {
   return {
     format: BACKUP_FORMAT,
     version: 1,
     exportedAt: now.toISOString(),
     progress: { read: [...progress.read] },
     reviews,
+    shaky,
   }
 }
 
@@ -51,6 +61,12 @@ function readReviews(reviews: unknown): Reviews {
   return reviews as Reviews
 }
 
+function readShaky(shaky: unknown): string[] {
+  if (shaky === undefined) return []
+  if (!isShakyList(shaky)) throw new Error("The file's shaky questions are damaged.")
+  return shaky
+}
+
 /** Reads an exported file. Throws with a message for the reader when it isn't a valid isobath backup. */
 export function parseBackup(text: string): Backup {
   const data = parseJson(text)
@@ -63,6 +79,7 @@ export function parseBackup(text: string): Backup {
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
     progress: { read: readIds(data.progress) },
     reviews: readReviews(data.reviews),
+    shaky: readShaky(data.shaky),
   }
 }
 
@@ -70,11 +87,8 @@ function reviewedAt(card: Reviews[string]): number {
   return card.last_review == null ? 0 : new Date(card.last_review).getTime() || 0
 }
 
-/** Combines an import with what this browser has: read questions are unioned, the last question stays as is, and each card keeps its most recent review. */
-export function mergeBackup(
-  current: { progress: Progress; reviews: Reviews },
-  incoming: Backup,
-): { progress: Progress; reviews: Reviews } {
+/** Combines an import with what this browser has: read questions are unioned, the last question stays as is, each card keeps its most recent review, and shaky questions are unioned. */
+export function mergeBackup(current: Learning, incoming: Backup): Learning {
   const progress: Progress = {
     ...current.progress,
     read: [...new Set([...current.progress.read, ...incoming.progress.read])],
@@ -85,5 +99,6 @@ export function mergeBackup(
     const existing = merged.get(id)
     if (!existing || reviewedAt(card) > reviewedAt(existing)) merged.set(id, card)
   }
-  return { progress, reviews: Object.fromEntries(merged) }
+  const shaky = [...new Set([...current.shaky, ...incoming.shaky])]
+  return { progress, reviews: Object.fromEntries(merged), shaky }
 }
