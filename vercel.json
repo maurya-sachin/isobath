@@ -5,6 +5,9 @@
   "outputDirectory": "app/dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": { "dev": false }
+  },
   "rewrites": [
     {
       "source": "/soundings/static/:path(.*)",

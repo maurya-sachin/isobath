@@ -55,3 +55,7 @@ test('throws on vercel.json features it does not implement', () => {
   )
   assert.doesNotThrow(() => checkSupported({ ...supported, $schema: 'x', buildCommand: 'y' }))
 })
+
+test('deploy settings do not change how files are served, so they are accepted', () => {
+  assert.doesNotThrow(() => checkSupported({ ...supported, git: { deploymentEnabled: { dev: false } } }))
+})

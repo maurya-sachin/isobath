@@ -21,8 +21,8 @@ export interface VercelConfig {
   [key: string]: unknown
 }
 
-/** Keys that only matter to Vercel's build, not to serving files. */
-const BUILD_ONLY_KEYS = ['$schema', 'installCommand', 'buildCommand', 'outputDirectory']
+/** Keys that only matter to Vercel's build and deploys, not to serving files. */
+const BUILD_ONLY_KEYS = ['$schema', 'installCommand', 'buildCommand', 'outputDirectory', 'git']
 const SERVING_KEYS = ['cleanUrls', 'trailingSlash', 'rewrites', 'redirects', 'headers']
 /** What a `source` may contain: path segments, `:name` parameters and `(.*)`. */
 const SUPPORTED_SOURCE = /^[\w\-./:()*]+$/
