@@ -39,9 +39,9 @@ export function PrivacyPage() {
           {SITE_NAME} uses PostHog, hosted in the EU, to count visits. It records which pages are opened, where visitors
           came from, clicks, scroll positions, errors and how fast pages load, together with the browser, system and
           device type. It also counts what you study and search: the words you search for (the first 80 characters),
-          flashcard ratings, practice answers and revealed exercise answers, and your display settings (theme, reading
-          font, text size). None of it is tied to your name. There are no accounts, and no advertising or tracking by
-          anyone else.
+          flashcard ratings, practice answers, revealed exercise answers and Anki deck downloads, and your display
+          settings (theme, reading font, text size). None of it is tied to your name. There are no accounts, and no
+          advertising or tracking by anyone else.
         </p>
         <p>
           Requests to PostHog go through this site's own <code>/soundings</code> path rather than straight to PostHog.

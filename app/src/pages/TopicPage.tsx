@@ -13,6 +13,8 @@ import { formatMonth } from '@/questions/freshness'
 import { filterOutline } from '@/questions/outline'
 import { chapterStats } from '@/questions/stats'
 import type { TopicSummary } from '@/questions/types'
+import { track } from '@/analytics/analytics'
+import { ankiDownload } from '@/analytics/analyticsEvents'
 import { useProgress } from '@/learning/progress'
 import { SITE_NAME } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -92,6 +94,7 @@ function TopicActions({ topic, start, hasRead }: { topic: TopicSummary; start?: 
           <a
             href={`/data/topics/${topic.slug}/anki.txt`}
             download={`${SITE_NAME}-${topic.slug}-anki.txt`}
+            onClick={() => track(ankiDownload(topic.slug))}
             className="self-start text-sm text-link hover:text-link-hover"
           >
             Download for Anki

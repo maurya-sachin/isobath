@@ -17,6 +17,7 @@ export type AnalyticsEvent =
       name: 'practice_session_finish'
       properties: { topic: string; chapter: string; knew: number; missed: number }
     }
+  | { name: 'anki_download'; properties: { topic: string } }
   | { name: 'exercise_reveal'; properties: { question_id: string; exercise: string } }
   | { name: 'consent_decline'; properties: Record<string, never> }
 
@@ -67,6 +68,8 @@ export const practiceSessionFinish = (
   name: 'practice_session_finish',
   properties: { topic, chapter, knew, missed },
 })
+
+export const ankiDownload = (topic: string): AnalyticsEvent => ({ name: 'anki_download', properties: { topic } })
 
 export const exerciseReveal = (questionId: string, exercise: string): AnalyticsEvent => ({
   name: 'exercise_reveal',

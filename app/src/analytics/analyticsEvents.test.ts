@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  ankiDownload,
   consentDecline,
   exerciseReveal,
   flashcardRate,
@@ -52,6 +53,10 @@ test('practice events carry the result and the session tally', () => {
     name: 'practice_session_finish',
     properties: { topic: 'javascript', chapter: '03-functions', knew: 7, missed: 3 },
   })
+})
+
+test('anki_download carries the topic slug', () => {
+  assert.deepEqual(ankiDownload('react'), { name: 'anki_download', properties: { topic: 'react' } })
 })
 
 test('exercise_reveal and consent_decline', () => {
