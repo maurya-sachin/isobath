@@ -17,6 +17,28 @@ const MAIN_LINKS = [
   { to: '/roadmap', label: 'Roadmap' },
 ]
 
+/** Rendered twice, one of them displayed, so that focus order follows what is seen at every width. */
+function MainNav({ className }: { className: string }) {
+  return (
+    <nav aria-label="Main" className={cn('flex-wrap items-center gap-1 text-sm', className)}>
+      {MAIN_LINKS.map(({ to, label }) => (
+        <NavLink
+          key={to}
+          to={to}
+          className={({ isActive }) =>
+            cn(
+              'rounded-md px-2.5 py-1.5 hover:text-foreground',
+              isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
+            )
+          }
+        >
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
 export function Layout() {
   const header = useRef<HTMLElement>(null)
   useHeaderHeight(header)
@@ -46,28 +68,15 @@ export function Layout() {
         </div>
         <div className="flex items-center gap-1">
           <TopicSwitcher />
-          <nav aria-label="Main" className="hidden items-center gap-1 text-sm md:flex">
-            {MAIN_LINKS.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  cn(
-                    'rounded-md px-2.5 py-1.5 hover:text-foreground',
-                    isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
-                  )
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <MainNav className="hidden md:flex" />
         </div>
         <div className="ml-auto flex items-center gap-2">
           <SearchDialog />
           <AppearanceMenu />
           <ThemeToggle />
         </div>
+        {/* Below md the links take a row of their own, so phones reach them without a menu. */}
+        <MainNav className="-mx-2.5 flex w-full md:hidden" />
       </header>
       <Outlet />
       <footer className="mt-16 flex print:hidden flex-wrap items-center gap-x-4 gap-y-1 border-t px-6 py-6 text-sm text-muted-foreground">

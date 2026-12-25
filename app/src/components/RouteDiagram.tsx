@@ -128,7 +128,7 @@ export function RouteDiagram({ nodes, label }: { nodes: DiagramNode[]; label: st
         return (
           <li
             key={node.key}
-            className="relative grid gap-y-2 py-4 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:gap-x-14 lg:py-6"
+            className="relative grid grid-cols-[minmax(0,1fr)] gap-y-2 py-4 lg:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)] lg:gap-x-14 lg:py-6"
           >
             <span
               aria-hidden="true"

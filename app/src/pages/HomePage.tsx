@@ -137,18 +137,19 @@ function AvailableNow({ topics }: { topics: TopicOverview[] }) {
 function AvailableTopic({ topic }: { topic: TopicOverview }) {
   const { stats } = topic
   return (
-    <Link to={`/${topic.slug}`} className="group grid grid-cols-[7.5rem_minmax(0,1fr)] gap-5">
+    <Link to={`/${topic.slug}`} className="group flex flex-wrap items-start gap-5">
       <TopicCover
         slug={topic.slug}
         chapterCount={topic.chapterCount}
         hardShare={stats.total === 0 ? 0 : stats.byDifficulty.hard / stats.total}
-        className="size-30 rounded-md bg-muted"
+        className="size-30 shrink-0 rounded-md bg-muted"
       />
-      <span>
+      {/* Drops below the cover when large text leaves the column beside it too narrow to read. */}
+      <span className="min-w-0 flex-[1_1_8rem]">
         <span className="block font-serif text-2xl leading-tight font-medium group-hover:text-link">{topic.title}</span>
         <InlineHtml
           html={topic.summaryHtml}
-          className={`mt-1 mb-3 line-clamp-2 block text-sm text-muted-foreground ${INLINE_CODE}`}
+          className={`mt-1 mb-3 line-clamp-2 text-sm text-muted-foreground ${INLINE_CODE}`}
         />
         <DifficultyMix counts={stats.byDifficulty} className="max-w-64" />
         <span className="mt-2 block text-xs text-muted-foreground">

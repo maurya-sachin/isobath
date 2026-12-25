@@ -65,11 +65,11 @@ export function StrataFigure({ className }: { className?: string }) {
           </span>
         ))}
       </div>
-      <figcaption className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4">
+      <figcaption className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8.5rem,calc(50%-0.75rem))),1fr))] gap-x-6 gap-y-4">
         {DEPTHS.map(({ name, detail }, index) => (
           <p key={name} className="flex gap-3">
             <DepthNumber depth={index} />
-            <span className="leading-tight">
+            <span className="min-w-0 leading-tight">
               <span className="block font-serif text-base font-medium">{name}</span>
               <span className="block text-sm text-muted-foreground">{detail}</span>
             </span>
