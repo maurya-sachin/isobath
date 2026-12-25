@@ -25,7 +25,7 @@ jobs:
       - run: npm run --silent sources:list > ../urls.txt
         working-directory: app
       # 429 is a rate limit, not a dead link.
-      - uses: lycheeverse/lychee-action@v2
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         id: lychee
         with:
           args: --no-progress --max-retries 3 --timeout 30 --accept '200..=299, 429' urls.txt
@@ -38,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       # Updates last week's issue when it is still open, so one issue holds the current list.
-      - uses: peter-evans/create-issue-from-file@v6
+      - uses: peter-evans/create-issue-from-file@317443de07254248210a7c9e4ecd6633ed4822fa # v6
         if: steps.lychee.outputs.exit_code != 0
         with:
           issue-number: ${{ steps.existing.outputs.number }}
