@@ -50,9 +50,9 @@ export function PrivacyPage() {
         <h2 className="mt-4 text-xl font-semibold">If you decline, or have not chosen yet</h2>
         <p>
           Your visit is still counted, anonymously. No cookie is set and nothing that identifies you is stored on your
-          device; the only things kept are one local-storage entry recording your choice, so you are not asked again,
-          and, if you use the switch below, one entry recording that. The server turns your address into a short-lived
-          anonymous identifier and does not keep the address.
+          device; for analytics, the only things kept are one local-storage entry recording your choice, so you are not
+          asked again, and, if you use the switch below, one entry recording that. The server turns your address into a
+          short-lived anonymous identifier and does not keep the address.
         </p>
 
         <h2 className="mt-4 text-xl font-semibold">If you accept</h2>
