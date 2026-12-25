@@ -1,6 +1,5 @@
 // "Suggest a fix", fed by the reader's selection: text selected in the question body is held as a quote, shown in a
 // bar at the bottom of the viewport and in the footer, and sent to the correction form in the link's URL.
-// Spec: docs/superpowers/specs/2026-11-08-suggest-fix-design.md
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
