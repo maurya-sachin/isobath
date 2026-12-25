@@ -91,14 +91,19 @@ function TopicActions({ topic, start, hasRead }: { topic: TopicSummary; start?: 
           <Button asChild variant="outline" size="lg">
             <Link to={`/flashcards/${topic.slug}`}>Study {topic.flashcardCount} flashcards</Link>
           </Button>
-          <a
-            href={`/data/topics/${topic.slug}/anki.txt`}
-            download={`${SITE_NAME}-${topic.slug}-anki.txt`}
-            onClick={() => track(ankiDownload(topic.slug))}
-            className="self-start text-sm text-link hover:text-link-hover"
-          >
-            Download for Anki
-          </a>
+          <div className="max-w-64 text-sm">
+            <a
+              href={`/data/topics/${topic.slug}/anki.txt`}
+              download={`${SITE_NAME}-${topic.slug}-anki.txt`}
+              onClick={() => track(ankiDownload(topic.slug))}
+              className="text-link hover:text-link-hover"
+            >
+              Download for Anki
+            </a>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Imported this deck before December 2026? Importing again adds those cards a second time, once.
+            </p>
+          </div>
         </>
       )}
     </div>

@@ -15,25 +15,41 @@ const card = (overrides: Partial<Flashcard> = {}): Flashcard => ({
 const lines = (text: string) => text.trimEnd().split('\n')
 
 test('starts with the import headers Anki documents', () => {
-  assert.deepEqual(lines(ankiDeck('JavaScript', [card()])).slice(0, 5), [
+  assert.deepEqual(lines(ankiDeck('JavaScript', [card()])).slice(0, 6), [
     '#separator:tab',
     '#html:true',
     '#notetype:Basic',
     '#deck:isobath::JavaScript',
     '#tags column:3',
+    '#guid column:4',
   ])
 })
 
-test('writes one tab-separated row per card: front, back with a source link, chapter tag', () => {
-  const [row] = lines(ankiDeck('JavaScript', [card()])).slice(5)
+test('writes one tab-separated row per card: front, back with a source link, chapter tag, GUID', () => {
+  const [row] = lines(ankiDeck('JavaScript', [card()])).slice(6)
   assert.deepEqual(row.split('\t'), [
     '"Which layer defines <code>setTimeout</code>?"',
     '"The host.<br><a href=""https://learn.sachinmaurya.com/javascript/how-javascript-runs/ecmascript-engine-host"">Read the full question</a>"',
     '"isobath::javascript::how-javascript-runs"',
+    '"javascript/engine-vs-host"',
   ])
 })
 
 test('escapes quotes so a field cannot end early', () => {
-  const [row] = lines(ankiDeck('JavaScript', [card({ frontHtml: 'Say "hi"' })])).slice(5)
+  const [row] = lines(ankiDeck('JavaScript', [card({ frontHtml: 'Say "hi"' })])).slice(6)
   assert.equal(row.split('\t')[0], '"Say ""hi"""')
+})
+
+const guids = (cards: Flashcard[]) =>
+  lines(ankiDeck('JavaScript', cards))
+    .slice(6)
+    .map((row) => row.split('\t')[3])
+
+test('a GUID follows its card through reordering and text edits, and never names the site', () => {
+  const first = card()
+  const second = card({ id: 'javascript/microtasks' })
+  assert.deepEqual(guids([second, first]), guids([first, second]).reverse())
+  const edited = card({ frontHtml: 'Reworded?', backHtml: 'Also reworded.', question: 'javascript/other/question' })
+  assert.deepEqual(guids([edited]), guids([first]))
+  assert.equal(guids([first, second]).join().includes('isobath'), false)
 })
