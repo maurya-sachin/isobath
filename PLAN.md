@@ -3,10 +3,10 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Revamp plan settled 2026-12-26. Doing: stage 0. Next: logo and design (stage 3 and Rename step 2), signed off before any revamp build. The maintainer's portfolio comes first.
-- No Opus content agents and no question writing until the maintainer restarts them (needed for stage 2).
-- Unchecked: analytics event properties and `practice_*` / `flashcard_session_finish` in PostHog; `dead-clicks-autocapture.js` is blocked by filename.
-- Awaiting maintainer: Search Console and Rich Results checks; card-validator check; one Anki import; wordmark redraw; PostHog weekly email, past-post annotations, starter dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- Branch `dev`. Stage 1 built, stage 0 mostly done. Next: logo and design (stage 3, Rename step 2), signed off before any revamp build; portfolio first.
+- No Opus content agents or question writing until the maintainer restarts them (stage 2).
+- Unchecked in PostHog: event properties, `anki_download`, `practice_*`, `flashcard_session_finish`; `dead-clicks-autocapture.js` blocked by filename.
+- Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, wordmark redraw, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
 Interview Q&A for any software engineer — language → spec/engine → runtimes → frontend, backend, infrastructure, practice. Not introductory.
@@ -57,21 +57,12 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 ## Stages
 
 ### 0 — Safety and repo hygiene
-- [ ] `npm audit fix`; move `shadcn` to dev dependencies: 0 critical, gate green
 - [ ] Protect `main` (CI must pass); turn on Dependabot alerts; pin third-party actions to a commit (maintainer OK for GitHub settings)
-- [ ] One instruction file: commit or ignore `AGENTS.md`, `.codex/`, `.agents/`
-- [ ] ESLint complexity limit 10 → 8, or record why 10
 - [ ] Search Console verified, sitemap submitted (maintainer)
 - [ ] Answer issue 8; close issue 9 after a clean link run
 
-### 1 — Fix what readers hit now (current design)
-- [ ] Phone header reaches Paths and Practice
-- [ ] Consent banner smaller, or gone with cookieless counting
-- [ ] "20 new cards today" instead of the total count of new cards
-- [ ] No sideways scroll at 320 px with large text on home and roadmap
-- [ ] Practice saves "shaky" questions in the browser and brings them back (add to the backup without breaking v1)
-- [ ] Stable card ids in `anki.txt`: add a GUID column (check Anki's text-import docs first) keyed to the card
-- [ ] `anki_download` analytics event, topic slug as a property
+### Before release
+- [ ] Maintainer OK for the Anki cost: anyone who imported before card ids gets every card twice on re-import (a notice sits by the download link)
 
 ### 2 — Content correction and update (runs alongside later stages)
 - [ ] Pilot: check the 8 questions of "How JavaScript runs" against sources; record errors and review minutes (Opus)
