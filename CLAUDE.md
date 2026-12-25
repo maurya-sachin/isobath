@@ -19,6 +19,7 @@ One Markdown file per question in `content/`; the client-only app in `app/` read
 - Validate with `content:check` (in `app/`); don't re-read files you just wrote.
 
 ## Working rules
+- Don't waste CI minutes or deployments: run the checks locally first, batch finished commits into one push, and don't push again only to re-run or to add a small follow-up that can wait. Before changing a workflow or deploy setting, make sure one change can't start the same run twice.
 - Work on branch `dev`, cut from `main`; `main` deploys to production. Commit after every finished task, one concern each (deletion, docs, dependency, feature, one question or chapter), with conventional messages (`feat:`, `docs:`, `content:`, `chore:`).
 - Marking questions `published` (a chapter at a time, PLAN R24) needs the maintainer's OK each time.
 - Content follows `templates/README.md`; write it with the `write-question` skill (Batch mode for chapters and flashcards).
