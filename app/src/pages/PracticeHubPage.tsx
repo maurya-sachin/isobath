@@ -21,9 +21,10 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 /** What to study next across every deck: cards due first, then cards never seen, else when the next one comes due. */
 function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now: Date }) {
   const totalDue = decks.reduce((sum, { due }) => sum + due, 0)
-  const totalNew = decks.reduce((sum, { unseen }) => sum + unseen, 0)
   const mostDue = decks.reduce((best, deck) => (deck.due > best.due ? deck : best), decks[0])
   const mostNew = decks.reduce((best, deck) => (deck.unseen > best.unseen ? deck : best), decks[0])
+  // One session's worth, not the whole backlog: a count in the hundreds reads as a debt.
+  const nextNew = Math.min(mostNew.unseen, NEW_CARDS_PER_SESSION)
   // The server renders with no review history, so only look for a next due time once there is some.
   const soonest =
     Object.keys(reviews).length === 0
@@ -49,18 +50,16 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
             <Link to={`/flashcards/${mostDue.topic.slug}`}>Review now</Link>
           </Button>
         </>
-      ) : totalNew > 0 ? (
+      ) : nextNew > 0 ? (
         <>
           <h2 id="next-up" className="font-serif text-2xl leading-snug">
-            {totalNew} new {totalNew === 1 ? 'flashcard' : 'flashcards'} to start
+            {plural(nextNew, 'new flashcard')} to start
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Each session introduces up to {NEW_CARDS_PER_SESSION} new cards.
+            From {mostNew.topic.title}. Each session introduces up to {NEW_CARDS_PER_SESSION} new cards.
           </p>
           <Button asChild className="mt-5">
-            <Link to={`/flashcards/${mostNew.topic.slug}`}>
-              Start with {Math.min(mostNew.unseen, NEW_CARDS_PER_SESSION)}
-            </Link>
+            <Link to={`/flashcards/${mostNew.topic.slug}`}>Start with {nextNew}</Link>
           </Button>
         </>
       ) : (
@@ -153,8 +152,9 @@ export function PracticeHubPage() {
                   <span className="font-semibold">{topic.title}</span>
                   {hydrated && (
                     <span className="text-sm text-muted-foreground">
-                      {[due > 0 && `${due} due`, unseen > 0 && `${unseen} new`].filter(Boolean).join(', ') ||
-                        'Nothing due'}
+                      {[due > 0 && `${due} due`, unseen > 0 && `${Math.min(unseen, NEW_CARDS_PER_SESSION)} new`]
+                        .filter(Boolean)
+                        .join(', ') || 'Nothing due'}
                     </span>
                   )}
                 </Link>
