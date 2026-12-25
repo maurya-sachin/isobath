@@ -2,3 +2,7 @@
 .DS_Store
 node_modules/
 dist/
+
+# Local agent files; AGENTS.md and .claude/ hold what is shared
+.codex/
+.agents/

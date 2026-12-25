@@ -3,7 +3,7 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Revamp plan settled 2026-12-26. Next: stage 0, then stage 1. The maintainer's portfolio comes first.
+- Branch `dev`. Revamp plan settled 2026-12-26. Doing: stage 0. Next: logo and design (stage 3 and Rename step 2), signed off before any revamp build. The maintainer's portfolio comes first.
 - No Opus content agents and no question writing until the maintainer restarts them (needed for stage 2).
 - Unchecked: analytics event properties and `practice_*` / `flashcard_session_finish` in PostHog; `dead-clicks-autocapture.js` is blocked by filename.
 - Awaiting maintainer: Search Console and Rich Results checks; card-validator check; one Anki import; wordmark redraw; PostHog weekly email, past-post annotations, starter dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
@@ -27,6 +27,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 | 2026-12-26 | Rename with a new logo, shipped in the same release as the new design; the web address stays |
 | 2026-12-26 | New name: Whyfloor. Shipped with the new design; until then the site stays isobath |
 | 2026-12-26 | Changelog and roadmap stay |
+| 2026-12-26 | The logo and the design are finalised before any revamp building starts |
 | 2026-12-26 | Progress sync later; comments and reactions stay on giscus |
 
 ## Rules (settled — change only on maintainer request)
