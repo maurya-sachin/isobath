@@ -252,6 +252,11 @@ export function plannedFiles(root: string, outline: Outline): string[] {
   })
 }
 
+async function existing(paths: string[]): Promise<string[]> {
+  const found = await Promise.all(paths.map(exists))
+  return paths.filter((_, index) => found[index])
+}
+
 /** Writes the outline to `root` (`content/` in the CLI). Refuses to overwrite anything. */
 export async function scaffoldTopic(
   root: string,
@@ -259,14 +264,8 @@ export async function scaffoldTopic(
   options: { dryRun?: boolean } = {},
 ): Promise<string[]> {
   const files = plannedFiles(root, outline)
-  const taken = []
-  for (const file of files) {
-    if (await exists(file)) taken.push(file)
-  }
   const dirs = outline.chapters.map((chapter) => path.join(root, outline.topic, `${chapter.number}-${chapter.slug}`))
-  for (const dir of dirs) {
-    if (await exists(dir)) taken.push(dir)
-  }
+  const taken = await existing([...files, ...dirs])
   if (taken.length > 0) {
     throw new Error(`already exists, not overwriting:\n${taken.join('\n')}`)
   }

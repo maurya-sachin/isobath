@@ -16,8 +16,7 @@ export default defineConfig([
       reactRefresh.configs.vite,
     ],
     rules: {
-      // Functions are written to 8; lint fails above 10.
-      complexity: ['error', 10],
+      complexity: ['error', 8],
     },
     languageOptions: {
       globals: globals.browser,
