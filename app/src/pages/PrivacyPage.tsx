@@ -30,7 +30,7 @@ export function PrivacyPage() {
   return (
     <PageShell crumbs={[]}>
       <title>{`Privacy · ${SITE_NAME}`}</title>
-      <h1 className="font-heading text-4xl font-medium tracking-tight">Privacy</h1>
+      <h1 className="text-3xl font-bold lg:text-4xl">Privacy</h1>
       <p className="mt-2 mb-8 text-muted-foreground">What this site records about visitors, and how to change it.</p>
 
       <div className="content flex flex-col gap-4">

@@ -1,163 +1,164 @@
 import { Link, useLoaderData } from 'react-router'
-import { DifficultyMix } from '@/components/DifficultyMix'
+import { ChevronRight } from 'lucide-react'
+import { DigArt, SpeakIcon } from '@/components/art'
 import { PageShell } from '@/components/PageShell'
-import { InlineHtml } from '@/components/question/InlineHtml'
 import { QuestionTitle } from '@/components/QuestionTitle'
-import { RoadmapSummary } from '@/components/Roadmap'
-import { RoleList } from '@/components/RoleList'
-import { StrataFigure } from '@/components/StrataFigure'
-import { TopicCover } from '@/components/TopicCover'
+import { RoleChips } from '@/components/RoleChips'
+import { TopicGlyph } from '@/components/TopicGlyph'
 import { Button } from '@/components/ui/button'
 import { questionPath } from '@/questions/index-data'
 import type { ContentManifest, TopicOverview } from '@/questions/types'
 import { useProgress } from '@/learning/progress'
+import { useShaky } from '@/learning/shakyStore'
+import { useHydrated } from '@/hooks/useHydrated'
 import { SITE_NAME, TAGLINE } from '@/lib/site'
 
-const INLINE_CODE = '[&_code]:font-mono [&_code]:text-[0.9em]'
+const ACTION = 'h-12 rounded-xl px-5 text-base font-semibold'
+const CARD = 'flex flex-col items-start rounded-2xl border bg-card p-5'
+
+type StartQuestion = NonNullable<ContentManifest['paths'][number]['start']>
 
 export function HomePage() {
   const { topics, paths } = useLoaderData<ContentManifest>()
+  const { read, last, lastTitleHtml } = useProgress()
+  // The server, and the first client render, show the first visit: progress lives in this browser.
+  const hydrated = useHydrated()
+  const returning = hydrated && last && lastTitleHtml ? { id: last, titleHtml: lastTitleHtml } : null
   // Topics with something to read: published or draft questions.
   const available = topics.filter((topic) => topic.stats.readable > 0)
-  const draftsInReview = available.length === 0 ? topics.reduce((sum, topic) => sum + topic.stats.drafted, 0) : 0
   const start = paths.find((path) => path.start)?.start ?? null
 
   return (
     <PageShell crumbs={[]} wide>
       <title>{`${SITE_NAME}: ${TAGLINE}`}</title>
-      {/* Phones read intro, figure, roles; from lg the figure takes the right column beside both. */}
-      <section className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.1fr] lg:gap-y-9">
-        <div>
-          <h1 className="font-heading text-[2.75rem] leading-[1.05] font-medium tracking-[-0.025em] sm:text-6xl">
-            {TAGLINE}.
-          </h1>
-          <p className="mt-5 max-w-lg text-xl leading-relaxed text-muted-foreground">
-            Every question opens with the answer you would give in the room, then goes down to the mechanism, the edge
-            cases, and the spec or engine underneath.
-          </p>
-        </div>
-        <StrataFigure className="mx-auto w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[30rem]" />
-        <div>
-          <h2 className="mb-1 text-sm font-semibold">What are you preparing as?</h2>
-          {draftsInReview > 0 && (
-            <p className="mb-2 text-sm text-muted-foreground">
-              Nothing is published yet: {draftsInReview} questions are written and in review.
-            </p>
-          )}
-          <RoleList paths={paths} />
-          <ContinueReading />
-        </div>
-      </section>
+      {returning ? <WelcomeBack last={returning} /> : <FirstVisit start={start} />}
 
-      {start && <StartHere start={start} />}
-
-      {available.length > 0 && <AvailableNow topics={available} />}
-
-      <section className="mt-20 border-t pt-12" aria-labelledby="roadmap">
-        <h2 id="roadmap" className="font-heading text-3xl font-medium tracking-tight">
-          Roadmap
+      <section aria-labelledby="roles" className="mt-10">
+        <h2 id="roles" className="mb-3 text-xl font-semibold">
+          What are you preparing as?
         </h2>
-        <div className="mt-2">
-          <RoadmapSummary topics={topics} />
-        </div>
-        <Link to="/roadmap" className="mt-4 inline-block text-link hover:text-link-hover">
-          See every topic on the roadmap
-        </Link>
+        <RoleChips paths={paths} />
       </section>
+
+      {available.length > 0 && (
+        <section aria-labelledby="topics" className="mt-10">
+          <h2 id="topics" className="mb-3 text-xl font-semibold">
+            Topics
+          </h2>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8.5rem),1fr))] gap-3 lg:grid-cols-3">
+            {available.map((topic) => (
+              <TopicCard key={topic.slug} topic={topic} read={read} />
+            ))}
+          </ul>
+          <Link to="/roadmap" className="mt-4 inline-block font-semibold text-link underline underline-offset-4">
+            See every topic on the roadmap
+          </Link>
+        </section>
+      )}
     </PageShell>
   )
 }
 
-type StartQuestion = NonNullable<ContentManifest['paths'][number]['start']>
-
-function ContinueReading() {
-  const { last, lastTitleHtml } = useProgress()
-  if (!last || !lastTitleHtml) return null
-  const question = { id: last, titleHtml: lastTitleHtml }
+function FirstVisit({ start }: { start: StartQuestion | null }) {
   return (
-    <Link
-      to={questionPath(question)}
-      className="group mt-8 flex max-w-lg items-baseline gap-3 border-l-2 border-link pl-4"
-    >
-      <span>
-        <span className="block text-sm text-muted-foreground">Continue where you left off</span>
-        <span className="block font-medium group-hover:text-link">
-          <QuestionTitle html={question.titleHtml} />
-        </span>
-      </span>
-    </Link>
+    <>
+      <section className="flex flex-col gap-6 lg:flex-row lg:items-center lg:py-6">
+        <div className="flex-1">
+          <h1 className="text-[2.5rem] leading-[1.08] font-bold tracking-[-0.01em] lg:text-6xl">
+            Say it out loud.
+            <br />
+            Then ask why.
+          </h1>
+          <p className="mt-4 max-w-lg text-xl text-muted-foreground">
+            Interview questions for software engineers. Answer first, then keep digging until you hit the floor.
+          </p>
+          {start && (
+            <Button asChild className={`mt-5 ${ACTION}`}>
+              <Link to={questionPath(start)}>
+                Try your first question
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+        <div className="flex-1">
+          <DigArt />
+        </div>
+      </section>
+      {start && (
+        <section aria-labelledby="taste" className="mt-8 border-l-6 border-depth-2 pl-4">
+          <h2 id="taste" className="font-sans text-muted-foreground">
+            A taste
+          </h2>
+          <p className="mt-1 mb-3 font-heading text-xl font-semibold">
+            <Link to={questionPath(start)} className="hover:text-link">
+              <QuestionTitle html={start.titleHtml} />
+            </Link>
+          </p>
+          <p className="flex items-start gap-3 rounded-xl border-2 border-dashed border-input px-4 py-4 text-muted-foreground">
+            <SpeakIcon />
+            <span className="flex-1">Say your answer, then check it.</span>
+          </p>
+        </section>
+      )}
+    </>
   )
 }
 
-function StartHere({ start }: { start: StartQuestion }) {
+function WelcomeBack({ last }: { last: { id: string; titleHtml: string } }) {
+  const shaky = useShaky()
   return (
-    <section
-      className="mt-20 grid grid-cols-1 gap-10 border-t pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
-      aria-labelledby="start-here"
-    >
-      <div>
-        <h2 id="start-here" className="font-heading text-3xl font-medium tracking-tight">
-          Start here
-        </h2>
-        <p className="mt-2 text-muted-foreground">If you read one question first, read this one.</p>
-        <p className="mt-6 font-heading text-3xl leading-tight font-medium tracking-tight">
-          <QuestionTitle html={start.titleHtml} />
-        </p>
-        <Button asChild size="lg" className="mt-6">
-          <Link to={questionPath(start)}>Read the question</Link>
-        </Button>
+    <>
+      <h1 className="text-3xl font-bold lg:text-4xl">Welcome back.</h1>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className={CARD}>
+          <p className="text-muted-foreground">Pick up where you left off</p>
+          <p className="mt-1 mb-4 font-heading text-xl font-semibold">
+            <QuestionTitle html={last.titleHtml} />
+          </p>
+          <Button asChild className={`mt-auto ${ACTION}`}>
+            <Link to={questionPath(last)}>Go again</Link>
+          </Button>
+        </div>
+        <div className={CARD}>
+          <p className="text-muted-foreground">Practice</p>
+          <p className="mt-1 mb-4 font-heading text-xl font-semibold">
+            {shaky.length === 0
+              ? 'Nothing is shaky.'
+              : shaky.length === 1
+                ? '1 shaky one is waiting.'
+                : `${shaky.length} shaky ones are waiting.`}
+          </p>
+          <Button asChild variant="outline" className={`mt-auto ${ACTION}`}>
+            <Link to={shaky.length === 0 ? '/practice' : '/practice/shaky'}>
+              {shaky.length === 0 ? 'Go to practice' : 'Practise them'}
+            </Link>
+          </Button>
+        </div>
       </div>
-      <div className="rounded-r-xl border-l-4 border-link bg-tldr py-5 pr-6 pl-6 text-tldr-foreground">
-        <p className="text-sm font-medium">30-second answer</p>
-        <InlineHtml
-          html={start.tldrHtml}
-          className={`mt-2 block font-heading text-xl leading-snug text-foreground ${INLINE_CODE}`}
-        />
-      </div>
-    </section>
+    </>
   )
 }
 
-function AvailableNow({ topics }: { topics: TopicOverview[] }) {
+function TopicCard({ topic, read }: { topic: TopicOverview; read: readonly string[] }) {
+  const readHere = read.filter((id) => id.startsWith(`${topic.slug}/`)).length
   return (
-    <section className="mt-20 border-t pt-12" aria-labelledby="available">
-      <h2 id="available" className="font-heading text-3xl font-medium tracking-tight">
-        Available now
-      </h2>
-      <p className="mt-2 text-muted-foreground">Written and researched against primary sources.</p>
-      <div className="mt-8 grid gap-10 md:grid-cols-2">
-        {topics.map((topic) => (
-          <AvailableTopic key={topic.slug} topic={topic} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function AvailableTopic({ topic }: { topic: TopicOverview }) {
-  const { stats } = topic
-  return (
-    <Link to={`/${topic.slug}`} className="group flex flex-wrap items-start gap-5">
-      <TopicCover
-        slug={topic.slug}
-        chapterCount={topic.chapterCount}
-        hardShare={stats.total === 0 ? 0 : stats.byDifficulty.hard / stats.total}
-        className="size-30 shrink-0 rounded-md bg-muted"
-      />
-      {/* Drops below the cover when large text leaves the column beside it too narrow to read. */}
-      <span className="min-w-0 flex-[1_1_8rem]">
-        <span className="block font-heading text-2xl leading-tight font-medium group-hover:text-link">
-          {topic.title}
+    <li>
+      <Link
+        to={`/${topic.slug}`}
+        className="flex h-full flex-col rounded-2xl border bg-card p-3.5 hover:border-link lg:p-4.5"
+      >
+        <TopicGlyph slug={topic.slug} />
+        <span className="font-heading text-lg leading-snug font-semibold">{topic.title}</span>
+        <span className="text-[0.9375rem] text-muted-foreground">
+          {topic.stats.readable} questions{readHere > 0 && ` · ${readHere} read`}
         </span>
-        <InlineHtml
-          html={topic.summaryHtml}
-          className={`mt-1 mb-3 line-clamp-2 text-sm text-muted-foreground ${INLINE_CODE}`}
-        />
-        <DifficultyMix counts={stats.byDifficulty} className="max-w-64" />
-        <span className="mt-2 block text-xs text-muted-foreground">
-          {stats.readable} questions{topic.flashcardCount > 0 && ` · ${topic.flashcardCount} flashcards`}
+        <span aria-hidden="true" className="mt-auto flex flex-col gap-[3px] pt-3.5">
+          <span className="h-1 w-full rounded-sm bg-depth-1" />
+          <span className="h-1 w-[72%] rounded-sm bg-depth-2" />
+          <span className="h-1 w-[44%] rounded-sm bg-depth-3" />
         </span>
-      </span>
-    </Link>
+      </Link>
+    </li>
   )
 }

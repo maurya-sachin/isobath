@@ -1,14 +1,16 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { loadReviews, saveReviews } from '@/questions/reviewStore'
 import { createBackup, mergeBackup, parseBackup } from '@/learning/backup'
 import { replaceProgress, useProgress } from '@/learning/progress'
 import { loadShakyIds, saveShaky } from '@/learning/shakyStore'
+import { cn } from '@/lib/utils'
 
 /** Download and restore the learner's progress; this browser is the only place it is kept. */
 const MAX_BACKUP_BYTES = 5 * 1024 * 1024
 
-export function ProgressBackup() {
+export function ProgressBackup({ className = 'mt-16 border-t pt-10' }: { className?: string }) {
+  const heading = useId()
   const progress = useProgress()
   const fileInput = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
@@ -56,8 +58,8 @@ export function ProgressBackup() {
   }
 
   return (
-    <section aria-labelledby="your-progress" className="mt-16 border-t pt-10">
-      <h2 id="your-progress" className="text-base font-semibold">
+    <section aria-labelledby={heading} className={cn(className)}>
+      <h2 id={heading} className="text-base font-semibold">
         Your progress
       </h2>
       <p className="mt-2 max-w-xl text-sm text-muted-foreground">

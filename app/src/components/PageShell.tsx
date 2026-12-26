@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { StatusPage } from '@/components/StatusPage'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export interface Crumb {
@@ -43,13 +44,12 @@ export function PageShell({
 export function NotFound({ what }: { what: string }) {
   return (
     <StatusPage
-      eyebrow="404"
-      title={`${what} not found`}
-      message="This address doesn't match anything here. It may have moved, or the link has a typo."
+      title="There’s no floor here."
+      message={`${what} not found. It may have moved, or the link has a typo. Head back to the topics.`}
     >
-      <Link to="/" className="text-link underline underline-offset-4 hover:text-link-hover">
-        Back to all topics
-      </Link>
+      <Button asChild className="h-12 rounded-xl px-5 text-base font-semibold">
+        <Link to="/">Back to the topics</Link>
+      </Button>
     </StatusPage>
   )
 }

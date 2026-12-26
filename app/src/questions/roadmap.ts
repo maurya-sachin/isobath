@@ -1,19 +1,7 @@
 import type { RolePath, TopicOverview } from './types.ts'
 
-export type TopicState = 'published' | 'in-review' | 'planned'
-
 /**
- * Where a topic stands as content: a published question makes it published, chapters make it in review.
- * It reads content facts, not which questions have a page.
- */
-export function topicState(topic: TopicOverview): TopicState {
-  if (topic.stats.reviewed > 0) return 'published'
-  if (topic.chapterCount > 0) return 'in-review'
-  return 'planned'
-}
-
-/**
- * Orders one track's topics for the roadmap: the role path that covers most of them leads
+ * Orders topics for the roadmap: the role path that covers most of them leads
  * (the earlier path wins a tie), and topics on no such path follow alphabetically.
  */
 export function orderTrack(topics: TopicOverview[], paths: RolePath[]): TopicOverview[] {

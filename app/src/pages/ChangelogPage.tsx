@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from 'react-router'
+import { DoneArt } from '@/components/art'
 import { PageShell } from '@/components/PageShell'
 import { formatMonth } from '@/questions/freshness'
 import { questionPath, type loadChangelog } from '@/questions/index-data'
@@ -28,13 +29,17 @@ export function ChangelogPage() {
   return (
     <PageShell crumbs={[]}>
       <title>{`Changelog · ${SITE_NAME}`}</title>
-      <h1 className="font-heading text-4xl font-medium tracking-tight">Changelog</h1>
+      <h1 className="text-3xl font-bold lg:text-4xl">Changelog</h1>
       <p className="mt-2 mb-8 text-muted-foreground">Which questions were added or changed, and when.</p>
 
       {days.length === 0 && (
-        <p className="text-muted-foreground">
-          No published questions have changed yet.{!complete && ' Changes are in the repository history.'}
-        </p>
+        <div className="rounded-xl border-2 border-dashed p-6 text-center text-muted-foreground">
+          <DoneArt />
+          <p className="mt-2">
+            No chapter is published yet. The first one will show up here.
+            {!complete && ' Changes so far are in the repository history.'}
+          </p>
+        </div>
       )}
       {[...groupByMonth(days)].map(([month, monthDays]) => (
         <section key={month} aria-labelledby={`month-${month}`} className="mt-8 first:mt-0">

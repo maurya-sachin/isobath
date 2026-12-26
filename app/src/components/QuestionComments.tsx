@@ -16,7 +16,7 @@ export function QuestionComments({ questionId }: { questionId: string }) {
 
   return (
     <section aria-labelledby="comments" className="mt-12">
-      <h2 id="comments" className="font-heading text-2xl font-medium tracking-tight">
+      <h2 id="comments" className="text-xl font-semibold">
         Comments
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">

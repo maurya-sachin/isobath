@@ -1,47 +1,56 @@
-import { useRef } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { useRef, useState } from 'react'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { AppearanceMenu } from '@/components/AppearanceMenu'
 import { ConsentBanner, CookieSettingsButton } from '@/components/ConsentBanner'
 import { SearchDialog } from '@/components/SearchDialog'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { TopicSwitcher } from '@/components/TopicSwitcher'
+import { NavIcon } from '@/components/NavIcon'
+import { BottomTabs, TopNav } from '@/components/Navigation'
+import { Button } from '@/components/ui/button'
 import { Wordmark } from '@/components/Wordmark'
 import { useHeaderHeight } from '@/hooks/useHeaderHeight'
 import { REPO_URL } from '@/lib/repo'
 import { AUTHOR, AUTHOR_URL, SITE_NAME } from '@/lib/site'
-import { cn } from '@/lib/utils'
 
-const MAIN_LINKS = [
-  { to: '/paths', label: 'Paths' },
-  { to: '/practice', label: 'Practice' },
-  { to: '/roadmap', label: 'Roadmap' },
-]
+/** `/<topic>/<chapter>/<question>`. */
+const QUESTION_PATH = /^\/(?!practice\/|cheatsheet\/|flashcards\/)[^/]+\/[^/]+\/[^/]+$/
 
-/** Rendered twice, one of them displayed, so that focus order follows what is seen at every width. */
-function MainNav({ className }: { className: string }) {
+/** A practice or flashcard sitting has its own top bar (SessionLayout), so the site's header and footer step aside. */
+const SESSION_PATH = /^\/(practice\/(shaky$|[^/]+\/[^/]+)|flashcards\/)/
+
+/** Its own component, so the height is measured again each time it comes back after a sitting. */
+function SiteHeader({ onSearch }: { onSearch: () => void }) {
+  const header = useRef<HTMLElement>(null)
+  useHeaderHeight(header)
   return (
-    <nav aria-label="Main" className={cn('flex-wrap items-center gap-1 text-sm', className)}>
-      {MAIN_LINKS.map(({ to, label }) => (
-        <NavLink
-          key={to}
-          to={to}
-          className={({ isActive }) =>
-            cn(
-              'rounded-md px-2.5 py-1.5 hover:text-foreground',
-              isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
-            )
-          }
+    <header
+      ref={header}
+      className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-background px-4 py-2 sm:px-6 print:hidden"
+    >
+      <Link to="/" className="flex min-h-11 items-center text-foreground">
+        <Wordmark className="h-7" />
+      </Link>
+      <TopNav />
+      <div className="ml-auto flex items-center gap-1.5">
+        <Button
+          variant="outline"
+          className="size-11"
+          aria-label="Search questions"
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={onSearch}
         >
-          {label}
-        </NavLink>
-      ))}
-    </nav>
+          <NavIcon name="search" />
+        </Button>
+        <AppearanceMenu />
+      </div>
+    </header>
   )
 }
 
 export function Layout() {
-  const header = useRef<HTMLElement>(null)
-  useHeaderHeight(header)
+  const { pathname } = useLocation()
+  const [searching, setSearching] = useState(false)
+  const session = SESSION_PATH.test(pathname)
+  const question = QUESTION_PATH.test(pathname)
   return (
     <>
       <a
@@ -51,52 +60,31 @@ export function Layout() {
         Skip to content
       </a>
       <ConsentBanner />
-      <header
-        ref={header}
-        className="sticky top-0 z-40 flex print:hidden flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background/85 px-6 py-3 backdrop-blur"
-      >
-        <div className="flex items-end gap-2.5">
-          <Link to="/" className="flex min-h-11 items-center text-foreground">
-            <Wordmark className="h-7" />
-          </Link>
-          <a
-            href={AUTHOR_URL}
-            className="hidden text-xs whitespace-nowrap text-muted-foreground hover:text-foreground lg:inline"
-          >
-            by {AUTHOR}
-          </a>
-        </div>
-        <div className="flex items-center gap-1">
-          <TopicSwitcher />
-          <MainNav className="hidden md:flex" />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <SearchDialog />
-          <AppearanceMenu />
-          <ThemeToggle />
-        </div>
-        {/* Below md the links take a row of their own, so phones reach them without a menu. */}
-        <MainNav className="-mx-2.5 flex w-full md:hidden" />
-      </header>
+      {!session && <SiteHeader onSearch={() => setSearching(true)} />}
+      <SearchDialog open={searching} setOpen={setSearching} />
       <Outlet />
-      <footer className="mt-16 flex print:hidden flex-wrap items-center gap-x-4 gap-y-1 border-t px-6 py-6 text-sm text-muted-foreground">
-        <span>
-          {SITE_NAME}, by{' '}
-          <a href={AUTHOR_URL} className="text-link hover:text-link-hover">
-            {AUTHOR}
+      {!session && (
+        <footer className="mt-16 flex print:hidden flex-wrap items-center gap-x-4 gap-y-1 border-t px-6 py-6 text-sm text-muted-foreground">
+          <span>
+            {SITE_NAME}, by{' '}
+            <a href={AUTHOR_URL} className="text-link hover:text-link-hover">
+              {AUTHOR}
+            </a>
+          </span>
+          <Link to="/changelog" className="text-link hover:text-link-hover">
+            Changelog
+          </Link>
+          <a href={REPO_URL} className="text-link hover:text-link-hover">
+            GitHub
           </a>
-        </span>
-        <Link to="/changelog" className="text-link hover:text-link-hover">
-          Changelog
-        </Link>
-        <a href={REPO_URL} className="text-link hover:text-link-hover">
-          GitHub
-        </a>
-        <Link to="/privacy" className="text-link hover:text-link-hover">
-          Privacy
-        </Link>
-        <CookieSettingsButton />
-      </footer>
+          <Link to="/privacy" className="text-link hover:text-link-hover">
+            Privacy
+          </Link>
+          <CookieSettingsButton />
+        </footer>
+      )}
+      {/* A question has its own button at the bottom, so the menu stays off it. */}
+      {!session && !question && <BottomTabs onSearch={() => setSearching(true)} />}
       <ScrollRestoration />
     </>
   )

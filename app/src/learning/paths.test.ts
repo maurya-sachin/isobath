@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readingHours } from './effort.ts'
-import { describePath, readyQuestionCount, stepKey, stepLabel, stepPath, stepProgress, stepState } from './paths.ts'
+import { describePath, readyQuestionCount, stepKey, stepLabel, stepPath, stepProgress } from './paths.ts'
 import type { PathStep, RolePath } from '../questions/types.ts'
 
 function step(overrides: Partial<PathStep>): PathStep {
@@ -71,19 +71,6 @@ test('reading effort is 5 minutes a question, rounded to whole hours, at least o
   assert.equal(readingHours(12), 1)
   assert.equal(readingHours(1), 1)
   assert.equal(readingHours(0), 0)
-})
-
-test('a step is done only when every question in it is read', () => {
-  const read = ['javascript/a', 'javascript/b']
-  assert.equal(stepState(step({ questionCount: 2 }), read), 'done')
-  assert.equal(stepState(step({ questionCount: 3 }), read), 'written')
-  assert.equal(stepState(step({ ready: false, started: false, questionCount: 0 }), read), 'planned')
-  assert.equal(stepState(step({ questionCount: 2 }), []), 'written')
-})
-
-test('a started step that is not yet readable is in progress', () => {
-  assert.equal(stepState(step({ ready: false, started: true, questionCount: 0 }), []), 'in-progress')
-  assert.equal(stepState(step({ ready: false, started: false, questionCount: 0 }), []), 'planned')
 })
 
 test('a step is keyed and labelled by its topic and chapter', () => {

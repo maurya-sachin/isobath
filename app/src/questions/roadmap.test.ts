@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { orderTrack, topicState } from './roadmap.ts'
+import { orderTrack } from './roadmap.ts'
 import type { PathStep, RolePath, TopicOverview } from './types.ts'
 
 function topic(
@@ -48,13 +48,6 @@ const path = (slug: string, slugs: string[]): RolePath => ({
   steps: slugs.map(step),
 })
 const slugs = (topics: TopicOverview[]) => topics.map((t) => t.slug)
-
-test('topic state follows published questions, then chapters, whatever this build can read', () => {
-  assert.equal(topicState(topic('a', { chapterCount: 2, readable: 3, reviewed: 1 })), 'published')
-  assert.equal(topicState(topic('a', { chapterCount: 2, readable: 3 })), 'in-review')
-  assert.equal(topicState(topic('a', { chapterCount: 2 })), 'in-review')
-  assert.equal(topicState(topic('a')), 'planned')
-})
 
 test('orders topics by the path that covers most of them, then alphabetically', () => {
   const topics = [topic('c'), topic('a'), topic('d'), topic('b')]

@@ -1,9 +1,10 @@
-import { SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { TEXT_SIZES, type Appearance } from '@/appearance/appearance'
 import { resetAppearance, setAppearance, useAppearance } from '@/appearance/appearanceStore'
+import { setTheme, useTheme } from '@/appearance/theme'
+import { ProgressBackup } from '@/components/ProgressBackup'
 import { cn } from '@/lib/utils'
 import { DEFAULT_HUE, HUE_PRESETS } from '@/theme/palette'
 
@@ -15,8 +16,8 @@ export function AppearanceMenu() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" aria-label="Appearance and accessibility settings">
-          <SlidersHorizontal />
+        <Button variant="outline" className="size-11 text-base" aria-label="Aa: reading settings">
+          Aa
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -32,6 +33,7 @@ export function AppearanceMenu() {
 /** Mounted only while the popover is open, so `separate` starts from the settings saved in this browser. */
 function AppearancePanel() {
   const appearance = useAppearance()
+  const theme = useTheme()
   const [separate, setSeparate] = useState(appearance.hueLight !== appearance.hueDark)
   const update = (patch: Partial<Appearance>) => setAppearance({ ...appearance, ...patch })
   const setHue = (mode: 'light' | 'dark', hue: number) =>
@@ -41,6 +43,16 @@ function AppearancePanel() {
     <>
       <h2 className="text-lg font-semibold">Make it comfortable</h2>
 
+      <ChoiceGroup
+        label="Theme"
+        value={theme}
+        options={[
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+          { value: 'system', label: 'System' },
+        ]}
+        onChange={setTheme}
+      />
       <ChoiceGroup
         label="Text size"
         value={appearance.textSize}
@@ -126,6 +138,8 @@ function AppearancePanel() {
       >
         Reset to defaults
       </Button>
+
+      <ProgressBackup className="border-t pt-4" />
     </>
   )
 }

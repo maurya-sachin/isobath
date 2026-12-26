@@ -2,7 +2,6 @@ import { isRouteErrorResponse } from 'react-router'
 
 export interface RouteErrorView {
   kind: 'offline' | 'not-found' | 'unexpected'
-  eyebrow: string
   title: string
   message: string
 }
@@ -15,23 +14,20 @@ export function describeRouteError(error: unknown, online: boolean): RouteErrorV
   if (!online || error instanceof TypeError) {
     return {
       kind: 'offline',
-      eyebrow: 'Offline',
-      title: "You're offline",
-      message: "This page needs a connection to load. It reloads by itself when you're back online.",
+      title: 'You’re offline.',
+      message: 'This page needs a connection. It reloads by itself when you’re back online. Your progress is safe.',
     }
   }
   if (isRouteErrorResponse(error) && error.status === 404) {
     return {
       kind: 'not-found',
-      eyebrow: '404',
-      title: 'Page not found',
-      message: "This address doesn't match anything here. It may have moved, or the link has a typo.",
+      title: 'There’s no floor here.',
+      message: 'That address leads nowhere. It may have moved, or the link has a typo.',
     }
   }
   return {
     kind: 'unexpected',
-    eyebrow: 'Error',
-    title: 'Something went wrong',
-    message: "This page didn't load. Reloading usually fixes it.",
+    title: 'That didn’t load.',
+    message: 'Check your connection, then try again. Your progress is safe.',
   }
 }

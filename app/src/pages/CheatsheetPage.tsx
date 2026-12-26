@@ -30,8 +30,8 @@ export function CheatsheetPage() {
       <p className="text-sm text-muted-foreground">
         {topic.title} · Chapter {chapter.number}
       </p>
-      <h1 className="mt-1 text-4xl font-bold tracking-[-0.03em]">
-        <InlineHtml html={chapter.titleHtml} className={CODE_STYLE} />
+      <h1 className="mt-1 text-3xl font-bold lg:text-4xl">
+        <InlineHtml html={chapter.titleHtml} className={CODE_STYLE} />, on one sheet
       </h1>
       <InlineHtml
         html={chapter.summaryHtml}

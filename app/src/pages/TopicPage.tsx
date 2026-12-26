@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { useState } from 'react'
-import { DifficultyMix } from '@/components/DifficultyMix'
+import { SeekArt } from '@/components/art'
+import { Meter } from '@/components/Meter'
+import { Row, Rows } from '@/components/Row'
 import { ComingSoon, NotFound, PageShell } from '@/components/PageShell'
-import { TopicCover } from '@/components/TopicCover'
 import { WARNING_TEXT } from '@/components/question/MetaRow'
 import { InlineHtml } from '@/components/question/InlineHtml'
 import { QuestionTitle } from '@/components/QuestionTitle'
@@ -34,12 +35,10 @@ type Question = Chapter['questions'][number]
 
 function Topic({ topic }: { topic: TopicSummary }) {
   return (
-    <PageShell crumbs={[{ label: 'Topics', to: '/' }]} wide>
+    <PageShell crumbs={[{ label: 'Topics', to: '/' }]}>
       <title>{`${topic.title} · ${SITE_NAME}`}</title>
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-14">
-        <TopicHeader topic={topic} />
-        <Contents topic={topic} />
-      </div>
+      <TopicHeader topic={topic} />
+      <Contents topic={topic} />
     </PageShell>
   )
 }
@@ -55,22 +54,16 @@ function TopicHeader({ topic }: { topic: TopicSummary }) {
   const readCount = questions.filter((question) => read.includes(question.id)).length
 
   return (
-    <header className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:max-h-[calc(100dvh-var(--header-height)-4rem)] lg:self-start lg:-mx-1 lg:overflow-y-auto lg:pr-3 lg:pl-1">
-      <TopicCover
-        slug={topic.slug}
-        chapterCount={topic.chapters.length}
-        hardShare={stats.total === 0 ? 0 : stats.byDifficulty.hard / stats.total}
-        className="mb-6 hidden aspect-2/1 w-full rounded-lg bg-muted lg:block"
-      />
-      <h1 className="text-4xl font-bold tracking-[-0.03em]">{topic.title}</h1>
-      <InlineHtml
-        html={topic.summaryHtml}
-        className={`mt-3 block text-xl leading-relaxed text-muted-foreground ${INLINE_CODE}`}
-      />
+    <header className="mb-6">
+      <h1 className="text-3xl font-bold lg:text-4xl">{topic.title}</h1>
+      <InlineHtml html={topic.summaryHtml} className={`mt-2 block text-lg text-muted-foreground ${INLINE_CODE}`} />
       {topic.chapters.length > 0 && (
         <>
+          <p className="mt-2 text-muted-foreground">
+            {stats.total} questions in {topic.chapters.length} chapters, in the order they build on each other.
+            {readCount > 0 && ` You’ve read ${readCount}.`}
+          </p>
           <TopicActions topic={topic} start={start} hasRead={readCount > 0} />
-          <TopicStats topic={topic} stats={stats} readCount={readCount} />
         </>
       )}
       <TopicFacts topic={topic} stats={stats} />
@@ -79,46 +72,35 @@ function TopicHeader({ topic }: { topic: TopicSummary }) {
 }
 
 function TopicActions({ topic, start, hasRead }: { topic: TopicSummary; start?: Question; hasRead: boolean }) {
+  const action = 'h-12 rounded-xl px-5 text-base font-semibold'
   return (
-    <div className="mt-5 flex flex-wrap gap-3 lg:flex-col">
-      {start && (
-        <Button asChild size="lg">
-          <Link to={questionPath(start)}>{hasRead ? 'Continue reading' : 'Start reading'}</Link>
-        </Button>
-      )}
-      {topic.flashcardCount > 0 && (
-        <>
-          <Button asChild variant="outline" size="lg">
-            <Link to={`/flashcards/${topic.slug}`}>Study {topic.flashcardCount} flashcards</Link>
+    <>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {start && (
+          <Button asChild className={action}>
+            <Link to={questionPath(start)}>{hasRead ? 'Continue reading' : 'Start reading'}</Link>
           </Button>
-          <div className="max-w-64 text-sm">
-            <a
-              href={`/data/topics/${topic.slug}/anki.txt`}
-              download={`${SITE_NAME}-${topic.slug}-anki.txt`}
-              onClick={() => track(ankiDownload(topic.slug))}
-              className="text-link hover:text-link-hover"
-            >
-              Download for Anki
-            </a>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Imported this deck before December 2026? Importing again adds those cards a second time, once.
-            </p>
-          </div>
-        </>
+        )}
+        {topic.flashcardCount > 0 && (
+          <Button asChild variant="outline" className={action}>
+            <Link to={`/flashcards/${topic.slug}`}>{topic.flashcardCount} flashcards</Link>
+          </Button>
+        )}
+      </div>
+      {topic.flashcardCount > 0 && (
+        <p className="mt-2 text-[0.9375rem] text-muted-foreground">
+          <a
+            href={`/data/topics/${topic.slug}/anki.txt`}
+            download={`${SITE_NAME}-${topic.slug}-anki.txt`}
+            onClick={() => track(ankiDownload(topic.slug))}
+            className="text-link underline underline-offset-4"
+          >
+            Download for Anki
+          </a>
+          . Imported this deck before December 2026? Importing again adds those cards a second time, once.
+        </p>
       )}
-    </div>
-  )
-}
-
-function TopicStats({ topic, stats, readCount }: { topic: TopicSummary; stats: ChapterStats; readCount: number }) {
-  return (
-    <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 lg:grid lg:grid-cols-2">
-      <Stat value={topic.chapters.length} label="chapters" />
-      <Stat value={stats.total} label="questions" />
-      <Stat value={stats.core} label="core" />
-      {topic.flashcardCount > 0 && <Stat value={topic.flashcardCount} label="flashcards" />}
-      {readCount > 0 && <Stat value={readCount} label="read by you" />}
-    </dl>
+    </>
   )
 }
 
@@ -162,7 +144,7 @@ function Contents({ topic }: { topic: TopicSummary }) {
   if (topic.chapters.length === 0) {
     return (
       <section aria-label="Contents">
-        <p className="rounded-xl border border-dashed p-5 text-muted-foreground">
+        <p className="rounded-xl border-2 border-dashed p-5 text-center text-muted-foreground">
           Chapters for this topic are planned.
         </p>
       </section>
@@ -184,12 +166,16 @@ function Contents({ topic }: { topic: TopicSummary }) {
         onToggleUnreadOnly={() => setUnreadOnly((value) => !value)}
       />
       {shown.length === 0 ? (
-        <p className="mt-6 text-muted-foreground">
-          Nothing matches.{' '}
-          <button type="button" onClick={clearFilter} className="text-link hover:text-link-hover">
-            Clear the filter
-          </button>
-        </p>
+        <div className="mt-4 rounded-xl border-2 border-dashed p-5 text-center text-muted-foreground">
+          <SeekArt />
+          <p className="mt-2">
+            Nothing by that name. Try a shorter word, or{' '}
+            <button type="button" onClick={clearFilter} className="text-link underline">
+              clear the filter
+            </button>
+            .
+          </p>
+        </div>
       ) : (
         <ChapterList topicSlug={topic.slug} chapters={shown} read={read} open={query.trim() !== '' || unreadOnly} />
       )}
@@ -213,14 +199,13 @@ function ChapterFilter({ query, onQueryChange, unreadOnly, onToggleUnreadOnly }:
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder="Filter chapters and questions"
         aria-label="Filter chapters and questions"
-        className="h-9 flex-1"
+        className="h-12 flex-1 rounded-xl text-base"
       />
       <Button
         variant="outline"
-        size="lg"
         aria-pressed={unreadOnly}
         onClick={onToggleUnreadOnly}
-        className={cn(unreadOnly && 'bg-tldr text-tldr-foreground')}
+        className={cn('h-12 rounded-xl', unreadOnly && 'border-foreground bg-foreground text-background')}
       >
         Unread only
       </Button>
@@ -232,60 +217,47 @@ interface ChapterListProps {
   topicSlug: string
   chapters: Chapter[]
   read: readonly string[]
-  /** Expand every chapter, so filter matches are visible. */
+  /** Show each chapter's questions, so filter matches are visible. */
   open: boolean
 }
 
 function ChapterList({ topicSlug, chapters, read, open }: ChapterListProps) {
   return (
-    <ol className="mt-4 border-t">
-      {chapters.map((chapter) => (
-        <ChapterItem key={chapter.slug} topicSlug={topicSlug} chapter={chapter} read={read} open={open} />
-      ))}
-    </ol>
-  )
-}
-
-function ChapterItem({ topicSlug, chapter, read, open }: Omit<ChapterListProps, 'chapters'> & { chapter: Chapter }) {
-  const counts = chapterStats([chapter])
-  const chapterRead = chapter.questions.filter((question) => read.includes(question.id)).length
-  return (
-    <li className="border-b">
-      <details open={open} className="group">
-        <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_11rem] [&::-webkit-details-marker]:hidden">
-          <span className="font-mono text-sm text-muted-foreground">{chapter.number}</span>
-          <InlineHtml
-            html={chapter.titleHtml}
-            className="text-lg font-semibold group-hover:text-link [&_code]:font-mono [&_code]:text-[0.9em]"
-          />
-          <span className="col-start-2 flex flex-col gap-1.5 text-sm text-muted-foreground sm:col-start-3 sm:text-right">
-            <DifficultyMix counts={counts.byDifficulty} />
-            <span>
-              {counts.total} questions{chapterRead > 0 && `, ${chapterRead} read`}
-            </span>
-          </span>
-        </summary>
-        <div className="pb-4 pl-14">
-          <InlineHtml
-            html={chapter.summaryHtml}
-            className={`block text-sm leading-relaxed text-muted-foreground ${INLINE_CODE}`}
-          />
-          <ul className="mt-3 flex flex-col">
-            {chapter.questions.map((question) => (
-              <li key={question.id} className="border-t border-dashed first:border-t-0">
-                <QuestionRow question={question} isRead={read.includes(question.id)} />
-              </li>
-            ))}
-          </ul>
-          <Link
-            to={`/${topicSlug}/${chapter.slug}`}
-            className="mt-2 inline-block text-sm text-link hover:text-link-hover"
-          >
-            Open chapter page
-          </Link>
-        </div>
-      </details>
-    </li>
+    <Rows ordered className="mt-3">
+      {chapters.map((chapter) => {
+        const total = chapter.questions.length
+        const chapterRead = chapter.questions.filter((question) => read.includes(question.id)).length
+        const number = <span className="w-7 shrink-0 text-muted-foreground tabular-nums">{chapter.number}</span>
+        const title = <InlineHtml html={chapter.titleHtml} className={INLINE_CODE} />
+        const to = `/${topicSlug}/${chapter.slug}`
+        if (!open)
+          return (
+            <Row
+              key={chapter.slug}
+              to={to}
+              lead={number}
+              title={title}
+              sub={`${total} questions${chapterRead > 0 ? `, ${chapterRead} read` : ''}`}
+              right={<Meter read={chapterRead} total={total} className="w-14" />}
+            />
+          )
+        return (
+          <li key={chapter.slug} className="border-b py-3">
+            <Link to={to} className="flex gap-3 font-semibold hover:text-link">
+              {number}
+              {title}
+            </Link>
+            <ul className="pl-10">
+              {chapter.questions.map((question) => (
+                <li key={question.id}>
+                  <QuestionRow question={question} isRead={read.includes(question.id)} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        )
+      })}
+    </Rows>
   )
 }
 
@@ -302,19 +274,10 @@ function QuestionRow({ question, isRead }: { question: Question; isRead: boolean
     <Link to={questionPath(question)} className="flex items-baseline justify-between gap-4 py-2 hover:text-link">
       <span>
         <QuestionTitle html={question.titleHtml} />
-        {question.legacy !== null && <span className={cn('ml-2 text-xs font-medium', WARNING_TEXT)}>Legacy</span>}
-        {question.stale && <span className={cn('ml-2 text-xs', WARNING_TEXT)}>may be out of date</span>}
+        {question.legacy !== null && <span className={cn('ml-2 text-sm', WARNING_TEXT)}>Legacy</span>}
+        {question.stale && <span className={cn('ml-2 text-sm', WARNING_TEXT)}>may be out of date</span>}
       </span>
-      {isRead && <span className="shrink-0 text-xs text-muted-foreground">read</span>}
+      {isRead && <span className="shrink-0 text-sm text-muted-foreground">Read</span>}
     </Link>
-  )
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="flex items-baseline gap-1.5">
-      <dd className="order-first text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
-      <dt className="text-muted-foreground">{label}</dt>
-    </div>
   )
 }

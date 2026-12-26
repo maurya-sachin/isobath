@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { DifficultyMix } from '@/components/DifficultyMix'
+import { SeekArt } from '@/components/art'
+import { Row, Rows } from '@/components/Row'
 import { ComingSoon, NotFound, PageShell } from '@/components/PageShell'
 import { InlineHtml } from '@/components/question/InlineHtml'
 import { DifficultyLabel } from '@/components/Difficulty'
@@ -32,38 +33,33 @@ export function ChapterPage() {
 
   return (
     <PageShell
-      wide
       crumbs={[
         { label: 'Topics', to: '/' },
         { label: topic.title, to: `/${topic.slug}` },
       ]}
     >
       <title>{`${chapter.title} · ${topic.title} · ${SITE_NAME}`}</title>
-      <p className="text-sm text-muted-foreground">Chapter {chapter.number}</p>
-      <h1 className="mt-1 text-4xl font-bold tracking-[-0.03em]">
-        <InlineHtml html={chapter.titleHtml} className="[&_code]:font-mono [&_code]:text-[0.9em]" />
+      <p className="text-muted-foreground">Chapter {chapter.number}</p>
+      <h1 className="mt-1 text-3xl font-bold lg:text-4xl">
+        <InlineHtml html={chapter.titleHtml} className="[&_code]:font-mono [&_code]:text-[0.93em]" />
       </h1>
       <InlineHtml
         html={chapter.summaryHtml}
-        className="mt-3 block max-w-2xl text-xl leading-relaxed text-muted-foreground [&_code]:font-mono [&_code]:text-[0.9em]"
+        className="mt-2 block text-lg text-muted-foreground [&_code]:font-mono [&_code]:text-[0.93em]"
       />
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-        <span>{stats.total} questions</span>
-        <DifficultyMix counts={stats.byDifficulty} className="w-32" />
-        {stats.readable > 0 && (
-          <span className="ml-auto flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link to={`/cheatsheet/${topic.slug}/${chapter.slug}`}>Cheat sheet</Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to={`/practice/${topic.slug}/${chapter.slug}`}>Practice this chapter</Link>
-            </Button>
-          </span>
-        )}
-      </div>
+      {stats.readable > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Button asChild className="h-12 rounded-xl px-5 text-base font-semibold">
+            <Link to={`/practice/${topic.slug}/${chapter.slug}`}>Practise this chapter</Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 rounded-xl px-5 text-base font-semibold">
+            <Link to={`/cheatsheet/${topic.slug}/${chapter.slug}`}>Cheat sheet</Link>
+          </Button>
+        </div>
+      )}
 
-      <div role="group" aria-label="Filter questions" className="mt-6 flex flex-wrap gap-2 text-sm">
+      <div role="group" aria-label="Filter questions" className="mt-5 flex flex-wrap gap-2">
         {LEVELS.map((level) => (
           <FilterChip
             key={level}
@@ -91,35 +87,27 @@ export function ChapterPage() {
       </div>
 
       {shown.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed p-5 text-muted-foreground">
-          No questions match these filters.
-        </p>
+        <div className="mt-4 rounded-xl border-2 border-dashed p-5 text-center text-muted-foreground">
+          <SeekArt />
+          <p className="mt-2">Nothing matches both filters. Switch one off.</p>
+        </div>
       ) : (
-        <ol className="mt-4 border-t">
+        <Rows ordered className="mt-4">
           {shown.map((question) => (
-            <li
+            <Row
               key={question.id}
-              className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 border-b py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
-            >
-              <span className="font-mono text-xs text-muted-foreground sm:pt-1">{question.number}</span>
-              {question.hasPage ? (
-                <Link to={questionPath(question)} className="font-medium hover:text-link">
-                  <QuestionTitle html={question.titleHtml} />
-                  {read.includes(question.id) && <span className="ml-2 text-xs font-normal text-link">Read</span>}
-                </Link>
-              ) : (
-                <span className="flex flex-wrap items-baseline gap-2 text-muted-foreground">
-                  <QuestionTitle html={question.titleHtml} />
-                  <ComingSoon />
+              to={question.hasPage ? questionPath(question) : undefined}
+              title={<QuestionTitle html={question.titleHtml} />}
+              sub={
+                <span className="flex flex-wrap items-center gap-x-4">
+                  {question.hasPage ? <DifficultyLabel difficulty={question.difficulty} /> : <ComingSoon />}
+                  {question.core && <span>Core</span>}
                 </span>
-              )}
-              <span className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:col-start-3">
-                {question.core && <span className="rounded-full border px-2 py-0.5 text-xs">Core</span>}
-                <DifficultyLabel difficulty={question.difficulty} />
-              </span>
-            </li>
+              }
+              right={read.includes(question.id) && 'Read'}
+            />
           ))}
-        </ol>
+        </Rows>
       )}
     </PageShell>
   )
@@ -140,8 +128,8 @@ function FilterChip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1 transition-colors hover:bg-muted',
-        pressed && 'border-link bg-tldr text-tldr-foreground hover:bg-tldr',
+        'inline-flex min-h-11 items-center gap-1 rounded-full border px-4 hover:bg-muted',
+        pressed && 'border-foreground bg-foreground text-background hover:bg-foreground',
       )}
     >
       {children}

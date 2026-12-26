@@ -1,8 +1,6 @@
-import { Search } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ComingSoon } from '@/components/PageShell'
-import { Button } from '@/components/ui/button'
 import {
   Command,
   CommandDialog,
@@ -46,11 +44,11 @@ interface SearchResultsProps {
 function SearchResults({ failed, query, ready, results, onSelect }: SearchResultsProps) {
   if (failed) return <p className="py-6 text-center text-sm">Search is unavailable. Run npm run content:build.</p>
   if (!query) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">Type to search titles, tags, and summaries.</p>
+    return <p className="py-6 text-center text-sm text-muted-foreground">Type to search titles, tags and summaries.</p>
   }
   return (
     <>
-      {ready && <CommandEmpty>No questions match “{query}”.</CommandEmpty>}
+      {ready && <CommandEmpty>Nothing by that name. Try a shorter word.</CommandEmpty>}
       {results.length > 0 && (
         <CommandGroup>
           {results.map((doc) => (
@@ -74,9 +72,9 @@ function SearchResults({ failed, query, ready, results, onSelect }: SearchResult
   )
 }
 
-export function SearchDialog() {
+/** Opened by the header, the bottom menu or Ctrl/⌘ + K. */
+export function SearchDialog({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [engine, setEngine] = useState<SearchEngine>()
   const [failed, setFailed] = useState(false)
@@ -109,18 +107,6 @@ export function SearchDialog() {
 
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={() => setOpen(true)}
-        aria-keyshortcuts="Control+K Meta+K"
-        className="w-9 px-0 sm:w-64 sm:justify-start sm:px-2.5 md:w-40 lg:w-64"
-      >
-        <Search />
-        {/* The visible words are the button's name (WCAG 2.5.3); under sm they are for screen readers only. */}
-        <span className="sr-only flex-1 text-left text-muted-foreground sm:not-sr-only">Search questions</span>
-        <kbd className="hidden rounded border px-1.5 font-mono text-xs lg:inline">⌘K</kbd>
-      </Button>
-
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}

@@ -21,7 +21,7 @@ export function RouteError({ standalone = false }: { standalone?: boolean }) {
   }, [online, view.kind, revalidator])
 
   const page = (
-    <StatusPage {...view}>
+    <StatusPage broken={view.kind !== 'not-found'} title={view.title} message={view.message}>
       {view.kind !== 'not-found' && <Button onClick={() => window.location.reload()}>Reload</Button>}
       <Link to="/" className="text-link underline underline-offset-4 hover:text-link-hover">
         Back to all topics
@@ -33,7 +33,7 @@ export function RouteError({ standalone = false }: { standalone?: boolean }) {
     <>
       <header className="border-b px-6 py-3">
         <Link to="/" className="text-foreground">
-          <Wordmark className="text-xl" />
+          <Wordmark className="h-7" />
         </Link>
       </header>
       {page}
