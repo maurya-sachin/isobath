@@ -9,6 +9,7 @@ import {
   practiceAnswer,
   practiceSessionFinish,
   searchComplete,
+  sendDisplaySettings,
   superProperties,
 } from './analyticsEvents.ts'
 
@@ -72,4 +73,17 @@ test('super properties map the appearance settings exactly', () => {
     theme: 'dark',
     text_size: 145,
   })
+})
+
+test('sends the display settings and drops the ones readers no longer have', () => {
+  const sent: unknown[] = []
+  const client = {
+    register: (properties: object) => sent.push(['register', properties]),
+    unregister: (property: string) => sent.push(['unregister', property]),
+  }
+  sendDisplaySettings(client, { textSize: 120 }, 'light')
+  assert.deepEqual(sent, [
+    ['unregister', 'reading_font'],
+    ['register', { theme: 'light', text_size: 120 }],
+  ])
 })

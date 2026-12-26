@@ -1,7 +1,7 @@
 import type { PostHog } from 'posthog-js'
 import { deviceOptedOut } from './analyticsOptOut.ts'
 import { getAppearance } from '../appearance/appearanceStore.ts'
-import { superProperties, type AnalyticsEvent } from './analyticsEvents.ts'
+import { sendDisplaySettings, type AnalyticsEvent } from './analyticsEvents.ts'
 import { getTheme } from '../appearance/theme.ts'
 import { POSTHOG_PROXY_PATH, POSTHOG_UI_HOST } from './posthogHost.ts'
 
@@ -32,7 +32,7 @@ export function onAnalyticsReady(listener: () => void): () => void {
 
 /** Registers the reader's theme and appearance settings as properties of every later event. */
 export function registerDisplaySettings(): void {
-  instance?.register(superProperties(getAppearance(), getTheme()))
+  if (instance) sendDisplaySettings(instance, getAppearance(), getTheme())
 }
 
 /** Records a named event for every visitor, anonymously. Null (an event with nothing to say) is ignored. */

@@ -84,3 +84,18 @@ export type ThemeSetting = 'light' | 'dark' | 'system'
 export function superProperties(appearance: { textSize: number }, theme: ThemeSetting) {
   return { theme, text_size: appearance.textSize }
 }
+
+/** Once sent with every event; a reader who accepted back then still has them stored. */
+const RETIRED_PROPERTIES = ['reading_font']
+
+export function sendDisplaySettings(
+  client: {
+    register: (properties: ReturnType<typeof superProperties>) => unknown
+    unregister: (property: string) => void
+  },
+  appearance: { textSize: number },
+  theme: ThemeSetting,
+): void {
+  for (const property of RETIRED_PROPERTIES) client.unregister(property)
+  client.register(superProperties(appearance, theme))
+}
