@@ -35,7 +35,7 @@ function Continue({ stops, started }: { stops: Stop[]; started: boolean }) {
       </p>
     )
   return (
-    <Button asChild className="mt-4 h-12 rounded-xl px-5 text-base font-semibold">
+    <Button asChild className="mt-4 h-auto min-h-12 rounded-xl px-5 py-2.5 text-base font-semibold whitespace-normal">
       <Link to={here.to}>
         {started ? 'Continue with' : 'Start with'} {here.title}
         <ChevronRight aria-hidden="true" />

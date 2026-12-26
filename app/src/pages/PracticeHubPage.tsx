@@ -20,7 +20,7 @@ interface Deck {
 const CARD = 'flex min-h-44 flex-col items-start rounded-2xl border bg-card p-5'
 const CARD_TITLE = 'text-xl font-semibold'
 const CARD_TEXT = 'mt-1.5 mb-4 text-muted-foreground'
-const ACTION = 'mt-auto h-12 rounded-xl px-5 text-base font-semibold'
+const ACTION = 'mt-auto h-auto min-h-12 rounded-xl px-5 py-2.5 text-base font-semibold whitespace-normal'
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 

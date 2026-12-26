@@ -60,7 +60,7 @@ function Summary({
               Go again
             </Button>
             {next && (
-              <Button asChild variant="outline" className={ACTION}>
+              <Button asChild variant="outline" className={cn(ACTION, 'h-auto min-h-12 py-2.5 whitespace-normal')}>
                 <Link to={next.to}>Next chapter: {next.title}</Link>
               </Button>
             )}
