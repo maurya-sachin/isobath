@@ -5,7 +5,7 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 ## Now
 - Branch `dev`. Stage 1 built, stage 0 mostly done. Next: logo and design (stage 3, Rename step 2), signed off before any revamp build; portfolio first.
 - No Opus content agents or question writing until the maintainer restarts them (stage 2).
-- Unchecked in PostHog: event properties, `anki_download`, `practice_*`, `flashcard_session_finish`; `dead-clicks-autocapture.js` blocked by filename.
+- PostHog (checked 2026-12-26): event properties arrive. `practice_session_finish` and `flashcard_session_finish` never fired in 60 days (1 practice answer, 4 card ratings), so still unproven; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
 - Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, wordmark redraw, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
@@ -59,7 +59,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 ### 0 — Safety and repo hygiene
 - [ ] Protect `main` (CI must pass); turn on Dependabot alerts; pin third-party actions to a commit (maintainer OK for GitHub settings)
 - [ ] Search Console verified, sitemap submitted (maintainer)
-- [ ] Answer issue 8; close issue 9 after a clean link run
+- [ ] Answer issue 8; close issue 9 (the 15 and 21 December link runs were clean)
 
 ### Before release
 - [ ] Maintainer OK for the Anki cost: anyone who imported before card ids gets every card twice on re-import (a notice sits by the download link)
