@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from 'react'
 
-const STORAGE_KEY = 'isobath:analytics'
+const STORAGE_KEY = 'whyfloor:analytics'
 const OFF = 'off'
 
 const listeners = new Set<() => void>()

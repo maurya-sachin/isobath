@@ -67,7 +67,7 @@ test('rejects files that are not a progress backup, with a reader-facing message
   assert.throws(
     () =>
       parseBackup(
-        '{"format":"isobath-progress","version":1,"progress":{"read":[]},"reviews":{"__proto__":{"due":"2026-10-20"}}}',
+        '{"format":"whyfloor-progress","version":1,"progress":{"read":[]},"reviews":{"__proto__":{"due":"2026-10-20"}}}',
       ),
     /flashcard history is damaged/,
   )

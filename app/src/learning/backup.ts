@@ -4,7 +4,7 @@ import { isValidCard, type Reviews } from '../questions/review.ts'
 import type { Progress } from './progressTypes.ts'
 import { isShakyList } from './shaky.ts'
 
-export const BACKUP_FORMAT = 'isobath-progress'
+export const BACKUP_FORMAT = 'whyfloor-progress'
 const CARD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export interface Backup {
