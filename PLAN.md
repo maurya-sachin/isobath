@@ -3,9 +3,10 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Stage 1 built, stage 0 mostly done. Name, logo and design signed off 2026-12-26 (`docs/superpowers/specs/2026-12-26-whyfloor-design.md`). Next: maintainer tries the question-page prototype on a phone; build waits for the portfolio.
+- Branch `dev`. The Whyfloor design (stage 4) and rename step 3 are built; not yet checked in any browser or on a phone.
+- Next (maintainer): apply and push, try it on a computer and a phone, then release from `main` when happy.
 - No Opus content agents or question writing until the maintainer restarts them (stage 2).
-- PostHog (checked 2026-12-26): event properties arrive. `practice_session_finish` and `flashcard_session_finish` never fired in 60 days (1 practice answer, 4 card ratings), so still unproven; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
+- PostHog (checked 2026-12-26): event properties arrive. `practice_session_finish` and `flashcard_session_finish` never fired in 60 days, so still unproven; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
 - Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
@@ -43,7 +44,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - R9 npm; scripts run on Node 24 native TypeScript.
 - R11 Coverage lives in READMEs: each chapter sub-topic points to its questions or ends `→ —` (gap); topic READMEs list areas with no chapter under **Not yet mapped**. New content goes through `templates/README.md` → Adding content.
 - R12 One topic per subject, grouped into tracks; each topic README has a `> **Track:**` line directly above its status line. A topic with no chapters keeps its planned structure in **Not yet mapped**. Track membership: `templates/README.md` → README status lines.
-- R13 Brand: **isobath, by Sachin Maurya**, "engineering interviews, in depth". Wordmark = "isobath" with a contour ring as its "o"; the favicon is that ring; topic covers are generated from slug + data (`app/src/geometry/contours.ts`); depth scale = `--depth-1..4`. Type: Geist, Geist Mono, Newsreader (SIL OFL); accent #2F4FD8 / #9DAEF7; prose column 720px. Originals only. Brand, type, colour and layout are replaced at release by the Whyfloor design spec.
+- R13 Brand: **Whyfloor, by Sachin Maurya**, "Keep asking why until you hit the floor." Wordmark, mark, type, colours, motion, layout and voice: `docs/superpowers/specs/2026-12-26-whyfloor-design.md`. Originals only.
 - R14 Hosting: Vercel, host `learn.sachinmaurya.com`, production from `main`. Project root = repo root (Vercel's Root Directory can't reach `../content`); `vercel.json` builds `app/`, sets `cleanUrls`, rewrites unknown paths to `/app-shell` (with `cleanUrls`, the `.html` destination is 308-redirected and 404s) and redirects `/portfolio`. The old GitHub Pages site is retired.
 - R15 Data: `manifest.json` + `topics/<slug>/{index,search,flashcards}.json`; a topic's shard loads on demand, never one big file.
 - R16 Licence: code MIT (`LICENSE`); questions and flashcards in `content/` CC BY-NC-SA 4.0 (`content/LICENSE`).
@@ -53,7 +54,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - R20 Freshness: stale = verified 12+ months before the build month; labels Draft/Reviewed/Legacy come from `status` and `legacy`; `Covers` is authored in topic READMEs directly above Track; the changelog lists published questions only.
 - R21 Content accuracy work (writing questions, audits) runs on Opus; Sonnet only for mechanical work such as flashcards from finished text.
 - R22 JS examples with `// →` run in CI (`examples:check`, spec `docs/superpowers/specs/2026-11-05-example-runner-design.md`); fence meta `script`/`no-run`; a new example must pass or say why it can't.
-- R23 Colour has one source: `src/theme/palette.ts`; never hard-code a colour elsewhere. Users pick a hue only; lightness is fixed so contrast holds.
+- R23 Colour has one source: `src/theme/palette.ts`; never hard-code a colour elsewhere. Users pick a hue only, and it changes only the accent; neutrals, syntax and depth colours are fixed; lightness is fixed so contrast holds.
 - R24 Publish chapter by chapter: a chapter goes `published` after the maintainer has read it and given an OK. Unreviewed questions stay `draft`. The dev.to post's "everything is Draft" paragraph changes with the first chapter.
 
 ## Stages
@@ -76,12 +77,12 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 3 — Design
 - [ ] Watch 3–5 people use today's site on a phone; write what stopped them
-- [ ] Maintainer tries the question-page prototype on a real phone: thread, long code, keyboard, screen reader; keep or drop sounds, focus mode, run-the-code
 
 ### 4 — Build and release
-- [ ] From the design spec: question page, practice, home, roadmap, the rest
-- [ ] VoiceOver, NVDA, Windows forced colours, real Safari and a real phone, consent banner included (maintainer)
-- [ ] Old URLs work, saved progress and the backup format survive, Lighthouse not lower than today
+- [ ] Real phone (set aside 2026-12-26 until development was done): long code, the bottom button, keyboard, screen reader, sounds, focus mode
+- [ ] `npm run smoke` in Chrome and Firefox; 320 and 375 px, light and dark, large text (not run when built)
+- [ ] VoiceOver, NVDA, Windows forced colours, real Safari, consent banner included (maintainer)
+- [ ] On the live site: saved progress from the old site still shows; Lighthouse not lower than before
 
 ## Rename to Whyfloor (shipped with stage 4)
 
@@ -90,18 +91,14 @@ Checked that day: `.com`, `.dev`, npm and GitHub looked free; no matching mark o
 - [ ] Say it to 3 people and ask them to type it; if they struggle, reopen the choice (runner-up: Whydepth)
 - [ ] Optional, maintainer only: register `whyfloor.com` (costs money; the site address does not change)
 
-### 3. Change in the code and docs
-- [ ] `SITE_NAME` (`app/src/lib/site.ts`), page titles and descriptions, `app/index.html`, roadmap description (`app/scripts/prerender.ts`)
-- [ ] `Wordmark.tsx`, `geometry/ring.ts`, `StrataFigure.tsx` seed, topic covers, favicon and social cards
-- [ ] Anki tag prefix (`scripts/lib/anki.ts`; check what re-import does to existing tags; card ids must not contain the name), Shiki theme name, backup download filename
-- [ ] `REPO_URL` and its tests (`lib/repo.ts`), README, `CLAUDE.md`, `.claude/agents`, this file
-- [ ] Finish with `git grep -i isobath`: every hit left is in the keep list
+### 3. Left in the code
+- [ ] One Anki import: see what the new deck and tag names (`Whyfloor::…`) do to cards imported before
 
 ### Keep the old name in (changing these loses reader data)
 - Storage key `isobath:analytics` (analytics opt-out) and backup format `isobath-progress` v1 (old backup files must still import)
 
 ### 4. Outside the code (maintainer OK for each)
-- [ ] Rename the GitHub repo (old links redirect); then check the Vercel connection, comments (giscus) and issue links
+- [ ] Rename the GitHub repo (old links redirect); then change `REPO_URL`, the giscus repo and their tests (`app/src/lib/repo.ts`), and check the Vercel connection, comments and issue links
 - [ ] Rename the PostHog dashboard; update the portfolio link, dev.to post and LinkedIn
 - [ ] Check after release: titles and social card on the live site, old URLs, saved progress, Search Console
 - The web address stays `learn.sachinmaurya.com`, so no redirects or new domain are needed

@@ -58,3 +58,12 @@ guilt wording.
 - Soft sounds on reveal, floor and rating: made in the browser, **off** until the reader turns them on.
 - Focus mode: only the question and answers.
 - "Guess the output, then run it" on JavaScript examples. The build needs its own short spec: run in a worker inside a sandboxed iframe (no same-origin, no network), stopped after a time limit. No blank playground page.
+
+## Choices made while building
+The mockup did not show these; change any of them.
+- The pitfalls sit under "Now, why?"; the deep dive and exercises sit below the floor, folded.
+- Sources, "Suggest a fix" and previous/next show from the start.
+- The theme choice is in the "Aa" settings; the header's topic switcher is gone (the Topics tab does that job).
+- A topic page shows a chapter's questions only while filtering; each chapter opens its own page.
+- Depth colours are decoration, so the 3:1 contrast test no longer covers them.
+
