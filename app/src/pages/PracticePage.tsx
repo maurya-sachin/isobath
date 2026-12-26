@@ -3,14 +3,18 @@ import { Link, useLoaderData, useLocation, useParams } from 'react-router'
 import { Html } from '@/components/question/Html'
 import { InlineHtml } from '@/components/question/InlineHtml'
 import { NotFound, PageShell } from '@/components/PageShell'
+import { DoneArt } from '@/components/art'
+import { Cover } from '@/components/thread/Cover'
+import { DOCK_BUTTON, DockBar } from '@/components/thread/DockBar'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/Kbd'
-import { SegmentBar, SessionCard, SessionHeader } from '@/components/SessionLayout'
-import { SessionProgress } from '@/components/SessionProgress'
+import { SessionDone, SessionPage } from '@/components/SessionLayout'
 import { track } from '@/analytics/analytics'
 import { practiceAnswer, practiceSessionFinish } from '@/analytics/analyticsEvents'
 import { recordShaky } from '@/learning/shakyStore'
 import { SITE_NAME } from '@/lib/site'
+import { playSound } from '@/lib/sound'
+import { cn } from '@/lib/utils'
 import { useSessionFocus } from '@/hooks/useSessionFocus'
 import { useShortcuts } from '@/hooks/useShortcuts'
 import { findChapter, type loadPractice } from '@/questions/index-data'
@@ -19,6 +23,7 @@ import type { ShakySession } from '@/routes'
 
 const CODE_STYLE = '[&_code]:font-mono [&_code]:text-[0.9em]'
 
+const ACTION = 'h-12 rounded-xl px-5 text-base font-semibold'
 const SHAKY_TITLE = 'Shaky questions'
 /** Marks a session the reader chose from a summary, which takes focus: the link they pressed is gone. */
 const FROM_SUMMARY = { fromSummary: true }
@@ -31,10 +36,9 @@ interface SessionProps {
 }
 
 function Summary({
-  title,
-  unsaved,
   questions,
   missed,
+  unsaved,
   next,
   headingRef,
   onRestart,
@@ -46,62 +50,64 @@ function Summary({
 }) {
   const knew = questions.length - missed.length
   return (
-    <>
-      <SessionHeader title={title} />
-      <SessionProgress done={questions.length} total={questions.length} label="Questions answered" />
-      <SessionCard>
-        <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
-          You knew {knew} of {questions.length}
-        </h1>
-        <div className="mt-5">
-          <SegmentBar
-            label={`${knew} knew, ${missed.length} missed`}
-            segments={[
-              { count: knew, className: 'bg-depth-4' },
-              { count: missed.length, className: 'bg-depth-1' },
-            ]}
-          />
-        </div>
-        {missed.length > 0 && (
+    <main id="main" tabIndex={-1} className="outline-none">
+      <SessionDone
+        title="That’s the floor."
+        headingRef={headingRef}
+        actions={
           <>
-            <h2 className="mt-8 mb-1 text-sm font-semibold">Review these</h2>
-            <p className="mb-3 text-sm text-muted-foreground">
-              {unsaved ? (
-                "This browser's storage is full or blocked, so these are kept for this visit only."
-              ) : (
-                <>
-                  Saved to{' '}
-                  <Link to="/practice/shaky" state={FROM_SUMMARY} className="text-link underline">
-                    shaky questions
-                  </Link>{' '}
-                  until you get them.
-                </>
-              )}
-            </p>
-            <ul className="divide-y rounded-lg border">
-              {missed.map((question) => (
-                <li key={question.id}>
-                  <Link to={`/${question.id}`} className="block px-4 py-3 text-sm hover:bg-muted">
-                    <InlineHtml html={question.titleHtml} className={CODE_STYLE} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Button variant="outline" className={ACTION} onClick={onRestart}>
+              Go again
+            </Button>
+            {next && (
+              <Button asChild variant="outline" className={ACTION}>
+                <Link to={next.to}>Next chapter: {next.title}</Link>
+              </Button>
+            )}
+            <Button asChild className={ACTION}>
+              <Link to="/practice">Back to practice</Link>
+            </Button>
+          </>
+        }
+      >
+        <p>
+          You had {knew} of {questions.length}.{missed.length > 0 && ` ${missed.length} still shaky.`}
+        </p>
+      </SessionDone>
+      {missed.length > 0 && <Missed missed={missed} unsaved={unsaved} />}
+    </main>
+  )
+}
+
+function Missed({ missed, unsaved }: { missed: QuestionData[]; unsaved: boolean }) {
+  return (
+    <section aria-labelledby="missed" className="mx-auto max-w-180 px-4 pb-12">
+      <h2 id="missed" className="mb-1 text-lg font-semibold">
+        Still shaky
+      </h2>
+      <p className="mb-3 text-muted-foreground">
+        {unsaved ? (
+          'I couldn’t save these on this device, so they are kept for this visit only.'
+        ) : (
+          <>
+            They will be waiting in{' '}
+            <Link to="/practice/shaky" state={FROM_SUMMARY} className="text-link underline">
+              shaky questions
+            </Link>
+            .
           </>
         )}
-        <div className="mt-auto flex flex-wrap gap-3 pt-8">
-          <Button onClick={onRestart}>Practice again</Button>
-          {next && (
-            <Button asChild variant="outline">
-              <Link to={next.to}>Next chapter: {next.title}</Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link to="/practice">Back to practice</Link>
-          </Button>
-        </div>
-      </SessionCard>
-    </>
+      </p>
+      <ul className="divide-y border-y">
+        {missed.map((question) => (
+          <li key={question.id}>
+            <Link to={`/${question.id}`} className="block py-3 hover:text-link">
+              <InlineHtml html={question.titleHtml} className={CODE_STYLE} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -124,6 +130,7 @@ function Session({
   }
 
   function record(gotIt: boolean) {
+    playSound(gotIt ? 'had' : 'again')
     track(practiceAnswer(questions[position].id, gotIt))
     setUnsaved(!recordShaky(questions[position].id, gotIt))
     const missedCount = missed.length + (gotIt ? 0 : 1)
@@ -163,53 +170,72 @@ function Session({
 
   const question = questions[position]
   return (
-    <>
-      <SessionHeader title={title} status={`${position + 1} of ${questions.length}`} />
-      <SessionProgress done={position} total={questions.length} label="Questions answered" />
-      <SessionCard>
-        <h1 ref={promptRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
-          <InlineHtml html={question.titleHtml} className={CODE_STYLE} />
-        </h1>
-        {revealed ? (
-          <>
-            <hr className="my-6" />
-            <section ref={answerRef} tabIndex={-1} aria-label="Answer" className="outline-none">
-              <section aria-label="30-second answer">
-                <h2 className="mb-2 text-sm font-semibold text-muted-foreground">30-second answer</h2>
-                <div className="rounded-xl bg-tldr px-4 py-4 text-base leading-relaxed sm:px-6 sm:py-5 sm:text-lg">
-                  <InlineHtml html={question.tldrHtml} className={CODE_STYLE} />
-                </div>
-              </section>
-              <div className="mt-6">
-                <Html html={question.answerHtml} />
-              </div>
-            </section>
-            <Link to={`/${question.id}`} className="mt-4 self-start text-sm text-link hover:text-link-hover">
-              Read the full question
-            </Link>
-          </>
-        ) : (
-          <p className="mt-4 text-muted-foreground">Say your answer out loud, then reveal it.</p>
-        )}
-      </SessionCard>
+    <SessionPage
+      title={title}
+      done={position}
+      total={questions.length}
+      progressLabel="Questions answered"
+      dock={<AnswerDock revealed={revealed} onReveal={() => setRevealed(true)} onRecord={record} />}
+    >
+      <h1
+        ref={promptRef}
+        tabIndex={-1}
+        className="mb-4 text-[1.6875rem] leading-[1.22] font-bold outline-none sm:text-3xl"
+      >
+        <InlineHtml html={question.titleHtml} className={CODE_STYLE} />
+      </h1>
       {revealed ? (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
-          <Button variant="outline" aria-keyshortcuts="1" onClick={() => record(false)}>
-            Missed it
-            <Kbd>1</Kbd>
-          </Button>
-          <Button aria-keyshortcuts="2" onClick={() => record(true)}>
-            Got it
-            <Kbd>2</Kbd>
-          </Button>
-        </div>
+        <section ref={answerRef} tabIndex={-1} aria-labelledby="answer" className="lands outline-none">
+          <h2 id="answer" className="mb-3 text-xl font-semibold">
+            Your answer
+          </h2>
+          <p className="rounded-xl bg-tldr px-4 py-4 text-lg leading-relaxed text-tldr-foreground">
+            <InlineHtml html={question.tldrHtml} className={CODE_STYLE} />
+          </p>
+          <div className="mt-4">
+            <Html html={question.answerHtml} />
+          </div>
+          <Link to={`/${question.id}`} className="mt-4 inline-block font-semibold text-link underline">
+            Open the full question
+          </Link>
+        </section>
       ) : (
-        <Button className="mt-4 w-full sm:w-auto" aria-keyshortcuts="Space" onClick={() => setRevealed(true)}>
-          Reveal answer
+        <Cover>Say it out loud first. Then check yourself.</Cover>
+      )}
+    </SessionPage>
+  )
+}
+
+function AnswerDock({
+  revealed,
+  onReveal,
+  onRecord,
+}: {
+  revealed: boolean
+  onReveal: () => void
+  onRecord: (gotIt: boolean) => void
+}) {
+  if (!revealed)
+    return (
+      <DockBar>
+        <Button className={DOCK_BUTTON} aria-keyshortcuts="Space" onClick={onReveal}>
+          Check my answer
           <Kbd>Space</Kbd>
         </Button>
-      )}
-    </>
+      </DockBar>
+    )
+  return (
+    <DockBar>
+      <p className="w-full text-center text-muted-foreground">Could you have said that?</p>
+      <Button variant="outline" className={DOCK_BUTTON} aria-keyshortcuts="1" onClick={() => onRecord(false)}>
+        Still shaky
+        <Kbd>1</Kbd>
+      </Button>
+      <Button className={DOCK_BUTTON} aria-keyshortcuts="2" onClick={() => onRecord(true)}>
+        I had it
+        <Kbd>2</Kbd>
+      </Button>
+    </DockBar>
   )
 }
 
@@ -223,29 +249,23 @@ export function PracticePage() {
     .find((later) => later.questions.some((question) => question.hasPage))
 
   return (
-    <PageShell
-      crumbs={[
-        { label: 'Practice', to: '/practice' },
-        { label: topic.title, to: `/practice/${topic.slug}` },
-        { label: chapter.title, to: `/${topic.slug}/${chapter.slug}` },
-      ]}
-    >
+    <>
       <title>{`Practice: ${chapter.title} · ${SITE_NAME}`}</title>
       {questions.length === 0 ? (
-        <p className="text-muted-foreground">No published questions in this chapter yet.</p>
+        <PageShell crumbs={[{ label: 'Practice', to: '/practice' }]}>
+          <p className="text-muted-foreground">No published questions in this chapter yet.</p>
+        </PageShell>
       ) : (
         // Keyed so moving between chapters starts a fresh session.
-        <div className="mx-auto max-w-2xl">
-          <Session
-            key={chapter.slug}
-            title="Questions"
-            onFinish={(knew, missed) => track(practiceSessionFinish(topic.slug, chapter.slug, knew, missed))}
-            questions={questions}
-            next={nextChapter && { title: nextChapter.title, to: `/practice/${topic.slug}/${nextChapter.slug}` }}
-          />
-        </div>
+        <Session
+          key={chapter.slug}
+          title={chapter.title}
+          onFinish={(knew, missed) => track(practiceSessionFinish(topic.slug, chapter.slug, knew, missed))}
+          questions={questions}
+          next={nextChapter && { title: nextChapter.title, to: `/practice/${topic.slug}/${nextChapter.slug}` }}
+        />
       )}
-    </PageShell>
+    </>
   )
 }
 
@@ -256,23 +276,24 @@ export function ShakyPracticePage() {
   const fromSummary = Boolean((useLocation().state as typeof FROM_SUMMARY | null)?.fromSummary)
 
   return (
-    <PageShell crumbs={[{ label: 'Practice', to: '/practice' }]}>
+    <>
       <title>{`${SHAKY_TITLE} · ${SITE_NAME}`}</title>
       {questions.length === 0 ? (
-        <>
-          <h1 className="font-heading text-3xl font-medium tracking-tight">{SHAKY_TITLE}</h1>
-          <p className="mt-3 text-muted-foreground">
-            Nothing is shaky. Questions you mark “Missed it” while practising come back here.
-          </p>
-          <Button asChild className="mt-5">
-            <Link to="/practice">Practise questions</Link>
-          </Button>
-        </>
+        <PageShell crumbs={[{ label: 'Practice', to: '/practice' }]}>
+          <div className="text-center">
+            <DoneArt />
+            <h1 className="mt-2 text-3xl font-bold">{SHAKY_TITLE}</h1>
+            <p className="mt-3 text-muted-foreground">
+              You’re all caught up. Anything you mark “Still shaky” comes back here.
+            </p>
+            <Button asChild className={cn(ACTION, 'mt-5')}>
+              <Link to="/practice">Back to practice</Link>
+            </Button>
+          </div>
+        </PageShell>
       ) : (
-        <div className="mx-auto max-w-2xl">
-          <Session key={id} title={SHAKY_TITLE} questions={questions} next={undefined} focusOnStart={fromSummary} />
-        </div>
+        <Session key={id} title={SHAKY_TITLE} questions={questions} next={undefined} focusOnStart={fromSummary} />
       )}
-    </PageShell>
+    </>
   )
 }

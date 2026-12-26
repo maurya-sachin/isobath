@@ -1,9 +1,8 @@
-import { RotateCcw } from 'lucide-react'
 import { Link, useLoaderData } from 'react-router'
 import { useShaky } from '@/learning/shakyStore'
 import { PageShell } from '@/components/PageShell'
 import { ProgressBackup } from '@/components/ProgressBackup'
-import { TopicCover } from '@/components/TopicCover'
+import { Row, Rows } from '@/components/Row'
 import { Button } from '@/components/ui/button'
 import { deckStatus, NEW_CARDS_PER_SESSION, nextDue, type Reviews } from '@/questions/review'
 import { useReviews } from '@/questions/reviewStore'
@@ -17,6 +16,11 @@ interface Deck {
   due: number
   unseen: number
 }
+
+const CARD = 'flex min-h-44 flex-col items-start rounded-2xl border bg-card p-5'
+const CARD_TITLE = 'text-xl font-semibold'
+const CARD_TEXT = 'mt-1.5 mb-4 text-muted-foreground'
+const ACTION = 'mt-auto h-12 rounded-xl px-5 text-base font-semibold'
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
@@ -36,44 +40,60 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
           .sort((a, b) => a.getTime() - b.getTime())[0]
 
   return (
-    <section aria-labelledby="next-up" className="mt-8 min-h-44 rounded-xl border bg-card p-6">
+    <section aria-labelledby="next-up" className={CARD}>
       {totalDue > 0 ? (
         <>
-          <h2 id="next-up" className="font-heading text-2xl leading-snug">
+          <h2 id="next-up" className={CARD_TITLE}>
             {plural(totalDue, 'flashcard')} due
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className={CARD_TEXT}>
             {decks
               .filter(({ due }) => due > 0)
-              .map(({ topic, due }) => `${topic.title}: ${due} due`)
+              .map(({ topic, due }) => `${topic.title} ${due}`)
               .join(' · ')}
           </p>
-          <Button asChild className="mt-5">
+          <Button asChild variant="outline" className={ACTION}>
             <Link to={`/flashcards/${mostDue.topic.slug}`}>Review now</Link>
           </Button>
         </>
       ) : nextNew > 0 ? (
         <>
-          <h2 id="next-up" className="font-heading text-2xl leading-snug">
-            {plural(nextNew, 'new flashcard')} to start
+          <h2 id="next-up" className={CARD_TITLE}>
+            {plural(nextNew, 'new flashcard')}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            From {mostNew.topic.title}. Each session introduces up to {NEW_CARDS_PER_SESSION} new cards.
+          <p className={CARD_TEXT}>
+            From {mostNew.topic.title}. Each sitting adds up to {NEW_CARDS_PER_SESSION} new cards.
           </p>
-          <Button asChild className="mt-5">
+          <Button asChild variant="outline" className={ACTION}>
             <Link to={`/flashcards/${mostNew.topic.slug}`}>Start with {nextNew}</Link>
           </Button>
         </>
       ) : (
         <>
-          <h2 id="next-up" className="font-heading text-2xl leading-snug">
-            Nothing is due
+          <h2 id="next-up" className={CARD_TITLE}>
+            You’re all caught up.
           </h2>
-          {soonest && (
-            <p className="mt-2 text-sm text-muted-foreground">The next card is due {formatUntil(soonest, now)}.</p>
-          )}
+          {soonest && <p className={CARD_TEXT}>The next card is due {formatUntil(soonest, now)}.</p>}
         </>
       )}
+    </section>
+  )
+}
+
+/** Questions marked "Still shaky", waiting to be tried again. */
+function Shaky({ count }: { count: number }) {
+  return (
+    <section aria-labelledby="shaky" className={CARD}>
+      <h2 id="shaky" className={CARD_TITLE}>
+        {count === 0 ? 'Shaky questions' : plural(count, 'shaky question')}
+      </h2>
+      <p className={CARD_TEXT}>
+        {count === 0 ? 'Anything you mark “Still shaky” comes back here.' : 'They come back until you have them.'}
+      </p>
+      {/* Always present, so nothing moves when the browser's list is read after hydration. */}
+      <Button asChild className={ACTION} variant={count === 0 ? 'outline' : 'default'}>
+        <Link to="/practice/shaky">{count === 0 ? 'See shaky questions' : 'Practise them'}</Link>
+      </Button>
     </section>
   )
 }
@@ -92,90 +112,63 @@ export function PracticeHubPage() {
   return (
     <PageShell crumbs={[]} wide>
       <title>{`Practice · ${SITE_NAME}`}</title>
-      <h1 className="font-heading text-4xl font-medium tracking-tight">Practice</h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">
-        Answer questions out loud before you reveal the answer, or review flashcards when they are due.
-      </p>
+      <h1 className="text-3xl font-bold lg:text-4xl">Practice</h1>
+      <p className="mt-2 max-w-xl text-lg text-muted-foreground">Say your answer out loud, then check it.</p>
 
-      {decks.length > 0 &&
-        (hydrated ? (
-          <NextUp decks={decks} reviews={reviews} now={now} />
-        ) : (
-          // Review history is browser-only: reserve the panel's space and fill it after hydration.
-          <section aria-busy="true" className="mt-8 min-h-44 rounded-xl border bg-card p-6" />
-        ))}
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Shaky count={shaky.length} />
+        {decks.length > 0 &&
+          (hydrated ? (
+            <NextUp decks={decks} reviews={reviews} now={now} />
+          ) : (
+            // Review history is browser-only: reserve the card's space and fill it after hydration.
+            <section aria-busy="true" className={CARD} />
+          ))}
+      </div>
 
-      <section aria-labelledby="practice-questions" className="mt-12">
-        <h2 id="practice-questions" className="font-heading text-2xl font-medium tracking-tight">
-          Questions
+      <section aria-labelledby="practice-questions" className="mt-10">
+        <h2 id="practice-questions" className="mb-3 text-xl font-semibold">
+          By topic
         </h2>
         {practisable.length === 0 ? (
-          <p className="mt-3 text-muted-foreground">
-            Nothing is published to practice yet.{' '}
-            <Link to="/roadmap" className="text-link hover:text-link-hover">
+          <p className="text-muted-foreground">
+            Nothing is published to practise yet.{' '}
+            <Link to="/roadmap" className="text-link underline">
               See the roadmap
             </Link>
           </p>
         ) : (
-          <ul className="mt-4 border-t">
-            {/* Always present, so nothing moves when the browser's list is read after hydration. */}
-            <li className="border-b">
-              <Link to="/practice/shaky" className="flex items-center gap-4 py-4 hover:text-link">
-                <RotateCcw aria-hidden="true" className="mx-3 size-6 shrink-0 text-muted-foreground" />
-                <span>
-                  <span className="block font-semibold">Shaky questions</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {shaky.length === 0 ? 'Questions you miss come back here' : `${shaky.length} to practise again`}
-                  </span>
-                </span>
-              </Link>
-            </li>
-            {practisable.map(({ slug, title, chapterCount, stats }) => (
-              <li key={slug} className="border-b">
-                <Link to={`/practice/${slug}`} className="flex items-center gap-4 py-4 hover:text-link">
-                  <TopicCover
-                    slug={slug}
-                    chapterCount={chapterCount}
-                    hardShare={stats.total === 0 ? 0 : stats.byDifficulty.hard / stats.total}
-                    className="size-12 shrink-0 rounded-md bg-muted"
-                  />
-                  <span>
-                    <span className="block font-semibold">{title}</span>
-                    <span className="block text-sm text-muted-foreground">{plural(stats.readable, 'question')}</span>
-                  </span>
-                </Link>
-              </li>
+          <Rows>
+            {practisable.map(({ slug, title, stats }) => (
+              <Row key={slug} to={`/practice/${slug}`} title={title} sub={plural(stats.readable, 'question')} />
             ))}
-          </ul>
+          </Rows>
         )}
       </section>
 
-      <section id="flashcards" aria-labelledby="practice-flashcards" className="mt-12">
-        <h2 id="practice-flashcards" className="font-heading text-2xl font-medium tracking-tight">
+      <section id="flashcards" aria-labelledby="practice-flashcards" className="mt-10">
+        <h2 id="practice-flashcards" className="mb-3 text-xl font-semibold">
           Flashcard decks
         </h2>
         {decks.length === 0 ? (
-          <p className="mt-3 text-muted-foreground">No flashcard decks yet.</p>
+          <p className="text-muted-foreground">No flashcard decks yet.</p>
         ) : (
-          <ul className="mt-4 border-t">
+          <Rows>
             {decks.map(({ topic, due, unseen }) => (
-              <li key={topic.slug} className="border-b">
-                <Link
-                  to={`/flashcards/${topic.slug}`}
-                  className="flex items-baseline justify-between gap-4 py-4 hover:text-link"
-                >
-                  <span className="font-semibold">{topic.title}</span>
-                  {hydrated && (
-                    <span className="text-sm text-muted-foreground">
-                      {[due > 0 && `${due} due`, unseen > 0 && `${Math.min(unseen, NEW_CARDS_PER_SESSION)} new`]
-                        .filter(Boolean)
-                        .join(', ') || 'Nothing due'}
-                    </span>
-                  )}
-                </Link>
-              </li>
+              <Row
+                key={topic.slug}
+                to={`/flashcards/${topic.slug}`}
+                title={topic.title}
+                right={
+                  hydrated &&
+                  ([due > 0 && `${due} due`, unseen > 0 && `${Math.min(unseen, NEW_CARDS_PER_SESSION)} new`]
+                    .filter(Boolean)
+                    .join(', ') ||
+                    'Nothing due')
+                }
+              />
             ))}
-          </ul>
+          </Rows>
         )}
       </section>
 

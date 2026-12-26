@@ -4,8 +4,8 @@ import { InlineHtml } from '@/components/question/InlineHtml'
 import { NotFound, PageShell } from '@/components/PageShell'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/Kbd'
-import { SegmentBar, SessionCard, SessionHeader } from '@/components/SessionLayout'
-import { SessionProgress } from '@/components/SessionProgress'
+import { SessionDone, SessionPage } from '@/components/SessionLayout'
+import { DOCK_BUTTON, DockBar } from '@/components/thread/DockBar'
 import { track } from '@/analytics/analytics'
 import { flashcardRate, flashcardSessionFinish } from '@/analytics/analyticsEvents'
 import { SITE_NAME } from '@/lib/site'
@@ -19,13 +19,14 @@ import type { Flashcard } from '@/questions/types'
 import { Rating, type Grade } from 'ts-fsrs'
 
 const CODE_STYLE = '[&_code]:font-mono [&_code]:text-[0.9em]'
+const ACTION = 'h-12 rounded-xl px-5 text-base font-semibold'
 
 type Counts = Record<'again' | 'hard' | 'good' | 'easy', number>
-const RATINGS: { label: string; key: string; grade: Grade; count: keyof Counts; bar: string }[] = [
-  { label: 'Again', key: '1', grade: Rating.Again, count: 'again', bar: 'bg-depth-1' },
-  { label: 'Hard', key: '2', grade: Rating.Hard, count: 'hard', bar: 'bg-depth-2' },
-  { label: 'Good', key: '3', grade: Rating.Good, count: 'good', bar: 'bg-depth-3' },
-  { label: 'Easy', key: '4', grade: Rating.Easy, count: 'easy', bar: 'bg-depth-4' },
+const RATINGS: { label: string; key: string; grade: Grade; count: keyof Counts }[] = [
+  { label: 'Again', key: '1', grade: Rating.Again, count: 'again' },
+  { label: 'Hard', key: '2', grade: Rating.Hard, count: 'hard' },
+  { label: 'Good', key: '3', grade: Rating.Good, count: 'good' },
+  { label: 'Easy', key: '4', grade: Rating.Easy, count: 'easy' },
 ]
 
 type Reviews = ReturnType<typeof loadReviews>
@@ -92,20 +93,26 @@ function Session({
   }
 
   return (
-    <>
-      <SessionHeader title="Flashcards" status={`${rated + 1} of ${rated + queue.length}`} />
-      <SessionProgress done={rated} total={rated + queue.length} label="Cards reviewed" />
+    <SessionPage
+      title="Flashcards"
+      done={rated}
+      total={rated + queue.length}
+      progressLabel="Cards reviewed"
+      dock={
+        <DockBar>
+          {revealed ? (
+            <RatingButtons intervals={previewIntervals(reviews, card.id, new Date())} onRate={rate} />
+          ) : (
+            <Button className={DOCK_BUTTON} aria-keyshortcuts="Space" onClick={reveal}>
+              Check my answer
+              <Kbd>Space</Kbd>
+            </Button>
+          )}
+        </DockBar>
+      }
+    >
       <CardFace card={card} revealed={revealed} promptRef={promptRef} answerRef={answerRef} />
-      {revealed ? (
-        <RatingButtons intervals={previewIntervals(reviews, card.id, new Date())} onRate={rate} />
-      ) : (
-        <Button className="mt-4 w-full sm:w-auto" aria-keyshortcuts="Space" onClick={reveal}>
-          Show answer
-          <Kbd>Space</Kbd>
-        </Button>
-      )}
-      <p className="mt-4 hidden text-xs text-muted-foreground sm:block">Space shows the answer · 1–4 rate it</p>
-    </>
+    </SessionPage>
   )
 }
 
@@ -124,52 +131,41 @@ function SessionSummary({ topic, cardCount, reviews, counts, rated, doneRef, onN
   const next = nextDue(topic, reviews, now)
   const { unseen } = deckStatus(topic, cardCount, reviews, now)
   return (
-    <>
-      <SessionHeader title="Flashcards" />
-      <SessionProgress done={rated} total={rated} label="Cards reviewed" />
-      <SessionCard>
-        <h1 ref={doneRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
-          {rated === 0 ? 'Nothing is due' : 'Session done'}
-        </h1>
+    <main id="main" tabIndex={-1} className="outline-none">
+      <SessionDone
+        title={rated === 0 ? 'Nothing is due' : 'Done for today.'}
+        headingRef={doneRef}
+        actions={
+          <>
+            {unseen > 0 && (
+              <Button variant="outline" className={ACTION} onClick={onNextRound}>
+                Study {Math.min(unseen, NEW_CARDS_PER_SESSION)} more
+              </Button>
+            )}
+            <Button asChild className={ACTION}>
+              <Link to="/practice">Back to practice</Link>
+            </Button>
+          </>
+        }
+      >
         {rated > 0 && <ReviewTally rated={rated} counts={counts} />}
-        <p className="mt-5 text-muted-foreground">
-          {next ? `The next card is due ${formatUntil(next, now)}.` : 'No cards are scheduled.'}
-        </p>
+        <p className="mt-2">{next ? `The next card is due ${formatUntil(next, now)}.` : 'No cards are scheduled.'}</p>
         {unseen > 0 && (
-          <p className="mt-1 text-muted-foreground">
+          <p className="mt-1">
             {unseen} new {unseen === 1 ? 'card' : 'cards'} left.
           </p>
         )}
-        <div className="mt-auto flex flex-wrap gap-3 pt-8">
-          {unseen > 0 && <Button onClick={onNextRound}>Study {Math.min(unseen, NEW_CARDS_PER_SESSION)} more</Button>}
-          <Button asChild variant="outline">
-            <Link to="/practice">Back to practice</Link>
-          </Button>
-        </div>
-      </SessionCard>
-    </>
+      </SessionDone>
+    </main>
   )
 }
 
 function ReviewTally({ rated, counts }: { rated: number; counts: Counts }) {
   return (
-    <>
-      <p className="mt-3 text-muted-foreground">
-        You did {rated} {rated === 1 ? 'review' : 'reviews'}.
-      </p>
-      <div className="mt-5">
-        <SegmentBar
-          label={`${counts.again} again, ${counts.hard} hard, ${counts.good} good, ${counts.easy} easy`}
-          segments={RATINGS.map(({ count, bar }) => ({
-            count: counts[count],
-            className: bar,
-          }))}
-        />
-        <p className="mt-2 text-sm text-muted-foreground" aria-hidden="true">
-          {counts.again} again · {counts.hard} hard · {counts.good} good · {counts.easy} easy
-        </p>
-      </div>
-    </>
+    <p>
+      {rated} {rated === 1 ? 'review' : 'reviews'}: {counts.again} again, {counts.hard} hard, {counts.good} good,{' '}
+      {counts.easy} easy.
+    </p>
   )
 }
 
@@ -182,48 +178,52 @@ interface CardFaceProps {
 
 function CardFace({ card, revealed, promptRef, answerRef }: CardFaceProps) {
   return (
-    <SessionCard>
-      <h1 ref={promptRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
+    <div className="flex min-h-80 flex-col rounded-2xl border bg-card px-5 py-7">
+      <h1
+        ref={promptRef}
+        tabIndex={-1}
+        className="text-[1.3125rem] leading-snug font-semibold outline-none sm:text-2xl"
+      >
         <InlineHtml html={card.frontHtml} className={CODE_STYLE} />
       </h1>
       {revealed && (
-        <>
-          <hr className="my-6" />
+        <div className="lands">
+          <hr className="my-5" />
           <section ref={answerRef} tabIndex={-1} aria-label="Answer" className="text-lg leading-relaxed outline-none">
             <InlineHtml html={card.backHtml} className={CODE_STYLE} />
           </section>
-          <Link to={`/${card.question}`} className="mt-4 self-start text-sm text-link hover:text-link-hover">
-            Read the full question
+          <Link to={`/${card.question}`} className="mt-4 inline-block font-semibold text-link underline">
+            Open the full question
           </Link>
-        </>
+        </div>
       )}
-    </SessionCard>
+    </div>
   )
 }
 
 function RatingButtons({ intervals, onRate }: { intervals: ReturnType<typeof previewIntervals>; onRate: RateCard }) {
   const now = new Date()
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {RATINGS.map(({ label, key, grade, count }) => (
-        <Button
-          key={label}
-          variant="outline"
-          className="h-auto flex-col gap-0.5 py-2.5"
-          aria-keyshortcuts={key}
-          onClick={() => onRate(grade, count)}
-        >
-          <span>
+    <>
+      <p className="w-full text-center text-muted-foreground">How well did you know it?</p>
+      <div className="grid w-full grid-cols-2 gap-2 min-[22rem]:grid-cols-4">
+        {RATINGS.map(({ label, key, grade, count }) => (
+          <Button
+            key={label}
+            variant="outline"
+            className="h-auto min-h-14 flex-col gap-0 rounded-xl px-1 py-2 text-base"
+            aria-keyshortcuts={key}
+            onClick={() => onRate(grade, count)}
+          >
             {label}
-            <Kbd>{key}</Kbd>
-          </span>
-          <span className="text-xs font-normal text-muted-foreground">
-            <span className="sr-only">, next in </span>
-            {formatInterval(intervals[grade], now)}
-          </span>
-        </Button>
-      ))}
-    </div>
+            <span className="text-xs font-normal text-muted-foreground">
+              <span className="sr-only">, next in </span>
+              {formatInterval(intervals[grade], now)}
+            </span>
+          </Button>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -233,27 +233,22 @@ export function FlashcardsPage() {
   if (!topic) return <NotFound what="Topic" />
 
   return (
-    <PageShell
-      crumbs={[
-        { label: 'Practice', to: '/practice' },
-        { label: topic.title, to: `/${topic.slug}` },
-      ]}
-    >
+    <>
       <title>{`Flashcards: ${topic.title} · ${SITE_NAME}`}</title>
       {cards.length === 0 ? (
-        <p className="text-muted-foreground">This topic has no flashcards yet.</p>
+        <PageShell crumbs={[{ label: 'Practice', to: '/practice' }]}>
+          <p className="text-muted-foreground">This topic has no flashcards yet.</p>
+        </PageShell>
       ) : (
         // Keyed so moving between topics, or starting the next round, begins a fresh session.
-        <div className="mx-auto max-w-2xl">
-          <Session
-            key={`${topic.slug}-${round}`}
-            topic={topic.slug}
-            cards={cards}
-            round={round}
-            onNextRound={() => setRound(round + 1)}
-          />
-        </div>
+        <Session
+          key={`${topic.slug}-${round}`}
+          topic={topic.slug}
+          cards={cards}
+          round={round}
+          onNextRound={() => setRound(round + 1)}
+        />
       )}
-    </PageShell>
+    </>
   )
 }
