@@ -3,10 +3,10 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Stage 1 built, stage 0 mostly done. Next: logo and design (stage 3, Rename step 2), signed off before any revamp build; portfolio first.
+- Branch `dev`. Stage 1 built, stage 0 mostly done. Name, logo and design signed off 2026-12-26 (`docs/superpowers/specs/2026-12-26-whyfloor-design.md`). Next: maintainer tries the question-page prototype on a phone; build waits for the portfolio.
 - No Opus content agents or question writing until the maintainer restarts them (stage 2).
 - PostHog (checked 2026-12-26): event properties arrive. `practice_session_finish` and `flashcard_session_finish` never fired in 60 days (1 practice answer, 4 card ratings), so still unproven; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
-- Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, wordmark redraw, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
 Interview Q&A for any software engineer — language → spec/engine → runtimes → frontend, backend, infrastructure, practice. Not introductory.
@@ -29,6 +29,8 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 | 2026-12-26 | Changelog and roadmap stay |
 | 2026-12-26 | The logo and the design are finalised before any revamp building starts |
 | 2026-12-26 | Progress sync later; comments and reactions stay on giscus |
+| 2026-12-26 | Design signed off: Bricolage Grotesque, Source Sans 3, Iosevka; "Bedrock" colours; "Landing" motion; "Shaft" layout; "Coach" voice |
+| 2026-12-26 | Paths and Roadmap become one Roadmap screen; old addresses keep working |
 
 ## Rules (settled — change only on maintainer request)
 - R1 Content lives in the repo; contributions via PR. The app is client-only and reads generated JSON.
@@ -41,7 +43,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - R9 npm; scripts run on Node 24 native TypeScript.
 - R11 Coverage lives in READMEs: each chapter sub-topic points to its questions or ends `→ —` (gap); topic READMEs list areas with no chapter under **Not yet mapped**. New content goes through `templates/README.md` → Adding content.
 - R12 One topic per subject, grouped into tracks; each topic README has a `> **Track:**` line directly above its status line. A topic with no chapters keeps its planned structure in **Not yet mapped**. Track membership: `templates/README.md` → README status lines.
-- R13 Brand: **isobath, by Sachin Maurya**, "engineering interviews, in depth". Wordmark = "isobath" with a contour ring as its "o"; the favicon is that ring; topic covers are generated from slug + data (`app/src/geometry/contours.ts`); depth scale = `--depth-1..4`. Type: Geist, Geist Mono, Newsreader (SIL OFL); accent #2F4FD8 / #9DAEF7; prose column 720px. Originals only. Name, mark and tagline are replaced by the Rename section; type, colour and layout may change with the stage 3 sign-off.
+- R13 Brand: **isobath, by Sachin Maurya**, "engineering interviews, in depth". Wordmark = "isobath" with a contour ring as its "o"; the favicon is that ring; topic covers are generated from slug + data (`app/src/geometry/contours.ts`); depth scale = `--depth-1..4`. Type: Geist, Geist Mono, Newsreader (SIL OFL); accent #2F4FD8 / #9DAEF7; prose column 720px. Originals only. Brand, type, colour and layout are replaced at release by the Whyfloor design spec.
 - R14 Hosting: Vercel, host `learn.sachinmaurya.com`, production from `main`. Project root = repo root (Vercel's Root Directory can't reach `../content`); `vercel.json` builds `app/`, sets `cleanUrls`, rewrites unknown paths to `/app-shell` (with `cleanUrls`, the `.html` destination is 308-redirected and 404s) and redirects `/portfolio`. The old GitHub Pages site is retired.
 - R15 Data: `manifest.json` + `topics/<slug>/{index,search,flashcards}.json`; a topic's shard loads on demand, never one big file.
 - R16 Licence: code MIT (`LICENSE`); questions and flashcards in `content/` CC BY-NC-SA 4.0 (`content/LICENSE`).
@@ -74,12 +76,10 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 3 — Design
 - [ ] Watch 3–5 people use today's site on a phone; write what stopped them
-- [ ] Picks, one at a time: type, colour, motion, layout, voice
-- [ ] One design on the thread, every screen and state, 390 and 1440 px, light and dark: signed off
-- [ ] Question page prototype on a real phone: thread, long code, keyboard, screen reader
+- [ ] Maintainer tries the question-page prototype on a real phone: thread, long code, keyboard, screen reader; keep or drop sounds, focus mode, run-the-code
 
 ### 4 — Build and release
-- [ ] Spec, then question page, practice, home, the rest
+- [ ] From the design spec: question page, practice, home, roadmap, the rest
 - [ ] VoiceOver, NVDA, Windows forced colours, real Safari and a real phone, consent banner included (maintainer)
 - [ ] Old URLs work, saved progress and the backup format survive, Lighthouse not lower than today
 
@@ -89,9 +89,6 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 Checked that day: `.com`, `.dev`, npm and GitHub looked free; no matching mark on TMview (IN, US, EU, GB, WIPO); no Apple app with the name (IN, US). Sound-alikes, Google Play and social handles not checked.
 - [ ] Say it to 3 people and ask them to type it; if they struggle, reopen the choice (runner-up: Whydepth)
 - [ ] Optional, maintainer only: register `whyfloor.com` (costs money; the site address does not change)
-
-### 2. Identity
-- [ ] Wordmark, mark, favicon, tagline and social card, signed off with the stage 3 design (originals only)
 
 ### 3. Change in the code and docs
 - [ ] `SITE_NAME` (`app/src/lib/site.ts`), page titles and descriptions, `app/index.html`, roadmap description (`app/scripts/prerender.ts`)
@@ -120,7 +117,7 @@ Each gets a short spec and an OK before code; model in brackets:
 - Cross-topic search with Pagefind, may replace minisearch [Sonnet]
 - Mock interview: timed random questions from a path, reveal `tldr`, self-grade into FSRS [Sonnet]
 - Offline reading and flashcards, `vite-plugin-pwa` [Opus spec, Sonnet build: cache bugs ship easily]
-- "Run" for JS examples in a sandboxed Web Worker [Opus: runs code in the browser]
+- "Run" for JS examples, sandboxed (asked 2026-12-26, in the prototype; needs its own spec and OK) [Opus: runs code in the browser]
 - Build-time SVG diagrams (Mermaid) for event loop, rendering pipeline, Fiber [Sonnet]
 - DSA problems with tests on that runner [Sonnet]
 - `.apkg` export with our own note type and CSS, if `anki_download` shows real use
