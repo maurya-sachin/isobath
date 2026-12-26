@@ -273,8 +273,16 @@
 }
 
 /* Answers start covered only where scripts run, so without them every answer is readable. */
-.js:not([data-answers='open']) [data-covered] {
-  display: none;
+/* On screen only: a printed page has every answer on it, and none of the covers asking the reader to try first. */
+@media screen {
+  .js:not([data-answers='open']) [data-covered] {
+    display: none;
+  }
+}
+@media print {
+  [data-cover] {
+    display: none;
+  }
 }
 html:not(.js) [data-cover],
 html:not(.js) [data-dock] {
