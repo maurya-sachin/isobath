@@ -9,13 +9,14 @@ related:
   - javascript/how-javascript-runs/ecmascript-engine-host
   - javascript/how-javascript-runs/scripts-vs-modules
   - javascript/how-javascript-runs/tc39-process
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-hashbang
   - https://tc39.es/ecma262/#sec-ecmascript-language-lexical-grammar
   - https://github.com/tc39/proposal-hashbang
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
   - https://docs.npmjs.com/cli/v11/configuring-npm/package-json#bin
+  - https://github.com/npm/cmd-shim
 tldr: >
   A hashbang comment is a `#!` line at the very start of a script or module, like
   `#!/usr/bin/env node`. Unix-like systems read it to pick an interpreter; the engine
@@ -80,7 +81,7 @@ try {
 **A:** `env` looks `node` up on the `PATH`, so the script runs whichever Node.js the user has installed (system, nvm, Homebrew) instead of failing when Node.js lives somewhere else.
 
 **Q:** What happens on Windows?
-**A:** Windows itself doesn't read the line. For a `bin` entry, npm installs a `.cmd` wrapper that runs the script with Node.js, and the engine still skips the hashbang as a comment.
+**A:** Windows itself doesn't read the line. For a `bin` entry, npm reads it at install time and writes a `.cmd` wrapper that runs the program it names, such as `node`. The engine still skips the hashbang as a comment.
 
 ## Exercises
 

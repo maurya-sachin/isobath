@@ -8,7 +8,7 @@ tags: [strict-mode, sloppy-mode, modules, classes, arguments]
 related:
   - javascript/how-javascript-runs/scripts-vs-modules
   - javascript/scope-and-execution-contexts/hoisting
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-strict-mode-of-ecmascript
   - https://tc39.es/ecma262/#sec-strict-mode-code
@@ -18,6 +18,7 @@ sources:
   - https://tc39.es/ecma262/#sec-function-definitions-static-semantics-early-errors
   - https://tc39.es/ecma262/#sec-ordinarycallbindthis
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
+  - https://babeljs.io/docs/babel-plugin-transform-modules-commonjs
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode/Transitioning_to_strict_mode
 tldr: >
   Strict mode turns silent mistakes into errors and removes unsafe features: no implicit globals,
@@ -42,7 +43,7 @@ Strict mode is a restricted variant of the language that makes silent failures t
 **When code is strict automatically**
 
 - Module code, always.
-- Class bodies (every method, accessor, field and static block, even in a sloppy script).
+- Every part of a class, even in a sloppy script: the `extends` expression, methods, accessors, fields and static blocks.
 - Code nested inside strict code.
 
 **Otherwise it is opt-in** with a `'use strict'` directive: in the directive prologue (the leading string-literal statements) of a script (whole file) or of a function (that function only). Function-body strictness applies to the function, not to the file around it.
@@ -81,8 +82,8 @@ console.log(read()); // → undefined
 
 - Putting `'use strict'` after another statement. A directive must sit in the directive prologue, before any other statement (comments are fine); otherwise it is just an expression statement and does nothing.
 - Adding the directive to a function with default, rest, or destructured parameters. That combination is a `SyntaxError`.
-- Thinking you need `'use strict'` in modules or classes. It is already in force there, and bundlers or transpilers adding it is redundant.
-- Expecting a file-level directive to be harmless when concatenating scripts. It applies to everything after it in that script, so concatenating files can turn a sloppy file strict.
+- Thinking you need `'use strict'` in modules or classes. It is already in force there. Babel and SWC do add it when they convert a module to CommonJS, because CommonJS output is not strict on its own.
+- Expecting a file-level directive to be harmless when concatenating scripts. It covers the whole script when it comes first, so concatenating files can turn a sloppy file strict; if it lands after other statements, it does nothing.
 
 ## Follow-ups
 

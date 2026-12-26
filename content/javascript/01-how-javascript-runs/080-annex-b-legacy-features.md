@@ -11,12 +11,17 @@ related:
   - javascript/how-javascript-runs/scripts-vs-modules
   - javascript/scope-and-execution-contexts/hoisting
   - javascript/prototypes/proto-vs-prototype
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - substr is in Annex B in ES2026, main body in ES2027 draft
 sources:
   - https://tc39.es/ecma262/#sec-additional-ecmascript-features-for-web-browsers
   - https://tc39.es/ecma262/#sec-html-like-comments
   - https://tc39.es/ecma262/#sec-regular-expressions-patterns
   - https://tc39.es/ecma262/#sec-additional-built-in-properties
+  - https://tc39.es/ecma262/#sec-string.prototype.substr
+  - https://github.com/tc39/ecma262/pull/4087
+  - https://tc39.es/ecma262/#sec-runtime-errors-for-function-call-assignment-targets
   - https://tc39.es/ecma262/#sec-block-level-function-declarations-web-legacy-compatibility-semantics
   - https://tc39.es/ecma262/#sec-variablestatements-in-catch-blocks
   - https://tc39.es/ecma262/#sec-IsHTMLDDA-internal-slot
@@ -25,7 +30,7 @@ sources:
   - https://262.ecma-international.org/10.0/#sec-additional-ecmascript-features-for-web-browsers
 tldr: >
   Annex B is the part of ECMA-262 that specifies legacy features browsers must keep for
-  existing web pages: HTML-like comments, lenient regex syntax, `escape`, `substr`, the HTML
+  existing web pages: HTML-like comments, lenient regex syntax, `escape`, the HTML
   string methods, sloppy-mode block-function semantics, and `document.all`'s special slot. It's
   required in browsers and optional elsewhere. The spec itself tells you not to use it in new code.
 ---
@@ -37,10 +42,10 @@ Annex B, "Additional ECMAScript Features for Web Browsers", is a normative annex
 It has three parts:
 
 - **B.1 Additional syntax.** HTML-like comments (`<!--` starts a line comment, and `-->` does at the start of a line), allowed in scripts but not modules. Lenient regex patterns without the `u` or `v` flag: a lone `]` or `{` is a literal character, plus legacy escapes.
-- **B.2 Additional built-ins.** `escape` and `unescape`; `String.prototype.substr`; the HTML methods (`anchor`, `bold`, `link`, …) that wrap a string in a tag; `trimLeft`/`trimRight` as aliases of `trimStart`/`trimEnd`; `Date.prototype.getYear`, `setYear`, `toGMTString`; `RegExp.prototype.compile`.
-- **B.3 Other semantics.** Sloppy-mode rules for function declarations in blocks and `if` clauses, labelled functions, `var` redeclaring a catch parameter, `for (var x = init in obj)`, the `[[IsHTMLDDA]]` slot that makes `document.all` act like `undefined`, and a few browser-specific host hooks.
+- **B.2 Additional built-ins.** `escape` and `unescape`; `String.prototype.substr` (up to ES2026); the HTML methods (`anchor`, `bold`, `link`, …) that wrap a string in a tag; `trimLeft`/`trimRight` as aliases of `trimStart`/`trimEnd`; `Date.prototype.getYear`, `setYear`, `toGMTString`; `RegExp.prototype.compile`.
+- **B.3 Other semantics.** Sloppy-mode rules for function declarations in blocks and `if` clauses, labelled functions, `var` redeclaring a catch parameter, `for (var x = init in obj)`, a run-time (not early) error for `f() = 1`, the `[[IsHTMLDDA]]` slot that makes `document.all` act like `undefined`, and a few browser-specific host hooks.
 
-Not every legacy feature lives there. `with` and legacy octal literals (`010`) are in the main body, required everywhere but only in sloppy mode. In ES2019, `__proto__` and `__defineGetter__` were in Annex B; the current spec has them in the main body, marked *Normative Optional, Legacy*.
+Not every legacy feature lives there. `with` and legacy octal literals (`010`) are in the main body, required everywhere but only in sloppy mode. In ES2019, `__proto__` and `__defineGetter__` were in Annex B; the current spec has them in the main body, marked *Normative Optional, Legacy*. `substr` is following: the ES2027 draft has it in the main body, *Legacy* and required everywhere.
 
 Optional doesn't mean absent: Node.js 24 isn't a browser, but its engine (V8) implements these features, so every example below runs there.
 
@@ -73,7 +78,7 @@ console.log('abcdef'.substr(-3, 2), 'x'.bold(), escape('a b')); // → de <b>x</
 
 ## Pitfalls
 
-- Assuming Annex B features exist in every engine. Outside browsers they're optional; a small embedded engine may leave them out. Use `slice` rather than `substr`, `encodeURIComponent` rather than `escape`.
+- Assuming Annex B features exist in every engine. Outside browsers they're optional; a small embedded engine may leave them out. Use `encodeURIComponent` rather than `escape`, and `slice` rather than `substr`.
 - Writing a function declaration inside a block in sloppy code and expecting block scoping. Annex B also creates a function-scoped `var` binding, assigned when the block's declaration is evaluated; strict mode doesn't.
 - Saying `<!--` is "just HTML". In a classic script it's a real comment token, so in `x <!-- y` everything from `<!--` to the end of the line is ignored; in a module it's a SyntaxError.
 - Calling `with` or `010` "Annex B". They're legacy, but specified in the main body and required in every host.
@@ -84,10 +89,10 @@ console.log('abcdef'.substr(-3, 2), 'x'.bold(), escape('a b')); // → de <b>x</
 **A:** Because browsers can't ship a change that breaks existing pages. Writing the legacy behaviour down at least makes every browser behave the same way; non-browser hosts may leave it out.
 
 **Q:** Why does `typeof document.all` return `"undefined"`?
-**A:** `document.all` is a host object with the `[[IsHTMLDDA]]` slot. Annex B makes such objects falsy in `ToBoolean`, loosely equal to `null` and `undefined`, and report `"undefined"` from `typeof`. The spec says it exists for web compatibility and that no other object should have it.
+**A:** `document.all` is a host-defined object with the `[[IsHTMLDDA]]` slot. Annex B makes such objects falsy in `ToBoolean`, loosely equal to `null` and `undefined`, and report `"undefined"` from `typeof`. The spec says it exists for web compatibility and that no other object should have it.
 
 **Q:** Does strict mode turn Annex B off?
-**A:** Partly. The B.3 semantics for block functions and labelled functions, and HTML-like comments in modules, depend on code being sloppy or a script. The B.2 built-ins such as `substr` exist regardless of mode.
+**A:** Partly. The B.3 semantics for block functions and labelled functions, and HTML-like comments in modules, depend on code being sloppy or a script. The B.2 built-ins such as `escape` exist regardless of mode.
 
 ## Exercises
 

@@ -8,7 +8,7 @@ tags: [modules, scripts, strict-mode, scope, esm]
 related:
   - javascript/how-javascript-runs/strict-mode
   - javascript/how-javascript-runs/ecmascript-engine-host
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-scripts-and-modules
   - https://tc39.es/ecma262/#sec-modules
@@ -20,6 +20,7 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script
   - https://nodejs.org/docs/latest-v24.x/api/esm.html
+  - https://nodejs.org/docs/latest-v24.x/api/packages.html#determining-module-system
   - https://nodejs.org/docs/latest-v24.x/api/modules.html#the-module-wrapper
 tldr: >
   A script is parsed as the Script goal symbol and shares one global scope; a module is parsed as the
@@ -30,7 +31,7 @@ tldr: >
 
 ## Answer
 
-ECMAScript has two goal symbols for source text: **Script** and **Module**. The host decides which one a file is parsed as: `<script>` versus `<script type="module">` in a browser, and `.mjs` or `"type": "module"` in Node.js.
+ECMAScript has two goal symbols for source text: **Script** and **Module**. The host decides which one a file is parsed as: `<script>` versus `<script type="module">` in a browser, and `.mjs` or `"type": "module"` in Node.js, which also treats a file with neither marker as a module when it contains ES module syntax.
 
 | | Script | Module |
 |---|---|---|
@@ -39,7 +40,7 @@ ECMAScript has two goal symbols for source text: **Script** and **Module**. The 
 | Top-level `this` | The global object | `undefined` |
 | `import` / `export` | Static syntax not allowed (dynamic `import()` is) | Allowed |
 | Top-level `await` | Not allowed | Allowed |
-| Evaluated | Every time it is run or included | Once per module; later imports reuse the same instance (browsers key it by URL) |
+| Evaluated | Every time it is run or included | Once per module; later imports reuse the same instance (browsers key it by URL and module type) |
 | Browser loading | Blocks parsing unless `async`/`defer` | Fetched asynchronously and deferred by default |
 
 Modules also have **live bindings**: an import is a read-only view of the exporting module's variable, not a copy. Modules form a graph whose dependencies are resolved and evaluated before the importing module.

@@ -8,7 +8,10 @@ tags: [polyfill, transpiler, babel, swc, esbuild, browser-support]
 related:
   - javascript/how-javascript-runs/tc39-process
   - javascript/how-javascript-runs/ecmascript-engine-host
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Babel 8 removed preset-env's useBuiltIns (checked with 8.1, 2026-12)
+  - esbuild does not inject polyfills (checked with 0.28, 2026-12)
 sources:
   - https://developer.mozilla.org/en-US/docs/Glossary/Polyfill
   - https://babeljs.io/docs/babel-preset-env
@@ -32,11 +35,11 @@ Both let you write modern JavaScript for older engines, but they fix different p
 - **Polyfill:** JavaScript that runs in the user's engine and defines a missing *API* (`Array.prototype.at`, `Promise.withResolvers`, `structuredClone`) when it is absent. It works because adding a property needs no new syntax. Examples: `core-js`, or a hand-written, feature-detected shim.
 - **Transpiler:** a build-time tool that compiles source to source, rewriting new *syntax* (`??`, `?.`, classes, `async` functions) into older equivalents. It has to run before the code ships, because an engine that does not know the syntax throws a `SyntaxError` for the whole file. Examples: Babel, SWC, and esbuild (which also bundles and minifies).
 
-The rule of thumb: **new syntax is transpiled, new built-ins are polyfilled.** Some features need both: a transpiled `async` function or generator relies on a runtime helper, and on `Promise`, which may itself need a polyfill.
+The rule of thumb: **new syntax is transpiled, new built-ins are polyfilled.** Some features need both: a transpiled `async` function relies on a runtime helper and on `Promise`, which may itself need a polyfill.
 
 Neither is perfect. A transpiler can only emit what the older language can express, so some features are approximated with heavier output (esbuild lowers private `#fields` to `WeakMap` lookups). A polyfill can only use what exists, so behaviour that needs engine support cannot be reproduced faithfully.
 
-Both are driven by **target environments**. A Browserslist query, or a tool option such as esbuild's `target`, states which engines you support, and the tool applies only the transforms and polyfills those engines lack. A wider target means larger, slower output.
+Both are driven by **target environments**. A Browserslist query, or a tool option such as esbuild's `target`, states which engines you support, and the tool applies only the transforms those engines need, plus the polyfills they lack if it injects any (esbuild does not). A wider target means larger, slower output.
 
 ## Example
 
@@ -80,4 +83,4 @@ console.log(modern, lowered); // → anonymous anonymous
 **A:** A module that exports the feature as a function instead of modifying globals, so it never changes the environment. The cost is that callers must import and use it explicitly.
 
 **Q:** Where does `@babel/preset-env` fit?
-**A:** It reads your targets and enables only the syntax transforms those engines need. In Babel 7 it can also inject `core-js` polyfills, configured through its `useBuiltIns` option.
+**A:** It reads your targets and enables only the syntax transforms those engines need. It no longer injects polyfills: Babel 8 removed its `useBuiltIns` option in favour of `babel-plugin-polyfill-corejs3`.

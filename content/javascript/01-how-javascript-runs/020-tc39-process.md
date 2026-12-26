@@ -8,9 +8,9 @@ tags: [tc39, proposals, stages, test262, ecmascript]
 related:
   - javascript/how-javascript-runs/ecmascript-engine-host
   - javascript/how-javascript-runs/polyfill-vs-transpiler
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Stage 3 examples Source Phase Imports, Await Dictionary (2026-10)
+  - Stage 3 examples Source Phase Imports, Await Dictionary (2026-12)
   - Example output is Node.js 24; Math.sumPrecise absent there
   - Process document says July approval; Ecma editions are dated June
 sources:
@@ -19,6 +19,7 @@ sources:
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
   - https://ecma-international.org/publications-and-standards/standards/ecma-262/
   - https://github.com/tc39/test262
+  - https://github.com/tc39/notes/blob/HEAD/meetings/2023-09/september-27.md
   - https://tc39.es/ecma262/multipage/
   - https://github.com/tc39/ecma262/blob/main/CONTRIBUTING.md
 tldr: >
@@ -69,7 +70,7 @@ console.log(features);
 
 ## Pitfalls
 
-- Treating Stage 3 as "done". Stage 3 proposals can still change in response to implementation feedback, and some are withdrawn.
+- Treating Stage 3 as "done". Stage 3 proposals can still change in response to implementation feedback, and some move back: ShadowRealm returned to Stage 2 in 2023.
 - Equating a spec edition with browser support. A feature in ES2025 may still be missing in an older engine, and a Stage 3 feature may already be shipping in one.
 - Forgetting that Stage 4 does not mean "available in your runtime". Node.js and each browser ship on their own schedules.
 - Using Stage 1 or 2 features through a transpiler plugin in production. The syntax or semantics may change and leave you with a migration.

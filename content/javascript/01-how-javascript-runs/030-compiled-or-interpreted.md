@@ -7,7 +7,7 @@ core: false
 tags: [engines, v8, jit, parsing, bytecode]
 related:
   - javascript/how-javascript-runs/ecmascript-engine-host
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-scripts-static-semantics-early-errors
   - https://tc39.es/ecma262/#sec-hosts-and-implementations
@@ -32,7 +32,7 @@ tldr: >
 
 A typical engine pipeline, using V8 as the example:
 
-1. **Parse.** The source becomes an AST. Syntax errors and *early errors* (such as duplicate `let` declarations) are reported here; the spec requires a script's early errors at parse time, before any of its code runs. V8 *pre-parses* inner functions lazily: it checks them for errors but skips building their full AST until first call.
+1. **Parse.** The source becomes an AST. Syntax errors and *early errors* (such as duplicate `let` declarations) are reported here; the spec requires a script's early errors at parse time, before any of its code runs. V8 *pre-parses* most functions: it checks them for errors but skips building their full AST until first call.
 2. **Compile to bytecode.** The **Ignition** interpreter runs compact bytecode. Starting here keeps startup fast and memory low.
 3. **Tier up.** While running, the engine collects feedback about types and shapes. Hot functions are compiled to machine code: V8 has **Sparkplug** (a fast baseline compiler), **Maglev** (a mid-tier optimizing compiler) and **TurboFan** (the top-tier optimizer).
 4. **Deoptimize.** Optimized code rests on assumptions from that feedback. If one breaks, say a function suddenly receives a different type, the engine discards the machine code and falls back to a lower tier.

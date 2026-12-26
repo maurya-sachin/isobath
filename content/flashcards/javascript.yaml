@@ -105,7 +105,7 @@
   question: javascript/how-javascript-runs/polyfill-vs-transpiler
 - id: browserslist-targets-purpose
   front: "What do target environments (Browserslist, esbuild `target`) control?"
-  back: "Which transforms and polyfills are applied: only those the listed engines lack. A wider target means larger, slower output."
+  back: "Which syntax transforms are applied, and which polyfills where the tool injects them: only what the listed engines need. A wider target means larger, slower output."
   question: javascript/how-javascript-runs/polyfill-vs-transpiler
 - id: hashbang-comment-definition
   front: "What is a hashbang comment, and where is it allowed?"
@@ -141,7 +141,7 @@
   question: javascript/how-javascript-runs/annex-b-legacy-features
 - id: annex-b-three-parts
   front: "What are Annex B's three parts?"
-  back: "B.1 additional syntax (HTML-like comments, lenient regex patterns), B.2 additional built-ins (`escape`, `substr`, HTML string methods and others), B.3 other semantics (sloppy block-function rules, `[[IsHTMLDDA]]`, and more)."
+  back: "B.1 additional syntax (HTML-like comments, lenient regex patterns), B.2 additional built-ins (`escape`, `trimLeft`, HTML string methods and others), B.3 other semantics (sloppy block-function rules, `[[IsHTMLDDA]]`, and more)."
   question: javascript/how-javascript-runs/annex-b-legacy-features
 - id: annex-b-with-octal-not-annex
   front: "Are `with` and legacy octal literals like `010` part of Annex B?"

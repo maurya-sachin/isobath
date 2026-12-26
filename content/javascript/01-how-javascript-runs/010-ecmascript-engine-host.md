@@ -8,7 +8,7 @@ tags: [ecmascript, specification, engines, hosts, runtimes]
 related:
   - javascript/how-javascript-runs/tc39-process
   - javascript/how-javascript-runs/compiled-or-interpreted
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-overview
   - https://tc39.es/ecma262/#sec-hosts-and-implementations
@@ -28,6 +28,7 @@ sources:
   - https://nodejs.org/docs/latest-v24.x/api/timers.html
   - https://nodejs.org/docs/latest-v24.x/api/esm.html
   - https://nodejs.org/docs/latest-v24.x/api/globals.html
+  - https://nodejs.org/docs/latest-v24.x/api/modules.html#the-module-wrapper
   - https://html.spec.whatwg.org/multipage/structured-data.html#dom-structuredclone
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/JavaScript_technologies_overview
   - https://nodejs.org/docs/latest-v24.x/api/process.html#processversions
@@ -46,7 +47,7 @@ An **engine** is a program that implements the spec: it parses source, executes 
 
 A **host** (host environment) embeds an engine and supplies everything the spec deliberately does not define: timers, `console`, the DOM, `fetch`, file access, `process`, and the event loop that decides when queued work runs. Browsers, Node.js, Deno and Bun are hosts.
 
-So who decides what? If ECMA-262 fully specifies a behaviour, it must be the same everywhere. If it is host-defined, it can differ, and the spec says so with *host hooks* such as `HostEnqueuePromiseJob`. `setTimeout`, `document` and `require` are not JavaScript; they are host APIs reached through the global object.
+So who decides what? If ECMA-262 fully specifies a behaviour, it must be the same everywhere. If it is host-defined, it can differ, and the spec says so with *host hooks* such as `HostEnqueuePromiseJob`. `setTimeout`, `document` and `require` are not ECMAScript; they are host APIs. Most are reached through the global object; `require` is a parameter Node.js passes to each CommonJS module.
 
 A useful test: if you could run the code in a bare engine shell with no host, would the feature exist? `Array.prototype.map` would; `setTimeout` would not.
 
@@ -91,7 +92,7 @@ console.log(typeof process.versions.node); // → string
 
 The spec describes an abstract machine. It never says how to parse fast or lay out memory; it says what observable result an algorithm must produce, and an engine may do anything that gives the same results. That is why V8 and SpiderMonkey can be built so differently and still run the same programs.
 
-The spec is deliberately incomplete at the edges. It marks those places as *host-defined* and defines a *host hook*: an abstract operation whose behaviour the host supplies. Examples are `HostEnqueuePromiseJob` (how a promise reaction becomes a queued Job), `HostEnsureCanCompileStrings` (lets a host forbid `eval`, which is how Content-Security-Policy hooks in), and `HostLoadImportedModule` (how `import` specifiers are resolved and fetched). The engine implements the language; the host implements the hooks and adds *host objects* to the global object.
+The spec is deliberately incomplete at the edges. It marks those places as *host-defined* and defines a *host hook*: an abstract operation whose behaviour the host supplies. Examples are `HostEnqueuePromiseJob` (how a promise reaction becomes a queued Job), `HostEnsureCanCompileStrings` (lets a host forbid `eval`, which is how Content-Security-Policy hooks in), and `HostLoadImportedModule` (how `import` specifiers are resolved and fetched). The engine implements the language; the host implements the hooks and adds its own properties to the global object.
 
 ```js
 // One promise job, one queueMicrotask callback, one timer. Only the
