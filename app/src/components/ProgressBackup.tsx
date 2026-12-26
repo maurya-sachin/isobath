@@ -24,7 +24,7 @@ export function ProgressBackup() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `isobath-progress-${now.toISOString().slice(0, 10)}.json`
+    link.download = `whyfloor-progress-${now.toISOString().slice(0, 10)}.json`
     link.click()
     URL.revokeObjectURL(url)
     setMessage('Progress downloaded.')

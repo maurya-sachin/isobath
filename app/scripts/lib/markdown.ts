@@ -53,7 +53,7 @@ const blockProcessor = unified()
   .use(remarkGfm)
   .use(remarkRehype)
   .use(() => wrapTables)
-  .use(rehypeShiki, { theme: createCssVariablesTheme({ name: 'isobath' }), transformers: [markOutputLines] })
+  .use(rehypeShiki, { theme: createCssVariablesTheme({ name: 'whyfloor' }), transformers: [markOutputLines] })
   .use(rehypeStringify)
 
 /** Parses Markdown to mdast without rendering; for checks that read the structure. */

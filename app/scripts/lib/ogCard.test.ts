@@ -7,7 +7,6 @@ const sample: CardData = {
   kicker: 'JavaScript · Numbers and BigInt',
   title: 'Why does 0.1 + 0.2 not equal 0.3?',
   note: 'medium',
-  map: { slug: 'javascript', chapterCount: 28, hardShare: 0.3 },
 }
 
 const textOf = (node: unknown): string => {
@@ -17,10 +16,12 @@ const textOf = (node: unknown): string => {
   return children === undefined ? '' : textOf(children)
 }
 
-test('the card shows the title, its kicker, the site and the note', () => {
+test('the card shows the title, its kicker, the wordmark, the author and the note', () => {
   const text = textOf(card(sample))
-  for (const expected of [sample.title, sample.kicker, 'isobath', 'medium'])
+  for (const expected of [sample.title, sample.kicker, 'Sachin Maurya', 'medium'])
     assert.ok(text.includes(expected), expected)
+  // The site name is drawn, as the wordmark image.
+  assert.match(JSON.stringify(card(sample)), /data:image\/svg\+xml;base64,/)
 })
 
 test('leaves out the note line when there is none', () => {

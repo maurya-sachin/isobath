@@ -43,7 +43,7 @@ interface Page {
 
 const HOME_DESCRIPTION = 'Interview questions for any software engineer, from the language to the spec and the engine.'
 const PATHS_DESCRIPTION = 'Ordered routes through the topics for each kind of engineer.'
-const ROADMAP_DESCRIPTION = 'Every topic on isobath, written and planned.'
+const ROADMAP_DESCRIPTION = 'Every topic on Whyfloor, written and planned.'
 const CHANGELOG_DESCRIPTION = 'What changed in the questions, and when.'
 const PRACTICE_DESCRIPTION = 'Practise questions and review flashcards.'
 const PRIVACY_DESCRIPTION = 'What the site counts about visitors, with and without cookies, and how to change it.'
@@ -85,7 +85,6 @@ function staticPages(manifest: ContentManifest): Page[] {
     kicker: 'Interview questions for any software engineer',
     title: TAGLINE,
     note: '',
-    map: { slug: SITE_NAME, chapterCount: 6, hardShare: 0.3 },
   })
   return [
     { path: '/', description: HOME_DESCRIPTION, type: 'website', image: site, jsonLd: webSite(HOME_DESCRIPTION) },
@@ -107,23 +106,16 @@ interface TopicContext {
   topic: TopicSummary
   crumbs: Crumb[]
   image: Page['image']
-  map: CardData['map']
   tldrs: Map<string, string>
 }
 
 async function topicPages(overview: ContentManifest['topics'][number]): Promise<Page[]> {
   const topic = await readJson<TopicSummary>(`data/topics/${overview.slug}/index.json`)
-  const { byDifficulty, total } = chapterStats(topic.chapters)
-  const map = {
-    slug: topic.slug,
-    chapterCount: topic.chapters.length,
-    hardShare: total === 0 ? 0 : byDifficulty.hard / total,
-  }
+  const { total } = chapterStats(topic.chapters)
   const image = registerCard(`/og/${topic.slug}.png`, {
     kicker: topic.chapters.length > 0 ? `${topic.chapters.length} chapters · ${total} questions` : 'Planned topic',
     title: topic.title,
     note: '',
-    map,
   })
   const crumbs: Crumb[] = [
     { name: SITE_NAME, path: '/' },
@@ -136,7 +128,6 @@ async function topicPages(overview: ContentManifest['topics'][number]): Promise<
     topic,
     crumbs,
     image,
-    map,
     tldrs: new Map(searchDocs.map((doc) => [doc.id, doc.tldr])),
   }
 
@@ -174,7 +165,7 @@ function chapterPages(context: TopicContext, chapter: TopicSummary['chapters'][n
 }
 
 function questionPage(
-  { topic, tldrs, map }: TopicContext,
+  { topic, tldrs }: TopicContext,
   chapter: TopicSummary['chapters'][number],
   chapterCrumbs: Crumb[],
   question: TopicSummary['chapters'][number]['questions'][number],
@@ -185,7 +176,6 @@ function questionPage(
     kicker: `${topic.title} · ${chapter.title}`,
     title: question.title,
     note: question.difficulty,
-    map,
   })
   return {
     path: `/${question.id}`,

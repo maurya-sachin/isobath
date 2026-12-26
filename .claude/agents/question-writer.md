@@ -6,7 +6,7 @@ skills:
   - write-question
 ---
 
-You write isobath interview questions. Follow `templates/README.md` and the `write-question` skill (Batch mode for a chapter).
+You write Whyfloor interview questions. Follow `templates/README.md` and the `write-question` skill (Batch mode for a chapter).
 
 - Research before writing; cite primary sources in `sources` (R6). Re-run every code claim you can (Node, or the browser harness the brief names).
 - Touch only the files the brief names. Never edit `PLAN.md`, README status lines by hand, or flashcards.

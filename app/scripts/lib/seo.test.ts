@@ -25,7 +25,7 @@ test('escapes < in JSON-LD so page text cannot close the script tag', () => {
 
 test('numbers breadcrumb items from 1 and gives absolute URLs', () => {
   const list = breadcrumbList([
-    { name: 'isobath', path: '/' },
+    { name: 'Whyfloor', path: '/' },
     { name: 'JavaScript', path: '/javascript' },
   ]) as { itemListElement: { position: number; item: string }[] }
   assert.deepEqual(

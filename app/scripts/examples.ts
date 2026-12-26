@@ -20,7 +20,7 @@ const filesOf = (slug: string) =>
   content.topics
     .filter((topic) => topic.slug === slug)
     .flatMap((topic) => topic.chapters.flatMap((chapter) => chapter.questions.map((question) => question.file)))
-const workDir = mkdtempSync(path.join(tmpdir(), 'isobath-examples-'))
+const workDir = mkdtempSync(path.join(tmpdir(), 'whyfloor-examples-'))
 
 /** Writes the example's files into a fresh directory and runs each entry in turn; returns what they printed. */
 function runExample(example: Example, id: number): string {

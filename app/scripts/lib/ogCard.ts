@@ -1,9 +1,8 @@
 // The element tree of a question's social card (1200×630), for satori. Plain `{ type, props }` objects:
 // scripts run on Node's native TypeScript, which has no JSX. Colours come from the light palette (R23).
 
-import { coverRings, ringPath } from '../../src/geometry/contours.ts'
-import { depthStop } from '../../src/geometry/depth.ts'
-import { AUTHOR, SITE_NAME } from '../../src/lib/site.ts'
+import { WORDMARK_FLOOR, WORDMARK_LETTERS, WORDMARK_VIEW_BOX } from '../../src/geometry/wordmark.ts'
+import { AUTHOR } from '../../src/lib/site.ts'
 import { hex } from '../../src/theme/palette.ts'
 
 export const CARD_WIDTH = 1200
@@ -13,14 +12,12 @@ const BACKGROUND = hex('light', 'background')
 const FOREGROUND = hex('light', 'foreground')
 const MUTED = hex('light', 'mutedForeground')
 const ACCENT = hex('light', 'link')
-/** The depth ramp, shallow to deep; satori has no `oklch()`, so the palette converts it to hex. */
-const DEPTH_STOPS = (['depth1', 'depth2', 'depth3', 'depth4'] as const).map((token) => hex('light', token))
+/** The three depth colours, shallow to deep; satori has no `oklch()`, so the palette converts it to hex. */
+const DEPTH_STOPS = (['depth1', 'depth2', 'depth3'] as const).map((token) => hex('light', token))
 
 const PADDING = 72
-const MAP_SIZE = CARD_HEIGHT
-/** The map runs off the right edge so the text column never meets its rings. */
-const MAP_OFFSET = -150
-const TEXT_WIDTH = 680
+const BAR_WIDTH = 210
+const TEXT_WIDTH = 760
 const LONG_TITLE_LENGTH = 70
 
 export interface CardData {
@@ -29,8 +26,6 @@ export interface CardData {
   title: string
   /** A short label at the foot of the card, after the author; empty for none. */
   note: string
-  /** Seeds the contour map: the topic's slug and shape, as on its cover. */
-  map: { slug: string; chapterCount: number; hardShare: number }
 }
 
 interface Element {
@@ -48,17 +43,27 @@ const element = (
   props: { ...props, style, children },
 })
 
-/** The topic cover's contours as an SVG data URI, coloured down the depth ramp. */
-function contourMap({ slug, chapterCount, hardShare }: CardData['map']): string {
-  const { rings, levels } = coverRings(slug, chapterCount, hardShare)
-  const paths = rings
-    .map((ring) => {
-      const stop = DEPTH_STOPS[depthStop(ring.level, levels)]
-      const fill = ring.level === levels - 1 ? ` fill="${stop}" fill-opacity="0.2"` : ''
-      return `<path d="${ringPath(ring.points)}" stroke="${stop}"${fill}/>`
-    })
-    .join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-width="0.8" stroke-linejoin="round">${paths}</svg>`
+/** Three depth bars, shallow to deep: the mark of the site, on the right of every card. */
+function depthBars(): Element[] {
+  return DEPTH_STOPS.map((colour, index) =>
+    element('div', {
+      position: 'absolute',
+      right: PADDING,
+      top: 150 + index * 120,
+      width: BAR_WIDTH - index * 40,
+      height: 86,
+      borderRadius: 10,
+      background: colour,
+    }),
+  )
+}
+
+/** The wordmark as an SVG data URI: the letters in text colour, the floor in the accent. */
+function wordmark(): string {
+  const letters = WORDMARK_LETTERS.map(([x, d]) => `<path transform="translate(${x} 0)" d="${d}"/>`).join('')
+  const { x, y, width, height, rx } = WORDMARK_FLOOR
+  const floor = `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}" fill="${ACCENT}"/>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${WORDMARK_VIEW_BOX}"><g transform="scale(1 -1)" fill="${FOREGROUND}">${letters}${floor}</g></svg>`
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
 }
 
@@ -68,12 +73,7 @@ export function card(data: CardData): Element {
     'div',
     { display: 'flex', width: CARD_WIDTH, height: CARD_HEIGHT, background: BACKGROUND, position: 'relative' },
     [
-      element(
-        'img',
-        { position: 'absolute', right: MAP_OFFSET, top: 0, width: MAP_SIZE, height: MAP_SIZE },
-        undefined,
-        { src: contourMap(data.map), width: MAP_SIZE, height: MAP_SIZE },
-      ),
+      ...depthBars(),
       element(
         'div',
         {
@@ -107,16 +107,16 @@ export function card(data: CardData): Element {
             'div',
             {
               display: 'flex',
-              alignItems: 'baseline',
+              alignItems: 'center',
               fontFamily: 'Source Sans 3',
               fontWeight: 600,
               fontSize: 30,
-              color: FOREGROUND,
+              color: MUTED,
             },
             [
-              element('div', {}, SITE_NAME),
-              element('div', { color: MUTED, marginLeft: 20 }, `by ${AUTHOR}`),
-              ...(data.note ? [element('div', { color: MUTED, marginLeft: 20 }, `· ${data.note}`)] : []),
+              element('img', { width: 186, height: 50 }, undefined, { src: wordmark(), width: 186, height: 50 }),
+              element('div', { marginLeft: 20 }, `by ${AUTHOR}`),
+              ...(data.note ? [element('div', { marginLeft: 20 }, `· ${data.note}`)] : []),
             ],
           ),
         ],

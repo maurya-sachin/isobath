@@ -1,27 +1,27 @@
-// The favicon and the touch icon, drawn from the palette (R23): the contour ring in the accent colour.
+// The favicon and the touch icon, drawn from the palette (R23): a question mark standing on its floor.
 
-import { RING_PATH } from '../geometry/ring.ts'
+import { MARK_FLOOR, MARK_QUESTION, MARK_RADIUS, MARK_STROKE_WIDTH, MARK_VIEW_BOX } from '../geometry/mark.ts'
 import { hex } from './palette.ts'
 
-const ring = (colour: string) =>
-  `<path d="${RING_PATH}" stroke="${colour}" stroke-width="5.2"/><circle cx="16.2" cy="16.4" r="3.4" fill="${colour}" stroke="none"/>`
+function mark(tile: string, ink: string, radius: number): string {
+  const { x, y, width, height, rx } = MARK_FLOOR
+  return `<rect width="64" height="64" rx="${radius}" fill="${tile}"/>
+  <path d="${MARK_QUESTION}" fill="none" stroke="${ink}" stroke-width="${MARK_STROKE_WIDTH}" stroke-linecap="round"/>
+  <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}" fill="${ink}"/>`
+}
 
-/** Transparent, and light or dark with the browser's colour scheme. */
+/** The accent tile; it reads on light and dark tab bars alike. */
 export function faviconSvg(): string {
-  const light = hex('light', 'link')
-  const dark = hex('dark', 'link')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="${light}">
-  <style>@media (prefers-color-scheme: dark) { path { stroke: ${dark} } circle { fill: ${dark} } }</style>
-  ${ring(light)}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEW_BOX}">
+  ${mark(hex('light', 'link'), hex('light', 'onAccent'), MARK_RADIUS)}
 </svg>
 `
 }
 
-/** Opaque, for iOS home screens: the ring on the light page background, with room around it. */
+/** For iOS home screens, which round the corners themselves. */
 export function touchIconSvg(): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <rect width="180" height="180" fill="${hex('light', 'background')}"/>
-  <g transform="translate(30 30) scale(3.75)">${ring(hex('light', 'link'))}</g>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEW_BOX}" width="180" height="180">
+  ${mark(hex('light', 'link'), hex('light', 'onAccent'), 0)}
 </svg>
 `
 }

@@ -6,7 +6,7 @@ import type { Flashcard } from '../../src/questions/types.ts'
 /** Quotes a field so tabs, newlines and quotes inside it can't break the row. */
 const field = (text: string) => `"${text.replaceAll('"', '""')}"`
 
-/** `javascript/how-javascript-runs/ecmascript-engine-host` → `isobath::javascript::how-javascript-runs`, a hierarchical Anki tag. */
+/** `javascript/how-javascript-runs/ecmascript-engine-host` → `Whyfloor::javascript::how-javascript-runs`, a hierarchical Anki tag. */
 function chapterTag(questionId: string): string {
   const [topic, chapter] = questionId.split('/')
   return [SITE_NAME, topic, chapter].join('::')

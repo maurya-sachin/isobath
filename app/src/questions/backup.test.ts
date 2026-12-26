@@ -38,11 +38,11 @@ test('a file from before shaky questions still imports, and a damaged list is re
     assert.throws(() => parseBackup(JSON.stringify({ ...old, shaky: damaged })), /shaky questions are damaged/)
 })
 
-test('rejects files that are not isobath progress, with a reader-facing message', () => {
+test('rejects files that are not a progress backup, with a reader-facing message', () => {
   assert.throws(() => parseBackup('not json'), /not valid JSON/)
-  assert.throws(() => parseBackup('{"hello":1}'), /not an isobath progress file/)
+  assert.throws(() => parseBackup('{"hello":1}'), /not a Whyfloor progress file/)
   const valid = createBackup({ progress, reviews, shaky }, now)
-  assert.throws(() => parseBackup(JSON.stringify({ ...valid, version: 2 })), /not an isobath progress file/)
+  assert.throws(() => parseBackup(JSON.stringify({ ...valid, version: 2 })), /not a Whyfloor progress file/)
   assert.throws(() => parseBackup(JSON.stringify({ ...valid, progress: { read: [1] } })), /reading progress is damaged/)
   assert.throws(
     () => parseBackup(JSON.stringify({ ...valid, reviews: { 'javascript/one': { due: true } } })),

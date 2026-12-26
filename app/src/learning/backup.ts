@@ -67,11 +67,11 @@ function readShaky(shaky: unknown): string[] {
   return shaky
 }
 
-/** Reads an exported file. Throws with a message for the reader when it isn't a valid isobath backup. */
+/** Reads an exported file. Throws with a message for the reader when it isn't a valid progress backup. */
 export function parseBackup(text: string): Backup {
   const data = parseJson(text)
   if (!isRecord(data) || data.format !== BACKUP_FORMAT || data.version !== 1)
-    throw new Error('This is not an isobath progress file.')
+    throw new Error('This is not a Whyfloor progress file.')
 
   return {
     format: BACKUP_FORMAT,

@@ -1,4 +1,4 @@
-# isobath
+# Whyfloor
 
 The instructions for every agent are in [`CLAUDE.md`](CLAUDE.md); read it first and follow it.
 

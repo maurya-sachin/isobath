@@ -19,7 +19,7 @@ test('starts with the import headers Anki documents', () => {
     '#separator:tab',
     '#html:true',
     '#notetype:Basic',
-    '#deck:isobath::JavaScript',
+    '#deck:Whyfloor::JavaScript',
     '#tags column:3',
     '#guid column:4',
   ])
@@ -30,7 +30,7 @@ test('writes one tab-separated row per card: front, back with a source link, cha
   assert.deepEqual(row.split('\t'), [
     '"Which layer defines <code>setTimeout</code>?"',
     '"The host.<br><a href=""https://learn.sachinmaurya.com/javascript/how-javascript-runs/ecmascript-engine-host"">Read the full question</a>"',
-    '"isobath::javascript::how-javascript-runs"',
+    '"Whyfloor::javascript::how-javascript-runs"',
     '"javascript/engine-vs-host"',
   ])
 })
@@ -51,5 +51,5 @@ test('a GUID follows its card through reordering and text edits, and never names
   assert.deepEqual(guids([second, first]), guids([first, second]).reverse())
   const edited = card({ frontHtml: 'Reworded?', backHtml: 'Also reworded.', question: 'javascript/other/question' })
   assert.deepEqual(guids([edited]), guids([first]))
-  assert.equal(guids([first, second]).join().includes('isobath'), false)
+  assert.equal(guids([first, second]).join().includes('Whyfloor'), false)
 })

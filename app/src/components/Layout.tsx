@@ -55,9 +55,9 @@ export function Layout() {
         ref={header}
         className="sticky top-0 z-40 flex print:hidden flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background/85 px-6 py-3 backdrop-blur"
       >
-        <div className="flex items-baseline gap-2.5">
-          <Link to="/" className="text-foreground">
-            <Wordmark className="text-xl" />
+        <div className="flex items-end gap-2.5">
+          <Link to="/" className="flex min-h-11 items-center text-foreground">
+            <Wordmark className="h-7" />
           </Link>
           <a
             href={AUTHOR_URL}

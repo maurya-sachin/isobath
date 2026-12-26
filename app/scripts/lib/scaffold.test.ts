@@ -76,7 +76,7 @@ test('renders a planned stub with the same frontmatter as content:new', () => {
 })
 
 test('writes the files once and refuses to overwrite', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'isobath-scaffold-'))
+  const root = await mkdtemp(path.join(tmpdir(), 'whyfloor-scaffold-'))
   try {
     const parsed = parseOutline(outline)
     const files = await scaffoldTopic(root, parsed)
@@ -93,7 +93,7 @@ test('writes the files once and refuses to overwrite', async () => {
 })
 
 test('a dry run lists the files and writes nothing', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'isobath-scaffold-'))
+  const root = await mkdtemp(path.join(tmpdir(), 'whyfloor-scaffold-'))
   try {
     const parsed = parseOutline(outline)
     const files = plannedFiles(root, parsed)
