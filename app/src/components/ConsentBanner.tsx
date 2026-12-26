@@ -51,7 +51,7 @@ export function ConsentBanner() {
       className="fixed inset-x-2 bottom-2 z-40 max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-xl border bg-card p-3 text-card-foreground shadow-lg print:hidden md:inset-x-auto md:bottom-4 md:left-4 md:w-95"
     >
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold">
-        Can I count your visit?
+        Can I remember your visits?
       </h2>
       <p className="mt-1 mb-2.5 text-[0.9375rem] leading-snug text-muted-foreground">
         Accept so I can tell return visits and see where readers come from. Decline to be counted anonymously, storing
