@@ -28,5 +28,8 @@ export function revealedId(step: number): string | null {
   return step % 2 === 1 ? `follow-up-${index}` : `follow-up-${index}-answer`
 }
 
+/** The id a `#part` link asks for, or `null` when there is none to open; `#main` is only the skip link. */
+export const linkedPart = (hash: string): string | null => (hash.length > 1 && hash !== '#main' ? hash.slice(1) : null)
+
 /** Which of the three levels the reader is on, for the depth list: 0 your answer, 1 why, 2 follow-ups. */
 export const currentLevel = (step: number): number => (step < 2 ? 0 : step < 3 ? 1 : 2)

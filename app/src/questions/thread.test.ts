@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { floorStep, followUpAnswered, followUpShown, nextLabel, revealedId } from './thread.ts'
+import { floorStep, followUpAnswered, followUpShown, linkedPart, nextLabel, revealedId } from './thread.ts'
 
 test('one button walks the thread from the first answer to the floor', () => {
   const labels = Array.from({ length: floorStep(2) + 1 }, (_, step) => nextLabel(step, 2))
@@ -35,4 +35,9 @@ test('focus goes to what the press revealed', () => {
     'follow-up-0-answer',
     'follow-up-1',
   ])
+})
+
+test('a link to a part names what to open, and the skip link does not', () => {
+  assert.equal(linkedPart('#pitfalls'), 'pitfalls')
+  for (const hash of ['', '#', '#main']) assert.equal(linkedPart(hash), null)
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Check, RotateCcw } from 'lucide-react'
 import { AgainArt, HadArt } from '@/components/art'
@@ -19,10 +19,36 @@ interface DockProps {
 }
 
 /** The one main button, at the bottom where a thumb reaches it. At the floor it asks how the answer went. */
-export function Dock({ questionId, step, followUps, onNext, onRestart, back }: DockProps) {
+export function Dock({ step, followUps, onNext, ...floor }: DockProps) {
+  const label = nextLabel(step, followUps)
+  return (
+    <DockBar>
+      {label !== null ? (
+        <Button className={DOCK_BUTTON} onClick={onNext}>
+          {label}
+        </Button>
+      ) : (
+        <AtFloor {...floor} />
+      )}
+    </DockBar>
+  )
+}
+
+const resultLine = (rated: 'had' | 'shaky', unsaved: boolean): string => {
+  if (unsaved) return "I couldn't save that on this device. Your answer still counts."
+  return rated === 'had' ? 'Good. That one is yours.' : "Fine. You'll see it again in practice."
+}
+
+/** Rate the answer, then go on. It leaves with the floor, so going again starts unrated. */
+function AtFloor({ questionId, onRestart, back }: Pick<DockProps, 'questionId' | 'onRestart' | 'back'>) {
   const [rated, setRated] = useState<'had' | 'shaky' | null>(null)
   const [unsaved, setUnsaved] = useState(false)
-  const label = nextLabel(step, followUps)
+  const status = useRef<HTMLParagraphElement>(null)
+
+  // The pressed button is gone, so focus moves to what it led to.
+  useEffect(() => {
+    if (rated !== null) status.current?.focus({ preventScroll: true })
+  }, [rated])
 
   function rate(had: boolean) {
     setUnsaved(!recordShaky(questionId, had))
@@ -31,14 +57,16 @@ export function Dock({ questionId, step, followUps, onNext, onRestart, back }: D
   }
 
   return (
-    <DockBar>
-      {label !== null ? (
-        <Button className={DOCK_BUTTON} onClick={onNext}>
-          {label}
-        </Button>
-      ) : rated === null ? (
+    <>
+      <div className="flex w-full items-center justify-center gap-3">
+        {rated !== null && (rated === 'had' ? <HadArt /> : <AgainArt />)}
+        {/* One element from the question to the result: a status is announced when its text changes. */}
+        <p ref={status} role="status" tabIndex={-1} className="text-center text-muted-foreground outline-none">
+          {rated === null ? 'Could you have said that?' : resultLine(rated, unsaved)}
+        </p>
+      </div>
+      {rated === null ? (
         <>
-          <p className="w-full text-center text-muted-foreground">Could you have said that?</p>
           <Button variant="outline" className={DOCK_BUTTON} onClick={() => rate(false)}>
             <RotateCcw aria-hidden="true" />
             Still shaky
@@ -49,25 +77,8 @@ export function Dock({ questionId, step, followUps, onNext, onRestart, back }: D
         </>
       ) : (
         <>
-          <div className="flex w-full items-center justify-center gap-3">
-            {rated === 'had' ? <HadArt /> : <AgainArt />}
-            <p role="status" className="text-muted-foreground">
-              {unsaved
-                ? "I couldn't save that on this device. Your answer still counts."
-                : rated === 'had'
-                  ? 'Good. That one is yours.'
-                  : "Fine. You'll see it again in practice."}
-            </p>
-          </div>
           {onRestart && (
-            <Button
-              variant="outline"
-              className={DOCK_BUTTON}
-              onClick={() => {
-                setRated(null)
-                onRestart()
-              }}
-            >
+            <Button variant="outline" className={DOCK_BUTTON} onClick={onRestart}>
               Go again
             </Button>
           )}
@@ -76,6 +87,6 @@ export function Dock({ questionId, step, followUps, onNext, onRestart, back }: D
           </Button>
         </>
       )}
-    </DockBar>
+    </>
   )
 }
