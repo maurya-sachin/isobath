@@ -37,7 +37,9 @@ test('renders a PNG of the card size', async () => {
 
 test('a title that is too long for the large size gets a smaller one', () => {
   const fontSize = (title: string) =>
-    JSON.stringify(card({ ...sample, title })).match(/"fontFamily":"Newsreader","fontWeight":500,"fontSize":(\d+)/)?.[1]
+    JSON.stringify(card({ ...sample, title })).match(
+      /"fontFamily":"Bricolage Grotesque","fontWeight":700,"fontSize":(\d+)/,
+    )?.[1]
   assert.equal(fontSize('Short'), '64')
   assert.equal(fontSize('x'.repeat(100)), '52')
 })

@@ -89,12 +89,12 @@ export function card(data: CardData): Element {
         },
         [
           element('div', { display: 'flex', flexDirection: 'column', width: TEXT_WIDTH }, [
-            element('div', { fontFamily: 'Geist', fontWeight: 600, fontSize: 28, color: ACCENT }, data.kicker),
+            element('div', { fontFamily: 'Source Sans 3', fontWeight: 600, fontSize: 28, color: ACCENT }, data.kicker),
             element(
               'div',
               {
-                fontFamily: 'Newsreader',
-                fontWeight: 500,
+                fontFamily: 'Bricolage Grotesque',
+                fontWeight: 700,
                 fontSize: titleSize,
                 lineHeight: 1.15,
                 color: FOREGROUND,
@@ -108,7 +108,7 @@ export function card(data: CardData): Element {
             {
               display: 'flex',
               alignItems: 'baseline',
-              fontFamily: 'Geist',
+              fontFamily: 'Source Sans 3',
               fontWeight: 600,
               fontSize: 30,
               color: FOREGROUND,

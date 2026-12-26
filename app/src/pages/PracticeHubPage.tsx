@@ -39,7 +39,7 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
     <section aria-labelledby="next-up" className="mt-8 min-h-44 rounded-xl border bg-card p-6">
       {totalDue > 0 ? (
         <>
-          <h2 id="next-up" className="font-serif text-2xl leading-snug">
+          <h2 id="next-up" className="font-heading text-2xl leading-snug">
             {plural(totalDue, 'flashcard')} due
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
         </>
       ) : nextNew > 0 ? (
         <>
-          <h2 id="next-up" className="font-serif text-2xl leading-snug">
+          <h2 id="next-up" className="font-heading text-2xl leading-snug">
             {plural(nextNew, 'new flashcard')} to start
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -66,7 +66,7 @@ function NextUp({ decks, reviews, now }: { decks: Deck[]; reviews: Reviews; now:
         </>
       ) : (
         <>
-          <h2 id="next-up" className="font-serif text-2xl leading-snug">
+          <h2 id="next-up" className="font-heading text-2xl leading-snug">
             Nothing is due
           </h2>
           {soonest && (
@@ -92,7 +92,7 @@ export function PracticeHubPage() {
   return (
     <PageShell crumbs={[]} wide>
       <title>{`Practice · ${SITE_NAME}`}</title>
-      <h1 className="font-serif text-4xl font-medium tracking-tight">Practice</h1>
+      <h1 className="font-heading text-4xl font-medium tracking-tight">Practice</h1>
       <p className="mt-2 max-w-xl text-muted-foreground">
         Answer questions out loud before you reveal the answer, or review flashcards when they are due.
       </p>
@@ -106,7 +106,7 @@ export function PracticeHubPage() {
         ))}
 
       <section aria-labelledby="practice-questions" className="mt-12">
-        <h2 id="practice-questions" className="font-serif text-2xl font-medium tracking-tight">
+        <h2 id="practice-questions" className="font-heading text-2xl font-medium tracking-tight">
           Questions
         </h2>
         {practisable.length === 0 ? (
@@ -151,7 +151,7 @@ export function PracticeHubPage() {
       </section>
 
       <section id="flashcards" aria-labelledby="practice-flashcards" className="mt-12">
-        <h2 id="practice-flashcards" className="font-serif text-2xl font-medium tracking-tight">
+        <h2 id="practice-flashcards" className="font-heading text-2xl font-medium tracking-tight">
           Flashcard decks
         </h2>
         {decks.length === 0 ? (

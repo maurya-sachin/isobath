@@ -1,6 +1,6 @@
 import { Link, useLoaderData } from 'react-router'
 import { InlineHtml } from '@/components/question/InlineHtml'
-import { DifficultyBadge } from '@/components/question/MetaRow'
+import { DifficultyLabel } from '@/components/Difficulty'
 import { NotFound, PageShell } from '@/components/PageShell'
 import { QuestionTitle } from '@/components/QuestionTitle'
 import { Button } from '@/components/ui/button'
@@ -35,7 +35,7 @@ export function CheatsheetPage() {
       </h1>
       <InlineHtml
         html={chapter.summaryHtml}
-        className={`mt-3 block font-reading text-lg leading-relaxed text-muted-foreground ${CODE_STYLE}`}
+        className={`mt-3 block text-lg leading-relaxed text-muted-foreground ${CODE_STYLE}`}
       />
       <div className="mt-6 flex flex-wrap gap-3 print:hidden">
         <Button onClick={() => window.print()}>Print or save as PDF</Button>
@@ -54,12 +54,12 @@ export function CheatsheetPage() {
               </Link>
               <span className="ml-auto flex items-center gap-2 text-xs">
                 {question.core && <span className="rounded-full border px-2 py-0.5">Core</span>}
-                <DifficultyBadge difficulty={question.difficulty} />
+                <DifficultyLabel difficulty={question.difficulty} />
               </span>
             </div>
             <InlineHtml
               html={tldrs.get(question.id)!}
-              className={`mt-2 block font-reading text-base leading-relaxed ${CODE_STYLE}`}
+              className={`mt-2 block text-base leading-relaxed ${CODE_STYLE}`}
             />
           </li>
         ))}

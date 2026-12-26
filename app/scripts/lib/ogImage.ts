@@ -14,11 +14,19 @@ const fontFile = (pkg: string, file: string) =>
 
 const fonts = await Promise.all(
   [
-    { name: 'Geist', weight: 600, file: fontFile('@fontsource/geist', 'geist-latin-600-normal.woff') },
-    { name: 'Newsreader', weight: 500, file: fontFile('@fontsource/newsreader', 'newsreader-latin-500-normal.woff') },
+    {
+      name: 'Bricolage Grotesque',
+      weight: 700,
+      file: fontFile('@fontsource/bricolage-grotesque', 'bricolage-grotesque-latin-700-normal.woff'),
+    },
+    {
+      name: 'Source Sans 3',
+      weight: 600,
+      file: fontFile('@fontsource/source-sans-3', 'source-sans-3-latin-600-normal.woff'),
+    },
   ].map(async ({ name, weight, file }) => ({
     name,
-    weight: weight as 500 | 600,
+    weight: weight as 600 | 700,
     style: 'normal' as const,
     data: await readFile(file),
   })),

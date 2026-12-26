@@ -128,7 +128,7 @@ function SessionSummary({ topic, cardCount, reviews, counts, rated, doneRef, onN
       <SessionHeader title="Flashcards" />
       <SessionProgress done={rated} total={rated} label="Cards reviewed" />
       <SessionCard>
-        <h1 ref={doneRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
+        <h1 ref={doneRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
           {rated === 0 ? 'Nothing is due' : 'Session done'}
         </h1>
         {rated > 0 && <ReviewTally rated={rated} counts={counts} />}
@@ -183,18 +183,13 @@ interface CardFaceProps {
 function CardFace({ card, revealed, promptRef, answerRef }: CardFaceProps) {
   return (
     <SessionCard>
-      <h1 ref={promptRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
+      <h1 ref={promptRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
         <InlineHtml html={card.frontHtml} className={CODE_STYLE} />
       </h1>
       {revealed && (
         <>
           <hr className="my-6" />
-          <section
-            ref={answerRef}
-            tabIndex={-1}
-            aria-label="Answer"
-            className="font-reading text-lg leading-relaxed outline-none"
-          >
+          <section ref={answerRef} tabIndex={-1} aria-label="Answer" className="text-lg leading-relaxed outline-none">
             <InlineHtml html={card.backHtml} className={CODE_STYLE} />
           </section>
           <Link to={`/${card.question}`} className="mt-4 self-start text-sm text-link hover:text-link-hover">

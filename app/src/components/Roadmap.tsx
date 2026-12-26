@@ -51,7 +51,7 @@ export function Roadmap({ topics, paths }: { topics: TopicOverview[]; paths: Rol
         }))
         return (
           <section key={group.name}>
-            <h2 className="flex flex-wrap items-baseline gap-x-3 border-b pb-3 font-serif text-2xl font-medium tracking-tight">
+            <h2 className="flex flex-wrap items-baseline gap-x-3 border-b pb-3 font-heading text-2xl font-medium tracking-tight">
               {group.name}
               <span className="font-sans text-sm text-muted-foreground">
                 {started} of {ordered.length} started

@@ -281,14 +281,14 @@ async function writePage(file: string, contents: string | Uint8Array): Promise<v
   await writeFile(file, contents)
 }
 
-/** Preloads the two latin variable fonts every page uses (UI and prose), so they download beside the CSS instead of after it. */
+/** Preloads the two latin variable fonts every page uses (headings and text), so they download beside the CSS instead of after it. */
 async function fontPreloadTags(): Promise<string[]> {
   const files = (await readdir(path.join(distDir, 'assets'))).filter((file) =>
-    /^(geist|newsreader)-latin-wght-normal-.+\.woff2$/.test(file),
+    /^(bricolage-grotesque|source-sans-3)-latin-wght-normal-.+\.woff2$/.test(file),
   )
   if (files.length !== 2)
     throw new Error(
-      `prerender: expected the Geist and Newsreader latin fonts in dist/assets, found ${files.join(', ') || 'none'}`,
+      `prerender: expected the Bricolage Grotesque and Source Sans 3 latin fonts in dist/assets, found ${files.join(', ') || 'none'}`,
     )
   return files.map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`)
 }

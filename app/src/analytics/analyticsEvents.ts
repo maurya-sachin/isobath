@@ -81,6 +81,6 @@ export const consentDecline = (): AnalyticsEvent => ({ name: 'consent_decline', 
 export type ThemeSetting = 'light' | 'dark' | 'system'
 
 /** Sent with every event, so "what settings do readers use" needs no events of its own. */
-export function superProperties(appearance: { readingFont: string; textSize: number }, theme: ThemeSetting) {
-  return { theme, reading_font: appearance.readingFont, text_size: appearance.textSize }
+export function superProperties(appearance: { textSize: number }, theme: ThemeSetting) {
+  return { theme, text_size: appearance.textSize }
 }

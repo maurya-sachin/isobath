@@ -5,6 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+      // Answers start covered only where scripts run; without them every answer stays readable.
+      document.documentElement.classList.add('js')
       // Set the theme before first paint so dark mode never flashes white. Keep in sync with src/appearance/theme.ts.
       try {
         var stored = localStorage.getItem('theme')
@@ -20,8 +22,8 @@
         if (saved.textSize === 120 || saved.textSize === 145) root.style.fontSize = saved.textSize + '%'
         if (saved.contrast === 'high') root.setAttribute('data-contrast', 'high')
         if (saved.motion === 'reduce') root.setAttribute('data-motion', 'reduce')
-        if (saved.readingFont === 'sans') root.setAttribute('data-reading-font', 'sans')
         if (saved.spacing === 'relaxed') root.setAttribute('data-spacing', 'relaxed')
+        if (saved.answers === 'open') root.setAttribute('data-answers', 'open')
       } catch (error) {}
     </script>
     <!--app-head-->

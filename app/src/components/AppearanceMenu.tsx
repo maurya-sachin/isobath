@@ -10,7 +10,7 @@ import { DEFAULT_HUE, HUE_PRESETS } from '@/theme/palette'
 const CHOICE =
   'rounded-md border px-2.5 py-1.5 text-sm transition-colors hover:bg-muted aria-checked:border-link aria-checked:bg-tldr aria-checked:text-tldr-foreground'
 
-/** Reading and accessibility settings, kept in this browser: accent colour per mode, text size, contrast and motion. */
+/** Reading and accessibility settings, kept in this browser: accent colour per mode, text size, contrast, motion, answers and sounds. */
 export function AppearanceMenu() {
   return (
     <Popover>
@@ -39,22 +39,13 @@ function AppearancePanel() {
 
   return (
     <>
-      <h2 className="font-semibold">Appearance</h2>
+      <h2 className="text-lg font-semibold">Make it comfortable</h2>
 
       <ChoiceGroup
         label="Text size"
         value={appearance.textSize}
         options={TEXT_SIZES.map(({ percent, label }) => ({ value: percent, label }))}
         onChange={(textSize) => update({ textSize })}
-      />
-      <ChoiceGroup
-        label="Reading font"
-        value={appearance.readingFont}
-        options={[
-          { value: 'serif', label: 'Serif' },
-          { value: 'sans', label: 'Sans' },
-        ]}
-        onChange={(readingFont) => update({ readingFont })}
       />
       <ChoiceGroup
         label="Line spacing"
@@ -101,6 +92,24 @@ function AppearancePanel() {
           onChange={(event) => update({ motion: event.target.checked ? 'reduce' : 'auto' })}
         />
         Reduce motion
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          className="size-4 accent-link"
+          checked={appearance.answers === 'open'}
+          onChange={(event) => update({ answers: event.target.checked ? 'open' : 'covered' })}
+        />
+        Show answers at once
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          className="size-4 accent-link"
+          checked={appearance.sound === 'on'}
+          onChange={(event) => update({ sound: event.target.checked ? 'on' : 'off' })}
+        />
+        Soft sounds
       </label>
       <p className="text-xs text-muted-foreground">
         Contrast and motion follow your system settings unless you switch them on here. Choices stay in this browser.

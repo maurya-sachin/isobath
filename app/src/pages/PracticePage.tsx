@@ -50,7 +50,7 @@ function Summary({
       <SessionHeader title={title} />
       <SessionProgress done={questions.length} total={questions.length} label="Questions answered" />
       <SessionCard>
-        <h1 ref={headingRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
+        <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
           You knew {knew} of {questions.length}
         </h1>
         <div className="mt-5">
@@ -167,7 +167,7 @@ function Session({
       <SessionHeader title={title} status={`${position + 1} of ${questions.length}`} />
       <SessionProgress done={position} total={questions.length} label="Questions answered" />
       <SessionCard>
-        <h1 ref={promptRef} tabIndex={-1} className="font-serif text-2xl leading-snug outline-none sm:text-3xl">
+        <h1 ref={promptRef} tabIndex={-1} className="font-heading text-2xl leading-snug outline-none sm:text-3xl">
           <InlineHtml html={question.titleHtml} className={CODE_STYLE} />
         </h1>
         {revealed ? (
@@ -260,7 +260,7 @@ export function ShakyPracticePage() {
       <title>{`${SHAKY_TITLE} · ${SITE_NAME}`}</title>
       {questions.length === 0 ? (
         <>
-          <h1 className="font-serif text-3xl font-medium tracking-tight">{SHAKY_TITLE}</h1>
+          <h1 className="font-heading text-3xl font-medium tracking-tight">{SHAKY_TITLE}</h1>
           <p className="mt-3 text-muted-foreground">
             Nothing is shaky. Questions you mark “Missed it” while practising come back here.
           </p>

@@ -70,7 +70,7 @@ export function StrataFigure({ className }: { className?: string }) {
           <p key={name} className="flex gap-3">
             <DepthNumber depth={index} />
             <span className="min-w-0 leading-tight">
-              <span className="block font-serif text-base font-medium">{name}</span>
+              <span className="block font-heading text-base font-medium">{name}</span>
               <span className="block text-sm text-muted-foreground">{detail}</span>
             </span>
           </p>

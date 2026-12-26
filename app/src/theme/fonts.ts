@@ -4,17 +4,13 @@
 
 import { createFontStack } from '@capsizecss/core'
 import arial from '@capsizecss/metrics/arial'
-import courierNew from '@capsizecss/metrics/courierNew'
-import georgia from '@capsizecss/metrics/georgia'
-import geist from '@capsizecss/metrics/geist'
-import geistMono from '@capsizecss/metrics/geistMono'
-import newsreader from '@capsizecss/metrics/newsreader'
+import bricolage from '@capsizecss/metrics/bricolageGrotesque'
+import sourceSans from '@capsizecss/metrics/sourceSans3'
 
 /** `[web font, the system font that stands in for it]`; the generated family is "<web font family> Fallback". */
 const PAIRS = [
-  [geist, arial],
-  [geistMono, courierNew],
-  [newsreader, georgia],
+  [bricolage, arial],
+  [sourceSans, arial],
 ] as const
 
 export function fontFacesCss(): string {

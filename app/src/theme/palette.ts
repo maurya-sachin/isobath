@@ -1,5 +1,5 @@
-// The one source of colour (R23). Each token is an OKLCH lightness and chroma per mode; the hue comes from the
-// reader's setting. `npm run theme:build` turns this into src/theme/palette.css; the social card imports it directly.
+// The one source of colour (R23). Each token is an OKLCH lightness and chroma per mode. Accent tokens turn with the
+// reader's hue; the neutrals, syntax and depth colours keep fixed warm hues. `npm run theme:build` turns this into src/theme/palette.css; the social card imports it directly.
 
 import { toHex, toLinearSrgb, type Rgb } from './oklch.ts'
 
@@ -8,70 +8,77 @@ export type Mode = 'light' | 'dark'
 export interface Step {
   l: number
   c: number
-  /** Degrees added to the reader's hue: syntax colours sit around the accent instead of repeating it. */
+  /** A hue in degrees if `fixed`, otherwise degrees added to the reader's hue. */
   h: number
+  fixed?: true
 }
 
-const step = (l: number, c: number, h = 0): Step => ({ l, c, h })
+/** An accent colour: it turns with the reader's hue. */
+const accent = (l: number, c: number, h = 0): Step => ({ l, c, h })
+/** A colour that stays as designed whatever accent the reader picks. */
+const step = (l: number, c: number, h: number): Step => ({ l, c, h, fixed: true })
 
-/** Default accent hue: the blue-indigo of the brand. */
-export const DEFAULT_HUE = 265
+/** Default accent hue: rust. */
+export const DEFAULT_HUE = 42
 
 export const HUE_PRESETS = [
-  { name: 'Indigo', hue: 265 },
-  { name: 'Sky', hue: 235 },
-  { name: 'Teal', hue: 190 },
-  { name: 'Green', hue: 150 },
+  { name: 'Rust', hue: 42 },
+  { name: 'Teal', hue: 195 },
+  { name: 'Green', hue: 145 },
   { name: 'Violet', hue: 300 },
-  { name: 'Rose', hue: 355 },
+  { name: 'Rose', hue: 5 },
 ] as const
+
+const stepHue = ({ h, fixed }: Step, hue: number) => (fixed ? h : hue + h)
 
 export const PALETTE = {
   light: {
-    background: step(0.985, 0.004),
-    card: step(0.997, 0.002),
-    muted: step(0.955, 0.01),
-    border: step(0.9, 0.014),
-    inputBorder: step(0.6, 0.02),
-    foreground: step(0.24, 0.03),
-    mutedForeground: step(0.48, 0.03),
-    link: step(0.48, 0.19),
-    linkHover: step(0.38, 0.17),
-    tldr: step(0.955, 0.03),
-    tldrForeground: step(0.32, 0.09),
-    code: step(0.965, 0.008),
-    output: step(0.93, 0.05),
-    depth1: step(0.6, 0.14),
-    depth2: step(0.51, 0.15),
-    depth3: step(0.42, 0.14),
-    depth4: step(0.33, 0.12),
-    syntaxKeyword: step(0.5, 0.17),
-    syntaxFunction: step(0.45, 0.13, 60),
-    syntaxConstant: step(0.45, 0.1, -70),
-    syntaxString: step(0.42, 0.09, 150),
+    background: step(0.977, 0.007, 81),
+    card: step(0.994, 0.006, 85),
+    muted: step(0.937, 0.017, 76),
+    border: step(0.878, 0.024, 76),
+    inputBorder: step(0.56, 0.02, 60),
+    foreground: step(0.263, 0.012, 45),
+    mutedForeground: step(0.476, 0.019, 58),
+    link: accent(0.485, 0.132),
+    linkHover: accent(0.4, 0.115),
+    onAccent: step(0.988, 0.009, 68),
+    tldr: step(0.937, 0.017, 76),
+    tldrForeground: step(0.263, 0.012, 45),
+    code: step(0.948, 0.014, 78),
+    output: step(0.915, 0.035, 80),
+    depth1: step(0.747, 0.101, 66),
+    depth2: step(0.584, 0.125, 52),
+    depth3: step(0.388, 0.098, 42),
+    depth4: step(0.3, 0.075, 40),
+    syntaxKeyword: step(0.455, 0.133, 355),
+    syntaxFunction: accent(0.485, 0.132),
+    syntaxConstant: step(0.451, 0.083, 228),
+    syntaxString: step(0.453, 0.113, 131),
   },
   dark: {
-    background: step(0.17, 0.02),
-    card: step(0.205, 0.022),
-    muted: step(0.245, 0.025),
-    border: step(0.31, 0.03),
-    inputBorder: step(0.56, 0.03),
-    foreground: step(0.935, 0.01),
-    mutedForeground: step(0.72, 0.03),
-    link: step(0.76, 0.12),
-    linkHover: step(0.86, 0.09),
-    tldr: step(0.235, 0.045),
-    tldrForeground: step(0.87, 0.05),
-    code: step(0.145, 0.02),
-    output: step(0.27, 0.06),
-    depth1: step(0.82, 0.09),
-    depth2: step(0.73, 0.12),
-    depth3: step(0.64, 0.14),
-    depth4: step(0.56, 0.15),
-    syntaxKeyword: step(0.78, 0.11),
-    syntaxFunction: step(0.8, 0.09, 60),
-    syntaxConstant: step(0.8, 0.08, -70),
-    syntaxString: step(0.8, 0.08, 150),
+    background: step(0.187, 0.01, 53),
+    card: step(0.215, 0.012, 56),
+    muted: step(0.234, 0.017, 59),
+    border: step(0.315, 0.021, 58),
+    inputBorder: step(0.57, 0.025, 63),
+    foreground: step(0.935, 0.015, 71),
+    mutedForeground: step(0.728, 0.025, 63),
+    link: accent(0.76, 0.122, 6),
+    linkHover: accent(0.85, 0.085, 6),
+    onAccent: step(0.197, 0.034, 45),
+    tldr: step(0.234, 0.017, 59),
+    tldrForeground: step(0.935, 0.015, 71),
+    code: step(0.216, 0.014, 51),
+    output: step(0.285, 0.04, 70),
+    depth1: step(0.855, 0.085, 73),
+    depth2: step(0.713, 0.127, 52),
+    depth3: step(0.567, 0.13, 46),
+    depth4: step(0.47, 0.115, 42),
+    syntaxKeyword: step(0.773, 0.103, 349),
+    syntaxFunction: accent(0.76, 0.122, 6),
+    syntaxConstant: step(0.807, 0.071, 221),
+    syntaxString: step(0.817, 0.113, 122),
   },
 } as const satisfies Record<Mode, Record<string, Step>>
 
@@ -85,8 +92,8 @@ export const CSS_TOKENS: readonly (readonly [property: string, token: Token])[] 
   ['--card-foreground', 'foreground'],
   ['--popover', 'card'],
   ['--popover-foreground', 'foreground'],
-  ['--primary', 'foreground'],
-  ['--primary-foreground', 'background'],
+  ['--primary', 'link'],
+  ['--primary-foreground', 'onAccent'],
   ['--secondary', 'muted'],
   ['--secondary-foreground', 'foreground'],
   ['--muted', 'muted'],
@@ -136,37 +143,37 @@ export const CSS_TOKENS: readonly (readonly [property: string, token: Token])[] 
  */
 export const HIGH_CONTRAST: Record<Mode, Partial<Record<Token, Step>>> = {
   light: {
-    foreground: step(0.15, 0.03),
-    mutedForeground: step(0.36, 0.03),
-    border: step(0.55, 0.03),
-    inputBorder: step(0.45, 0.03),
-    link: step(0.4, 0.19),
-    linkHover: step(0.3, 0.17),
-    tldrForeground: step(0.25, 0.09),
+    foreground: step(0.16, 0.012, 45),
+    mutedForeground: step(0.36, 0.019, 58),
+    border: step(0.55, 0.03, 70),
+    inputBorder: step(0.42, 0.02, 60),
+    link: accent(0.4, 0.13),
+    linkHover: accent(0.3, 0.11),
+    tldrForeground: step(0.16, 0.012, 45),
   },
   dark: {
-    foreground: step(0.98, 0.01),
-    mutedForeground: step(0.84, 0.03),
-    border: step(0.62, 0.04),
-    inputBorder: step(0.7, 0.04),
-    link: step(0.86, 0.1),
-    linkHover: step(0.93, 0.07),
-    tldrForeground: step(0.95, 0.04),
+    foreground: step(0.98, 0.01, 71),
+    mutedForeground: step(0.84, 0.025, 63),
+    border: step(0.62, 0.03, 58),
+    inputBorder: step(0.7, 0.025, 63),
+    link: accent(0.86, 0.09, 6),
+    linkHover: accent(0.93, 0.06, 6),
+    tldrForeground: step(0.98, 0.01, 71),
   },
 }
 
 /** Errors keep their own red in both modes: they must not change with the reader's accent. */
 export const DESTRUCTIVE: Record<Mode, string> = { light: 'oklch(0.55 0.22 27)', dark: 'oklch(0.7 0.19 22)' }
 
-/** Meaning colours keep fixed hues: difficulty and warnings must not change with the reader's accent. */
-export const STATUS_HUES = { easy: 150, medium: 80, hard: 25 } as const
+/** Warnings keep their own hue whatever the accent: they must not look like a link. */
+export const STATUS_HUES = { warn: 75 } as const
 
 export type StatusName = keyof typeof STATUS_HUES
 
-/** A tinted badge surface and the text on it; the text also reads on the page, card and muted surfaces. */
+/** A tinted notice surface and the text on it; the text also reads on the page, card and muted surfaces. */
 export const STATUS = {
-  light: { surface: step(0.94, 0.05), text: step(0.35, 0.1) },
-  dark: { surface: step(0.27, 0.06), text: step(0.84, 0.1) },
+  light: { surface: accent(0.954, 0.03), text: accent(0.419, 0.09) },
+  dark: { surface: accent(0.297, 0.05), text: accent(0.858, 0.103) },
 } as const
 
 export function statusRgb(mode: Mode, name: StatusName, part: keyof (typeof STATUS)['light']): Rgb {
@@ -180,8 +187,8 @@ export function linearRgb(
   hue: number = DEFAULT_HUE,
   contrast: 'standard' | 'high' = 'standard',
 ): Rgb {
-  const { l, c, h } = (contrast === 'high' && HIGH_CONTRAST[mode][token]) || PALETTE[mode][token]
-  return toLinearSrgb(l, c, hue + h)
+  const colour: Step = (contrast === 'high' && HIGH_CONTRAST[mode][token]) || PALETTE[mode][token]
+  return toLinearSrgb(colour.l, colour.c, stepHue(colour, hue))
 }
 
 export function hex(mode: Mode, token: Token, hue: number = DEFAULT_HUE): string {
@@ -190,8 +197,9 @@ export function hex(mode: Mode, token: Token, hue: number = DEFAULT_HUE): string
 
 const round = (value: number) => Number(value.toFixed(3))
 
-function oklchCss({ l, c, h }: Step): string {
-  return `oklch(${round(l)} ${round(c)} ${h === 0 ? 'var(--hue)' : `calc(var(--hue) + ${h})`})`
+function oklchCss({ l, c, h, fixed }: Step): string {
+  const hue = fixed ? String(h) : h === 0 ? 'var(--hue)' : `calc(var(--hue) + ${h})`
+  return `oklch(${round(l)} ${round(c)} ${hue})`
 }
 
 /** The generated stylesheet: every token as an `oklch()` colour around `var(--hue)`, the hue defaulting per mode. */

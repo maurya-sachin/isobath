@@ -1,21 +1,20 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
-@import '@fontsource-variable/newsreader';
-@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/source-sans-3/wght-italic.css';
+@import '@fontsource/iosevka/latin-400.css';
+@import '@fontsource/iosevka/latin-600.css';
 @import './theme/palette.css';
 @import './theme/fonts.css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, 'SF Mono', Menlo, monospace;
-  --font-reading: var(--reading-font);
-  --font-serif: 'Newsreader Variable', 'Newsreader Fallback', ui-serif, Georgia, serif;
+  --font-heading: 'Bricolage Grotesque Variable', 'Bricolage Grotesque Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans 3 Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Iosevka', ui-monospace, 'SF Mono', Menlo, monospace;
   --color-depth-from: var(--depth-from);
   --color-depth-to: var(--depth-to);
   --color-depth-1: var(--depth-1);
@@ -26,12 +25,8 @@
   --color-link-hover: var(--link-hover);
   --color-tldr: var(--tldr);
   --color-tldr-foreground: var(--tldr-foreground);
-  --color-easy: var(--easy);
-  --color-easy-foreground: var(--easy-foreground);
-  --color-medium: var(--medium);
-  --color-medium-foreground: var(--medium-foreground);
-  --color-hard: var(--hard);
-  --color-hard-foreground: var(--hard-foreground);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -110,8 +105,6 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Long-form reading: the brand serif by default; the Appearance panel can switch it to the sans. */
-    --reading-font: var(--font-serif);
     --prose-leading: 1.7;
     --prose-gap: 1rem;
     /* Height of the sticky header; src/hooks/useHeaderHeight.ts keeps it exact. */
@@ -122,9 +115,6 @@
     scroll-padding-top: calc(var(--header-height) + 1rem);
     /* Set while the consent prompt is open, so focused elements do not end up under it. */
     scroll-padding-bottom: calc(var(--consent-height, 0px) + 1rem);
-  }
-  [data-reading-font='sans'] {
-    --reading-font: var(--font-sans);
   }
   /* Relaxed spacing is at least what WCAG 1.4.12 asks readers to be able to apply: lines 1.5x, paragraphs 2x. */
   [data-spacing='relaxed'] {
@@ -144,6 +134,10 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2 {
+    @apply font-heading;
   }
   /* Even line lengths in headings; no one-word last lines in prose. */
   h1,
@@ -172,8 +166,7 @@
 /* Styles for HTML compiled by content:build (Markdown → HTML), including Shiki output. */
 @layer components {
   .content {
-    font-family: var(--reading-font);
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
     line-height: var(--prose-leading);
     font-optical-sizing: auto;
   }
@@ -186,10 +179,9 @@
   }
   .content h3 {
     margin-top: 1.75rem;
-    font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 650;
   }
   .content ul,
   .content ol {
@@ -208,7 +200,7 @@
     border-radius: 0.25rem;
     background: var(--muted);
     font-family: var(--font-mono);
-    font-size: 0.82em;
+    font-size: 0.93em;
   }
   .content pre {
     overflow-x: auto;
@@ -216,8 +208,8 @@
     border: 1px solid var(--border);
     border-radius: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.875rem;
-    line-height: 1.7;
+    font-size: 0.9375rem;
+    line-height: 1.6;
   }
   .content pre .line.output {
     display: inline-block;
@@ -247,14 +239,9 @@
 }
 
 /*
- * Appearance overrides sit outside the cascade layers on purpose: Tailwind's utilities (font-serif, leading-*) live in a
+ * Appearance overrides sit outside the cascade layers on purpose: Tailwind's utilities (leading-*) live in a
  * layer, and unlayered rules win over every layer.
  */
-/* The sans setting covers everything set in the serif: headings and summaries too. Only the wordmark keeps its lettering. */
-[data-reading-font='sans'] .font-serif:not([data-brand]) {
-  font-family: var(--font-sans);
-}
-
 [data-spacing='relaxed'] {
   line-height: 1.8;
   letter-spacing: 0.01em;

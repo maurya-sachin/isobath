@@ -26,7 +26,7 @@ export function PracticeTopicPage() {
           className="hidden size-20 shrink-0 rounded-md bg-muted sm:block"
         />
         <div>
-          <h1 className="font-serif text-4xl font-medium tracking-tight">{topic.title}</h1>
+          <h1 className="font-heading text-4xl font-medium tracking-tight">{topic.title}</h1>
           <p className="mt-2 text-muted-foreground">
             {stats.readable} {stats.readable === 1 ? 'question' : 'questions'} in {chapters.length}{' '}
             {chapters.length === 1 ? 'chapter' : 'chapters'}. Say your answer, then reveal it.

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { DifficultyMix } from '@/components/DifficultyMix'
 import { ComingSoon, NotFound, PageShell } from '@/components/PageShell'
 import { InlineHtml } from '@/components/question/InlineHtml'
-import { DifficultyBadge, FrequencyDots } from '@/components/question/MetaRow'
+import { DifficultyLabel } from '@/components/Difficulty'
 import { QuestionTitle } from '@/components/QuestionTitle'
 import { Button } from '@/components/ui/button'
 import { findChapter, questionPath, useTopic } from '@/questions/index-data'
@@ -45,7 +45,7 @@ export function ChapterPage() {
       </h1>
       <InlineHtml
         html={chapter.summaryHtml}
-        className="mt-3 block max-w-2xl font-reading text-xl leading-relaxed text-muted-foreground [&_code]:font-mono [&_code]:text-[0.9em]"
+        className="mt-3 block max-w-2xl text-xl leading-relaxed text-muted-foreground [&_code]:font-mono [&_code]:text-[0.9em]"
       />
 
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
@@ -115,8 +115,7 @@ export function ChapterPage() {
               )}
               <span className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:col-start-3">
                 {question.core && <span className="rounded-full border px-2 py-0.5 text-xs">Core</span>}
-                <FrequencyDots frequency={question.frequency} />
-                <DifficultyBadge difficulty={question.difficulty} />
+                <DifficultyLabel difficulty={question.difficulty} />
               </span>
             </li>
           ))}

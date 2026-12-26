@@ -68,9 +68,8 @@ test('exercise_reveal and consent_decline', () => {
 })
 
 test('super properties map the appearance settings exactly', () => {
-  assert.deepEqual(superProperties({ readingFont: 'sans', textSize: 145 }, 'dark'), {
+  assert.deepEqual(superProperties({ textSize: 145 }, 'dark'), {
     theme: 'dark',
-    reading_font: 'sans',
     text_size: 145,
   })
 })

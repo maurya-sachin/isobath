@@ -30,7 +30,7 @@ export function PrivacyPage() {
   return (
     <PageShell crumbs={[]}>
       <title>{`Privacy · ${SITE_NAME}`}</title>
-      <h1 className="font-serif text-4xl font-medium tracking-tight">Privacy</h1>
+      <h1 className="font-heading text-4xl font-medium tracking-tight">Privacy</h1>
       <p className="mt-2 mb-8 text-muted-foreground">What this site records about visitors, and how to change it.</p>
 
       <div className="content flex flex-col gap-4">
@@ -40,8 +40,8 @@ export function PrivacyPage() {
           came from, clicks, scroll positions, errors and how fast pages load, together with the browser, system and
           device type. It also counts what you study and search: the words you search for (the first 80 characters),
           flashcard ratings, practice answers, revealed exercise answers and Anki deck downloads, and your display
-          settings (theme, reading font, text size). None of it is tied to your name. There are no accounts, and no
-          advertising or tracking by anyone else.
+          settings (theme, text size). None of it is tied to your name. There are no accounts, and no advertising or
+          tracking by anyone else.
         </p>
         <p>
           Requests to PostHog go through this site's own <code>/soundings</code> path rather than straight to PostHog.

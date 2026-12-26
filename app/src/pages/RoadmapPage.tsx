@@ -10,7 +10,7 @@ export function RoadmapPage() {
   return (
     <PageShell crumbs={[]} wide>
       <title>{`Roadmap · ${SITE_NAME}`}</title>
-      <h1 className="font-serif text-4xl font-medium tracking-tight">Roadmap</h1>
+      <h1 className="font-heading text-4xl font-medium tracking-tight">Roadmap</h1>
       <div className="mt-2">
         <RoadmapSummary topics={topics} />
       </div>

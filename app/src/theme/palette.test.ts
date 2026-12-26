@@ -38,15 +38,11 @@ const PAIRS: readonly (readonly [Token, Token, number])[] = [
   ['syntaxConstant', 'code', 4.5],
   ['syntaxString', 'code', 4.5],
   ['link', 'code', 4.5],
+  ['onAccent', 'link', 4.5],
   ['inputBorder', 'background', 3],
   ['inputBorder', 'card', 3],
   ['inputBorder', 'muted', 3],
-  ['depth1', 'background', 3],
-  ['depth1', 'card', 3],
-  ['depth1', 'muted', 3],
-  ['depth4', 'background', 3],
-  ['depth4', 'card', 3],
-  ['depth4', 'muted', 3],
+  // The depth colours are decoration: every use sits beside a heading or a word that says the same thing.
 ]
 
 test('every text and graphic pair meets WCAG AA at every hue, in both modes', () => {
@@ -162,9 +158,15 @@ test('the generated stylesheet defines every token for both modes and defaults t
   const css = paletteCss()
   const base = css.slice(0, css.indexOf(':root[data-contrast'))
   for (const [property] of CSS_TOKENS) assert.equal(base.split(`  ${property}:`).length - 1, 2, property)
-  assert.match(css, /:root \{\n {2}--hue: var\(--hue-light, 265\);/)
-  assert.match(css, /\.dark \{\n {2}--hue: var\(--hue-dark, 265\);/)
+  assert.match(css, /:root \{\n {2}--hue: var\(--hue-light, 42\);/)
+  assert.match(css, /\.dark \{\n {2}--hue: var\(--hue-dark, 42\);/)
   assert.match(css, /@media \(prefers-contrast: more\)/)
+})
+
+test('only accent colours follow the reader’s hue', () => {
+  assert.deepEqual(linearRgb('light', 'background', 42), linearRgb('light', 'background', 195))
+  assert.deepEqual(linearRgb('dark', 'depth2', 42), linearRgb('dark', 'depth2', 195))
+  assert.notDeepEqual(linearRgb('light', 'link', 42), linearRgb('light', 'link', 195))
 })
 
 test('converts a step to a hex colour', () => {
