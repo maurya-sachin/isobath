@@ -7,7 +7,7 @@ import { NavIcon } from '@/components/NavIcon'
 import { BottomTabs, TopNav } from '@/components/Navigation'
 import { Button } from '@/components/ui/button'
 import { Wordmark } from '@/components/Wordmark'
-import { useHeaderHeight } from '@/hooks/useHeaderHeight'
+import { usePublishedHeight } from '@/hooks/usePublishedHeight'
 import { REPO_URL } from '@/lib/repo'
 import { AUTHOR, AUTHOR_URL, SITE_NAME } from '@/lib/site'
 
@@ -20,12 +20,12 @@ const SESSION_PATH = /^\/(practice\/(shaky$|[^/]+\/[^/]+)|flashcards\/)/
 /** Its own component, so the height is measured again each time it comes back after a sitting. */
 function SiteHeader({ onSearch }: { onSearch: () => void }) {
   const header = useRef<HTMLElement>(null)
-  useHeaderHeight(header)
+  usePublishedHeight(header, '--header-height')
   return (
     <header
       data-aside
       ref={header}
-      className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-background px-4 py-2 sm:px-6 print:hidden"
+      className="sticky top-0 z-40 flex min-h-16 flex-wrap items-center gap-3 border-b bg-background px-4 py-2 sm:px-6 print:hidden"
     >
       <Link to="/" className="flex min-h-11 items-center text-foreground">
         <Wordmark className="h-7" />

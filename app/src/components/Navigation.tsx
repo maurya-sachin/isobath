@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { NavIcon, type NavIconName } from '@/components/NavIcon'
+import { usePublishedHeight } from '@/hooks/usePublishedHeight'
 import { cn } from '@/lib/utils'
 
 const LINKS: { to: string; label: string; icon: NavIconName }[] = [
@@ -44,11 +46,15 @@ export function TopNav() {
 /** Phones: a menu at the bottom, where a thumb reaches it. */
 export function BottomTabs({ onSearch }: { onSearch: () => void }) {
   const section = sectionOf(useLocation().pathname)
+  const bar = useRef<HTMLElement>(null)
+  usePublishedHeight(bar, '--tabs-height')
   const tab = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 border-t-3 text-sm'
   return (
     <nav
+      ref={bar}
+      data-tabs
       aria-label="Main"
-      className="sticky bottom-[var(--consent-height,0px)] z-30 flex border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-[var(--consent-height,0px)] z-30 flex border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       {LINKS.map(({ to, label, icon }) => (
         <Link

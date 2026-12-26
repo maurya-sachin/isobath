@@ -107,14 +107,14 @@
     color-scheme: light;
     --prose-leading: 1.7;
     --prose-gap: 1rem;
-    /* Height of the sticky header; src/hooks/useHeaderHeight.ts keeps it exact. */
+    /* Height of the sticky header; src/hooks/usePublishedHeight.ts keeps it exact. */
     --header-height: 3.6rem;
   }
   html {
     /* Anchors and focused elements scroll clear of the sticky header. */
     scroll-padding-top: calc(var(--header-height) + 1rem);
-    /* Set while the consent prompt is open, so focused elements do not end up under it. */
-    scroll-padding-bottom: calc(var(--consent-height, 0px) + 1rem);
+    /* The consent prompt, the bottom menu and a question's button bar: focused elements scroll clear of them. */
+    scroll-padding-bottom: calc(var(--consent-height, 0px) + var(--tabs-height, 0px) + var(--dock-height, 0px) + 1rem);
   }
   /* Relaxed spacing is at least what WCAG 1.4.12 asks readers to be able to apply: lines 1.5x, paragraphs 2x. */
   [data-spacing='relaxed'] {
@@ -279,6 +279,13 @@
 html:not(.js) [data-cover],
 html:not(.js) [data-dock] {
   display: none;
+}
+/* The bottom menu is fixed to the window, so the page ends with room for it. Without JavaScript it sits in the page. */
+body {
+  padding-bottom: var(--tabs-height, 0px);
+}
+html:not(.js) [data-tabs] {
+  position: static;
 }
 
 /* "Landing": a level slides open, its side line draws down, the text settles, and a floor lands under the last one. */
