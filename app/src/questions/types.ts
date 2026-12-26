@@ -165,6 +165,13 @@ export interface Exercise {
 }
 
 /** `data/questions/<id>.json` */
+/** An example the reader may run, with its expected output taken out. */
+export interface RunnableExample {
+  code: string
+  /** Sloppy-mode script rather than strict code. */
+  sloppy: boolean
+}
+
 export interface QuestionPage {
   id: string
   /** Repo-relative path of the Markdown file, for "Propose an edit as a pull request". */
@@ -184,6 +191,7 @@ export interface QuestionPage {
   tldrHtml: string
   answerHtml: string
   exampleHtml: string
+  runnable: RunnableExample[]
   pitfallsHtml: string
   followUps: FollowUp[]
   deepDiveHtml: string | null

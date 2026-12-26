@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { contentSecurityPolicy, inlineScriptHashes, withContentSecurityPolicy } from './csp.ts'
+import { SANDBOX_SCRIPT } from '../../src/lib/runSandbox.ts'
 
 const hashOf = (code: string) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
 
@@ -46,4 +47,10 @@ test('names no analytics host: PostHog is reached through the same-origin proxy'
   assert.ok(!policy.includes('posthog'))
   assert.equal(directive('connect-src'), "connect-src 'self'")
   assert.equal(directive('default-src'), "default-src 'self'")
+})
+
+test('allows the run frame: its script by hash, and workers from blobs', () => {
+  const policy = contentSecurityPolicy([])
+  assert.ok(policy.includes(hashOf(SANDBOX_SCRIPT)))
+  assert.ok(policy.includes("worker-src 'self' blob:"))
 })

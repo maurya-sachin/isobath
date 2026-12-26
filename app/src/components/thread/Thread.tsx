@@ -1,5 +1,6 @@
 import { Cover } from '@/components/thread/Cover'
 import { Level } from '@/components/thread/Level'
+import { RunExamples } from '@/components/thread/RunExample'
 import { Html } from '@/components/question/Html'
 import { InlineHtml } from '@/components/question/InlineHtml'
 import type { QuestionPage as QuestionData } from '@/questions/types'
@@ -35,6 +36,7 @@ export function Thread({ content, step, landed }: ThreadProps) {
               Example
             </h3>
             <Html html={content.exampleHtml} />
+            <RunExamples examples={content.runnable} />
           </section>
         </div>
       </Level>

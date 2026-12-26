@@ -81,6 +81,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 ### 4 — Build and release
 - [ ] Real phone (set aside 2026-12-26 until development was done): long code, the bottom button, keyboard, screen reader, sounds, focus mode
 - [ ] `npm run smoke` in Chrome and Firefox; 320 and 375 px, light and dark, large text (not run when built)
+- [ ] "Guess the output, then run it" in real Chrome, Firefox and Safari (spec `2026-12-26-run-examples-design.md`, "Not checked yet")
 - [ ] VoiceOver, NVDA, Windows forced colours, real Safari, consent banner included (maintainer)
 - [ ] On the live site: saved progress from the old site still shows; Lighthouse not lower than before
 

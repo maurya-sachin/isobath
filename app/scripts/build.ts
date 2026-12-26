@@ -28,6 +28,7 @@ import type { Frontmatter } from './lib/frontmatter.ts'
 import { renderBlock, renderInline } from './lib/markdown.ts'
 import { repoRelative } from './lib/paths.ts'
 import { resolveRolePaths } from './lib/rolepaths.ts'
+import { runnableExamples } from './lib/runnable.ts'
 import { toOverview } from './lib/shards.ts'
 import { EXERCISE_ANSWER, FOLLOW_UP_ANSWER, FOLLOW_UP_QUESTION, splitSections, type Section } from './lib/sections.ts'
 
@@ -99,6 +100,10 @@ async function buildPage(question: Question, meta: WrittenMeta): Promise<Questio
     tldrHtml: (await renderInline(meta.tldr, question.file)).html,
     answerHtml: await renderRequired('Answer'),
     exampleHtml: await renderRequired('Example'),
+    // Offered on the language's own questions; other topics lean on a browser or a framework.
+    runnable: question.id.startsWith('javascript/')
+      ? runnableExamples(sectionNamed('Example')?.lines.join('\n') ?? '')
+      : [],
     pitfallsHtml: await renderRequired('Pitfalls'),
     followUps: await renderFollowUps(sectionNamed('Follow-ups'), question.file),
     deepDiveHtml: await renderSection('Deep dive'),

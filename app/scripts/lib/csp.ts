@@ -3,6 +3,7 @@
 // because the hydration data script differs on every page and a header in vercel.json is the same for all of them.
 
 import { createHash } from 'node:crypto'
+import { SANDBOX_SCRIPT } from '../../src/lib/runSandbox.ts'
 
 const INLINE_SCRIPT = /<script([^>]*)>([\s\S]*?)<\/script>/g
 const CHARSET_META = '<meta charset="UTF-8" />'
@@ -19,14 +20,19 @@ function isExecutableInline(attributes: string): boolean {
 export function inlineScriptHashes(html: string): string[] {
   const hashes = [...html.matchAll(INLINE_SCRIPT)]
     .filter(([, attributes]) => isExecutableInline(attributes))
-    .map(([, , code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+    .map(([, , code]) => hashOf(code))
   return [...new Set(hashes)]
 }
+
+const hashOf = (code: string) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
 
 export function contentSecurityPolicy(scriptHashes: string[]): string {
   return [
     "default-src 'self'",
-    `script-src ${["'self'", ...scriptHashes, 'https://giscus.app'].join(' ')}`,
+    // The second group is the run-the-example frame's one script; the frame inherits this policy (runSandbox.ts).
+    `script-src ${["'self'", ...scriptHashes, hashOf(SANDBOX_SCRIPT), 'https://giscus.app'].join(' ')}`,
+    // That script starts the reader's code as a worker from a blob.
+    "worker-src 'self' blob:",
     // Inline styles: React and Radix set `style` attributes and add <style> elements.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
