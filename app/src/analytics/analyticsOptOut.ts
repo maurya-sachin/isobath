@@ -4,6 +4,8 @@
 import { useSyncExternalStore } from 'react'
 
 const STORAGE_KEY = 'whyfloor:analytics'
+// The site's earlier name. A choice saved under it still counts.
+const LEGACY_KEY = 'isobath:analytics'
 const OFF = 'off'
 
 const listeners = new Set<() => void>()
@@ -11,7 +13,7 @@ let current: boolean | undefined
 
 function readStored(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === OFF
+    return [STORAGE_KEY, LEGACY_KEY].some((key) => localStorage.getItem(key) === OFF)
   } catch {
     return false // storage can be blocked (private mode, disabled cookies)
   }
@@ -31,7 +33,10 @@ export function setDeviceOptOut(off: boolean): void {
   current = off
   try {
     if (off) localStorage.setItem(STORAGE_KEY, OFF)
-    else localStorage.removeItem(STORAGE_KEY)
+    else {
+      localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(LEGACY_KEY)
+    }
   } catch {
     // The choice still applies for this visit.
   }
@@ -40,7 +45,7 @@ export function setDeviceOptOut(off: boolean): void {
 
 /** A change made in another tab arrives as a `storage` event. */
 function onStorage(event: StorageEvent): void {
-  if (event.key !== STORAGE_KEY) return
+  if (event.key !== STORAGE_KEY && event.key !== LEGACY_KEY) return
   current = undefined
   notify()
 }

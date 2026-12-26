@@ -49,7 +49,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - R15 Data: `manifest.json` + `topics/<slug>/{index,search,flashcards}.json`; a topic's shard loads on demand, never one big file.
 - R16 Licence: code MIT (`LICENSE`); questions and flashcards in `content/` CC BY-NC-SA 4.0 (`content/LICENSE`).
 - R17 Paths: `content/paths/<role>.yaml` (ordered `<topic>` or `<topic>/<chapter>` entries with a one-line `why`, unique `order`, optional `start` question), validated by `content:check`; format in `templates/README.md` → Paths.
-- R18 Progress backup: JSON `whyfloor-progress` v1; import merges and never carries HTML; max 20 new flashcards per session.
+- R18 Progress backup: JSON `whyfloor-progress` v1 (files saved as `isobath-progress` still import); import merges and never carries HTML; max 20 new flashcards per session.
 - R19 Prerender: every content page ships as `dist/<path>.html` and hydrates; no module touches `window`/`document`/`localStorage` at import time; browser-only state renders neutral on the server; unknown paths fall back to `app-shell.html`.
 - R20 Freshness: stale = verified 12+ months before the build month; labels Draft/Reviewed/Legacy come from `status` and `legacy`; `Covers` is authored in topic READMEs directly above Track; the changelog lists published questions only.
 - R21 Content accuracy work (writing questions, audits) runs on Opus; Sonnet only for mechanical work such as flashcards from finished text.
@@ -98,7 +98,7 @@ Checked that day: `.com`, `.dev`, npm and GitHub looked free; no matching mark o
 ### 3. Left in the code
 - [ ] One Anki import: see what the new deck and tag names (`Whyfloor::…`) do to cards imported before
 
-Reader-data names `isobath:analytics` and `isobath-progress` were renamed to `whyfloor:analytics` and `whyfloor-progress` on 2026-12-26 with no fallback.
+Reader-data names `isobath:analytics` and `isobath-progress` were renamed to `whyfloor:analytics` and `whyfloor-progress` on 2026-12-26. The old names are still read, so keep that fallback.
 
 ### 4. Outside the code (maintainer OK for each)
 - [ ] Rename the GitHub repo (old links redirect); then change `REPO_URL`, the giscus repo and their tests (`app/src/lib/repo.ts`), and check the Vercel connection, comments and issue links

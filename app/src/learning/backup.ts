@@ -5,6 +5,8 @@ import type { Progress } from './progressTypes.ts'
 import { isShakyList } from './shaky.ts'
 
 export const BACKUP_FORMAT = 'whyfloor-progress'
+// Files exported under the site's earlier name still import.
+const LEGACY_FORMAT = 'isobath-progress'
 const CARD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export interface Backup {
@@ -70,7 +72,7 @@ function readShaky(shaky: unknown): string[] {
 /** Reads an exported file. Throws with a message for the reader when it isn't a valid progress backup. */
 export function parseBackup(text: string): Backup {
   const data = parseJson(text)
-  if (!isRecord(data) || data.format !== BACKUP_FORMAT || data.version !== 1)
+  if (!isRecord(data) || (data.format !== BACKUP_FORMAT && data.format !== LEGACY_FORMAT) || data.version !== 1)
     throw new Error('This is not a Whyfloor progress file.')
 
   return {
