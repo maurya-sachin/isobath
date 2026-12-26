@@ -28,6 +28,7 @@ export function DepthMap({
   const levels = followUps > 0 ? LEVELS : LEVELS.slice(0, 2)
   return (
     <aside
+      data-aside
       aria-label="Depth and other questions"
       className="sticky top-[calc(var(--header-height)+1.25rem)] hidden max-h-[calc(100dvh-var(--header-height)-7rem)] w-56 shrink-0 overflow-y-auto lg:block"
     >

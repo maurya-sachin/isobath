@@ -435,3 +435,8 @@ html:not(.js) [data-dock] {
     opacity: 0.3;
   }
 }
+
+/* Focus mode: only the question and your answers. The consent question stays until it is answered. */
+[data-focus] [data-aside] {
+  display: none !important;
+}

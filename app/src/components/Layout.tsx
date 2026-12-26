@@ -23,6 +23,7 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
   useHeaderHeight(header)
   return (
     <header
+      data-aside
       ref={header}
       className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b bg-background px-4 py-2 sm:px-6 print:hidden"
     >
@@ -64,7 +65,10 @@ export function Layout() {
       <SearchDialog open={searching} setOpen={setSearching} />
       <Outlet />
       {!session && (
-        <footer className="mt-16 flex print:hidden flex-wrap items-center gap-x-4 gap-y-1 border-t px-6 py-6 text-sm text-muted-foreground">
+        <footer
+          data-aside
+          className="mt-16 flex print:hidden flex-wrap items-center gap-x-4 gap-y-1 border-t px-6 py-6 text-sm text-muted-foreground"
+        >
           <span>
             {SITE_NAME}, by{' '}
             <a href={AUTHOR_URL} className="text-link hover:text-link-hover">

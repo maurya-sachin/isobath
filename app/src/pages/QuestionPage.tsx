@@ -7,6 +7,7 @@ import { SuggestFix } from '@/components/question/SuggestFix'
 import { DepthMap } from '@/components/thread/DepthMap'
 import { Dock } from '@/components/thread/Dock'
 import { Thread } from '@/components/thread/Thread'
+import { QuestionTools } from '@/components/thread/Tools'
 import { useThread } from '@/components/thread/useThread'
 import { Breadcrumbs, ComingSoon, NotFound } from '@/components/PageShell'
 import { QuestionComments } from '@/components/QuestionComments'
@@ -70,15 +71,22 @@ function Question({ topic, chapter, question, content }: QuestionProps) {
       <div className="mx-auto flex max-w-265 items-start gap-14 px-4 py-5 sm:px-6 lg:py-8">
         <DepthMap step={thread.step} followUps={followUps} chapter={chapter} currentId={question.id} />
         <main id="main" tabIndex={-1} className="mx-auto max-w-170 min-w-0 flex-1 outline-none">
-          <Breadcrumbs
-            crumbs={[
-              { label: topic.title, to: `/${topic.slug}` },
-              { label: chapter.title, to: `/${topic.slug}/${chapter.slug}` },
-            ]}
-          />
-          <p className="-mt-3 mb-2 text-sm text-muted-foreground">
-            Question {position} of {chapter.questions.length}
-          </p>
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div data-aside>
+                <Breadcrumbs
+                  crumbs={[
+                    { label: topic.title, to: `/${topic.slug}` },
+                    { label: chapter.title, to: `/${topic.slug}/${chapter.slug}` },
+                  ]}
+                />
+              </div>
+              <p className="-mt-3 text-sm text-muted-foreground">
+                Question {position} of {chapter.questions.length}
+              </p>
+            </div>
+            <QuestionTools />
+          </div>
           <title>{`${question.title} · ${SITE_NAME}`}</title>
           <h1 className="text-[1.6875rem] leading-[1.22] font-bold tracking-[-0.01em] lg:text-[2.125rem] [&_code]:text-[0.88em] [&_code]:font-semibold">
             <QuestionTitle html={question.titleHtml} />
@@ -90,8 +98,10 @@ function Question({ topic, chapter, question, content }: QuestionProps) {
           ) : (
             <Answer content={content} thread={thread} />
           )}
-          <PreviousNext previous={previous} next={next} />
-          {content && <QuestionComments questionId={question.id} />}
+          <div data-aside>
+            <PreviousNext previous={previous} next={next} />
+            {content && <QuestionComments questionId={question.id} />}
+          </div>
         </main>
       </div>
       {content && (
@@ -112,21 +122,25 @@ function Answer({ content, thread }: { content: QuestionData; thread: ReturnType
   const atFloor = thread.step === thread.total
   return (
     <>
-      <MetaRow
-        status={content.status}
-        difficulty={content.difficulty}
-        frequency={content.frequency}
-        verified={content.verified}
-        stale={content.stale}
-        legacy={content.legacy}
-      />
+      <div data-aside>
+        <MetaRow
+          status={content.status}
+          difficulty={content.difficulty}
+          frequency={content.frequency}
+          verified={content.verified}
+          stale={content.stale}
+          legacy={content.legacy}
+        />
+      </div>
       {/* Text selected in here can be quoted in "Suggest a fix". */}
       <div data-quotable>
         <Thread content={content} step={thread.step} landed={thread.landed} />
         <Floor shown={atFloor} lands={thread.landed === thread.total} />
         <Further content={content} covered={!atFloor} />
       </div>
-      <QuestionFooter content={content} />
+      <div data-aside>
+        <QuestionFooter content={content} />
+      </div>
     </>
   )
 }
@@ -147,7 +161,7 @@ function Further({ content, covered }: { content: QuestionData; covered: boolean
   const { hash } = useLocation()
   const summary = 'cursor-pointer py-3 font-heading text-lg font-semibold'
   return (
-    <div data-covered={covered || undefined} className="mt-8">
+    <div data-aside data-covered={covered || undefined} className="mt-8">
       {content.deepDiveHtml && (
         <details className="border-t" open={hash === '#deep-dive' || undefined}>
           <summary className={summary}>Keep digging: how it works and the edge cases</summary>
