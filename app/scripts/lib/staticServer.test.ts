@@ -42,6 +42,21 @@ test('serves clean URLs, rewrites, redirects, headers, and 404.html with status 
   }
 })
 
+test('takes a fixed port on localhost, and says so when the port is taken', async () => {
+  const first = await startServer(dist, config, 0)
+  const port = Number(new URL(first.url).port)
+  await first.close()
+
+  const fixed = await startServer(dist, config, port)
+  try {
+    assert.equal(fixed.url, `http://localhost:${port}`)
+    assert.equal((await get(`${fixed.url}/`)).body, 'home')
+    await assert.rejects(startServer(dist, config, port), new RegExp(`port ${port} is already in use`))
+  } finally {
+    await fixed.close()
+  }
+})
+
 test('does not read files outside the site folder', async () => {
   const server = await startServer(dist, config)
   try {

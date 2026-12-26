@@ -1,6 +1,6 @@
 // Serves a built site the way Vercel serves it, from the repo's vercel.json (see vercelRoutes.ts).
 
-import { createServer } from 'node:http'
+import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -43,8 +43,22 @@ async function answerFor(distDir: string, config: VercelConfig, pathname: string
   return { status: 404, file: path.join(distDir, '404.html') }
 }
 
-/** Starts the server on a free port; `close` stops it. */
-export async function startServer(distDir: string, config: VercelConfig) {
+/** Listens on `port` of `host`, turning a taken port into a message that says what to do. */
+function listen(server: Server, port: number, host: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.once('error', (error: NodeJS.ErrnoException) =>
+      reject(
+        error.code === 'EADDRINUSE'
+          ? new Error(`port ${port} is already in use; stop what is using it (a dev server?) and run again`)
+          : error,
+      ),
+    )
+    server.listen(port, host, resolve)
+  })
+}
+
+/** Starts the server, on a free port unless one is named; a named port is served as `localhost`. `close` stops it. */
+export async function startServer(distDir: string, config: VercelConfig, fixedPort = 0) {
   checkSupported(config)
   const root = path.resolve(distDir)
   const server = createServer((request, response) => {
@@ -57,7 +71,8 @@ export async function startServer(distDir: string, config: VercelConfig) {
       response.end(file ? await readFile(file) : undefined)
     })
   })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const host = fixedPort ? 'localhost' : '127.0.0.1'
+  await listen(server, fixedPort, host)
   const { port } = server.address() as AddressInfo
-  return { url: `http://127.0.0.1:${port}`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) }
+  return { url: `http://${host}:${port}`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) }
 }

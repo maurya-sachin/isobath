@@ -14,6 +14,9 @@ import type { VercelConfig } from './lib/vercelRoutes.ts'
 
 const NAVIGATION_TIMEOUT_MS = 30_000
 const TAB_PRESSES = 40
+// The question page loads the comments frame, and giscus answers only for the origins in giscus.json: any other is
+// redirected to GitHub, which the security policy blocks. So the site is served on the one local origin listed there.
+const GISCUS_LOCAL_PORT = 5173
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 const BROWSER_PATHS = {
@@ -133,8 +136,15 @@ const name = browserName()
 const distDir = path.resolve('dist')
 const config = JSON.parse(await readFile(path.resolve('..', 'vercel.json'), 'utf8')) as VercelConfig
 const axeSource = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
-const server = await startServer(distDir, config)
-const browser = await puppeteer.launch({ browser: name, executablePath: executablePath(name), headless: true })
+const server = await startServer(distDir, config, GISCUS_LOCAL_PORT)
+const browser = await puppeteer.launch({
+  browser: name,
+  executablePath: executablePath(name),
+  headless: true,
+  // The comments frame, on a public site, loads our theme from this computer; Firefox blocks that as local network
+  // access, which cannot happen on the live site. Chrome allows it headless.
+  extraPrefsFirefox: { 'network.lna.enabled': false },
+})
 
 const findings: Finding[] = []
 try {
