@@ -2,7 +2,7 @@
 
 > **Covers:** ECMAScript through ES2026, plus Stage 4 proposals shipping in ES2027; V8 as the reference engine.
 > **Track:** Frontend
-> **Status:** 🔴 planned · **Published:** 0/183 · **Last verified:** —
+> **Status:** 🟡 in progress · **Published:** 8/183 · **Last verified:** 2026-12
 
 The ECMAScript language, from values and types up to modules, memory, and the V8 engine.
 Frontend, backend, and full-stack interviews all test this layer — frameworks and runtimes are built on it.
@@ -22,7 +22,7 @@ None — this is the first track. It assumes you've written some JavaScript.
 <!-- generated:chapters:start -->
 | # | Chapter | Status |
 |---|---|---|
-| 01 | [How JavaScript runs](01-how-javascript-runs/) | 🔴 |
+| 01 | [How JavaScript runs](01-how-javascript-runs/) | 🟢 |
 | 02 | [Values and types](02-values-and-types/) | 🔴 |
 | 03 | [Numbers and BigInt](03-numbers-and-bigint/) | 🔴 |
 | 04 | [Strings and Unicode](04-strings-and-unicode/) | 🔴 |

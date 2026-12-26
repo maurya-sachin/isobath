@@ -1,6 +1,6 @@
 # 01 — How JavaScript runs
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 What JavaScript is made of — the specification, engines, and hosts — how features get added, and the two kinds of source code it runs.
 
@@ -35,14 +35,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What's the difference between ECMAScript, JavaScript, an engine, and a host?](010-ecmascript-engine-host.md) | easy | 🟡 draft |
-| 020 | [How does a feature become part of JavaScript?](020-tc39-process.md) | medium | 🟡 draft |
-| 030 | [Is JavaScript compiled or interpreted?](030-compiled-or-interpreted.md) | medium | 🟡 draft |
-| 040 | [What's the difference between a script and a module?](040-scripts-vs-modules.md) | medium | 🟡 draft |
-| 050 | [What does strict mode change, and when is code strict automatically?](050-strict-mode.md) | medium | 🟡 draft |
-| 060 | [What's the difference between a polyfill and a transpiler?](060-polyfill-vs-transpiler.md) | easy | 🟡 draft |
-| 070 | [What is a hashbang comment, and why is it in the grammar?](070-hashbang-comments.md) | easy | 🟡 draft |
-| 080 | [What is Annex B, and which legacy behaviours does it keep alive?](080-annex-b-legacy-features.md) | medium | 🟡 draft |
+| 010 | [What's the difference between ECMAScript, JavaScript, an engine, and a host?](010-ecmascript-engine-host.md) | easy | 🟢 published |
+| 020 | [How does a feature become part of JavaScript?](020-tc39-process.md) | medium | 🟢 published |
+| 030 | [Is JavaScript compiled or interpreted?](030-compiled-or-interpreted.md) | medium | 🟢 published |
+| 040 | [What's the difference between a script and a module?](040-scripts-vs-modules.md) | medium | 🟢 published |
+| 050 | [What does strict mode change, and when is code strict automatically?](050-strict-mode.md) | medium | 🟢 published |
+| 060 | [What's the difference between a polyfill and a transpiler?](060-polyfill-vs-transpiler.md) | easy | 🟢 published |
+| 070 | [What is a hashbang comment, and why is it in the grammar?](070-hashbang-comments.md) | easy | 🟢 published |
+| 080 | [What is Annex B, and which legacy behaviours does it keep alive?](080-annex-b-legacy-features.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

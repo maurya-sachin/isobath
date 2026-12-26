@@ -1,6 +1,6 @@
 ---
 title: "Is JavaScript compiled or interpreted?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false

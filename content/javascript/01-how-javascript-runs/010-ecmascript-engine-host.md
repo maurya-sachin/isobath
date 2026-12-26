@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between ECMAScript, JavaScript, an engine, and a host?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: true

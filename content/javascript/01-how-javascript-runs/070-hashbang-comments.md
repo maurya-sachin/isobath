@@ -1,6 +1,6 @@
 ---
 title: "What is a hashbang comment, and why is it in the grammar?"
-status: draft
+status: published
 difficulty: easy
 frequency: 1
 core: false

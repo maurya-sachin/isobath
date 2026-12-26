@@ -1,6 +1,6 @@
 ---
 title: "How does a feature become part of JavaScript?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false

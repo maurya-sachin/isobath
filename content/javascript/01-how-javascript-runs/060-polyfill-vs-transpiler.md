@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between a polyfill and a transpiler?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false

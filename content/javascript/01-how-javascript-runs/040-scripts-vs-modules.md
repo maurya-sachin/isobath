@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between a script and a module?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false

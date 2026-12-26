@@ -1,6 +1,6 @@
 ---
 title: "What is Annex B, and which legacy behaviours does it keep alive?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false

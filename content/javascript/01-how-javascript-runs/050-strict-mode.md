@@ -1,6 +1,6 @@
 ---
 title: "What does strict mode change, and when is code strict automatically?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
