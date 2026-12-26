@@ -46,13 +46,18 @@ function useSandbox() {
     document.body.appendChild(frame)
   }, [])
 
-  return { output, run, clear: () => setOutput(WAITING) }
+  const reset = () => {
+    stop.current()
+    setOutput(WAITING)
+  }
+
+  return { output, run, reset }
 }
 
 function RunExample({ example, number }: { example: RunnableExample; number: number }) {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState(example.code)
-  const { output, run, clear } = useSandbox()
+  const { output, run, reset } = useSandbox()
 
   if (!open)
     return (
@@ -71,7 +76,7 @@ function RunExample({ example, number }: { example: RunnableExample; number: num
         autoCapitalize="off"
         autoComplete="off"
         aria-label={`Code you can change, example ${number}`}
-        className="w-full rounded-xl border border-input bg-code p-3 font-mono text-[0.9375rem] leading-relaxed [white-space:pre]"
+        className="w-full rounded-xl border border-input bg-code p-3 font-mono text-[0.9375rem] leading-relaxed outline-none [font-variant-ligatures:none] [white-space:pre] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <div className="flex gap-2">
         <Button
@@ -88,7 +93,7 @@ function RunExample({ example, number }: { example: RunnableExample; number: num
           className={BUTTON}
           onClick={() => {
             setCode(example.code)
-            clear()
+            reset()
           }}
         >
           Reset

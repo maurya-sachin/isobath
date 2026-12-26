@@ -66,7 +66,18 @@ export const WORKER_PRELUDE = `
     waiting.add(id)
     return id
   }
-  self.clearTimeout = function (id) { waiting.delete(id); cancel(id) }
+  var repeat = self.setInterval.bind(self)
+  self.setInterval = function () {
+    var id = repeat.apply(self, arguments)
+    waiting.add(id)
+    return id
+  }
+  // Timeouts and intervals share their ids, and either call clears either.
+  self.clearTimeout = self.clearInterval = function (id) { waiting.delete(id); cancel(id) }
+  self.addEventListener('unhandledrejection', function (event) {
+    event.preventDefault()
+    print('Uncaught (in promise)', event.reason)
+  })
   var quiet = 0
   var check = function () {
     quiet = waiting.size ? 0 : quiet + 1
@@ -98,7 +109,8 @@ addEventListener('message', function (event) {
     parent.postMessage({ line: data.line }, '*')
     if (++lines >= ${RUN_LINE_LIMIT}) end('Stopped after ${RUN_LINE_LIMIT} lines.')
   }
-  worker.onerror = function (error) { error.preventDefault(); end(error.message) }
+  // Firefox sends no message when the code does not parse.
+  worker.onerror = function (error) { error.preventDefault(); end(error.message || 'This code has an error, so it did not run.') }
 })
 parent.postMessage({ ready: true }, '*')
 `

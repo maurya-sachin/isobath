@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import { sandboxDocument, SANDBOX_SCRIPT, workerSource } from './runSandbox.ts'
 
 /** Runs worker source the way a worker would, and returns what it printed once it says it is done. */
-function run(code: string, sloppy = false): Promise<string[]> {
+function run(code: string, sloppy = false, listeners = new Map<string, (event: unknown) => void>()): Promise<string[]> {
   return new Promise((resolve, reject) => {
     const lines: string[] = []
     const post = (message: { line?: string; done?: boolean }) => {
@@ -15,6 +15,10 @@ function run(code: string, sloppy = false): Promise<string[]> {
       console: {},
       setTimeout,
       clearTimeout,
+      setInterval,
+      clearInterval,
+      // Node reports a rejection to the process, not to the context, so the tests raise the worker's event themselves.
+      addEventListener: (name: string, listener: (event: unknown) => void) => listeners.set(name, listener),
       postMessage: post,
       queueMicrotask,
     }
@@ -35,6 +39,20 @@ test('prints values much as Node does', async () => {
 test('waits for timers before saying it is done', async () => {
   const code = "for (let i = 0; i < 2; i++) setTimeout(() => console.log(i), 30); console.log('now')"
   assert.deepEqual(await run(code), ['now', '0', '1'])
+})
+
+test('waits for an interval until it is cleared', async () => {
+  const code = 'let n = 0; const id = setInterval(() => { console.log(++n); if (n === 3) clearInterval(id) }, 100)'
+  assert.deepEqual(await run(code), ['1', '2', '3'])
+})
+
+test('prints a rejection nothing handled', async () => {
+  const listeners = new Map<string, (event: unknown) => void>()
+  const done = run('setTimeout(() => {}, 30)', false, listeners)
+  let prevented = false
+  listeners.get('unhandledrejection')?.({ reason: 'no', preventDefault: () => (prevented = true) })
+  assert.deepEqual(await done, ['Uncaught (in promise) no'])
+  assert.equal(prevented, true)
 })
 
 test('runs await, and strict mode unless the example is a sloppy script', async () => {
