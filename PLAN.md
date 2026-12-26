@@ -4,10 +4,10 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`. Whyfloor (stage 4) and rename step 3 are built and checked in Chrome and Firefox; not in Safari or on a phone.
-- Next (maintainer): try it on a computer and a phone, decide the open stage 4 items, then release from `main`.
+- Next (maintainer, testing now; no results yet): old-backup import, question page on a phone, focus and sounds, run examples (iPhone Safari), VoiceOver; then OK the Anki cost, then release from `main`.
+- Consent banner needs a key locally: `VITE_POSTHOG_KEY=local-test npm run build && npm run preview -- --host` in `app/` (not yet tried).
 - No Opus content agents or question writing until the maintainer restarts them (stage 2).
-- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
-- Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename. Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
 Interview Q&A for any software engineer — language → spec/engine → runtimes → frontend, backend, infrastructure, practice. Not introductory.
