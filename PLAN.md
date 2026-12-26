@@ -3,10 +3,10 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. The Whyfloor design (stage 4) and rename step 3 are built; not yet checked in any browser or on a phone.
-- Next (maintainer): apply and push, try it on a computer and a phone, then release from `main` when happy.
+- Branch `dev`. Whyfloor (stage 4) and rename step 3 are built and checked in Chrome and Firefox; not in Safari or on a phone.
+- Next (maintainer): try it on a computer and a phone, decide the open stage 4 items, then release from `main`.
 - No Opus content agents or question writing until the maintainer restarts them (stage 2).
-- PostHog (checked 2026-12-26): event properties arrive. `practice_session_finish` and `flashcard_session_finish` never fired in 60 days, so still unproven; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
+- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename.
 - Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
@@ -80,8 +80,11 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 4 — Build and release
 - [ ] Real phone (set aside 2026-12-26 until development was done): long code, the bottom button, keyboard, screen reader, sounds, focus mode
-- [ ] `npm run smoke` in Chrome and Firefox; 320 and 375 px, light and dark, large text (not run when built)
-- [ ] "Guess the output, then run it" in real Chrome, Firefox and Safari (spec `2026-12-26-run-examples-design.md`, "Not checked yet")
+- [ ] "Guess the output, then run it" in Safari (spec `2026-12-26-run-examples-design.md`, "Not checked yet")
+- [ ] A few run examples print differently from their `// →` lines (Node): quoted object keys, strings inside arrays, `Promise { <pending> }`, extra properties on typed arrays, and engine differences (`Math.sumPrecise`, sort, stack traces, tail calls)
+- [ ] Depth colour 1 is 2.15:1 on the page; decorative, so change only if the maintainer wants it
+- [ ] Phone: the Focus button scrolls away, so leaving focus mode means scrolling up
+- [ ] The topic filter's placeholder is clipped at 375 px
 - [ ] VoiceOver, NVDA, Windows forced colours, real Safari, consent banner included (maintainer)
 - [ ] On the live site: saved progress from the old site still shows; Lighthouse not lower than before
 
@@ -115,9 +118,8 @@ Each gets a short spec and an OK before code; model in brackets:
 - Cross-topic search with Pagefind, may replace minisearch [Sonnet]
 - Mock interview: timed random questions from a path, reveal `tldr`, self-grade into FSRS [Sonnet]
 - Offline reading and flashcards, `vite-plugin-pwa` [Opus spec, Sonnet build: cache bugs ship easily]
-- "Run" for JS examples, sandboxed (asked 2026-12-26, in the prototype; needs its own spec and OK) [Opus: runs code in the browser]
 - Build-time SVG diagrams (Mermaid) for event loop, rendering pipeline, Fiber [Sonnet]
-- DSA problems with tests on that runner [Sonnet]
+- DSA problems with tests on the run-the-example sandbox [Sonnet]
 - `.apkg` export with our own note type and CSS, if `anki_download` shows real use
 - Skip: AI features, company tags, i18n (until traffic).
 

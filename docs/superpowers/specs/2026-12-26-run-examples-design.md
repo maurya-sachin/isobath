@@ -8,7 +8,7 @@ change, with Run and Reset. There is no blank playground page.
 
 ## Which examples
 On a JavaScript topic question, a ```js block in **Example** with no fence options other than `script`, that prints with `console`, and uses nothing a
-sandboxed worker lacks (`import`, `export`, `require`, `process`, `document`, `window`, `fetch`, `gc`). `content:build`
+sandboxed worker lacks (`import`, `export`, `require`, `process`, `document`, `window`, `fetch`, `gc`) or the policy blocks (`eval`, `Function`, `import()`). `content:build`
 picks them; questions are not edited. Code with no options runs in strict mode, as `examples:check` runs it.
 
 ## Safety
@@ -24,5 +24,4 @@ The frame inherits the page's policy, so the page's must also allow the frame's 
 `worker-src 'self' blob:`. `script-src` still has no `unsafe-inline` or `unsafe-eval`.
 
 ## Not checked yet
-Not run in a real browser. Before release: try Run in Chrome, Firefox and Safari, try `while (true) {}` and a `fetch`,
-and watch the console for policy errors.
+Safari and real phones. Run in Chrome and Firefox on 2026-12-26: every offered example, an endless loop, the line cap, a thrown error, and blocked network and page access.
