@@ -97,7 +97,16 @@ function TopicActions({ topic, start, hasRead }: { topic: TopicSummary; start?: 
           >
             Download for Anki
           </a>
-          . Imported this deck before December 2026? Importing again adds those cards a second time, once.
+          . Already have an “isobath” deck in Anki?{' '}
+          <a
+            href={`/data/topics/${topic.slug}/anki-update.txt`}
+            download={`${SITE_NAME}-${topic.slug}-anki-update.txt`}
+            onClick={() => track(ankiDownload(topic.slug))}
+            className="text-link underline underline-offset-4"
+          >
+            Update it with this file
+          </a>{' '}
+          instead, now and next time, so cards aren’t added twice.
         </p>
       )}
     </>
@@ -192,14 +201,14 @@ interface ChapterFilterProps {
 
 function ChapterFilter({ query, onQueryChange, unreadOnly, onToggleUnreadOnly }: ChapterFilterProps) {
   return (
-    <div className="flex gap-3">
+    <div className="flex flex-wrap gap-3">
       <Input
         type="search"
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Filter chapters and questions"
+        placeholder="Filter this topic"
         aria-label="Filter chapters and questions"
-        className="h-12 flex-1 rounded-xl text-base"
+        className="h-12 min-w-44 flex-1 rounded-xl text-base"
       />
       <Button
         variant="outline"

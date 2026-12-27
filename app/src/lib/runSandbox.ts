@@ -12,6 +12,20 @@ export const RUN_LINE_LIMIT = 200
 export const WORKER_PRELUDE = `
 (function () {
   var send = self.postMessage.bind(self)
+  var ESCAPES = { '\\\\': '\\\\\\\\', '\\n': '\\\\n', '\\t': '\\\\t', '\\r': '\\\\r', '\\b': '\\\\b', '\\f': '\\\\f' }
+  // A string inside a list or object, quoted and escaped as Node shows it.
+  var quote = function (text) {
+    var mark = "'"
+    if (text.indexOf("'") > -1) mark = text.indexOf('"') < 0 ? '"' : text.indexOf('\\x60') < 0 ? '\\x60' : "'"
+    var body = text.replace(/[\\\\\\x00-\\x1f]/g, function (c) {
+      return ESCAPES[c] || '\\\\x' + (c.charCodeAt(0) + 256).toString(16).slice(1).toUpperCase()
+    })
+    return mark + (mark === "'" ? body.replace(/'/g, "\\\\'") : body) + mark
+  }
+  var pair = function (value, key, depth) {
+    var name = typeof key === 'symbol' || /^[A-Za-z_][A-Za-z_0-9]*$/.test(key) ? String(key) : quote(key)
+    return name + ': ' + show(value[key], depth + 1)
+  }
   var items = function (list, depth) {
     var out = [], holes = 0
     var flush = function () {
@@ -23,6 +37,10 @@ export const WORKER_PRELUDE = `
       else { flush(); out.push(show(list[i], depth + 1)) }
     }
     flush()
+    // A list can carry named properties of its own; those come after the items.
+    Object.keys(list).forEach(function (key) {
+      if (!/^(0|[1-9][0-9]*)$/.test(key)) out.push(pair(list, key, depth))
+    })
     return out.length ? '[ ' + out.join(', ') + ' ]' : '[]'
   }
   var fields = function (value, depth) {
@@ -31,11 +49,11 @@ export const WORKER_PRELUDE = `
     }))
     var proto = Object.getPrototypeOf(value)
     var kind = proto === null ? '[Object: null prototype]' : (proto.constructor && proto.constructor.name) || 'Object'
-    var body = keys.length ? '{ ' + keys.map(function (k) { return String(k) + ': ' + show(value[k], depth + 1) }).join(', ') + ' }' : '{}'
+    var body = keys.length ? '{ ' + keys.map(function (k) { return pair(value, k, depth) }).join(', ') + ' }' : '{}'
     return kind === 'Object' ? body : kind + ' ' + body
   }
   var show = function (value, depth) {
-    if (typeof value === 'string') return depth ? "'" + value + "'" : value
+    if (typeof value === 'string') return depth ? quote(value) : value
     if (typeof value === 'number') return Object.is(value, -0) ? '-0' : String(value)
     if (typeof value === 'bigint') return value + 'n'
     if (typeof value === 'function') return '[Function: ' + (value.name || 'anonymous') + ']'
@@ -49,8 +67,9 @@ export const WORKER_PRELUDE = `
     if (value instanceof Map)
       return 'Map(' + value.size + ') ' + inside(Array.from(value, function (e) { return show(e[0], depth + 1) + ' => ' + show(e[1], depth + 1) }))
     if (ArrayBuffer.isView(value) && value.length !== undefined)
-      return value.constructor.name + '(' + value.length + ') ' + items(Array.from(value), depth)
-    if (typeof value.then === 'function') return 'Promise'
+      return value.constructor.name + '(' + value.length + ') ' + items(value, depth)
+    // Node prints whether a promise has settled; a page cannot read that.
+    if (value instanceof Promise) return 'Promise { <state hidden> }'
     return fields(value, depth)
   }
   var print = function () {

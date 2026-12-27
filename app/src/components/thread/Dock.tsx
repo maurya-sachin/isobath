@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Check, RotateCcw } from 'lucide-react'
+import { Check, Minimize2, RotateCcw } from 'lucide-react'
 import { AgainArt, HadArt } from '@/components/art'
 import { DOCK_BUTTON, DockBar } from '@/components/thread/DockBar'
 import { Button } from '@/components/ui/button'
@@ -16,10 +16,12 @@ interface DockProps {
   /** Absent when answers are shown at once, where there is nothing to cover again. */
   onRestart?: () => void
   back: { to: string; label: string }
+  /** Set in focus mode: the switch at the top of the question has scrolled out of reach. */
+  onLeaveFocus?: () => void
 }
 
 /** The one main button, at the bottom where a thumb reaches it. At the floor it asks how the answer went. */
-export function Dock({ step, followUps, onNext, ...floor }: DockProps) {
+export function Dock({ step, followUps, onNext, onLeaveFocus, ...floor }: DockProps) {
   const label = nextLabel(step, followUps)
   return (
     <DockBar>
@@ -29,6 +31,11 @@ export function Dock({ step, followUps, onNext, ...floor }: DockProps) {
         </Button>
       ) : (
         <AtFloor {...floor} />
+      )}
+      {onLeaveFocus && (
+        <Button variant="outline" className="size-12 rounded-xl" aria-label="Leave focus" onClick={onLeaveFocus}>
+          <Minimize2 aria-hidden="true" />
+        </Button>
       )}
     </DockBar>
   )

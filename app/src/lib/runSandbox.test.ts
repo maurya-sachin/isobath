@@ -36,6 +36,20 @@ test('prints values much as Node does', async () => {
   assert.deepEqual(lines, ["a 1 [ 1, 'b' ] { x: 1n } null undefined"])
 })
 
+test('quotes and escapes keys and strings as Node does', async () => {
+  const code = String.raw`console.log({ a: 'l\n', 'b.c': "it's", _d$: ['q\'"'] })`
+  assert.deepEqual(await run(code), [
+    String.raw`{ a: 'l\n', 'b.c': "it's", '_d$': [ ` + '`' + String.raw`q'"` + '`' + ' ] }',
+  ])
+})
+
+test('lists the named properties of a list after its items, and hides what a promise holds', async () => {
+  const code = 'const a = new Uint8Array(1); a.name = "n"; console.log(a, Promise.resolve(1), { then() {} })'
+  assert.deepEqual(await run(code), [
+    "Uint8Array(1) [ 0, name: 'n' ] Promise { <state hidden> } { then: [Function: then] }",
+  ])
+})
+
 test('waits for timers before saying it is done', async () => {
   const code = "for (let i = 0; i < 2; i++) setTimeout(() => console.log(i), 30); console.log('now')"
   assert.deepEqual(await run(code), ['now', '0', '1'])

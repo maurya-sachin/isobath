@@ -8,6 +8,9 @@ import type { RunnableExample } from '@/questions/types'
 const BUTTON = 'h-11 rounded-lg px-4 text-base font-semibold'
 const WAITING = 'Say what it prints, then press Run.'
 
+/** The box opens from a button that then goes away, so focus moves to what it led to. */
+const takeFocus = (node: HTMLTextAreaElement | null) => node?.focus()
+
 /** Runs one piece of code in a fresh sandboxed frame and collects what it prints. */
 function useSandbox() {
   const [output, setOutput] = useState(WAITING)
@@ -28,9 +31,12 @@ function useSandbox() {
     // The frame stops its own worker; this covers a frame that never answers.
     const timer = window.setTimeout(() => end('Code cannot run in this browser.'), RUN_LIMIT_MS + 1500)
     const receive = (event: MessageEvent<{ ready?: boolean; line?: string; done?: boolean; note?: string }>) => {
-      if (event.source !== frame.contentWindow) return
+      // A sandboxed frame has no origin of its own, which arrives as the string "null".
+      if (event.source !== frame.contentWindow || event.origin !== 'null') return
       const { ready, line, done, note } = event.data
-      if (ready) frame.contentWindow?.postMessage({ source }, '*')
+      // "*" is the only target an opaque origin accepts, and the message is just the reader's own code.
+      if (ready)
+        frame.contentWindow?.postMessage({ source }, '*') // NOSONAR
       else if (typeof line === 'string') {
         lines.push(line)
         setOutput(lines.join('\n'))
@@ -68,7 +74,7 @@ function RunExample({ example, number }: { example: RunnableExample; number: num
   return (
     <div className="mt-3 flex flex-col gap-2">
       <textarea
-        autoFocus
+        ref={takeFocus}
         value={code}
         onChange={(event) => setCode(event.target.value)}
         rows={Math.min(code.split('\n').length + 1, 18)}
@@ -101,7 +107,8 @@ function RunExample({ example, number }: { example: RunnableExample; number: num
       </div>
       <pre
         role="status"
-        tabIndex={0}
+        // Long output scrolls, so the keyboard has to be able to reach it (axe: scrollable-region-focusable).
+        tabIndex={0} // NOSONAR
         className="max-h-64 overflow-auto rounded-xl border bg-code p-3 font-mono text-[0.9375rem] whitespace-pre-wrap"
       >
         {output}

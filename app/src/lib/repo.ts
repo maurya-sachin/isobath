@@ -2,7 +2,7 @@
 
 import { fenced } from './quote.ts'
 
-export const REPO_URL = 'https://github.com/maurya-sachin/isobath'
+export const REPO_URL = 'https://github.com/maurya-sachin/whyfloor'
 const DEFAULT_BRANCH = 'main'
 
 /** The writing guide, where a contributor starts. */
@@ -42,7 +42,7 @@ export function suggestFixUrl(questionId: string, title: string, pageUrl: string
 
 /** Giscus keeps each question's comments in this repository's Discussions; both ids are public (`gh api graphql`). */
 export const COMMENTS = {
-  repo: 'maurya-sachin/isobath',
+  repo: 'maurya-sachin/whyfloor',
   repoId: 'R_kgDOQNTxwg',
   category: 'Questions',
   categoryId: 'DIC_kwDOQNTxws4DKbVV',

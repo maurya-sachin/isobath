@@ -86,7 +86,7 @@ export function ChangelogPage() {
       {!complete && days.length > 0 && (
         <p className="mt-8 text-sm text-muted-foreground">
           Older changes are in the{' '}
-          <a href={`${REPO_URL}/commits/main/content`} className="text-link hover:text-link-hover">
+          <a href={`${REPO_URL}/commits/main/content`} className="text-link underline underline-offset-4">
             repository history
           </a>
           .

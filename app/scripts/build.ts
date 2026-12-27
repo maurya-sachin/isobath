@@ -327,6 +327,8 @@ for (const deck of decks) {
   const topicTitle = topics.find((topic) => topic.slug === deck.topic)?.title
   if (!topicTitle) throw new Error(`${repoRelative(deck.file)}: no topic "${deck.topic}" for this deck`)
   await writeFile(path.join(topicDir(deck.topic), 'anki.txt'), ankiDeck(topicTitle, cards))
+  const update = ankiDeck(topicTitle, cards, { forOldImport: true })
+  await writeFile(path.join(topicDir(deck.topic), 'anki-update.txt'), update)
 }
 
 console.log(

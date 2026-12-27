@@ -1,6 +1,7 @@
 // The changelog lists the published questions that changed, taken from `git log` over content/ at build time.
 
 import { execFileSync } from 'node:child_process'
+import { REPO_URL } from '../../src/lib/repo.ts'
 import type { Changelog, ChangelogDay } from '../../src/questions/types.ts'
 import { repoRoot } from './paths.ts'
 
@@ -92,13 +93,20 @@ function git(...args: string[]): string {
 
 const isShallow = () => git('rev-parse', '--is-shallow-repository').trim() === 'true'
 
-/** CI hosts (Vercel sets CI=1) clone shallowly; a local build never touches `.git`. */
+/**
+ * CI hosts (Vercel sets CI=1) clone shallowly; a local build never touches `.git`. Vercel's clone has no remote, where a
+ * plain fetch does nothing and succeeds, so the history is then asked for by the public address.
+ */
 function deepenCiClone(): void {
-  if (!process.env.CI || !isShallow()) return
-  try {
-    git('fetch', '--unshallow', '--quiet')
-  } catch (error) {
-    console.warn(`⚠ changelog: could not fetch full history (${(error as Error).message.split('\n')[0]})`)
+  if (!process.env.CI) return
+  const sources = [[], [`${REPO_URL}.git`, git('rev-parse', 'HEAD').trim()]]
+  for (const source of sources) {
+    if (!isShallow()) return
+    try {
+      git('fetch', '--unshallow', '--quiet', ...source)
+    } catch (error) {
+      console.warn(`⚠ changelog: could not fetch full history (${(error as Error).message.split('\n')[0]})`)
+    }
   }
 }
 

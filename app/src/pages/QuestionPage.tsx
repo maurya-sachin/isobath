@@ -14,6 +14,7 @@ import { QuestionComments } from '@/components/QuestionComments'
 import { QuestionTitle } from '@/components/QuestionTitle'
 import { findChapter, neighbours, questionId, questionPath, useTopic } from '@/questions/index-data'
 import type { QuestionPage as QuestionData, QuestionSummary } from '@/questions/types'
+import { useFocusMode } from '@/hooks/useFocusMode'
 import { markRead } from '@/learning/progress'
 import { editUrl } from '@/lib/repo'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
@@ -64,6 +65,7 @@ function Question({ topic, chapter, question, content }: QuestionProps) {
   const { previous, next } = neighbours(topic, question.id)
   const followUps = content?.followUps.length ?? 0
   const thread = useThread(followUps)
+  const [focused, setFocused] = useFocusMode()
   const position = chapter.questions.indexOf(question) + 1
 
   return (
@@ -85,7 +87,7 @@ function Question({ topic, chapter, question, content }: QuestionProps) {
                 Question {position} of {chapter.questions.length}
               </p>
             </div>
-            <QuestionTools />
+            <QuestionTools focused={focused} onFocusChange={setFocused} />
           </div>
           <title>{`${question.title} · ${SITE_NAME}`}</title>
           <h1 className="text-[1.6875rem] leading-[1.22] font-bold tracking-[-0.01em] lg:text-[2.125rem] [&_code]:text-[0.88em] [&_code]:font-semibold">
@@ -112,6 +114,15 @@ function Question({ topic, chapter, question, content }: QuestionProps) {
           onNext={thread.next}
           onRestart={thread.open ? undefined : thread.restart}
           back={{ to: `/${topic.slug}/${chapter.slug}`, label: 'Back to the chapter' }}
+          onLeaveFocus={
+            focused
+              ? () => {
+                  setFocused(false)
+                  // The pressed button goes away with focus mode; the reader stays where they were.
+                  document.getElementById('main')?.focus({ preventScroll: true })
+                }
+              : undefined
+          }
         />
       )}
     </>

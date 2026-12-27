@@ -53,3 +53,18 @@ test('a GUID follows its card through reordering and text edits, and never names
   assert.deepEqual(guids([edited]), guids([first]))
   assert.equal(guids([first, second]).join().includes('Whyfloor'), false)
 })
+
+test('the file for an old import has no GUID, so Anki matches its notes on the front, under the old names', () => {
+  const text = lines(ankiDeck('JavaScript', [card()], { forOldImport: true }))
+  assert.deepEqual(text.slice(0, 5), [
+    '#separator:tab',
+    '#html:true',
+    '#notetype:Basic',
+    '#deck:isobath::JavaScript',
+    '#tags column:3',
+  ])
+  const columns = text[5].split('\t')
+  assert.equal(columns.length, 3)
+  assert.equal(columns[0], '"Which layer defines <code>setTimeout</code>?"')
+  assert.equal(columns[2], '"isobath::javascript::how-javascript-runs"')
+})

@@ -34,7 +34,7 @@ test('the fence is longer than any backtick run in the text', () => {
 test('without a quote the issue URL is the plain correction form', () => {
   assert.equal(
     suggestFixUrl('react/x/y', 'Why keys?', 'https://site/react/x/y'),
-    'https://github.com/maurya-sachin/isobath/issues/new?template=correction.yml&title=Fix%3A+Why+keys%3F&question=react%2Fx%2Fy&page=https%3A%2F%2Fsite%2Freact%2Fx%2Fy',
+    'https://github.com/maurya-sachin/whyfloor/issues/new?template=correction.yml&title=Fix%3A+Why+keys%3F&question=react%2Fx%2Fy&page=https%3A%2F%2Fsite%2Freact%2Fx%2Fy',
   )
 })
 
