@@ -1,6 +1,6 @@
 ---
 title: "How does destructuring work, and where does it throw?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/values-and-types/null-vs-undefined
   - javascript/functions/default-and-rest-parameters
   - javascript/iterators-and-generators/iteration-protocols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-destructuring-assignment
   - https://tc39.es/ecma262/#sec-destructuring-binding-patterns

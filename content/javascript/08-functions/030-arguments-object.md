@@ -1,6 +1,6 @@
 ---
 title: "What is the `arguments` object, and why avoid it?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/functions/default-and-rest-parameters
   - javascript/functions/function-forms
   - javascript/operators-and-syntax/spread-vs-rest
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-arguments-exotic-objects
   - https://tc39.es/ecma262/#sec-createunmappedargumentsobject

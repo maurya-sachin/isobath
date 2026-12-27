@@ -1,6 +1,6 @@
 ---
 title: "What is a realm, and why does `instanceof Array` fail across iframes?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -10,7 +10,9 @@ related:
   - javascript/scope-and-execution-contexts/execution-context-call-stack
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/prototypes/instanceof
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Error.isError not Baseline on MDN (2026-12)
 sources:
   - https://tc39.es/ecma262/#sec-code-realms
   - https://tc39.es/ecma262/#sec-createintrinsics
@@ -38,7 +40,7 @@ A **realm** (a Realm Record in the spec) bundles a set of **intrinsic objects**,
 
 Where realms come from:
 
-- A **same-origin `<iframe>`** (or a popup) gets its own realm, so `iframe.contentWindow.Array` is a different function from your `Array`.
+- An **`<iframe>`** (or a popup) gets its own realm. When it is same-origin you can reach into it, and `iframe.contentWindow.Array` is a different function from your `Array`.
 - Node's **`vm` contexts** are separate V8 contexts, and each V8 native context is its own realm.
 - Workers and the main thread have separate realms, but they can't share objects directly anyway.
 
@@ -47,7 +49,7 @@ Why `instanceof` breaks: `x instanceof Array` checks whether `Array.prototype` i
 Robust checks that don't depend on identity:
 
 - **`Array.isArray(x)`** looks at the object's exotic internal kind (`IsArray`), so it works across realms.
-- **`Error.isError(x)`** does the same for errors (a newer API; check support).
+- **`Error.isError(x)`** does the same for errors (a newer API, not yet in every major browser).
 - **`Object.prototype.toString.call(x)`** derives built-in tags from internal slots, but `Symbol.toStringTag` overrides them, so it is spoofable.
 - **Duck typing** (`typeof x.then === 'function'`) for promises and iterables.
 
@@ -101,7 +103,7 @@ console.log(
 );
 ```
 
-**Answer:** `false RangeError true`. The error's prototype chain ends at the other realm's `Error.prototype`, so `instanceof Error` fails. `name` is inherited data and still reads `RangeError`, and `Error.isError` checks for the internal error slot, so it passes.
+**Answer:** `false RangeError true`. The error's prototype chain goes through the other realm's `Error.prototype`, not yours, so `instanceof Error` fails. `name` is inherited data and still reads `RangeError`, and `Error.isError` checks for the internal error slot, so it passes.
 
 ### Catching across realms
 

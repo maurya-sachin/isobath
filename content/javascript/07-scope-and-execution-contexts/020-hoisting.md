@@ -1,6 +1,6 @@
 ---
 title: "What is hoisting, really?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,11 +10,12 @@ related:
   - javascript/scope-and-execution-contexts/temporal-dead-zone
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/functions/function-forms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-globaldeclarationinstantiation
   - https://tc39.es/ecma262/#sec-functiondeclarationinstantiation
   - https://tc39.es/ecma262/#sec-blockdeclarationinstantiation
+  - https://tc39.es/ecma262/#sec-static-semantics-lexicallydeclarednames
   - https://tc39.es/ecma262/#sec-block-level-function-declarations-web-legacy-compatibility-semantics
   - https://nodejs.org/docs/latest-v24.x/api/modules.html#the-module-wrapper
   - https://developer.mozilla.org/en-US/docs/Glossary/Hoisting
@@ -32,12 +33,12 @@ tldr: >
 What each declaration gets at that point:
 
 - **`var`**: binding created and initialized to `undefined`. Reading it early gives `undefined`; the assignment happens when execution reaches the statement.
-- **Function declaration**: binding created and initialized with the function object. You can call it before the line where it appears. If the same name is declared twice, the last declaration wins.
+- **Function declaration**: binding created and initialized with the function object. You can call it before the line where it appears. If a script or function body declares the same name twice, the last declaration wins.
 - **`let`, `const`, `class`**: binding created but uninitialized. Reading it before the declaration runs throws a `ReferenceError` (the temporal dead zone).
 - **Function expressions and arrow functions**: just the variable's own rule. `var f = function () {}` hoists `f` as `undefined`, not the function.
 - **`import`**: bindings are created when the module is linked, before any of its code runs.
 
-Two details come up in interviews. Function declarations beat `var` of the same name at instantiation, and `var f;` without an initializer doesn't overwrite them. And a function declared in a block is block-scoped in strict code, but sloppy-mode web code also gets a function-scoped `var` copy (Annex B).
+Two details come up in interviews. In a script or function body, function declarations beat `var` of the same name at instantiation, and `var f;` without an initializer doesn't overwrite them. And a function declared in a block is block-scoped in strict code, but sloppy-mode web code also gets a function-scoped `var` copy (Annex B).
 
 ## Example
 
@@ -86,7 +87,7 @@ The spec has one instantiation operation per scope kind, each run before the sco
 - **BlockDeclarationInstantiation** for blocks, `switch` bodies, and so on.
 - Module and `eval` code have their own variants.
 
-Each follows the same pattern. First it collects the names. *Var-scoped* declarations are `var` and top-level function declarations; *lexically scoped* ones are `let`, `const`, `class`, and block-level functions. Conflicts inside one scope (a `let` that clashes with a `var`) are early errors, so the code never runs; `GlobalDeclarationInstantiation` also checks names against earlier scripts and throws a `SyntaxError` at run time. Then it creates bindings. Plain `var` names that aren't already bound (as a parameter, say) are initialized to `undefined`. Function declarations are *initialized* with a function object from `InstantiateFunctionObject`, which beats a `var` of the same name. `let`, `const`, and `class` get uninitialized bindings, and `InitializeBinding` runs later when the declaration is evaluated.
+Each follows the same pattern. First it collects the names. *Var-scoped* declarations are `var` and functions at the top level of a script or function body; *lexically scoped* ones are `let`, `const`, `class`, and functions in a block or at the top level of a module. Conflicts inside one scope (a `let` that clashes with a `var`) are early errors, so the code never runs; `GlobalDeclarationInstantiation` also checks names against earlier scripts and throws a `SyntaxError` at run time. Then it creates bindings. Plain `var` names that aren't already bound (as a parameter, say) are initialized to `undefined`. Function declarations are *initialized* with a function object from `InstantiateFunctionObject`, which beats a `var` of the same name. `let`, `const`, and `class` get uninitialized bindings, and `InitializeBinding` runs later when the declaration is evaluated.
 
 That ordering explains the classic puzzles:
 
@@ -106,7 +107,7 @@ function param(value) {
 console.log(param(5)); // → 5
 ```
 
-When one name has several function declarations, instantiation keeps only the last, so `function a(){}; function a(){}` leaves the second.
+When a script or function body declares one function name several times, instantiation keeps only the last, so `function a(){}; function a(){}` leaves the second. At the top level of a module, or in a block in strict code, functions are lexical, so the same line is an early `SyntaxError`. So is a module-level `var a; function a(){}`.
 
 ### Edge cases
 

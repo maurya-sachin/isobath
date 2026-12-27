@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between spread and rest?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/functions/default-and-rest-parameters
   - javascript/objects-and-properties/shallow-vs-deep-copy
   - javascript/iterators-and-generators/iteration-protocols
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 spread-argument limit in Node 24
 sources:
@@ -32,12 +32,12 @@ tldr: >
 
 Where `...` appears decides which one it is.
 
-**Spread** is an expression: it *expands* something into individual items.
+**Spread** takes an expression in a call or literal and *expands* its value into individual items.
 
 - In a call or `new`, or inside an array literal, it iterates its operand with the iteration protocol: `f(...args)`, `[...a, ...b]`. The operand must be iterable (arrays, strings, `Set`, `Map`, generators); a plain object throws `TypeError`.
 - In an object literal, `{ ...src }` performs `CopyDataProperties`: it reads `src`'s **own enumerable** properties (string and symbol keys), using `Get`, so getters run and the copy gets plain data properties. Inherited and non-enumerable properties are skipped, `null` and `undefined` are ignored, and a string spreads as index keys. Later keys overwrite earlier ones, so `{ ...defaults, ...overrides }` lets `overrides` win.
 
-**Rest** is a binding: it *collects* the remainder into a new value.
+**Rest** is part of a parameter list or destructuring pattern: it *collects* the remainder into a new value.
 
 - In a parameter list, `(first, ...others)` gives a real array of the extra arguments. It replaces `arguments`, works in arrow functions, and is not counted in `fn.length`.
 - In an array pattern, `[head, ...tail]` drains the iterator into an array.
@@ -74,8 +74,8 @@ console.log(nested.inner.n); // → 2
 
 - Treating spread as a deep copy. Only the top level is new; nested objects and arrays are shared.
 - Spreading a plain object into an array or a call: `[...{ a: 1 }]` throws `TypeError` because objects aren't iterable. Only the object-literal form accepts any object.
-- Expecting class instances to survive: `{ ...new A() }` is a plain object holding the own enumerable fields — no prototype, no methods, and accessors become their current values.
-- Spreading a huge array into a call (`Math.max(...big)`). Each element becomes an argument, and the spec sets no limit, so engines cap it differently (MDN's `apply` page says the result is unspecified). In Node 24 (V8) the cap follows stack size: 120,000 elements worked and 125,000 threw `RangeError` here. Use a loop or `reduce`.
+- Expecting class instances to survive: `{ ...new A() }` is a plain object holding the own enumerable fields — no prototype, and none of the methods or getters the class defines, because those live on `A.prototype`.
+- Spreading a huge array into a call (`Math.max(...big)`). Each element becomes an argument, and the spec sets no limit, so engines cap it differently (MDN's `apply` page says the result is unspecified). In Node 24 (V8) the cap follows stack size: with the default stack, 120,000 elements worked and 130,000 threw `RangeError`. Use a loop or `reduce`.
 
 ## Follow-ups
 

@@ -1,6 +1,6 @@
 ---
 title: "What is an IIFE, and do you still need one?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/var-let-const
   - javascript/functions/function-forms
   - javascript/modules/es-module-loading
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-expression-statement
   - https://developer.mozilla.org/en-US/docs/Glossary/IIFE
@@ -27,7 +27,7 @@ tldr: >
 
 An **immediately invoked function expression** is a function expression that is called right where it is written: `(function () { ... })()` or `(() => { ... })()`.
 
-**Why the parentheses.** A statement cannot *start* with the token `function`. The grammar for `ExpressionStatement` has a lookahead restriction against `{`, `function`, `async function`, `class`, and `let [`, so `function () {}()` is parsed as a declaration, which needs a name and can't be called. Wrapping in `(...)`, or any operator that forces expression context (`!`, `void`, `=`), makes it an expression. The expression position removes the ambiguity.
+**Why the parentheses.** An expression statement cannot *start* with the token `function`. The grammar for `ExpressionStatement` has a lookahead restriction against `{`, `function`, `async function`, `class`, and `let [`, so `function () {}()` is parsed as a declaration, which needs a name and can't be called. Wrapping in `(...)`, or any operator that forces expression context (`!`, `void`, `=`), makes it an expression. The expression position removes the ambiguity.
 
 **What it gave you.** Calling a function creates a new function scope, so `var`s and helper functions inside stay private, and the closure lets the IIFE return an API (the module pattern). That solved global-namespace pollution in classic scripts before modules existed.
 

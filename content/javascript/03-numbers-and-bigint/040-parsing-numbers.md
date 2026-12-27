@@ -1,6 +1,6 @@
 ---
 title: "`Number()` vs `parseInt()` vs unary `+` — how do they differ?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [number, parseint, parsefloat, type-coercion, parsing]
 related:
   - javascript/numbers-and-bigint/nan-negative-zero-infinity
   - javascript/numbers-and-bigint/safe-integers-bigint
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-tonumber
   - https://tc39.es/ecma262/#sec-stringtonumber

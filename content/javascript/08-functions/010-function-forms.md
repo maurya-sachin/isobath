@@ -1,6 +1,6 @@
 ---
 title: "Function declarations vs expressions vs arrow functions — what actually differs?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -11,10 +11,12 @@ related:
   - javascript/this/this-binding-rules
   - javascript/this/arrow-functions-this
   - javascript/functions/arguments-object
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - "InstantiateOrdinaryFunctionDeclaration is the ES2027 draft name; ES2026 says InstantiateOrdinaryFunctionObject"
 sources:
   - https://tc39.es/ecma262/#sec-function-definitions
-  - https://tc39.es/ecma262/#sec-runtime-semantics-instantiateordinaryfunctionobject
+  - https://tc39.es/ecma262/#sec-runtime-semantics-instantiateordinaryfunctiondeclaration
   - https://tc39.es/ecma262/#sec-runtime-semantics-instantiateordinaryfunctionexpression
   - https://tc39.es/ecma262/#sec-runtime-semantics-instantiatearrowfunctionexpression
   - https://tc39.es/ecma262/#sec-makeconstructor
@@ -98,7 +100,7 @@ try {
 
 Every form goes through `OrdinaryFunctionCreate`, which records the current Environment Record in `[[Environment]]` (see the closures chapter), the parameter list, the body, and a `[[ThisMode]]`: `lexical` for arrows, `strict` or `global` (sloppy) for everything else. The differences come from what happens next.
 
-- `InstantiateOrdinaryFunctionObject` (declarations) runs while the scope is being set up: for a function body, step "for each `funcDecl` of `funcsToInitialize`" in `FunctionDeclarationInstantiation`; for modules and scripts, the equivalent declaration-instantiation step. The binding is initialized with the finished function before the first statement executes. If a name is declared twice, the last declaration wins.
+- `InstantiateOrdinaryFunctionDeclaration` (called `InstantiateOrdinaryFunctionObject` in ES2026) runs while the scope is being set up: for a function body, inside `FunctionDeclarationInstantiation`; for modules and scripts, the equivalent declaration-instantiation step. The binding is initialized with the finished function before the first statement executes. If a function body declares the same function name twice, the last declaration wins.
 - `InstantiateOrdinaryFunctionExpression` runs when evaluation reaches the expression. It calls `OrdinaryFunctionCreate`, `SetFunctionName`, and then `MakeConstructor`, so a `function` expression is a constructor with a fresh `prototype` object.
 - `InstantiateArrowFunctionExpression` calls `OrdinaryFunctionCreate` with *lexical-this* and `SetFunctionName`, and stops. No `MakeConstructor`, so no `[[Construct]]` and no `prototype`. When the arrow runs, `this`, `arguments`, `super`, and `new.target` aren't found in its own Function Environment Record and resolve outward.
 - Method definitions (`DefineMethod`) create a non-lexical function and record a `[[HomeObject]]` so `super` works. They also skip `MakeConstructor`.

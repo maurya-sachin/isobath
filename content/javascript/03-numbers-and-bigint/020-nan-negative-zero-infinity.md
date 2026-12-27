@@ -1,6 +1,6 @@
 ---
 title: "What are `NaN`, `-0`, and `Infinity`, and how do you test for them?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -8,10 +8,11 @@ tags: [nan, negative-zero, infinity, object-is, same-value-zero, number]
 related:
   - javascript/numbers-and-bigint/floating-point-precision
   - javascript/values-and-types/language-types
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type
   - https://tc39.es/ecma262/#sec-numeric-types-number-equal
+  - https://tc39.es/ecma262/#sec-numeric-types-number-multiply
   - https://tc39.es/ecma262/#sec-numeric-types-number-divide
   - https://tc39.es/ecma262/#sec-numeric-types-number-remainder
   - https://tc39.es/ecma262/#sec-numeric-types-number-tostring
@@ -37,9 +38,9 @@ tldr: >
 
 ## Answer
 
-All three are ordinary `Number` values (`typeof NaN` is `"number"`) that the IEEE 754 binary64 format reserves for results that aren't a normal finite number.
+All three are ordinary `Number` values (`typeof NaN` is `"number"`) that the IEEE 754 binary64 format defines alongside the ordinary non-zero finite numbers.
 
-- **`NaN`** ("not a number") is the result of an invalid operation: `0 / 0`, `Math.sqrt(-1)`, `Infinity - Infinity`, `Number('abc')`. It is the only JavaScript value for which `x !== x`, and every comparison with it is `false`, so `x === NaN` can never work. Test with **`Number.isNaN(x)`**, which does no coercion. The global `isNaN` coerces first, so `isNaN('foo')` is `true`.
+- **`NaN`** ("not a number") is the result of an invalid operation: `0 / 0`, `Math.sqrt(-1)`, `Infinity - Infinity`, `Number('abc')`. It is the only JavaScript value for which `x !== x`, and `==`, `===`, `<` and `>` with it are always `false`, so `x === NaN` can never work. Test with **`Number.isNaN(x)`**, which does no coercion. The global `isNaN` coerces first, so `isNaN('foo')` is `true`.
 - **`-0`** is a second zero with the sign bit set. It comes from things like `-1 * 0`, `Math.round(-0.4)` or `-0` itself. `0 === -0` is `true`, and `String(-0)` is `"0"`, so it is easy to miss. `Object.is(x, -0)` detects it, and `1 / x` is `-Infinity` for it.
 - **`Infinity` / `-Infinity`** result from overflow or from dividing a non-zero number by `±0`. `1 / 0` is `Infinity`; `1 / -0` is `-Infinity`. Test with **`Number.isFinite(x)`**, which is `false` for `NaN` and both infinities and does no coercion.
 
@@ -104,4 +105,4 @@ const isNegativeZero = (x) => Object.is(x, -0);
 console.log([0, -0, 0 * -1, -5 % 5].map(isNegativeZero));
 ```
 
-**Answer:** `[false, true, true, true]`. Multiplying by a negative number and taking the remainder of a negative dividend both preserve the sign of zero.
+**Answer:** `[false, true, true, true]`. Multiplying `0` by a negative number flips its sign, and a zero remainder takes the sign of the dividend.

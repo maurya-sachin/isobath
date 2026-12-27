@@ -1,6 +1,6 @@
 ---
 title: "Where do a function's `name` and `length` come from?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -11,12 +11,13 @@ related:
   - javascript/functions/currying-partial-application
   - javascript/this/call-apply-bind
   - javascript/this/implement-bind
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-setfunctionname
   - https://tc39.es/ecma262/#sec-setfunctionlength
   - https://tc39.es/ecma262/#sec-runtime-semantics-namedevaluation
   - https://tc39.es/ecma262/#sec-isanonymousfunctiondefinition
+  - https://tc39.es/ecma262/#sec-runtime-semantics-instantiateordinaryfunctiondeclaration
   - https://tc39.es/ecma262/#sec-assignment-operators-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-static-semantics-expectedargumentcount
   - https://tc39.es/ecma262/#sec-function-instances-name
@@ -38,7 +39,7 @@ Every function gets two own properties at creation, through `SetFunctionName` an
 - an initializer of a plain identifier: `const f = () => {}`, `let g = function () {}`, a parameter or destructuring default;
 - assignment to a plain identifier, including `||=`, `&&=`, `??=`;
 - an object-literal property or class field: the property key, so `{ run: () => {} }` gives `'run'`;
-- `export default function () {}`, which gives `'default'`.
+- `export default () => {}`, which gives `'default'`. (An anonymous `export default function () {}` is a declaration; it gets `'default'` directly.)
 
 Assigning to a member — `obj.run = function () {}` — is **not** one of them, so `name` is `''`. Other forms add a prefix or wrapper: getters and setters get `'get x'`/`'set x'`, Symbol keys become `'[description]'`, private methods `'#x'`, bound functions `'bound f'`, and `new Function` gives `'anonymous'`.
 
@@ -77,7 +78,7 @@ console.log(f.name); // → renamed
 
 ## Pitfalls
 
-- Expecting `obj.method = function () {}` to be named `'method'`. Only identifier targets, initializers and literal keys trigger name inference.
+- Expecting `obj.method = function () {}` to be named `'method'`. Only identifier targets, initializers, object-literal and class-field keys, and default exports trigger name inference.
 - Using `fn.length` to decide how many arguments to pass. Defaults, rest parameters and `arguments`-based functions all report fewer than they accept.
 - Branching on `fn.name` or `constructor.name` in production code. Minified builds may rename it, and a class can override it with a `static name` member.
 - Trying to set `name` with assignment. It's non-writable; use `Object.defineProperty`.

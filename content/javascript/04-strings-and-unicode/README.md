@@ -1,6 +1,6 @@
 # 04 — Strings and Unicode
 
-> **Status:** 🔴 planned · **Published:** 0/7 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 7/7 · **Last verified:** 2026-12
 
 Strings as UTF-16 code units, what that means for length and iteration, and template literals.
 
@@ -31,13 +31,13 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Why is `"😀".length` 2?](010-utf16-string-length.md) | medium | 🟡 draft |
-| 020 | [How do you iterate over the characters a user sees?](020-graphemes-and-code-points.md) | medium | 🟡 draft |
-| 030 | [What are lone surrogates, and what do `isWellFormed` and `toWellFormed` fix?](030-well-formed-strings.md) | hard | 🟡 draft |
-| 040 | [How do tagged template literals work?](040-tagged-templates.md) | medium | 🟡 draft |
-| 050 | [How do you compare strings correctly across languages?](050-locale-comparison-normalization.md) | medium | 🟡 draft |
-| 060 | [`slice` vs `substring` vs `at`: which string methods accept negative indices, and why?](060-everyday-string-methods.md) | easy | 🟡 draft |
-| 070 | [Is building a string with `+=` in a loop slow?](070-string-concatenation-ropes.md) | medium | 🟡 draft |
+| 010 | [Why is `"😀".length` 2?](010-utf16-string-length.md) | medium | 🟢 published |
+| 020 | [How do you iterate over the characters a user sees?](020-graphemes-and-code-points.md) | medium | 🟢 published |
+| 030 | [What are lone surrogates, and what do `isWellFormed` and `toWellFormed` fix?](030-well-formed-strings.md) | hard | 🟢 published |
+| 040 | [How do tagged template literals work?](040-tagged-templates.md) | medium | 🟢 published |
+| 050 | [How do you compare strings correctly across languages?](050-locale-comparison-normalization.md) | medium | 🟢 published |
+| 060 | [`slice` vs `substring` vs `at`: which string methods accept negative indices, and why?](060-everyday-string-methods.md) | easy | 🟢 published |
+| 070 | [Is building a string with `+=` in a loop slow?](070-string-concatenation-ropes.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 ---
 title: "Implement `compose` and `pipe`."
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/functions/higher-order-functions
   - javascript/functions/currying-partial-application
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.reduce
   - https://tc39.es/ecma262/#sec-array.prototype.reduceright
@@ -17,6 +17,8 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions
+  - https://redux.js.org/api/compose
+  - https://legacy.reactjs.org/docs/higher-order-components.html
 tldr: >
   `pipe(f, g, h)(x)` is `h(g(f(x)))`: a left-to-right chain, built with `reduce`. `compose(f, g, h)(x)`
   is `f(g(h(x)))`: the same chain right to left, built with `reduceRight`. Each step takes one value
@@ -70,7 +72,7 @@ pipeAsync(trim, async (s) => s.toUpperCase())(' hi ').then(console.log); // → 
 
 - Mixing up the direction. `compose(a, b)` runs `b` first. If your team's code reads left to right, use `pipe`.
 - Putting a multi-argument or optional-parameter function in the chain. Only one value is passed through, so `pipe(parseInt)('10', 2)` drops the radix and uses the default.
-- Passing a non-function. Nothing is checked when you build the pipeline; the `TypeError` appears when it runs.
+- Passing a non-function. Nothing is checked when you build the pipeline; the `TypeError` appears when it runs. `pipeAsync` hides the mistake: `then` ignores a non-function, so that step is skipped.
 - Mixing sync and async steps in plain `pipe`. A promise from one step is passed to the next as a value; use a promise chain (`pipeAsync`) or `await` each step.
 
 ## Follow-ups
@@ -79,7 +81,7 @@ pipeAsync(trim, async (s) => s.toUpperCase())(' hi ').then(console.log); // → 
 **A:** The value-threading is exactly a fold, so `reduce` states the intent and has no mutable variable. A `for` loop over the functions is equally correct, and some find it clearer.
 
 **Q:** Where is composition used in practice?
-**A:** Middleware chains, selector and data-transformation pipelines, and higher-order components. Each is a function from one value to another, composed in order.
+**A:** Data-transformation pipelines, Redux store enhancers (Redux exports its own `compose`), and React higher-order components. Each step is a function from one value to another.
 
 **Q:** How do you debug a long pipeline?
 **A:** Insert a tap step that logs and returns its input: `const trace = (label) => (v) => (console.log(label, v), v)`.

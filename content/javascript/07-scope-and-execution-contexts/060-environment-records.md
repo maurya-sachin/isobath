@@ -1,6 +1,6 @@
 ---
 title: "What is an Environment Record?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/execution-context-call-stack
   - javascript/scope-and-execution-contexts/global-object-globalthis
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-environment-records
   - https://tc39.es/ecma262/#sec-the-environment-record-type-hierarchy
@@ -98,7 +98,7 @@ When a function is called, `PrepareForOrdinaryCall` calls `NewFunctionEnvironmen
 
 If the parameter list contains expressions, the body's `var`s go into a second record whose outer link is the parameters' record. In sloppy code the parameters then also get a record nested inside the Function Environment Record, so `var`s from a direct `eval` in a default land outside it.
 
-A block statement does `NewDeclarativeEnvironment(current)`, runs `BlockDeclarationInstantiation`, swaps the context's `LexicalEnvironment` to it, and swaps it back on exit. This is cheap in theory and often free in practice: V8, for one, creates a heap block context only when a closure captures one of the block's variables.
+A block statement does `NewDeclarativeEnvironment(current)`, runs `BlockDeclarationInstantiation`, swaps the context's `LexicalEnvironment` to it, and swaps it back on exit. This is cheap in theory and often free in practice: V8, for one, creates a heap block context only when a closure captures one of the block's variables, or a direct `eval` or `with` forces it.
 
 ### Edge cases
 

@@ -1,6 +1,6 @@
 ---
 title: "Which values are falsy?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -8,7 +8,9 @@ tags: [coercion, truthy, falsy, to-boolean, logical-operators]
 related:
   - javascript/coercion-and-equality/loose-equality
   - javascript/values-and-types/language-types
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - V8 compiles if (x) to JumpIfToBooleanFalse (seen on Node 24.24)
 sources:
   - https://tc39.es/ecma262/#sec-toboolean
   - https://tc39.es/ecma262/#sec-IsHTMLDDA-internal-slot
@@ -83,7 +85,7 @@ console.log(retries ?? 3); // → 0
 
 ### How it works
 
-`ToBoolean` is a pure lookup on the value's type. It never calls `valueOf`, `toString` or `Symbol.toPrimitive`, and it never touches an object's properties, so it cannot run user code. That is why every object is truthy, including a `Proxy` (no trap fires) and a wrapper such as `Object(0n)` or `Object("")`:
+`ToBoolean` is a pure lookup on the value. It never calls `valueOf`, `toString` or `Symbol.toPrimitive`, and it never touches an object's properties, so it cannot run user code. That is why every object is truthy, including a `Proxy` (no trap fires) and a wrapper such as `Object(0n)` or `Object("")`:
 
 ```js
 let calls = 0;
@@ -106,7 +108,7 @@ The operators then differ in what they do with the result:
 - `a && b` and `a || b` evaluate `a`, compute `ToBoolean` only to *decide*, and then return the original operand value, never the Boolean. That is why `0 || null` is `null`.
 - `a ?? b` skips `ToBoolean` entirely and checks only for `undefined` or `null`.
 
-In V8 (observed with `node --print-bytecode` on Node 24.19, not a language guarantee), an `if (x)` test compiles to a single `JumpIfToBooleanFalse` bytecode, so the conversion is a dedicated instruction rather than a call to anything you could observe.
+In V8 (observed with `node --print-bytecode` on Node 24.24, not a language guarantee), an `if (x)` test compiles to a single `JumpIfToBooleanFalse` bytecode, so the conversion is a dedicated instruction rather than a call to anything you could observe.
 
 ### Edge cases
 

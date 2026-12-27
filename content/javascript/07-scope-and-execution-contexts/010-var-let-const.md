@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between `var`, `let`, and `const`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/temporal-dead-zone
   - javascript/scope-and-execution-contexts/global-object-globalthis
   - javascript/closures/closures-in-loops
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-let-and-const-declarations
   - https://tc39.es/ecma262/#sec-variable-statement

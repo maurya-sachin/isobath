@@ -1,6 +1,6 @@
 ---
 title: "How does an object convert to a primitive?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/coercion-and-equality/loose-equality
   - javascript/coercion-and-equality/addition-operator-coercion
   - javascript/values-and-types/symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-toprimitive
   - https://tc39.es/ecma262/#sec-ordinarytoprimitive
@@ -21,6 +21,7 @@ sources:
   - https://tc39.es/ecma262/#sec-date.prototype-%symbol.toprimitive%
   - https://tc39.es/ecma262/#sec-symbol.prototype-%symbol.toprimitive%
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/valueOf
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Symbol.toPrimitive
 tldr: >
@@ -40,12 +41,12 @@ Whenever an object appears where a primitive is required, the engine runs **`ToP
 Which hint you get depends on the operation:
 
 - `"string"`: template literals, `String(x)`, property keys (`obj[x]`).
-- `"number"`: unary `+`, `-`, `Number(x)`, relational `<`, `>`, `Math` functions.
-- `"default"`: binary `+` and `==`.
+- `"number"`: unary `+`, `-`, `Number(x)`, relational `<`, `>`, most `Math` functions.
+- `"default"`: binary `+`, `==` and `new Date(x)`.
 
 Ordinary objects ignore the difference: `valueOf` returns the object itself (not a primitive), so the engine falls to `toString`, giving `"[object Object]"`, and arrays give `"1,2"`. `Date` is the exception: its built-in `Symbol.toPrimitive` treats `"default"` as `"string"`, so `date + 1` concatenates while `date - 1` is numeric. `Symbol.prototype[Symbol.toPrimitive]` returns the symbol.
 
-To customize conversion, define `[Symbol.toPrimitive](hint)` on the class or object; it is the preferred mechanism over overriding `valueOf` and `toString` because it can distinguish the hints.
+To customize conversion, define `[Symbol.toPrimitive](hint)` on the class or object; it is the preferred mechanism over overriding `valueOf` and `toString` because one method receives every hint, including `"default"`.
 
 ## Example
 
@@ -98,7 +99,7 @@ The spec algorithm, simplified from ECMA-262 `ToPrimitive`:
 ```
 ToPrimitive(input, preferredType?)
   if input is not an Object: return input
-  method = GetMethod(input, @@toPrimitive)
+  method = GetMethod(input, %Symbol.toPrimitive%)
   if method is not undefined:
     hint = "default" | "string" | "number"   // from preferredType
     result = Call(method, input, hint)
@@ -136,7 +137,7 @@ console.log(Object(Symbol.iterator) == Symbol.iterator); // → true
 
 ### Real-world scenario
 
-A money or duration value object: comparisons and arithmetic should use the number, while logging should format it. A single `Symbol.toPrimitive` serves both. Note the default hint: `money + 5` and `money == 5` both receive `"default"`, so treat it the same as `"number"` unless your type has a good reason not to.
+A money or duration value object: comparisons and arithmetic should use the number, while text output should format it. A single `Symbol.toPrimitive` serves both. Note the default hint: `money + 5` and `money == 5` both receive `"default"`, so treat it the same as `"number"` unless your type has a good reason not to.
 
 ```js
 class Duration {
@@ -154,7 +155,7 @@ console.log(`${timeout}`, timeout > 1000, timeout + 500); // → 1.5s true 2000
 
 ### Trade-offs
 
-Overriding `valueOf`/`toString` works everywhere and is how older code did it, but you cannot tell the hints apart and the two methods double as the public string and debugging representation. `Symbol.toPrimitive` is explicit but invisible to readers who do not know it, and implicit numeric coercion of objects makes call sites harder to read. Prefer explicit methods (`.toNumber()`, `.format()`) for domain types; reserve `Symbol.toPrimitive` for value-like objects where operators are natural.
+Overriding `valueOf`/`toString` works everywhere and is how older code did it, but you cannot tell `"default"` from `"number"`, and the two methods double as the public string and debugging representation. `Symbol.toPrimitive` is explicit but invisible to readers who do not know it, and implicit numeric coercion of objects makes call sites harder to read. Prefer explicit methods (`.toNumber()`, `.format()`) for domain types; reserve `Symbol.toPrimitive` for value-like objects where operators are natural.
 
 ## Exercises
 

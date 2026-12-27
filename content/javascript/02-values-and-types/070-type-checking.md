@@ -1,6 +1,6 @@
 ---
 title: "How do you reliably check a value's type?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,9 +9,9 @@ related:
   - javascript/values-and-types/language-types
   - javascript/values-and-types/typeof-null
   - javascript/values-and-types/symbols
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "`Error.isError` is not Baseline yet (MDN, 2026-10)"
+  - "`Error.isError` is not Baseline yet (MDN, 2026-12)"
 sources:
   - https://tc39.es/ecma262/#sec-typeof-operator
   - https://tc39.es/ecma262/#sec-isarray
@@ -56,7 +56,7 @@ Why the simple tools fail:
 - **`typeof`** knows eight results only. Arrays, dates, regexes and `null` are all `"object"`.
 - **`instanceof`** checks whether `Constructor.prototype` is on the value's prototype chain (or calls `Constructor[Symbol.hasInstance]`). It's false for primitives (`'s' instanceof String` is `false`), true for any object that merely inherits from the prototype, and breaks across **realms** (iframes, `vm` contexts), because each realm has its own `Array` and `Error`.
 - **`Array.isArray`** and **`Error.isError`** are *branded* checks: they look at internal slots (an Array exotic object; `[[ErrorData]]`), not the prototype chain. They work across realms and aren't fooled by `{ __proto__: Array.prototype }`. `Array.isArray` also sees through a `Proxy` to its target. `Error.isError` is newer and MDN lists it as not Baseline, so feature-detect it or use a polyfill.
-- **`Object.prototype.toString.call(v)`** returns `[object Tag]`: `Null` and `Undefined` for those values; otherwise the value of the object's `Symbol.toStringTag` property if that's a string, else a built-in tag (`Array`, `Arguments`, `Function`, `Error`, `Boolean`, `Number`, `String`, `Date`, `RegExp`) or `Object`. The spec says this isn't a reliable test for other objects, since programs can set `Symbol.toStringTag` themselves.
+- **`Object.prototype.toString.call(v)`** returns `[object Tag]`: `Null` and `Undefined` for those values; otherwise the value of the object's `Symbol.toStringTag` property if that's a string, else a built-in tag (`Array`, `Arguments`, `Function`, `Error`, `Boolean`, `Number`, `String`, `Date`, `RegExp`) or `Object`. The spec says this isn't a reliable test for other kinds of objects, and that programs can also break the built-in tests by setting `Symbol.toStringTag`.
 
 ## Example
 

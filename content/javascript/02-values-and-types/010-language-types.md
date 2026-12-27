@@ -1,6 +1,6 @@
 ---
 title: "What are JavaScript's types?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/values-and-types/typeof-null
   - javascript/values-and-types/primitive-wrappers
   - javascript/values-and-types/pass-by-sharing
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type
@@ -22,6 +22,7 @@ sources:
   - https://tc39.es/ecma262/#sec-islooselyequal
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures
   - https://developer.mozilla.org/en-US/docs/Glossary/Primitive
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol
 tldr: >
   The spec defines eight language types: Undefined, Null, Boolean, String, Symbol, Number,
   BigInt (the seven primitives) and Object. Primitives are immutable and compared by value;
@@ -93,7 +94,7 @@ Each type has a precise shape:
 
 ### Edge cases
 
-`NaN` is a Number value, so `typeof NaN` is `"number"`. `-0` is a distinct Number value from `+0`, though `===` treats them as equal. Primitives have no identity, so there's no way to ask whether two `42`s are "the same 42"; the question only makes sense for objects.
+`NaN` is a Number value, so `typeof NaN` is `"number"`. `-0` is a distinct Number value from `+0`, though `===` treats them as equal. Apart from symbols, primitives have no identity, so there's no way to ask whether two `42`s are "the same 42". Symbols do: each `Symbol('id')` call returns a new one, so two of them are never equal.
 
 `typeof` on an identifier with no declaration returns `"undefined"` instead of throwing (the spec checks for an unresolvable reference first), but a `let` binding in its temporal dead zone still throws a `ReferenceError`.
 

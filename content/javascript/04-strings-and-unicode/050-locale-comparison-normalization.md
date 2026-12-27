@@ -1,6 +1,6 @@
 ---
 title: "How do you compare strings correctly across languages?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,14 +8,14 @@ tags: [string, locale, intl-collator, localecompare, normalize, nfc, nfd, sortin
 related:
   - javascript/strings-and-unicode/graphemes-and-code-points
   - javascript/strings-and-unicode/utf16-string-length
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Example sort orders come from Node 24.19, ICU 78.3 locale data.
+  - Example sort orders come from Node 24.24, ICU 78.3 locale data.
 sources:
   - https://tc39.es/ecma402/#sec-intl.collator.prototype.compare
   - https://tc39.es/ecma402/#sec-collator-comparestrings
   - https://tc39.es/ecma402/#sec-intl-collator-constructor
-  - https://tc39.es/ecma262/#sec-sortcompare
+  - https://tc39.es/ecma262/#sec-comparearrayelements
   - https://tc39.es/ecma262/#sec-islessthan
   - https://nodejs.org/docs/latest-v24.x/api/intl.html
   - https://tc39.es/ecma262/#sec-string.prototype.normalize
@@ -34,7 +34,7 @@ tldr: >
 
 Two separate problems hide behind "comparing strings".
 
-**Order.** `<`, `===` and `Array.prototype.sort()` without a comparator compare code units numerically. That puts every uppercase ASCII letter before every lowercase one and accented letters after `z`, which is wrong for people. Language-aware order comes from `Intl.Collator` (ECMA-402). `a.localeCompare(b, locale, options)` is the one-off form. Pass the collator's `compare` straight to `sort`, because ECMA-402 defines it as a getter returning a function already bound to the collator.
+**Order.** `<`, `>` and `Array.prototype.sort()` without a comparator compare code units numerically. That puts every uppercase ASCII letter before every lowercase one and accented letters after `z`, which is wrong for people. Language-aware order comes from `Intl.Collator` (ECMA-402). `a.localeCompare(b, locale, options)` is the one-off form. Pass the collator's `compare` straight to `sort`, because ECMA-402 defines it as a getter returning a function already bound to the collator.
 
 Locale changes the answer: with ICU's locale data (V8, Node.js), German sorts `ä` with `a` and Swedish sorts it after `z`. Options tune what counts as different:
 
@@ -52,7 +52,7 @@ ECMA-402 only recommends following the Unicode Collation Algorithm with locale t
 
 ## Example
 
-Output is from Node 24.19 (ICU 78.3).
+Output is from Node 24.24 (ICU 78.3).
 
 ```js
 const words = ["z", "ä", "a", "Z", "A", "e"];

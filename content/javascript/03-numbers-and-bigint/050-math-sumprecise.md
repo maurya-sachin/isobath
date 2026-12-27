@@ -1,15 +1,15 @@
 ---
 title: "How do you sum floating-point numbers accurately?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: false
 tags: [math-sumprecise, floating-point, summation, tc39-proposal, precision]
 related:
   - javascript/numbers-and-bigint/floating-point-precision
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Absent in Node 24.19; check newer Node releases
+  - Absent in Node 24.24, 25.9 and 26.15; check newer releases
   - MDN Baseline 2026 status
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sumPrecise
@@ -20,7 +20,7 @@ sources:
 tldr: >
   A `reduce` loop rounds after every addition, so errors accumulate and large values can swallow small ones.
   `Math.sumPrecise(iterable)` sums as if exactly and rounds once. It reached TC39 Stage 4 in July 2025 and is part
-  of ES2026; MDN calls it newly available in 2026, but it is missing in Node 24, so feature-detect it or use a compensated sum.
+  of ES2026; MDN calls it newly available in 2026, but Node 24 to 26 lack it, so feature-detect it or use a compensated sum.
 ---
 
 ## Answer
@@ -34,7 +34,7 @@ A plain loop (`xs.reduce((a, b) => a + b, 0)`) rounds to a double after every ad
 - Elements must be Numbers; anything else throws `TypeError` (no coercion).
 - It can't fix input error. `Math.sumPrecise([0.1, 0.2])` is still `0.30000000000000004`, because the literals `0.1` and `0.2` are already slightly off and their exact sum rounds to that value.
 
-**Availability.** It reached **Stage 4** at the July 2025 TC39 meeting and is part of ES2026 (TC39's finished-proposals list), and MDN marks it "Baseline 2026", newly available since April 2026. It is **not available in Node 24**: in Node 24.19 (V8), `typeof Math.sumPrecise` is `'undefined'`. So in portable code, feature-detect it and fall back.
+**Availability.** It reached **Stage 4** at the July 2025 TC39 meeting and is part of ES2026 (TC39's finished-proposals list), and MDN marks it "Baseline 2026", newly available since April 2026. It is **not available in Node 24, 25 or 26**: in 24.24, 25.9 and 26.15, `typeof Math.sumPrecise` is `'undefined'`. So in portable code, feature-detect it and fall back.
 
 **Fallback: compensated summation.** Kahan's and Neumaier's algorithms carry the lost low-order bits in a second variable and add them back at the end. Neumaier's variant also handles the case where the next term is larger than the running sum. It is not guaranteed to match the exact rounding that `sumPrecise` gives in every case, but it is far better than a naive loop.
 
@@ -70,10 +70,10 @@ console.log(sum(tricky), sum(tenths)); // → 0.1 1
 
 ## Pitfalls
 
-- Calling `Math.sumPrecise` unguarded. It throws `TypeError` where it is undefined (Node 24 and older browsers).
+- Calling `Math.sumPrecise` unguarded. It throws `TypeError` where it is undefined (Node 24 to 26 and older browsers).
 - Passing it separate arguments (`Math.sumPrecise(1, 2)`) as you would `Math.max`, or numeric strings (`['1', '2']`). It takes one iterable of Numbers and throws otherwise; convert with `Number` first.
 - Expecting it to make `0.1 + 0.2` equal `0.3`. It removes accumulated rounding error, not the representation error of the inputs.
-- Using the compensated fallback with `Infinity` or `NaN` inputs. `total - next` becomes `Infinity - Infinity`, so the result is `NaN` where the built-in follows IEEE rules.
+- Using the compensated fallback when a value or a running total is infinite. The correction step computes `Infinity - Infinity`, so `[Infinity, 1]` gives `NaN`; the built-in gives `Infinity`.
 
 ## Follow-ups
 

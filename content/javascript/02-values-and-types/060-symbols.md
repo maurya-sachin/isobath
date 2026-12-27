@@ -1,6 +1,6 @@
 ---
 title: "What are Symbols for?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [symbols, property-keys, well-known-symbols, symbol-registry]
 related:
   - javascript/values-and-types/language-types
   - javascript/values-and-types/type-checking
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-symbol-type
   - https://tc39.es/ecma262/#sec-symbol-description
@@ -37,7 +37,7 @@ tldr: >
 
 ## Answer
 
-A Symbol is a primitive whose only job is to be a **unique property key**. The spec: "Each Symbol is unique and immutable", and the Symbol type is the set of non-String values that can be used as property keys. `Symbol('id') === Symbol('id')` is `false`: the description is just a label, held in an immutable `[[Description]]` slot and readable via `symbol.description`.
+A Symbol is a primitive whose main job is to be a **unique property key**. The spec: "Each Symbol is unique and immutable", and the Symbol type is the set of non-String values that can be used as property keys. `Symbol('id') === Symbol('id')` is `false`: the description is just a label, held in an immutable `[[Description]]` slot and readable via `symbol.description`.
 
 What that buys you:
 

@@ -1,6 +1,6 @@
 ---
 title: "What are lone surrogates, and what do `isWellFormed` and `toWellFormed` fix?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -8,7 +8,7 @@ tags: [string, unicode, surrogate, lone-surrogate, is-well-formed, to-well-forme
 related:
   - javascript/strings-and-unicode/utf16-string-length
   - javascript/strings-and-unicode/graphemes-and-code-points
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Browser availability of isWellFormed and toWellFormed, per MDN.
 sources:

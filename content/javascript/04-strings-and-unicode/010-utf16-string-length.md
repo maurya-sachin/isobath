@@ -1,6 +1,6 @@
 ---
 title: "Why is `\"😀\".length` 2?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/strings-and-unicode/graphemes-and-code-points
   - javascript/strings-and-unicode/well-formed-strings
   - javascript/values-and-types/language-types
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Node.js MAX_STRING_LENGTH value depends on the V8 version.
 sources:
@@ -59,7 +59,7 @@ console.log(text.slice(0, 3)); // → a😀
 
 ## Pitfalls
 
-- Using `s.length` for a character limit or a counter. It over-counts every emoji and every character above U+FFFF.
+- Using `s.length` for a character limit or a counter. It over-counts every character above U+FFFF, which includes most emoji, though not all: `"⌚".length` is `1`.
 - `s.split("").reverse().join("")` and `s.slice(0, n)` break surrogate pairs; the result contains lone surrogates. Hosts typically render them as `�`, and encoders such as `TextEncoder` replace them with U+FFFD.
 - `s.codePointAt(i)` with `i` pointing at the trailing surrogate returns that lone unit, not the full code point. It reads from the index you give it.
 - Assuming `length` equals byte size. UTF-8 size is different: `new TextEncoder().encode("😀").length` is `4` (`TextEncoder` is a host API, not part of ECMAScript).

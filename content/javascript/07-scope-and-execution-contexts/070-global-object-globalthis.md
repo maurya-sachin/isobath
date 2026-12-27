@@ -1,6 +1,6 @@
 ---
 title: "What is the global object, and how does `globalThis` relate to global variables?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/how-javascript-runs/scripts-vs-modules
   - javascript/scope-and-execution-contexts/realms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-global-environment-records
   - https://tc39.es/ecma262/#sec-globaldeclarationinstantiation

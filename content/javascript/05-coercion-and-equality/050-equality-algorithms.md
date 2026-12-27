@@ -1,6 +1,6 @@
 ---
 title: "`===` vs `Object.is` vs SameValueZero — which comparison does each API use?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,7 +8,7 @@ tags: [equality, same-value, same-value-zero, strict-equality, object-is, nan]
 related:
   - javascript/coercion-and-equality/loose-equality
   - javascript/values-and-types/language-types
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-isstrictlyequal
   - https://tc39.es/ecma262/#sec-samevalue

@@ -1,6 +1,6 @@
 ---
 title: "Which precedence and associativity rules trip people up?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/coercion-and-equality/addition-operator-coercion
   - javascript/coercion-and-equality/relational-comparison
   - javascript/operators-and-syntax/comma-void-labels-switch
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-expressions
   - https://tc39.es/ecma262/#sec-exp-operator
@@ -27,13 +27,13 @@ tldr: >
 
 ## Answer
 
-The spec has no precedence table. Precedence falls out of the expression grammar: each level is a nonterminal built from the next tighter one, from `AssignmentExpression` down through `ConditionalExpression`, `ShortCircuitExpression`, the logical, bitwise, equality, relational, shift, additive, multiplicative and exponentiation levels, to unary, update and member/call expressions. MDN's table summarises that grammar.
+The spec has no precedence table. Precedence falls out of the expression grammar: each level is a nonterminal built from the next tighter one, from `Expression` (comma) and `AssignmentExpression` down through `ConditionalExpression`, `ShortCircuitExpression`, the logical, bitwise, equality, relational, shift, additive, multiplicative and exponentiation levels, to unary, update and member/call expressions. MDN's table summarises that grammar.
 
 **Associativity** settles chains of one level. Most binary operators are left-associative: `1 + 2 + '3'` is `(1 + 2) + '3'`, `'33'`. Three groups are right-associative: `**` (`2 ** 3 ** 2` is `2 ** 9`), the conditional operator (so `a ? b : c ? d : e` chains like `else if`), and assignment (`a = b = 5`).
 
 **Grouping is not evaluation order.** `f() + g() * h()` multiplies first, but binary operators evaluate their left operand before their right (for arithmetic, that's step 1 of `EvaluateStringOrNumericBinaryExpression`), so the calls still run `f`, `g`, `h`.
 
-The rules people actually get wrong:
+What people get wrong:
 
 - `'Role: ' + isAdmin ? 'admin' : 'user'` — `+` binds tighter than `?:`, so the condition is the non-empty string and the result is always `'admin'`.
 - `!key in obj` and `!x instanceof C` — unary `!` binds tighter, so you test `false in obj` or `false instanceof C`.

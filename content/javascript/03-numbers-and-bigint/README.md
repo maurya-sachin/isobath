@@ -1,6 +1,6 @@
 # 03 — Numbers and BigInt
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 How JavaScript numbers work as IEEE 754 doubles, their special values, and when BigInt takes over.
 
@@ -32,14 +32,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Why is `0.1 + 0.2 !== 0.3`?](010-floating-point-precision.md) | easy | 🟡 draft |
-| 020 | [What are `NaN`, `-0`, and `Infinity`, and how do you test for them?](020-nan-negative-zero-infinity.md) | medium | 🟡 draft |
-| 030 | [What's `Number.MAX_SAFE_INTEGER`, and when do you need BigInt?](030-safe-integers-bigint.md) | medium | 🟡 draft |
-| 040 | [`Number()` vs `parseInt()` vs unary `+` — how do they differ?](040-parsing-numbers.md) | easy | 🟡 draft |
-| 050 | [How do you sum floating-point numbers accurately?](050-math-sumprecise.md) | medium | 🟡 draft |
-| 060 | [How do `toFixed`, `toPrecision` and `toLocaleString` differ, and why does `(1.005).toFixed(2)` give `"1.00"`?](060-number-formatting.md) | medium | 🟡 draft |
-| 070 | [What happens to a number when you apply a bitwise operator?](070-bitwise-and-int32.md) | medium | 🟡 draft |
-| 080 | [Why shouldn't you use `Math.random` for tokens or IDs?](080-math-random-not-secure.md) | easy | 🟡 draft |
+| 010 | [Why is `0.1 + 0.2 !== 0.3`?](010-floating-point-precision.md) | easy | 🟢 published |
+| 020 | [What are `NaN`, `-0`, and `Infinity`, and how do you test for them?](020-nan-negative-zero-infinity.md) | medium | 🟢 published |
+| 030 | [What's `Number.MAX_SAFE_INTEGER`, and when do you need BigInt?](030-safe-integers-bigint.md) | medium | 🟢 published |
+| 040 | [`Number()` vs `parseInt()` vs unary `+` — how do they differ?](040-parsing-numbers.md) | easy | 🟢 published |
+| 050 | [How do you sum floating-point numbers accurately?](050-math-sumprecise.md) | medium | 🟢 published |
+| 060 | [How do `toFixed`, `toPrecision` and `toLocaleString` differ, and why does `(1.005).toFixed(2)` give `"1.00"`?](060-number-formatting.md) | medium | 🟢 published |
+| 070 | [What happens to a number when you apply a bitwise operator?](070-bitwise-and-int32.md) | medium | 🟢 published |
+| 080 | [Why shouldn't you use `Math.random` for tokens or IDs?](080-math-random-not-secure.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

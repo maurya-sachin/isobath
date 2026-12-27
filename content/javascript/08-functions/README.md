@@ -1,6 +1,6 @@
 # 08 — Functions
 
-> **Status:** 🔴 planned · **Published:** 0/9 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 9/9 · **Last verified:** 2026-12
 
 The function forms and how they differ, parameters, and the functional techniques interviews ask you to implement.
 
@@ -32,15 +32,15 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Function declarations vs expressions vs arrow functions — what actually differs?](010-function-forms.md) | easy | 🟡 draft |
-| 020 | [How do default and rest parameters work?](020-default-and-rest-parameters.md) | medium | 🟡 draft |
-| 030 | [What is the `arguments` object, and why avoid it?](030-arguments-object.md) | easy | 🟡 draft |
-| 040 | [What are higher-order functions?](040-higher-order-functions.md) | easy | 🟡 draft |
-| 050 | [What is an IIFE, and do you still need one?](050-iife.md) | easy | 🟡 draft |
-| 060 | [What are currying and partial application?](060-currying-partial-application.md) | medium | 🟡 draft |
-| 070 | [Implement `compose` and `pipe`.](070-compose-and-pipe.md) | medium | 🟡 draft |
-| 080 | [Where do a function's `name` and `length` come from?](080-function-name-and-length.md) | medium | 🟡 draft |
-| 090 | [What makes a function pure, and why does it matter?](090-pure-functions.md) | easy | 🟡 draft |
+| 010 | [Function declarations vs expressions vs arrow functions — what actually differs?](010-function-forms.md) | easy | 🟢 published |
+| 020 | [How do default and rest parameters work?](020-default-and-rest-parameters.md) | medium | 🟢 published |
+| 030 | [What is the `arguments` object, and why avoid it?](030-arguments-object.md) | easy | 🟢 published |
+| 040 | [What are higher-order functions?](040-higher-order-functions.md) | easy | 🟢 published |
+| 050 | [What is an IIFE, and do you still need one?](050-iife.md) | easy | 🟢 published |
+| 060 | [What are currying and partial application?](060-currying-partial-application.md) | medium | 🟢 published |
+| 070 | [Implement `compose` and `pipe`.](070-compose-and-pipe.md) | medium | 🟢 published |
+| 080 | [Where do a function's `name` and `length` come from?](080-function-name-and-length.md) | medium | 🟢 published |
+| 090 | [What makes a function pure, and why does it matter?](090-pure-functions.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

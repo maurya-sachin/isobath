@@ -2,7 +2,7 @@
 
 > **Covers:** ECMAScript through ES2026, plus Stage 4 proposals shipping in ES2027; V8 as the reference engine.
 > **Track:** Frontend
-> **Status:** 🟡 in progress · **Published:** 8/183 · **Last verified:** 2026-12
+> **Status:** 🟡 in progress · **Published:** 63/183 · **Last verified:** 2026-12
 
 The ECMAScript language, from values and types up to modules, memory, and the V8 engine.
 Frontend, backend, and full-stack interviews all test this layer — frameworks and runtimes are built on it.
@@ -23,13 +23,13 @@ None — this is the first track. It assumes you've written some JavaScript.
 | # | Chapter | Status |
 |---|---|---|
 | 01 | [How JavaScript runs](01-how-javascript-runs/) | 🟢 |
-| 02 | [Values and types](02-values-and-types/) | 🔴 |
-| 03 | [Numbers and BigInt](03-numbers-and-bigint/) | 🔴 |
-| 04 | [Strings and Unicode](04-strings-and-unicode/) | 🔴 |
-| 05 | [Coercion and equality](05-coercion-and-equality/) | 🔴 |
-| 06 | [Operators and syntax](06-operators-and-syntax/) | 🔴 |
-| 07 | [Scope, hoisting, and execution contexts](07-scope-and-execution-contexts/) | 🔴 |
-| 08 | [Functions](08-functions/) | 🔴 |
+| 02 | [Values and types](02-values-and-types/) | 🟢 |
+| 03 | [Numbers and BigInt](03-numbers-and-bigint/) | 🟢 |
+| 04 | [Strings and Unicode](04-strings-and-unicode/) | 🟢 |
+| 05 | [Coercion and equality](05-coercion-and-equality/) | 🟢 |
+| 06 | [Operators and syntax](06-operators-and-syntax/) | 🟢 |
+| 07 | [Scope, hoisting, and execution contexts](07-scope-and-execution-contexts/) | 🟢 |
+| 08 | [Functions](08-functions/) | 🟢 |
 | 09 | [Closures](09-closures/) | 🔴 |
 | 10 | [`this`](10-this/) | 🔴 |
 | 11 | [Objects and properties](11-objects-and-properties/) | 🔴 |

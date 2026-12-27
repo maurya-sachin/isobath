@@ -1,6 +1,6 @@
 ---
 title: "What is the temporal dead zone?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/var-let-const
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/functions/default-and-rest-parameters
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-let-and-const-declarations-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-declarative-environment-records-getbindingvalue-n-s

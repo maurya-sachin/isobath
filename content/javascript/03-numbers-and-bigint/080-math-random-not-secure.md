@@ -1,6 +1,6 @@
 ---
 title: "Why shouldn't you use `Math.random` for tokens or IDs?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/numbers-and-bigint/floating-point-precision
   - javascript/numbers-and-bigint/bitwise-and-int32
   - javascript/how-javascript-runs/ecmascript-engine-host
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 implements Math.random with xorshift128+
 sources:
@@ -21,11 +21,13 @@ sources:
   - https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandomintmin-max-callback
   - https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandomuuidoptions
   - https://www.rfc-editor.org/rfc/rfc9562#section-5.4
+  - https://www.rfc-editor.org/rfc/rfc9562#section-8
 tldr: >
   The spec only asks `Math.random` for an approximately uniform number in [0, 1) from an
   implementation-defined algorithm; it promises nothing about unpredictability. Engines use fast
   non-cryptographic generators (V8: xorshift128+), whose output can be predicted from earlier
-  values. For tokens, IDs and secrets use `crypto.getRandomValues` or `crypto.randomUUID`.
+  values. For tokens and secrets use
+  `crypto.getRandomValues`; for unique IDs, `crypto.randomUUID`.
 ---
 
 ## Answer
@@ -39,7 +41,7 @@ In practice engines use a small, fast pseudo-random generator. In V8 it's xorshi
 That matters wherever a value must be unguessable: session IDs, password-reset and CSRF tokens, invite codes, API keys, one-time codes, nonces. Use a **CSPRNG** (cryptographically secure pseudo-random number generator) instead:
 
 - `crypto.getRandomValues(typedArray)` from the Web Crypto API fills an integer typed array (up to 65,536 bytes) with cryptographically strong values. It works in browsers, workers and Node.js.
-- `crypto.randomUUID()` returns a random version 4 UUID. In browsers it's limited to secure contexts (HTTPS).
+- `crypto.randomUUID()` returns a random version 4 UUID, meant for identifiers rather than secrets. In browsers it's limited to secure contexts (HTTPS).
 - In Node.js, `crypto.randomInt(min, max)` returns an integer in [min, max) without modulo bias, and `crypto.randomBytes` returns a `Buffer`.
 
 `Math.random` remains fine for things that aren't secrets: shuffling a demo playlist, jitter in retry back-off, sampling, games without stakes.
@@ -54,7 +56,7 @@ const run = () =>
   execFileSync(process.execPath, ['--random-seed=42', '-p', 'Math.random()']).toString();
 console.log(run() === run()); // → true
 
-// Unguessable values come from the CSPRNG.
+// Both of these come from a CSPRNG: a UUID for an ID, raw bytes for a token.
 const id = crypto.randomUUID();
 console.log(id.length, id[14]); // → 36 4
 
@@ -73,7 +75,7 @@ try {
 
 - Building IDs as `Math.random().toString(36).slice(2)`. However long the string looks, it's derived from a predictable generator.
 - Mapping random bytes to a range with `%`. `byte % 6` over 256 values is biased toward the low results; use `crypto.randomInt` or reject values above the largest multiple of the range.
-- Assuming a UUID is a secret just because it's random. A v4 UUID has 122 random bits, enough to be unguessable, but it's often logged or exposed in URLs; treat tokens as credentials.
+- Using a UUID as an access token. RFC 9562 says UUIDs must not be used as security capabilities (identifiers whose mere possession grants access), even though a v4 UUID has 122 random bits. IDs also end up in logs and URLs. Generate tokens with `getRandomValues`.
 - Calling `crypto.randomUUID()` on a plain-HTTP page. It's marked `[SecureContext]`, so the method doesn't exist there; `getRandomValues` isn't restricted.
 
 ## Follow-ups

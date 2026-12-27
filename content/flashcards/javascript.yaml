@@ -279,7 +279,7 @@
   question: javascript/values-and-types/type-checking
 - id: tostring-tag-unreliable
   front: "Why is `Object.prototype.toString.call(v)` not a reliable type check for your own classes?"
-  back: "For non-built-in objects it returns the value of `Symbol.toStringTag` if it is a string, and any class can set that to anything."
+  back: "If the object's `Symbol.toStringTag` property is a string, that string becomes the tag, and any class can set it to anything."
   question: javascript/values-and-types/type-checking
 - id: global-isnan-coerces
   front: "Why prefer `Number.isNaN` over the global `isNaN`?"
@@ -291,19 +291,19 @@
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: records-tuples-why-stalled
   front: "Why did Records & Tuples stall at Stage 2?"
-  back: "Per Ashley Claymore's February 2025 summary, any design must not add new primitives, and there was no appetite to overload `===` with content comparison. A committee view was that object-like non-objects would confuse users."
+  back: "Browsers feared it would slow `===` or need complex interning. Per Ashley Claymore's February 2025 summary, any design must not add new primitives, and there was no appetite to overload `===` with content comparison. A delegate's view was that object-like non-objects would confuse users."
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: records-tuples-withdrawn
   front: "What is the status of Records & Tuples, and what subsumes it?"
-  back: "The committee agreed to withdraw it at the April 2025 plenary. TC39's inactive-proposals list says *Subsumed by Composites*. Its syntax is a SyntaxError in every engine."
+  back: "The committee agreed to withdraw it at the April 2025 plenary. TC39's inactive-proposals list says *Subsumed by Composites*. Its syntax never became part of the language."
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: composites-design
   front: "What is a Composite in the Composites proposal?"
-  back: "An ordinary frozen object that can hold any value, so only shallowly immutable. Equal composites are treated as the same key by `Map` and `Set`. `typeof` stays `\"object\"`."
+  back: "A frozen object, not a primitive, that can hold any value, so only shallowly immutable. Equal composites are treated as the same key by `Map` and `Set`. `typeof` stays `\"object\"`."
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: composites-status-interning
   front: "What is Composites' status, and how does the current draft make equal composites the same key?"
-  back: "Stage 2 as of October 2026. The current draft interns, so equal composites are literally the same object. The README warns the design will change."
+  back: "Stage 2 as of December 2026. The current draft interns, so equal composites are literally the same object. The README warns the design will change."
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: frozen-objects-identity-equality
   front: "Does `Object.freeze` give an object value semantics for `===` or `Set`?"
@@ -315,7 +315,7 @@
   question: javascript/values-and-types/why-no-records-and-tuples
 - id: typescript-record-unrelated
   front: "Is TypeScript's `Record<K, V>` related to the Records proposal?"
-  back: "No. It is a compile-time utility type for an object with keys `K` and values `V`. Because of that precedent, the Composites champion told TC39 \"Record\" is the one name it shouldn't use."
+  back: "No. It is a compile-time utility type for an object with keys `K` and values `V`."
   question: javascript/values-and-types/why-no-records-and-tuples
 
 # 03 Numbers and BigInt
@@ -345,7 +345,7 @@
   question: javascript/numbers-and-bigint/floating-point-precision
 - id: nan-self-inequality
   front: "Why can `x === NaN` never work, and what should you use?"
-  back: "Every comparison with `NaN` is `false`; it is the only value where `x !== x`. Use `Number.isNaN(x)`."
+  back: "`==`, `===`, `<` and `>` with `NaN` are always `false`; it is the only value where `x !== x`. Use `Number.isNaN(x)`."
   question: javascript/numbers-and-bigint/nan-negative-zero-infinity
 - id: sources-of-nan
   front: "Which operations produce `NaN`?"
@@ -357,7 +357,7 @@
   question: javascript/numbers-and-bigint/nan-negative-zero-infinity
 - id: negative-zero-serialization
   front: "What do `String(-0)` and `JSON.stringify(-0)` return?"
-  back: "Both give `0`; the sign is lost on serialization. `console.log` and `Object.is` still show it."
+  back: "Both give `0`; the sign is lost on serialization. `Object.is` still sees it, and Node.js `console.log` prints `-0`."
   question: javascript/numbers-and-bigint/nan-negative-zero-infinity
 - id: division-by-zero-results
   front: "What do `1 / 0` and `1 / -0` give?"
@@ -425,7 +425,7 @@
   question: javascript/numbers-and-bigint/math-sumprecise
 - id: sumprecise-availability
   front: "Can you call `Math.sumPrecise` unguarded in portable code?"
-  back: "No. It is Stage 3 and not available in Node 24 (`typeof` is `'undefined'`). Feature-detect it and fall back, for example to Neumaier compensated summation."
+  back: "No. It is in ES2026 and current browsers, but Node 24 to 26 lack it (`typeof` is `'undefined'`). Feature-detect it and fall back, for example to Neumaier compensated summation."
   question: javascript/numbers-and-bigint/math-sumprecise
 - id: sumprecise-input-error
   front: "Does `Math.sumPrecise([0.1, 0.2])` return `0.3`?"
@@ -505,7 +505,7 @@
   question: javascript/numbers-and-bigint/math-random-not-secure
 - id: csprng-alternatives-to-math-random
   front: "What should you use instead of `Math.random` for tokens, IDs and secrets?"
-  back: "A CSPRNG: `crypto.getRandomValues(typedArray)`, `crypto.randomUUID()` (random v4 UUID), or in Node.js `crypto.randomInt(min, max)` and `crypto.randomBytes`."
+  back: "A CSPRNG. For tokens and secrets: `crypto.getRandomValues(typedArray)`, or `crypto.randomBytes` in Node.js. For IDs: `crypto.randomUUID()`; RFC 9562 says UUIDs must not themselves grant access."
   question: javascript/numbers-and-bigint/math-random-not-secure
 - id: random-uuid-secure-context
   front: "What restricts `crypto.randomUUID()` in browsers, and `getRandomValues`?"
@@ -547,11 +547,11 @@
   question: javascript/strings-and-unicode/graphemes-and-code-points
 - id: grapheme-cluster-definition
   front: "What is a grapheme cluster?"
-  back: "Unicode UAX #29's approximation of a user-perceived character. It can span several code points: `e` plus a combining accent, a flag (two regional indicators), or a family emoji joined by U+200D."
+  back: "Unicode UAX #29's approximation of a user-perceived character. It can span several code points: `e` plus a combining accent, a country flag (two regional indicators), or a family emoji joined by U+200D."
   question: javascript/strings-and-unicode/graphemes-and-code-points
 - id: spread-length-not-characters
   front: "Why is `[...s].length` not a count of user-visible characters?"
-  back: "It counts code points. A family emoji is 5, a flag is 2 and a decomposed `é` is 2, each of which is one grapheme."
+  back: "It counts code points. A family of three (`👨‍👩‍👧`) is 5, a country flag is 2 and a decomposed `é` is 2, each of which is one grapheme."
   question: javascript/strings-and-unicode/graphemes-and-code-points
 - id: segmenter-result-shape
   front: "What does `Intl.Segmenter.segment(text)` return, and what does each item contain?"
@@ -598,7 +598,7 @@
   back: "The tag sees the fixed text and the dynamic values separately, so it can escape or parameterize the values (HTML escaping, SQL placeholders). A plain template hands over only the merged string."
   question: javascript/strings-and-unicode/tagged-templates
 - id: default-sort-code-unit-order
-  front: "How do `<`, `===` and `sort()` without a comparator order strings?"
+  front: "How do `<` and `sort()` without a comparator order strings?"
   back: "By code unit values, so uppercase ASCII sorts before lowercase and accented letters land after `z`. Use `Intl.Collator` for language-aware order."
   question: javascript/strings-and-unicode/locale-comparison-normalization
 - id: collator-compare-bound
@@ -635,7 +635,7 @@
   question: javascript/strings-and-unicode/everyday-string-methods
 - id: string-at-vs-charat
   front: "How do `at(index)` and `charAt(index)` differ out of range or with negatives?"
-  back: "`at` (ES2022) counts negatives from the end and returns `undefined` out of range. `charAt` doesn't accept negatives and returns `\"\"` out of range."
+  back: "`at` (ES2022) counts negatives from the end and returns `undefined` out of range. `charAt` returns `\"\"` out of range, negatives included."
   question: javascript/strings-and-unicode/everyday-string-methods
 - id: string-bracket-negative-index
   front: "Why can't `str[-1]` mean the last character, and what was added instead?"
@@ -655,7 +655,7 @@
   question: javascript/strings-and-unicode/everyday-string-methods
 - id: indexof-negative-position
   front: "What do `indexOf`, `includes` and `startsWith` do with a negative position?"
-  back: "They accept it but don't count from the end: it is clamped to `0`, so the search starts at the beginning. Only `slice`, `at` and Annex B's `substr` count negatives from the end."
+  back: "They accept it but don't count from the end: it is clamped to `0`, so the search starts at the beginning. Only `slice`, `at` and the legacy `substr` count negatives from the end."
   question: javascript/strings-and-unicode/everyday-string-methods
 - id: string-method-index-conversion
   front: "How do these string methods treat fractional or `NaN` indices?"
@@ -675,7 +675,7 @@
   question: javascript/strings-and-unicode/string-concatenation-ropes
 - id: v8-string-flattening
   front: "When does V8 copy the characters of a ConsString, and how?"
-  back: "Once, on flattening: it allocates one sequential string with all the characters and turns the original into a degenerate cons whose first part is that flat string. It happens when an operation needs contiguous characters."
+  back: "Later, on flattening: it allocates one sequential string with all the characters and turns the original into a degenerate cons whose first part is that flat string. It happens when an operation needs contiguous characters, so reading `s[i]` after every append copies each time."
   question: javascript/strings-and-unicode/string-concatenation-ropes
 - id: v8-slicedstring-retention
   front: "What is a V8 SlicedString and what memory risk does it carry?"
@@ -683,7 +683,7 @@
   question: javascript/strings-and-unicode/string-concatenation-ropes
 - id: concat-in-loop-practical-advice
   front: "What is the practical advice on `+=` versus `array.join('')` for building strings?"
-  back: "Write the clear version: `+=`, template literals and `join` all perform well in V8, so profile before optimising. Ropes are a V8 detail; SpiderMonkey and JavaScriptCore have their own representations."
+  back: "Write the clear version: `+=`, template literals and `join` all perform well in V8, so profile before optimising. Ropes are an engine detail, not a language guarantee."
   question: javascript/strings-and-unicode/string-concatenation-ropes
 - id: node24-max-string-length
   front: "What is Node.js 24's maximum string length, and what happens past it?"
@@ -725,7 +725,7 @@
   question: javascript/coercion-and-equality/truthy-falsy
 - id: all-objects-truthy
   front: "Why are `[]`, `{}` and `new Boolean(false)` all truthy?"
-  back: "`ToBoolean` is a pure lookup on the value's type. It never calls `valueOf` or `toString`, so every object is truthy."
+  back: "`ToBoolean` is a pure lookup on the value. It never calls `valueOf` or `toString`, so every object is truthy."
   question: javascript/coercion-and-equality/truthy-falsy
 - id: falsy-not-loosely-false
   front: "Is falsy the same as `== false`?"
@@ -761,7 +761,7 @@
   question: javascript/coercion-and-equality/object-to-primitive
 - id: object-string-conversions
   front: "Why does `String({})` give `'[object Object]'` and `[] + []` give `''`?"
-  back: "`valueOf` returns the object itself (not a primitive), so `toString` is used. `Object.prototype.toString` gives `'[object Object]'`; an empty array's `toString` joins nothing and gives `''`."
+  back: "`String()` uses the string hint, so `toString` runs first and gives `'[object Object]'`. `+` tries `valueOf` first, which returns the array itself, so `toString` runs next; an empty array joins to `''`."
   question: javascript/coercion-and-equality/object-to-primitive
 - id: plus-operator-rule
   front: "What is the rule for binary `+`?"
@@ -776,7 +776,7 @@
   back: "Only `+` has a string-concatenation branch. `-`, `*` and `/` always convert operands with `ToNumeric`."
   question: javascript/coercion-and-equality/addition-operator-coercion
 - id: empty-block-plus-array
-  front: "Why does a console often show `0` for `{} + []` but `'[object Object]'` for `console.log({} + [])`?"
+  front: "Why does `eval('{} + []')` give `0` but `console.log({} + [])` print `[object Object]`?"
   back: "At the start of a statement, `{}` parses as an empty block, leaving the expression `+[]`, which is `0`. In expression position `{}` is an object."
   question: javascript/coercion-and-equality/addition-operator-coercion
 - id: plus-bigint-number-throws
@@ -845,7 +845,7 @@
   question: javascript/coercion-and-equality/relational-comparison
 - id: relational-strings-user-text-sort
   front: "Why shouldn't you sort user-facing text with `<`?"
-  back: "It compares UTF-16 code units, so `'Z' < 'a'` and accented letters sort after `z`. Use `Intl.Collator` or `localeCompare`."
+  back: "It compares UTF-16 code units, so `'Z' < 'a'` and `'é' > 'z'`. Use `Intl.Collator` or `localeCompare`."
   question: javascript/coercion-and-equality/relational-comparison
 # 06 Operators and syntax
 - id: destructuring-default-trigger
@@ -866,7 +866,7 @@
   question: javascript/operators-and-syntax/destructuring
 - id: spread-vs-rest-position
   front: "What decides whether `...` is spread or rest?"
-  back: "Position. Spread is an expression that expands a value into items (calls, array and object literals). Rest is a binding that collects the remainder (parameters, patterns) and must be last."
+  back: "Position. Spread expands a value into items (calls, array and object literals). Rest collects the remainder into a new array or object (parameters, destructuring patterns) and must be last."
   question: javascript/operators-and-syntax/spread-vs-rest
 - id: spread-object-copy-semantics
   front: "Which properties does `{ ...src }` copy, and how does it read them?"
@@ -918,11 +918,11 @@
   question: javascript/operators-and-syntax/loop-statements
 - id: asi-three-cases
   front: "In which three cases does automatic semicolon insertion add a `;`?"
-  back: "At an offending token that follows a line terminator or is `}`, at the end of input, and where a newline breaks a restricted production (`return`, `throw`, `break`, `continue`, `yield`, postfix `++`/`--`, arrow `=>`)."
+  back: "At an offending token that follows a line terminator, is `}`, or comes right after a `do…while (…)`; at the end of input, and where a newline breaks a restricted production (`return`, `throw`, `break`, `continue`, `yield`, postfix `++`/`--`, arrow `=>`)."
   question: javascript/operators-and-syntax/automatic-semicolon-insertion
 - id: asi-no-insertion-before-paren
   front: "Why does a line starting with `(` or `[` join the previous line, even after a newline?"
-  back: "ASI inserts a `;` only when the next token is illegal. `(`, `[`, a template literal, `+`, `-` and `/` are legal continuations, so no `;` is added and the lines merge into a call or access."
+  back: "Outside restricted productions, ASI inserts a `;` only when the next token is illegal. `(`, `[`, a template literal, `+`, `-` and `/` are legal continuations, so no `;` is added and the lines merge into a call or access."
   question: javascript/operators-and-syntax/automatic-semicolon-insertion
 - id: asi-return-newline
   front: "What does `return` followed by a newline and `{ ok: true }` return, and why?"
@@ -974,11 +974,11 @@
   question: javascript/operators-and-syntax/comma-void-labels-switch
 - id: comma-operator-for-update-clause
   front: "Where is the comma operator typically seen?"
-  back: "In the update clause of a `for` loop, such as `i++, j--`, and in `(0, fn)()` or `(0, eval)(code)`, which call without a `this` or as an indirect eval."
+  back: "In the update clause of a `for` loop, such as `i++, j--`, in `(0, obj.fn)()`, which calls `fn` without a `this`, and in `(0, eval)(code)`, an indirect eval."
   question: javascript/operators-and-syntax/comma-void-labels-switch
 - id: void-operator-uses
   front: "What does `void expr` do, and what are its uses today?"
-  back: "It evaluates `expr` and returns `undefined`. `void 0` is an unshadowable `undefined`. It marks a discarded result, as in `() => void save()`, and typescript-eslint's `no-floating-promises` accepts `void promise` as deliberately not awaited, though rejections still go unhandled."
+  back: "It evaluates `expr` and returns `undefined`. `void 0` is an unshadowable `undefined`. It marks a discarded result, as in `() => void save()`, and typescript-eslint's `no-floating-promises` by default accepts `void promise` as deliberately not awaited, though rejections still go unhandled."
   question: javascript/operators-and-syntax/comma-void-labels-switch
 - id: labels-break-continue
   front: "What do `break name` and `continue name` do with a label?"
@@ -1026,7 +1026,7 @@
   back: "`var`: initialized to `undefined`. Function declaration: initialized with the function object. `let`, `const`, `class`: created but uninitialized (temporal dead zone)."
   question: javascript/scope-and-execution-contexts/hoisting
 - id: hoisting-function-beats-var
-  front: "Given `var item = 1; function item() {}` in one scope, what is `typeof item` before the `var` line runs?"
+  front: "Given `var item = 1; function item() {}` in one function body, what is `typeof item` before the `var` line runs?"
   back: "`'function'`. The function declaration is initialized at instantiation, and `var item` without an initializer does not overwrite it. After `item = 1` runs it is `'number'`."
   question: javascript/scope-and-execution-contexts/hoisting
 - id: hoisting-function-expression
@@ -1067,7 +1067,7 @@
   question: javascript/scope-and-execution-contexts/lexical-scope-chain
 - id: execution-context-contents
   front: "What does an execution context carry?"
-  back: "The function being run, its realm, the script or module, a LexicalEnvironment, a VariableEnvironment, and enough state to suspend and resume. The running context is the top of the stack."
+  back: "The function being run, its realm, the script or module, a LexicalEnvironment, a VariableEnvironment, a PrivateEnvironment (class `#names`), and enough state to suspend and resume. The running context is the top of the stack."
   question: javascript/scope-and-execution-contexts/execution-context-call-stack
 - id: lexical-vs-variable-environment
   front: "What is the difference between LexicalEnvironment and VariableEnvironment?"
@@ -1127,7 +1127,7 @@
   question: javascript/scope-and-execution-contexts/stack-overflow-tail-calls
 - id: realm-definition
   front: "What is a realm, and what creates a new one?"
-  back: "A set of intrinsic objects plus a global environment. A same-origin iframe or popup and a Node `vm` context each get new intrinsics, so `iframe.contentWindow.Array` is a different function from `Array`."
+  back: "A set of intrinsic objects plus a global environment. An iframe, a popup and a Node `vm` context each get new intrinsics, so `iframe.contentWindow.Array` is a different function from `Array`."
   question: javascript/scope-and-execution-contexts/realms
 - id: instanceof-fails-across-realms
   front: "Why does `foreignArray instanceof Array` return `false`?"
@@ -1256,7 +1256,7 @@
   question: javascript/functions/higher-order-functions
 - id: iife-why-parentheses
   front: "Why does `function () {}()` fail as a statement, and what fixes it?"
-  back: "A statement cannot start with `function`; the grammar treats it as a declaration, which needs a name and cannot be called. Parentheses or an operator like `!` or `void` force expression context."
+  back: "An expression statement cannot start with `function`, so the grammar treats it as a declaration, which needs a name and cannot be called. Parentheses or an operator like `!` or `void` force expression context."
   question: javascript/functions/iife
 - id: iife-modern-replacements
   front: "What replaced the IIFE module pattern for private scope?"
@@ -1300,7 +1300,7 @@
   question: javascript/functions/function-name-and-length
 - id: namedevaluation-positions
   front: "In which positions does the spec name an anonymous function (NamedEvaluation)?"
-  back: "Initializers of a plain identifier (including parameter and destructuring defaults), assignment to a plain identifier (including `||=`, `&&=`, `??=`), object-literal properties and class fields (the key), and `export default function () {}`, which gives `'default'`."
+  back: "Initializers of a plain identifier (including parameter and destructuring defaults), assignment to a plain identifier (including `||=`, `&&=`, `??=`), object-literal properties and class fields (the key), and `export default () => {}`, which gives `'default'`."
   question: javascript/functions/function-name-and-length
 - id: function-name-prefixes
   front: "What `name` do getters, setters, Symbol-keyed methods, private methods and `new Function` get?"
@@ -2120,10 +2120,6 @@
   front: "When does the comparator `(a, b) => a - b` fail?"
   back: "When values can be `NaN` or `Infinity`: `Infinity - Infinity` is `NaN`, which the spec treats as `0` (equal). It is safe only for finite numbers."
   question: javascript/arrays/array-sort
-- id: parseint-map-radix
-  front: "Why does `['1', '2', '3'].map(parseInt)` return `[1, NaN, NaN]`?"
-  back: "`map` passes the index as the second argument, and `parseInt` reads it as the radix."
-  question: javascript/arrays/implement-map-filter-reduce
 - id: reduce-initial-value-detection
   front: "Why does a `reduce` implementation check the argument count rather than `initialValue === undefined`?"
   back: "`reduce(fn, undefined)` is a legitimate initial value. Only the number of arguments tells \"no initial value\" apart from an explicit `undefined`."

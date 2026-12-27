@@ -1,6 +1,6 @@
 ---
 title: "Why does `typeof null` return `\"object\"`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/values-and-types/language-types
   - javascript/values-and-types/null-vs-undefined
   - javascript/values-and-types/type-checking
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-typeof-operator
   - https://tc39.es/ecma262/#sec-getvalue

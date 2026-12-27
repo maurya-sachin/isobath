@@ -1,6 +1,6 @@
 ---
 title: "What do the comma operator, `void`, labels and `switch` fall-through do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/operators-and-syntax/loop-statements
   - javascript/metaprogramming/eval-direct-indirect
   - javascript/this/lost-this-callbacks
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-comma-operator
   - https://tc39.es/ecma262/#sec-void-operator
@@ -28,9 +28,9 @@ tldr: >
 
 ## Answer
 
-**Comma operator.** `a, b` evaluates `a`, calls `GetValue` on it (so getters still run), discards it, then evaluates and returns `b`. It's the lowest-precedence operator. Most commas in code aren't it: argument lists, array and object literals and `let a = 1, b = 2` are separators. Where you do see it: the update clause of `for (let i = 0, j = n - 1; i < j; i++, j--)`, and `(0, fn)()`, which calls `fn` without a `this` because the comma returns a value, not a reference (that's also how `(0, eval)(code)` becomes an indirect eval).
+**Comma operator.** `a, b` evaluates `a`, calls `GetValue` on it (so getters still run), discards it, then evaluates and returns `b`. It's the lowest-precedence operator. Most commas in code aren't it: argument lists, array and object literals and `let a = 1, b = 2` are separators. Where you do see it: the update clause of `for (let i = 0, j = n - 1; i < j; i++, j--)`, and `(0, obj.fn)()`, which calls `fn` without a `this` because the comma returns a value, not a reference (that's also how `(0, eval)(code)` becomes an indirect eval).
 
-**`void`.** `void expr` evaluates `expr` and returns `undefined`. `void 0` is a short `undefined` that can't be shadowed. In current code it marks a discarded result: `() => void save()` returns nothing whatever `save` returns, and typescript-eslint's `no-floating-promises` accepts `void promise` as "deliberately not awaited" (a lint convention; rejections still go unhandled).
+**`void`.** `void expr` evaluates `expr` and returns `undefined`. `void 0` is a short `undefined` that can't be shadowed. In current code it marks a discarded result: `() => void save()` returns nothing whatever `save` returns, and typescript-eslint's `no-floating-promises` by default accepts `void promise` as "deliberately not awaited" (a lint convention; rejections still go unhandled).
 
 **Labels.** `name:` before a statement lets `break name` jump past the end of that statement — any statement, even a plain block — and `continue name` start the next iteration of a labelled loop. They're the clean way to leave nested loops. Labels don't cross function boundaries, so you can't `break` out of a `forEach` callback.
 

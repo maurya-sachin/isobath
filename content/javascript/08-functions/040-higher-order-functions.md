@@ -1,6 +1,6 @@
 ---
 title: "What are higher-order functions?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -12,7 +12,7 @@ related:
   - javascript/functions/compose-and-pipe
   - javascript/this/call-apply-bind
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-function-objects
   - https://tc39.es/ecma262/#sec-array.prototype.map

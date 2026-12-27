@@ -1,6 +1,6 @@
 ---
 title: "How do `toFixed`, `toPrecision` and `toLocaleString` differ, and why does `(1.005).toFixed(2)` give `\"1.00\"`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/numbers-and-bigint/floating-point-precision
   - javascript/numbers-and-bigint/parsing-numbers
   - javascript/numbers-and-bigint/math-sumprecise
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Locale output depends on the ICU and CLDR data shipped
 sources:

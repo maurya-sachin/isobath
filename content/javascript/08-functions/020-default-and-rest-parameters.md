@@ -1,6 +1,6 @@
 ---
 title: "How do default and rest parameters work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/scope-and-execution-contexts/temporal-dead-zone
   - javascript/operators-and-syntax/spread-vs-rest
   - javascript/operators-and-syntax/destructuring
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-functiondeclarationinstantiation
   - https://tc39.es/ecma262/#sec-static-semantics-expectedargumentcount

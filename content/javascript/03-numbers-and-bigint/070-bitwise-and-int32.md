@@ -1,6 +1,6 @@
 ---
 title: "What happens to a number when you apply a bitwise operator?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/numbers-and-bigint/safe-integers-bigint
   - javascript/numbers-and-bigint/parsing-numbers
   - javascript/numbers-and-bigint/floating-point-precision
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-toint32
   - https://tc39.es/ecma262/#sec-touint32

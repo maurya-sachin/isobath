@@ -1,6 +1,6 @@
 ---
 title: "How does automatic semicolon insertion work, and when does it bite?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,7 +8,9 @@ tags: [asi, semicolons, syntax, restricted-productions, parsing]
 related:
   - javascript/operators-and-syntax/loop-statements
   - javascript/functions/function-forms
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - "`using` and `await using` land in ES2027"
 sources:
   - https://tc39.es/ecma262/#sec-let-and-const-declarations
   - https://tc39.es/ecma262/#sec-automatic-semicolon-insertion

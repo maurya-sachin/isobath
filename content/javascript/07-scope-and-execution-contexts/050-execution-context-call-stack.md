@@ -1,6 +1,6 @@
 ---
 title: "What is an execution context, and what does the call stack hold?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/scope-and-execution-contexts/stack-overflow-tail-calls
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Error Stack Accessor proposal at Stage 3, not yet in ECMA-262
 sources:
@@ -36,13 +36,14 @@ tldr: >
 
 An **execution context** is a specification device that tracks the evaluation of one chunk of code: a script, a module, `eval` code, or a function call. At any moment an agent has at most one **running execution context**, the top of the **execution context stack** (what developers call the *call stack*).
 
-Every context carries:
+Every context for ECMAScript code carries:
 
 - **Function**: the function object being run (`null` for a script or module).
 - **Realm**: the realm whose intrinsics (`Array`, `Object`, …) and global the code uses.
 - **ScriptOrModule**: where the code came from.
 - **LexicalEnvironment**: the Environment Record used to resolve identifiers. It changes as the code enters and leaves blocks.
 - **VariableEnvironment**: the record that holds `var` declarations; blocks never swap it.
+- **PrivateEnvironment**: the `#private` names of the nearest enclosing class, or `null`.
 - Plus *code evaluation state*, enough to suspend and resume the code.
 
 **Lifecycle.** A function call creates a context (`PrepareForOrdinaryCall`): a new Function Environment Record whose outer link is the function's `[[Environment]]`, then the context is pushed and becomes the running one. Declarations are instantiated, the body runs, and on return the context is popped, making the caller's context current again. A script or module gets its context first, and the stack is empty when the event loop is idle, which is why timer and promise callbacks start on a fresh stack.
@@ -123,7 +124,7 @@ Stack depth is limited by the host. Exceeding it throws a `RangeError` in V8 and
 
 ### Real-world scenario
 
-Reading a stack trace is reading the execution context stack from top (where the error was created) down to the entry point. For production errors in async code this is why traces are often shorter than the logical call chain: the awaiting caller is not on the stack when the continuation runs. Debuggers like Chrome DevTools reconstruct "async stack traces" from promise bookkeeping, not from the real stack.
+Reading a stack trace is reading the execution context stack from top (where the error was created) down to the entry point. For production errors in async code this is why traces are often shorter than the logical call chain: the awaiting caller is not on the stack when the continuation runs. V8 adds some of it back as `at async …` frames for `await`, `Promise.all()` and `Promise.any()`. It rebuilds those from promise bookkeeping, not from the real stack, so callers linked only by callbacks stay missing.
 
 ## Exercises
 

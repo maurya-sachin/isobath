@@ -1,6 +1,6 @@
 ---
 title: "Why is `0.1 + 0.2 !== 0.3`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/values-and-types/language-types
   - javascript/numbers-and-bigint/nan-negative-zero-infinity
   - javascript/numbers-and-bigint/math-sumprecise
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type
   - https://tc39.es/ecma262/#sec-numeric-types-number-add
@@ -76,7 +76,7 @@ console.log(0.5 + 0.25 === 0.75); // → true
 - Using `Math.abs(a - b) < Number.EPSILON` everywhere. It only suits magnitudes near `1`; MDN warns against using bare `EPSILON` as a general threshold.
 - A relative tolerance such as `EPSILON * max(|a|, |b|)` fails near zero: `nearlyEqual(0, 1e-20)` is `false`. Add an absolute tolerance when zero is a legitimate value.
 - Trusting `toFixed` to round "correctly": `(1.005).toFixed(2)` is `"1.00"` because the stored value is slightly below `1.005`.
-- Storing money as floats. Sums of cents drift; keep integer cents or use a decimal library.
+- Storing money as floats. Sums of decimal amounts such as `0.1` drift; keep integer cents or use a decimal library.
 
 ## Follow-ups
 

@@ -1,6 +1,6 @@
 ---
 title: "Is building a string with `+=` in a loop slow?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/strings-and-unicode/utf16-string-length
   - javascript/strings-and-unicode/everyday-string-methods
   - javascript/how-javascript-runs/ecmascript-engine-host
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 ConsString and SlicedString minimum length is 13
   - V8 maximum string length is 2**29 - 24 on 64-bit
@@ -19,11 +19,13 @@ sources:
   - https://tc39.es/ecma262/#sec-string.prototype.concat
   - https://tc39.es/ecma262/#sec-template-literals-runtime-semantics-evaluation
   - https://chromium.googlesource.com/v8/v8/+/main/src/objects/string.h
+  - https://hg-edge.mozilla.org/mozilla-central/raw-file/tip/js/src/vm/StringType.h
+  - https://webkit.googlesource.com/WebKit/+/master/Source/JavaScriptCore/runtime/JSString.h
   - https://nodejs.org/docs/latest-v24.x/api/buffer.html#bufferconstantsmax_string_length
 tldr: >
   Not in modern engines. The spec only defines the result; strings are immutable, so a naive
   engine would copy everything on each `+=`. V8 instead builds a rope: `a + b` makes a
-  ConsString pointing at both parts, and the characters are copied once, when the string is
+  ConsString pointing at both parts, and the characters are copied later, when the string is
   flattened. A `+=` loop and `array.join('')` are both fine; measure before rewriting.
 ---
 
@@ -35,7 +37,7 @@ The spec defines `+` on strings as producing a new String value, the concatenati
 
 **In V8**, `+` usually doesn't copy. Its source describes a **ConsString**: a pair of pointers to two other strings, which can themselves be ConsStrings, forming a binary tree (a *rope*) whose leaves, read left to right, are the value. Appending creates one small node, so a `+=` loop costs about one allocation per iteration. Results shorter than 13 characters are copied into a flat string instead, because a node isn't worth it.
 
-The copy happens later, once: V8 **flattens** a cons string by allocating one sequential string with all the characters, and turns the original into a degenerate cons whose first part is that flat string. It does this when an operation needs the characters in one contiguous buffer.
+The copy happens later: V8 **flattens** a cons string by allocating one sequential string with all the characters, and turns the original into a degenerate cons whose first part is that flat string. It does this when an operation needs the characters in one contiguous buffer, so reading `s[i]` after every append copies each time and brings the O(n²) cost back.
 
 V8 uses the same idea for substrings: a **SlicedString** (also 13+ characters) stores a pointer to the parent plus an offset and length instead of copying.
 
@@ -43,7 +45,7 @@ Practical answer for an interview:
 
 - Write the clear version. `+=`, template literals and `array.join('')` all perform well in V8; profile before "optimising".
 - `join` still reads better when pieces are already in an array or need a separator.
-- Engine specifics change; SpiderMonkey and JavaScriptCore have their own string representations, so don't build on one engine's thresholds.
+- Engine specifics change; SpiderMonkey and JavaScriptCore also build ropes, but in their own way, so don't build on one engine's thresholds.
 
 ## Example
 
@@ -73,7 +75,7 @@ console.log(html.length); // → 900000
 - Rewriting every `+=` into `push`/`join` "for performance" without measuring. In V8 it's usually no faster, and the code gets harder to read.
 - Keeping a short slice of a huge string. In V8 a SlicedString points at its parent, and the source notes it can't yet truncate to let an otherwise unneeded parent be collected, so a 20-character slice can keep megabytes alive.
 - Ignoring the length limit. Strings have a maximum length (in Node.js 24, `buffer.constants.MAX_STRING_LENGTH` is 536,870,888 code units); exceeding it throws a `RangeError`.
-- Presenting ropes as JavaScript behaviour. They're a V8 implementation detail, so name the engine.
+- Presenting ropes as JavaScript behaviour. They're an engine implementation detail, so name the engine.
 
 ## Follow-ups
 

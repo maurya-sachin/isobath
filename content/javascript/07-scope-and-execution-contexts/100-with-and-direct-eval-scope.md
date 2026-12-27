@@ -1,6 +1,6 @@
 ---
 title: "How do `with` and direct `eval` change scope at run time?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/scope-and-execution-contexts/var-let-const
   - javascript/scope-and-execution-contexts/global-object-globalthis
   - javascript/metaprogramming/well-known-symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-performeval
   - https://tc39.es/ecma262/#sec-evaldeclarationinstantiation
@@ -93,7 +93,7 @@ with ([10, 20]) { console.log(length, values); } // → 2 outer values
 
 ### How it works
 
-Every free identifier is resolved by `GetIdentifierReference`, which calls `HasBinding` on each record outward. For a `with` record that call is user-observable: `HasProperty` can hit a Proxy `has` trap, and when the property exists, `Get(obj, @@unscopables)` can run a getter. A spy shows that every free name in the block is checked against the object at run time:
+Every free identifier is resolved by `GetIdentifierReference`, which calls `HasBinding` on each record outward. For a `with` record that call is user-observable: `HasProperty` can hit a Proxy `has` trap, and when the property exists, `Get(obj, %Symbol.unscopables%)` can run a getter. A spy shows that every free name in the block is checked against the object at run time:
 
 ```js script
 const seen = [];

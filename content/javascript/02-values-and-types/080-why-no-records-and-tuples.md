@@ -1,6 +1,6 @@
 ---
 title: "Why doesn't JavaScript have immutable records and tuples?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/objects-and-properties/freeze-seal-preventextensions
   - javascript/functional-programming/immutable-updates
   - javascript/how-javascript-runs/tc39-process
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Composites is at Stage 2
   - Composites draft interns values so === compares contents
@@ -20,6 +20,7 @@ sources:
   - https://github.com/tc39/proposal-record-tuple
   - https://github.com/tc39/notes/blob/HEAD/meetings/2025-02/february-19.md#records-and-tuples-future-directions
   - https://github.com/tc39/notes/blob/HEAD/meetings/2025-04/april-14.md#withdrawing-records--tuples
+  - https://blogs.igalia.com/compilers/2025/05/20/summary-of-the-april-2025-tc39-plenary/
   - https://github.com/tc39/proposals/blob/main/README.md
   - https://github.com/tc39/proposal-composites
   - https://tc39.es/ecma262/#sec-ecmascript-language-types
@@ -27,8 +28,8 @@ sources:
   - https://tc39.es/ecma262/#sec-object.freeze
 tldr: >
   The Records & Tuples proposal (`#{ x: 1 }`, `#[1, 2]`) would have added deeply immutable
-  compound primitives compared by content with `===`. It stalled at Stage 2 because the
-  committee wouldn't add new primitive types or overload `===`, and was withdrawn in April 2025.
+  compound primitives compared by content with `===`. It stalled at Stage 2 over engine
+  performance and resistance to new primitives and an overloaded `===`, and was withdrawn in April 2025.
   Its successor, Composites, uses frozen objects with structural equality as `Map`/`Set` keys.
 ---
 
@@ -41,9 +42,9 @@ Records & Tuples (R&T) was a TC39 proposal for two new value types:
 
 They were to be **primitives**: `typeof` would report `"record"` and `"tuple"`, they could contain only primitives and other records and tuples (an object inside threw a `TypeError`), so they were deeply immutable, and `===` compared them **by content**. `#{ a: 1 } === #{ a: 1 }` would be `true`, so they'd work directly as `Map` keys.
 
-It reached Stage 2 and then stalled. Ashley Claymore's February 2025 summary to TC39 records the constraints it hit: any design must not add new primitives, and there was no appetite to overload `===` with content comparison. The same talk relayed a committee view that values which look like objects and arrays but aren't objects would confuse JavaScript users. At the April 2025 plenary the committee agreed to withdraw it; TC39's inactive-proposals list now says *Subsumed by Composites*.
+It reached Stage 2 and then stalled. Browsers had performance concerns: comparing contents could slow every `===`, or need complex interning. Ashley Claymore's February 2025 summary to TC39 records the constraints it hit: any design must not add new primitives, and there was no appetite to overload `===` with content comparison. The same talk relayed another delegate's view that values which look like objects and arrays but aren't objects would confuse JavaScript users. At the April 2025 plenary the committee agreed to withdraw it; TC39's inactive-proposals list now says *Subsumed by Composites*.
 
-**Composites** is the successor, at Stage 2 as of October 2026. It keeps the main use case, compound keys, but within those constraints: a composite is an ordinary **frozen object**, it can hold any value (so it's only shallowly immutable), and equal composites are treated as the same key by `Map` and `Set`. The current draft does this by interning, so equal composites are literally the same object; the README warns the design will change.
+**Composites** is the successor, at Stage 2 as of December 2026. It keeps the main use case, compound keys, but within those constraints: a composite is a **frozen object**, not a primitive, it can hold any value (so it's only shallowly immutable), and equal composites are treated as the same key by `Map` and `Set`. The current draft does this by interning, so equal composites are literally the same object; the README warns the design will change.
 
 Until then, the language has only objects compared by identity. You build immutability from `Object.freeze` (shallow), TypeScript's `readonly` (compile time only), or libraries, and you build compound keys by hand.
 
@@ -75,7 +76,7 @@ try {
 ## Pitfalls
 
 - Thinking `Object.freeze` gives value semantics. A frozen object is still compared by identity, and freezing is shallow.
-- Describing Records & Tuples as coming soon. It's withdrawn; its syntax is a SyntaxError in every engine.
+- Describing Records & Tuples as coming soon. It's withdrawn, and Node.js 24 rejects its syntax with a `SyntaxError`.
 - Assuming Composites will be R&T with a new name. They're objects, not primitives, `typeof` stays `"object"`, and contents aren't deeply immutable.
 - Using `JSON.stringify` as a compound key. Key order changes the string, `undefined` and functions are dropped, and `BigInt` throws.
 
@@ -85,7 +86,7 @@ try {
 **A:** It would change what `===` means for existing code, cost time proportional to the structure's size, and need rules for cycles, getters, and proxies. Composites sidestep this: equality is decided once, at creation.
 
 **Q:** Is TypeScript's `Record<K, V>` related?
-**A:** No. It's a compile-time utility type for an object whose keys are `K` and values `V`. Because of that precedent, the Composites champion told TC39 that "Record" is the one name it shouldn't use.
+**A:** No. It's a compile-time utility type for an object whose keys are `K` and values `V`.
 
 **Q:** What should you use for value-like data today?
 **A:** Plain objects, frozen if you want mutation to fail, with structural comparison written for the shape you have. For `Map`/`Set` keys, derive a primitive key (a string or number) from the fields that define identity.

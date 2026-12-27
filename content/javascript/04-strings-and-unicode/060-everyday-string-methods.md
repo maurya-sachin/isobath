@@ -1,6 +1,6 @@
 ---
 title: "`slice` vs `substring` vs `at`: which string methods accept negative indices, and why?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,9 @@ related:
   - javascript/strings-and-unicode/utf16-string-length
   - javascript/strings-and-unicode/graphemes-and-code-points
   - javascript/how-javascript-runs/annex-b-legacy-features
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - substr is in Annex B in ES2026, main body in ES2027 draft
 sources:
   - https://tc39.es/ecma262/#sec-string.prototype.slice
   - https://tc39.es/ecma262/#sec-string.prototype.substring
@@ -34,8 +36,8 @@ The difference is what each method does with a negative or out-of-order argument
 
 - **`slice(start, end)`** treats a negative index as `length + index`, then clamps to `[0, length]` (the spec's `ToClampedIndex`). If `start ≥ end` the result is `""`. So `'JavaScript'.slice(-6)` is `"Script"`.
 - **`substring(start, end)`** clamps each argument to `[0, length]` first, so negatives and `NaN` become `0`. Then it **swaps** them if `start > end`. So `'JavaScript'.substring(-6)` is the whole string, and `substring(4, 1)` is the same as `substring(1, 4)`.
-- **`at(index)`** (ES2022) returns one code unit, counting negative indices from the end, and `undefined` when out of range. Compare `charAt`, which returns `""` out of range and doesn't accept negatives.
-- **`substr(start, length)`** accepts a negative start, but it's an Annex B legacy method; use `slice`.
+- **`at(index)`** (ES2022) returns one code unit, counting negative indices from the end, and `undefined` when out of range. Compare `charAt`, which returns `""` out of range, negatives included.
+- **`substr(start, length)`** accepts a negative start, but it's legacy: in Annex B up to ES2026, and in the ES2027 draft's main body marked *Legacy*. Use `slice`.
 
 Why `at` was needed: `str[-1]` can't mean "last character". Bracket access is property lookup on any object, so `-1` becomes the key `"-1"`, which strings don't have. The relative-indexing proposal added `at` to strings, arrays and typed arrays instead.
 
@@ -81,7 +83,7 @@ console.log('😀x'.at(0) === '\uD83D'); // → true
 ## Follow-ups
 
 **Q:** Do `indexOf`, `includes` or `startsWith` accept a negative position?
-**A:** They accept it but don't count from the end: the position is clamped to `0`, so the search starts at the beginning. Among string methods, `slice`, `at` and Annex B's `substr` are the ones that count negatives from the end.
+**A:** They accept it but don't count from the end: the position is clamped to `0`, so the search starts at the beginning. Among string methods, `slice`, `at` and the legacy `substr` are the ones that count negatives from the end.
 
 **Q:** What do these methods do with fractional or non-numeric indices?
 **A:** They go through `ToIntegerOrInfinity`: fractions truncate toward zero and `NaN` becomes `0`. So `s.slice(2.9, 5.1)` is `s.slice(2, 5)`, and `s.at(NaN)` is the first code unit.

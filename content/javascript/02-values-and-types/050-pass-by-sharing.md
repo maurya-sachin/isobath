@@ -1,6 +1,6 @@
 ---
 title: "Is JavaScript pass-by-value or pass-by-reference?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -8,7 +8,7 @@ tags: [pass-by-sharing, references, mutation, assignment, functions]
 related:
   - javascript/values-and-types/language-types
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-evaluatecall
   - https://tc39.es/ecma262/#sec-runtime-semantics-argumentlistevaluation
@@ -95,7 +95,7 @@ console.log(structuredClone(person).tags === person.tags); // → false
 
 The call path has three steps. `EvaluateCall` runs `ArgumentListEvaluation`, which evaluates each argument expression and passes it through `GetValue`. If the expression is a variable, `GetValue` reads its *current value* out of the binding. The result is a List of language values. A Reference Record, the spec-internal thing that points at a binding, is never a language value and can't be put in that List. `EvaluateCall` then checks the callee is callable and invokes `Call(func, thisValue, argList)`.
 
-Inside the callee, `FunctionDeclarationInstantiation` receives `argList`, wraps it in a list iterator, and runs `IteratorBindingInitialization` to create and initialise the parameter bindings in the callee's own Function Environment Record. A parameter is therefore a new binding in a new environment, initialised with a copy of what the caller's variable held. If that value is an Object, the copy is a second reference to the same object, and nothing in the language copies the object itself implicitly.
+Inside the callee, `FunctionDeclarationInstantiation` creates a binding for each parameter in the callee's own Function Environment Record, then runs `IteratorBindingInitialization` over `argList` to initialise them. A parameter is therefore a new binding in a new environment, initialised with a copy of what the caller's variable held. If that value is an Object, the copy is a second reference to the same object, and nothing in the language copies the object itself implicitly.
 
 ```js
 const caller = { v: 1 };

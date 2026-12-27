@@ -1,6 +1,6 @@
 ---
 title: "`??` vs `||`, and how do optional chaining and logical assignment short-circuit?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/coercion-and-equality/truthy-falsy
   - javascript/values-and-types/null-vs-undefined
   - javascript/operators-and-syntax/destructuring
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-optional-chains
   - https://tc39.es/ecma262/#sec-optional-chaining-evaluation
@@ -71,7 +71,7 @@ console.log(cache, calls); // → { a: 'computed', b: 'computed', c: 'computed',
 ## Follow-ups
 
 **Q:** Why is `a ?? b || c` a `SyntaxError`?
-**A:** The spec's `CoalesceExpression` accepts only bitwise-OR-level operands; `||` and `&&` expressions aren't allowed on either side. Parenthesise: `(a ?? b) || c`.
+**A:** The spec's `CoalesceExpression` accepts only bitwise-OR-level operands (or another `??` on the left); `||` and `&&` expressions aren't allowed on either side. Parenthesise: `(a ?? b) || c`.
 
 **Q:** Does `a?.b` return `null` when `a` is `null`?
 **A:** No, always `undefined`. A `null` result only comes from `a.b` actually being `null` when `a` exists.
@@ -102,4 +102,4 @@ function connect({ port, host }) {
 console.log(connect({ port: 0, host: '' }));
 ```
 
-**Answer:** It prints `localhost:3000`, discarding the `0` and `''` the caller passed. If those are meaningful, use `??`: `` `${host ?? 'localhost'}:${port ?? 3000}` `` prints `:0`. Better still, default in the pattern — `{ port = 3000, host = 'localhost' }` — which also treats only `undefined` as "not provided".
+**Answer:** It prints `localhost:3000`, discarding the `0` and `''` the caller passed. If those are meaningful, use `??`: `` `${host ?? 'localhost'}:${port ?? 3000}` `` prints `:0`. Better still, default in the pattern — `{ port = 3000, host = 'localhost' }` — which treats only `undefined`, not `null`, as "not provided".

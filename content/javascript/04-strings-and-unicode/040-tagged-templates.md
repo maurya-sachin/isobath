@@ -1,18 +1,18 @@
 ---
 title: "How do tagged template literals work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
 tags: [template-literal, tagged-template, string-raw, cooked, raw, escaping]
 related:
   - javascript/strings-and-unicode/utf16-string-length
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-tagged-templates-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-gettemplateobject
   - https://tc39.es/ecma262/#sec-static-semantics-templatestrings
-  - https://tc39.es/ecma262/#sec-static-semantics-tv-and-trv
+  - https://tc39.es/ecma262/#sec-static-semantics-trv
   - https://tc39.es/ecma262/#sec-template-literals-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-string.raw
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals
@@ -30,7 +30,7 @@ Putting an expression before a template literal turns it into a call: tag`a${x}b
 
 - **First argument:** `strings`, an array of the literal pieces. It always has one more element than there are substitutions. It is **frozen**, and so is its `strings.raw` array.
 - **Remaining arguments:** the substitution values, **not converted to strings**. The tag decides what to do with them (`${obj}` is not stringified for you).
-- **`strings.raw`:** the source text of each piece, with escape sequences left unprocessed. For `` `a\n` `` the cooked element is `"a"` plus a newline; the raw element is `a\n` with a literal backslash.
+- **`strings.raw`:** the source text of each piece, with escape sequences left unprocessed (only CRLF and CR line endings become `\n`). For `` `a\n` `` the cooked element is `"a"` plus a newline; the raw element is `a\n` with a literal backslash.
 - **Return value:** whatever the tag returns, which need not be a string. Libraries return DOM nodes, query objects, or functions.
 
 The spec builds the strings array once per source location per realm (`GetTemplateObject`) and caches it, so the same call site passes the identical array each time it runs. That identity makes it a safe cache key. Two textually identical tagged templates at different locations get different arrays.
@@ -71,7 +71,7 @@ console.log(html`<p>${'<img src=x onerror="alert(1)">'}</p>`);
 - Expecting the tag to receive strings for the values. `${[1, 2]}` arrives as the array; call `String(value)` yourself if needed.
 - Treating `strings` as always plain data. It is frozen, so `strings.push(...)` throws, and `strings[0] = ...` throws in strict code (modules). Copy it first.
 - Not handling `undefined` cooked pieces. With an invalid escape such as `\unicode`, `strings[i]` is `undefined`, so string methods on it throw. Read `strings.raw` when you accept arbitrary escapes.
-- Assuming an untagged template stringifies like a tag would. Untagged `${x}` calls `ToString`, so a Symbol throws a `TypeError`, and plain objects become `"[object Object]"`.
+- Assuming a value that works with a tag also works untagged. Untagged `${x}` calls `ToString`, so a Symbol throws a `TypeError`, and plain objects become `"[object Object]"`.
 
 ## Follow-ups
 

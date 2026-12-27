@@ -1,6 +1,6 @@
 ---
 title: 'What causes "Maximum call stack size exceeded", and do tail calls help?'
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,9 +10,9 @@ related:
   - javascript/scope-and-execution-contexts/lexical-scope-chain
   - javascript/functions/higher-order-functions
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Only JavaScriptCore ships proper tail calls (2026-10)
+  - Only JavaScriptCore ships proper tail calls (2026-12)
   - About 10,000 trivial frames in Node.js 24 by default
 sources:
   - https://tc39.es/ecma262/#sec-tail-position-calls
@@ -74,7 +74,7 @@ console.log(sumToLoop(1_000_000)); // → 500000500000
 ## Follow-ups
 
 **Q:** Where exactly is tail position?
-**A:** In strict code: the whole value of a `return` or concise arrow body, also through a `?:` branch or the right operand of `&&`, `||`, `??`, or `,`. Not in a `try` block (`catch`/`finally` are fine), after a `using` declaration in the block, or in a generator or async function.
+**A:** In strict code: the whole value of a `return` or concise arrow body, also through a `?:` branch or the right operand of `&&`, `||`, `??`, or `,`. Not in a `try` block, a `catch` followed by `finally`, after `using` in the block, or in generators and async functions.
 
 **Q:** Why didn't other engines follow?
 **A:** The syntactic-tail-calls proposal records that many implementers were skeptical (debugging, since frames vanish from traces, and performance) and that the feature was standardized in ES2015 without implementer buy-in. Its explicit opt-in redesign was abandoned.

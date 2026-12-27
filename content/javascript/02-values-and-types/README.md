@@ -1,6 +1,6 @@
 # 02 — Values and types
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 The eight language types, how primitives differ from objects, and how to check what a value is.
 
@@ -31,14 +31,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What are JavaScript's types?](010-language-types.md) | easy | 🟡 draft |
-| 020 | [Why does `typeof null` return `"object"`?](020-typeof-null.md) | easy | 🟡 draft |
-| 030 | [What's the difference between `null` and `undefined`?](030-null-vs-undefined.md) | easy | 🟡 draft |
-| 040 | [How can a primitive have methods?](040-primitive-wrappers.md) | medium | 🟡 draft |
-| 050 | [Is JavaScript pass-by-value or pass-by-reference?](050-pass-by-sharing.md) | medium | 🟡 draft |
-| 060 | [What are Symbols for?](060-symbols.md) | medium | 🟡 draft |
-| 070 | [How do you reliably check a value's type?](070-type-checking.md) | medium | 🟡 draft |
-| 080 | [Why doesn't JavaScript have immutable records and tuples?](080-why-no-records-and-tuples.md) | medium | 🟡 draft |
+| 010 | [What are JavaScript's types?](010-language-types.md) | easy | 🟢 published |
+| 020 | [Why does `typeof null` return `"object"`?](020-typeof-null.md) | easy | 🟢 published |
+| 030 | [What's the difference between `null` and `undefined`?](030-null-vs-undefined.md) | easy | 🟢 published |
+| 040 | [How can a primitive have methods?](040-primitive-wrappers.md) | medium | 🟢 published |
+| 050 | [Is JavaScript pass-by-value or pass-by-reference?](050-pass-by-sharing.md) | medium | 🟢 published |
+| 060 | [What are Symbols for?](060-symbols.md) | medium | 🟢 published |
+| 070 | [How do you reliably check a value's type?](070-type-checking.md) | medium | 🟢 published |
+| 080 | [Why doesn't JavaScript have immutable records and tuples?](080-why-no-records-and-tuples.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

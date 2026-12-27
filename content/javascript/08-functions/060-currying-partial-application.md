@@ -1,6 +1,6 @@
 ---
 title: "What are currying and partial application?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/functions/default-and-rest-parameters
   - javascript/closures/what-is-a-closure
   - javascript/this/call-apply-bind
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-function.prototype.bind
   - https://tc39.es/ecma262/#sec-static-semantics-expectedargumentcount
@@ -75,7 +75,7 @@ console.log(curry((...nums) => nums.length)(1, 2, 3)); // → 3
 - Trusting `fn.length`. Defaults and rest parameters are not counted, and wrappers (a decorator written with `...args`) report `0`. Pass the arity explicitly where it matters.
 - Mixing up the two terms. `bind(null, a)` is partial application; calling a curried function with fewer arguments returns another function that waits for more.
 - Currying variadic functions such as `Math.max`. There is no fixed arity to wait for, and `Math.max.length` is `2`, so `curry` fires after two arguments.
-- Forgetting `this`. The wrapper above forwards `this` with `apply`; a bare `(...args) => fn(...args)` loses the receiver for methods.
+- Forgetting `this`. `curry` above forwards `this` with `apply`; `partial`, like any bare `(...args) => fn(...args)`, loses the receiver for methods.
 
 ## Follow-ups
 
@@ -86,7 +86,7 @@ console.log(curry((...nums) => nums.length)(1, 2, 3)); // → 3
 **A:** Partial application and currying fix arguments from the left. Put the "configuration" arguments first and the data last (`filterBy(predicate)(items)`) so the partially applied function is reusable.
 
 **Q:** Can a curried function be called with extra arguments?
-**A:** In this implementation, yes: once `args.length >= fn.length` all of them are passed to `fn`, and a function that ignores extras ignores them. A strictly unary curry would not allow it.
+**A:** In this implementation, yes: once `args.length >= fn.length` all of them are passed to `fn`, and a function that ignores extras ignores them. A strictly unary curry would drop the extras at each step.
 
 ## Exercises
 

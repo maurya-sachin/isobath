@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between `null` and `undefined`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -8,7 +8,7 @@ tags: ["null", undefined, void, nullish, missing-values]
 related:
   - javascript/values-and-types/language-types
   - javascript/values-and-types/typeof-null
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types
   - https://tc39.es/ecma262/#sec-void-operator

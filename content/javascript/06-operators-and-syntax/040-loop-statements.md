@@ -1,6 +1,6 @@
 ---
 title: "`for…in` vs `for…of` vs `forEach` — when do you use each?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/objects-and-properties/enumerating-properties
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
   - javascript/arrays/sparse-arrays
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-for-in-and-for-of-statements
   - https://tc39.es/ecma262/#sec-enumerate-object-properties
@@ -29,7 +29,7 @@ tldr: >
 ## Answer
 
 - **`for…in`** enumerates **string keys** of **enumerable** properties, including those inherited through the prototype chain; symbols and non-enumerable properties are skipped. Keys are always strings (array indexes too). Each object's own keys come in `[[OwnPropertyKeys]]` order (integer-like keys ascending, then insertion order), then its prototype's; the spec drops that guarantee when a Proxy, TypedArray or other listed exotic object is on the chain, or the chain changes mid-loop. It runs on `null`/`undefined` as a no-op. It is meant for plain-object keys; for arrays it also visits extra properties, and anything added to `Array.prototype` shows up.
-- **`for…of`** works on any **iterable** (arrays, strings, `Map`, `Set`, generators, `arguments`, DOM collections). It calls `[Symbol.iterator]()` and gives you the *values*. A plain object is not iterable, so `for (x of {})` throws `TypeError`. It supports `break`, `continue`, `return`, and `await` inside an `async` function, and on early exit it calls the iterator's `return()` so generators can clean up.
+- **`for…of`** works on any **iterable** (arrays, strings, `Map`, `Set`, generators, `arguments`, DOM collections). It calls `[Symbol.iterator]()` and gives you the *values*. A plain object is not iterable, so `for (x of {})` throws `TypeError`. It supports `break`, `continue`, `return`, and `await` (in an `async` function or at a module's top level), and on early exit it calls the iterator's `return()` so generators can clean up.
 - **`forEach`** is `Array.prototype.forEach(callback)` (also on `Map`, `Set`, `NodeList`). It reads indexes `0…length-1` captured at the start, skips holes, and ignores the callback's return value. You can't `break`, and `return` only ends that one callback. It is synchronous: an `async` callback returns a promise that `forEach` discards, so nothing waits for it and rejections go unhandled.
 
 **Pick:** values of an array or other iterable, especially with `break` or `await` → `for…of`. Keys of an object → `Object.keys/entries` with `for…of`, since `for…in` includes inherited keys. Plain side effects over a whole array with a short callback → `forEach` is fine. For async work: sequential → `for…of` with `await`; concurrent → `Promise.all(array.map(…))`.
@@ -116,4 +116,4 @@ async function saveAll(users, save) {
 }
 ```
 
-**Answer:** `'saved'` logs before any `save` finishes, and a failed `save` becomes an unhandled rejection. For sequential saves use `for (const user of users) await save(user);`. For concurrent saves use `await Promise.all(users.map(save));`. Either way the `await` now makes `'saved'` mean what it says.
+**Answer:** `'saved'` logs before any `save` finishes, and a failed `save` becomes an unhandled rejection. For sequential saves use `for (const user of users) await save(user);`. For concurrent saves use `await Promise.all(users.map((user) => save(user)));` (a bare `map(save)` would also pass the index and the array). Either way the `await` now makes `'saved'` mean what it says.

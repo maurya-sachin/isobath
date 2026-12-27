@@ -1,6 +1,6 @@
 ---
 title: "What makes a function pure, and why does it matter?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/closures/memoization
   - javascript/functional-programming/immutable-updates
   - javascript/values-and-types/pass-by-sharing
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/keeping-components-pure
   - https://tc39.es/ecma262/#sec-array.prototype.sort

@@ -1,6 +1,6 @@
 # 06 — Operators and syntax
 
-> **Status:** 🔴 planned · **Published:** 0/7 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 7/7 · **Last verified:** 2026-12
 
 Everyday syntax interviewers probe: destructuring, spread and rest, short-circuiting operators, loops, and semicolons.
 
@@ -32,13 +32,13 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does destructuring work, and where does it throw?](010-destructuring.md) | easy | 🟡 draft |
-| 020 | [What's the difference between spread and rest?](020-spread-vs-rest.md) | easy | 🟡 draft |
-| 030 | [`??` vs `\|\|`, and how do optional chaining and logical assignment short-circuit?](030-nullish-and-optional-chaining.md) | easy | 🟡 draft |
-| 040 | [`for…in` vs `for…of` vs `forEach` — when do you use each?](040-loop-statements.md) | easy | 🟡 draft |
-| 050 | [How does automatic semicolon insertion work, and when does it bite?](050-automatic-semicolon-insertion.md) | medium | 🟡 draft |
-| 060 | [Which precedence and associativity rules trip people up?](060-operator-precedence.md) | medium | 🟡 draft |
-| 070 | [What do the comma operator, `void`, labels and `switch` fall-through do?](070-comma-void-labels-switch.md) | medium | 🟡 draft |
+| 010 | [How does destructuring work, and where does it throw?](010-destructuring.md) | easy | 🟢 published |
+| 020 | [What's the difference between spread and rest?](020-spread-vs-rest.md) | easy | 🟢 published |
+| 030 | [`??` vs `\|\|`, and how do optional chaining and logical assignment short-circuit?](030-nullish-and-optional-chaining.md) | easy | 🟢 published |
+| 040 | [`for…in` vs `for…of` vs `forEach` — when do you use each?](040-loop-statements.md) | easy | 🟢 published |
+| 050 | [How does automatic semicolon insertion work, and when does it bite?](050-automatic-semicolon-insertion.md) | medium | 🟢 published |
+| 060 | [Which precedence and associativity rules trip people up?](060-operator-precedence.md) | medium | 🟢 published |
+| 070 | [What do the comma operator, `void`, labels and `switch` fall-through do?](070-comma-void-labels-switch.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

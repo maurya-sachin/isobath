@@ -1,6 +1,6 @@
 ---
 title: "What's `Number.MAX_SAFE_INTEGER`, and when do you need BigInt?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [bigint, safe-integer, max-safe-integer, number, json]
 related:
   - javascript/numbers-and-bigint/floating-point-precision
   - javascript/values-and-types/language-types
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-bigint-type
   - https://tc39.es/ecma262/#sec-number.max_safe_integer
@@ -30,7 +30,7 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt/asIntN
 tldr: >
-  `Number.MAX_SAFE_INTEGER` is `2 ** 53 - 1` (9,007,199,254,740,991): the largest integer range where
+  `Number.MAX_SAFE_INTEGER` is `2 ** 53 - 1` (9,007,199,254,740,991): the top of the range where
   every integer is exactly representable and unique. Beyond it, neighbouring integers collapse. Use
   `BigInt` (`123n`) for exact larger integers, but it can't be mixed with `Number` and has no `Math` or JSON support.
 ---
@@ -52,7 +52,7 @@ How BigInt works:
 - `JSON.stringify` throws on a BigInt; convert to string yourself.
 - `BigInt.asIntN(bits, n)` / `asUintN` wrap a value to a signed / unsigned width, like a fixed-size integer type.
 
-Convert with care: `Number(bigint)` above the safe range loses precision, and `BigInt(unsafeNumber)` only preserves what the Number already lost.
+Convert with care: `Number(bigint)` above the safe range loses precision, and `BigInt(unsafeNumber)` copies the already rounded value; it can't restore lost digits.
 
 ## Example
 

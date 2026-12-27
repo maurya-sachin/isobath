@@ -1,6 +1,6 @@
 ---
 title: "How does `==` decide whether two values are equal?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/coercion-and-equality/truthy-falsy
   - javascript/coercion-and-equality/object-to-primitive
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-islooselyequal
   - https://tc39.es/ecma262/#sec-isstrictlyequal
@@ -21,6 +21,7 @@ sources:
   - https://tc39.es/ecma262/#sec-date.prototype-%symbol.toprimitive%
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Equality
+  - https://eslint.org/docs/latest/rules/eqeqeq
 tldr: >
   `x == y` runs IsLooselyEqual. Same type: it behaves like `===`. `null` and `undefined` equal each other
   and nothing else. Otherwise it converts one side step by step: String to Number, Boolean to Number,
@@ -127,7 +128,7 @@ Large values: a BigInt and a Number compare by exact mathematical value, so `2n 
 
 ### Real-world scenario
 
-Form values and query parameters arrive as strings, so `req.query.page == 1` "works" until `page` is `" "` (whitespace → `0`) or `"0x1"` (→ `1`). Parse deliberately instead:
+Form values and query parameters arrive as strings, so `req.query.page == 1` also accepts `" 1 "` and `"0x1"`, and `== 0` accepts an empty or whitespace-only string. Parse deliberately instead:
 
 ```js
 const raw = "0x1";

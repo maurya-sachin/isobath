@@ -1,6 +1,6 @@
 ---
 title: "What is lexical scope, and how does the scope chain work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/hoisting
   - javascript/closures/what-is-a-closure
   - javascript/this/this-binding-rules
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-environment-records
   - https://tc39.es/ecma262/#sec-getidentifierreference
@@ -119,7 +119,7 @@ console.log(pick()); // → outer
   Here `read` was created in the parameter scope, where `x` resolves to the outer `x`; the body's `var x` lives one level in.
 
 - **`catch (e)`** creates a scope for `e`. A `for (let …)` head creates a scope per iteration.
-- **Direct `eval` and `with`** can add bindings or change lookup at run time, which defeats compile-time resolution. They're covered nowhere else in this chapter; avoid them.
+- **Direct `eval` and `with`** can add bindings or change lookup at run time, which defeats compile-time resolution. They have their own question in this chapter; avoid them.
 - **Scripts vs modules.** In a classic script, top-level names live in the Global Environment Record and are shared by every script on the page. In a module they live in a private Module Environment Record.
 
 ### Trade-offs

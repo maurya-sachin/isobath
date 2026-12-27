@@ -1,6 +1,6 @@
 ---
 title: "How can a primitive have methods?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [primitives, wrapper-objects, autoboxing, toobject, strict-mode]
 related:
   - javascript/values-and-types/language-types
   - javascript/values-and-types/symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-toobject
   - https://tc39.es/ecma262/#sec-getvalue

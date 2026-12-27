@@ -1,6 +1,6 @@
 ---
 title: "How do you iterate over the characters a user sees?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,9 +8,9 @@ tags: [string, unicode, grapheme-cluster, code-point, intl-segmenter, iteration]
 related:
   - javascript/strings-and-unicode/utf16-string-length
   - javascript/strings-and-unicode/well-formed-strings
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Example output is from Node 24.19, ICU 78.3, Unicode 17.0.
+  - Example output is from Node 24.24, ICU 78.3, Unicode 17.0.
   - Grapheme boundaries for new emoji vary by engine and Unicode version.
 sources:
   - https://tc39.es/ecma262/#sec-string.prototype-%symbol.iterator%
@@ -53,7 +53,7 @@ Boundaries come from the engine's Unicode data (V8 and Node.js use ICU), so resu
 
 ## Example
 
-Output below is from Node 24.19 (ICU 78.3, Unicode 17.0).
+Output below is from Node 24.24 (ICU 78.3, Unicode 17.0).
 
 ```js
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
@@ -75,7 +75,7 @@ console.log(graphemes(text).reverse().join("")); // → ereht 👨‍👩‍👧
 
 ## Pitfalls
 
-- Treating `[...s].length` as "characters". It counts code points; a family emoji is 5, a flag is 2, a decomposed `é` is 2.
+- Treating `[...s].length` as "characters". It counts code points; the family emoji above is 5, a country flag is 2, a decomposed `é` is 2.
 - Truncating with `slice` or a code point array can leave a half-built emoji (a man followed by a dangling joiner) or a base letter without its accent.
 - Building a `new Intl.Segmenter` inside a loop. Construct once and reuse it.
 - Assuming grapheme counting is locale-free arithmetic. It uses Unicode data that is updated over time, so two engines (or versions) can disagree on newer emoji.

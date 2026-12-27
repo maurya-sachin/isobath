@@ -1,6 +1,6 @@
 ---
 title: "Why does `[] + {}` give `\"[object Object]\"`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [coercion, addition, plus-operator, string-concatenation, to-primitive]
 related:
   - javascript/coercion-and-equality/object-to-primitive
   - javascript/coercion-and-equality/loose-equality
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-addition-operator-plus
   - https://tc39.es/ecma262/#sec-applystringornumericbinaryoperator

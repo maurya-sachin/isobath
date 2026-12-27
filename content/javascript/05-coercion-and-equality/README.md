@@ -1,6 +1,6 @@
 # 05 — Coercion and equality
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 How values convert between types, the algorithms behind `==` and `===`, and which comparison each API uses.
 
@@ -31,12 +31,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does `==` decide whether two values are equal?](010-loose-equality.md) | medium | 🟡 draft |
-| 020 | [Which values are falsy?](020-truthy-falsy.md) | easy | 🟡 draft |
-| 030 | [How does an object convert to a primitive?](030-object-to-primitive.md) | hard | 🟡 draft |
-| 040 | [Why does `[] + {}` give `"[object Object]"`?](040-addition-operator-coercion.md) | medium | 🟡 draft |
-| 050 | [`===` vs `Object.is` vs SameValueZero — which comparison does each API use?](050-equality-algorithms.md) | medium | 🟡 draft |
-| 060 | [How does `<` compare values of different types, and why is `null >= 0` true?](060-relational-comparison.md) | medium | 🟡 draft |
+| 010 | [How does `==` decide whether two values are equal?](010-loose-equality.md) | medium | 🟢 published |
+| 020 | [Which values are falsy?](020-truthy-falsy.md) | easy | 🟢 published |
+| 030 | [How does an object convert to a primitive?](030-object-to-primitive.md) | hard | 🟢 published |
+| 040 | [Why does `[] + {}` give `"[object Object]"`?](040-addition-operator-coercion.md) | medium | 🟢 published |
+| 050 | [`===` vs `Object.is` vs SameValueZero — which comparison does each API use?](050-equality-algorithms.md) | medium | 🟢 published |
+| 060 | [How does `<` compare values of different types, and why is `null >= 0` true?](060-relational-comparison.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

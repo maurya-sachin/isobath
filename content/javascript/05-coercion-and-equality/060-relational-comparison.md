@@ -1,6 +1,6 @@
 ---
 title: "How does `<` compare values of different types, and why is `null >= 0` true?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/coercion-and-equality/addition-operator-coercion
   - javascript/strings-and-unicode/locale-comparison-normalization
   - javascript/numbers-and-bigint/nan-negative-zero-infinity
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-islessthan
   - https://tc39.es/ecma262/#sec-relational-operators-runtime-semantics-evaluation
@@ -40,7 +40,7 @@ The operators then map that result:
 - `x < y` is IsLessThan(x, y); `x > y` is IsLessThan(y, x). Undefined becomes `false`.
 - `x >= y` is **not** IsLessThan(x, y); `x <= y` is **not** IsLessThan(y, x). Undefined becomes `false` here too, rather than being negated.
 
-So `null >= 0`: `null` converts to `0`, `0 < 0` is `false`, and `>=` returns the negation, `true`. `null > 0` is `false` (it asks `0 < 0`). Meanwhile `null == 0` is `false`, because loose equality has its own algorithm in which `null` equals only `null` and `undefined`. The relational operators and `==` were never designed to agree.
+So `null >= 0`: `null` converts to `0`, `0 < 0` is `false`, and `>=` returns the negation, `true`. `null > 0` is `false` (it asks `0 < 0`). Meanwhile `null == 0` is `false`, because loose equality has its own algorithm in which `null` equals only `null` and `undefined`. They are separate algorithms, so `>=` does not mean "`>` or `==`".
 
 `undefined` converts to `NaN`, so every relational comparison with it is `false`, including `undefined >= 0`.
 
@@ -68,7 +68,7 @@ console.log(1 < 2 < 3, 3 > 2 > 1); // → true false
 
 - Comparing numeric strings from inputs or JSON: `'10' < '9'` is `true`. Convert with `Number()` first.
 - Writing `a >= b` as a stand-in for `!(a < b)` with `NaN` or `undefined` around. Both `a < b` and `a >= b` are `false` when either is `NaN`.
-- Sorting user-facing text with `<`. It compares UTF-16 code units, so `'Z' < 'a'` and accented letters sort after `z`; use `Intl.Collator` or `localeCompare`.
+- Sorting user-facing text with `<`. It compares UTF-16 code units, so `'Z' < 'a'` and `'é' > 'z'`; use `Intl.Collator` or `localeCompare`.
 - Chaining comparisons like in maths. `3 > 2 > 1` is `(3 > 2) > 1`, which is `true > 1`, which is `1 > 1`: `false`.
 
 ## Follow-ups
