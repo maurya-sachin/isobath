@@ -1,6 +1,6 @@
 ---
 title: "How do closures create private state?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/classes/private-fields
   - javascript/functions/iife
   - javascript/modules/es-module-loading
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-environment-records
   - https://tc39.es/ecma262/#sec-putvalue

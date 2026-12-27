@@ -1,6 +1,6 @@
 # 20 — Modules
 
-> **Status:** 🔴 planned · **Published:** 0/9 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 9/9 · **Last verified:** 2026-12
 
 How ES modules load and link, how they differ from CommonJS, and the newer module features.
 
@@ -34,15 +34,15 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How do ES modules load?](010-es-module-loading.md) | hard | 🟡 draft |
-| 020 | [ES modules vs CommonJS — what differs and how do they interoperate?](020-esm-vs-commonjs.md) | medium | 🟡 draft |
-| 030 | [What happens with circular imports?](030-circular-imports.md) | hard | 🟡 draft |
-| 040 | [How does dynamic `import()` work?](040-dynamic-import.md) | medium | 🟡 draft |
-| 050 | [What does top-level `await` do to the module graph?](050-top-level-await.md) | medium | 🟡 draft |
-| 060 | [What are import attributes and JSON modules?](060-import-attributes-json-modules.md) | easy | 🟡 draft |
-| 070 | [What is `import.meta`?](070-import-meta.md) | easy | 🟡 draft |
-| 080 | [How does tree shaking work, and what stops it?](080-tree-shaking.md) | medium | 🟡 draft |
-| 090 | [How do browsers resolve bare specifiers with import maps?](090-import-maps.md) | medium | 🟡 draft |
+| 010 | [How do ES modules load?](010-es-module-loading.md) | hard | 🟢 published |
+| 020 | [ES modules vs CommonJS — what differs and how do they interoperate?](020-esm-vs-commonjs.md) | medium | 🟢 published |
+| 030 | [What happens with circular imports?](030-circular-imports.md) | hard | 🟢 published |
+| 040 | [How does dynamic `import()` work?](040-dynamic-import.md) | medium | 🟢 published |
+| 050 | [What does top-level `await` do to the module graph?](050-top-level-await.md) | medium | 🟢 published |
+| 060 | [What are import attributes and JSON modules?](060-import-attributes-json-modules.md) | easy | 🟢 published |
+| 070 | [What is `import.meta`?](070-import-meta.md) | easy | 🟢 published |
+| 080 | [How does tree shaking work, and what stops it?](080-tree-shaking.md) | medium | 🟢 published |
+| 090 | [How do browsers resolve bare specifiers with import maps?](090-import-maps.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

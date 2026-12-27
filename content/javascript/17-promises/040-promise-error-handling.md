@@ -1,6 +1,6 @@
 ---
 title: "How do errors propagate through promises, and what is an unhandled rejection?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/promises/promise-chaining
   - javascript/promises/promise-combinators
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise.prototype.catch
   - https://tc39.es/ecma262/#sec-promise.prototype.finally
@@ -98,9 +98,9 @@ await Promise.resolve('value')
 
 HTML's implementation: on `"reject"`, append the promise to the global's *about-to-be-notified rejected promises list*. At the end of a microtask checkpoint, after the microtask queue has drained, it queues a task that fires `unhandledrejection` for each listed promise that is still unhandled, and remembers those promises in an *outstanding rejected promises* set. On `"handle"`: if the promise is still on the about-to-be-notified list, remove it and stop (the handler came in time, so no event). If it was already reported, queue a task that fires `rejectionhandled`.
 
-The consequence: a handler attached anywhere in the same microtask checkpoint is in time, even several chained microtasks later. A handler attached from a timer is not.
+The consequence: a handler attached anywhere in the same microtask checkpoint is in time, even several chained microtasks later. A handler attached from a timer may be too late: the event is a queued task, so it depends on which task runs first.
 
-Node differs in detail but follows the same idea. Its docs say the event is emitted when a promise is rejected and no handler is attached within a turn of the event loop. Checked on Node 24.19:
+Node differs in detail but follows the same idea. Its docs say the event is emitted when a promise is rejected and no handler is attached within a turn of the event loop. Checked on Node 24.24:
 
 ```js
 process.on('unhandledRejection', (reason) => console.log('unhandled', reason.message));

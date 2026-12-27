@@ -1,6 +1,6 @@
 ---
 title: "How do you handle errors you didn't catch?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,10 +9,11 @@ related:
   - javascript/errors-and-cleanup/async-error-boundaries
   - javascript/promises/promise-error-handling
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://html.spec.whatwg.org/multipage/webappapis.html#runtime-script-errors
   - https://html.spec.whatwg.org/multipage/webappapis.html#unhandled-promise-rejections
+  - https://html.spec.whatwg.org/multipage/webappapis.html#the-hostpromiserejectiontracker-implementation
   - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
   - https://nodejs.org/docs/latest-v24.x/api/process.html#event-uncaughtexception
   - https://nodejs.org/docs/latest-v24.x/api/process.html#event-unhandledrejection
@@ -34,7 +35,7 @@ tldr: >
 The language has no global error handler. Each host (the browser, Node.js) decides what happens when a throw or rejection reaches the top, and offers a hook.
 
 **Browsers**
-- An uncaught exception fires an `error` event (an `ErrorEvent`) on `window`. `window.onerror` receives `(message, source, lineno, colno, error)`, and returning `true` cancels the default console report. `addEventListener('error', ...)` gives the same event object.
+- An uncaught exception fires an `error` event (an `ErrorEvent`) on `window`. `window.onerror` receives `(message, source, lineno, colno, error)`, and returning `true` cancels the default console report. An `addEventListener('error', ...)` listener receives the event itself, and cancels with `event.preventDefault()`.
 - A promise that is rejected with no handler fires `unhandledrejection` with `event.promise` and `event.reason`. `event.preventDefault()` cancels the event, so the browser skips its default console report. If a handler is attached later, `rejectionhandled` fires.
 - `reportError(error)` reports an error as if it were uncaught, without throwing. Libraries use it to surface errors from callbacks they swallow.
 
@@ -74,7 +75,7 @@ Node.js example, run in Node 24. The process exits with code 1 once the work is 
 - Treating `uncaughtException` as `catch`. Resuming after it can leave open handles, half-written state, and locks. Log, clean up synchronously, and exit.
 - Registering a handler that swallows everything. Adding any `unhandledRejection` listener removes the default crash, so failures turn into log lines and the process exits with code 0 unless you set `process.exitCode`.
 - Throwing or doing async work inside the handler. A throw in an `uncaughtException` handler exits with code 7, and async cleanup may not finish before exit. Also, `reportError` is a browser and worker API: `typeof reportError` is `"undefined"` in Node 24.
-- Expecting `error` events to carry the real error cross-origin. For a classic script from another origin served without CORS, the browser mutes it to `"Script error."` with no line number.
+- Expecting `error` events to carry the real error cross-origin. For a classic script from another origin served without CORS, the browser mutes it: the message is `"Script error."`, `event.error` is `null`, and the line number is 0.
 
 ## Follow-ups
 

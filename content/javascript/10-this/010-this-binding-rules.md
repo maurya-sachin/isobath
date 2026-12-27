@@ -1,6 +1,6 @@
 ---
 title: "How is the value of `this` determined?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -11,17 +11,19 @@ related:
   - javascript/this/arrow-functions-this
   - javascript/this/call-apply-bind
   - javascript/this/lost-this-callbacks
-verified: 2026-10
+verified: 2026-12
 perishable:
   - CommonJS top-level `this` is `module.exports` (Node.js behaviour, undocumented)
 sources:
   - https://tc39.es/ecma262/#sec-evaluatecall
+  - https://tc39.es/ecma262/#sec-getthisvalue
   - https://tc39.es/ecma262/#sec-ordinarycallbindthis
   - https://tc39.es/ecma262/#sec-resolvethisbinding
   - https://tc39.es/ecma262/#sec-getthisenvironment
   - https://tc39.es/ecma262/#sec-ecmascript-function-objects-call-thisargument-argumentslist
   - https://tc39.es/ecma262/#sec-ecmascript-function-objects-construct-argumentslist-newtarget
   - https://tc39.es/ecma262/#sec-module-environment-records-getthisbinding
+  - https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timer-initialisation-steps
   - https://nodejs.org/api/modules.html#the-module-wrapper
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 tldr: >
@@ -76,7 +78,7 @@ console.log(new (whoAmI.bind(user))() === user); // → false
 ## Pitfalls
 
 - Reading `this` as "the object the function belongs to". A function belongs to nothing; `this` is whatever the call passes. Getters follow the same rule: `this` is the object the property was accessed on, not the one that defines it.
-- Assuming a callback keeps its `this`. `setTimeout(obj.method)` hands over the bare function, so the call has no `obj.` and falls to the default rule.
+- Assuming a callback keeps its `this`. `setTimeout(obj.method)` hands over the bare function, so the call has no `obj.`. `this` is then whatever the caller passes: nothing from `forEach`, but the window from a browser timer.
 - Using an arrow function as an object method. Its `this` is the enclosing scope's, so it is `undefined` in a module, not the object.
 - Judging strictness by the caller. The called function's own mode decides whether `undefined` becomes `globalThis`, so a sloppy function called from a module still sees `globalThis`.
 
@@ -99,7 +101,7 @@ The spec has no variable called `this`. The keyword evaluates to `ResolveThisBin
 
 For a normal function call the value is chosen in two steps.
 
-1. **The call expression.** `EvaluateCall` receives the reference produced by the part left of the parentheses. If it is a property reference (`obj.m`, `obj[k]`), `thisValue` is the base object. If it is a plain identifier reference, `thisValue` is `undefined`, except inside a sloppy `with` block, where the object environment's `WithBaseObject()` supplies it. If the callee was not a reference at all (the result of a call, a comma expression, a `||`), `thisValue` is `undefined`.
+1. **The call expression.** `EvaluateCall` receives the reference produced by the part left of the parentheses. If it is a property reference (`obj.m`, `obj[k]`), `thisValue` is the base object (for `super.m()`, the current `this`). If it is a plain identifier reference, `thisValue` is `undefined`, except inside a sloppy `with` block, where the object environment's `WithBaseObject()` supplies it. If the callee was not a reference at all (the result of a call, a comma expression, a `||`), `thisValue` is `undefined`.
 2. **The callee's `[[Call]]`.** `OrdinaryCallBindThis` reads `[[ThisMode]]`, fixed when the function was created. `lexical`: do nothing. `strict`: bind `thisArg` as given. Otherwise (`global`): `undefined`/`null` become the callee realm's global `this` value, and anything else goes through `ToObject`.
 
 `new` takes another path: `[[Construct]]` of a base function creates the object with `OrdinaryCreateFromConstructor(newTarget, "%Object.prototype%")` and binds it with the same `OrdinaryCallBindThis`. If the body returns an object, that object wins; otherwise the new object is the result.

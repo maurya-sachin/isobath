@@ -1,6 +1,6 @@
 ---
 title: "What is a Promise?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/promises/promise-chaining
   - javascript/promises/promise-error-handling
   - javascript/async-and-the-event-loop/task-microtask-ordering
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise-objects
   - https://tc39.es/ecma262/#sec-createresolvingfunctions
@@ -17,6 +17,8 @@ sources:
   - https://tc39.es/ecma262/#sec-promise.prototype.then
   - https://tc39.es/ecma262/#sec-newpromisereactionjob
   - https://tc39.es/ecma262/#sec-newpromiseresolvethenablejob
+  - https://tc39.es/ecma262/#sec-promise-resolve
+  - https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuepromisejob
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
 tldr: >

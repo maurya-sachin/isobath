@@ -1,6 +1,6 @@
 ---
 title: "How do you convert a callback API to promises?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/promises/promise-chaining
   - javascript/promises/promise-error-handling
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://nodejs.org/docs/latest-v24.x/api/util.html#utilpromisifyoriginal
   - https://nodejs.org/docs/latest-v24.x/api/util.html#custom-promisified-functions
@@ -77,7 +77,7 @@ await divideAsync(1, 0).catch((error) => console.log(error.message)); // → div
 - Promisifying a function that is not error-first. `util.promisify` still passes it an error-first callback, so a success callback called with `'value'` is treated as an error and rejects.
 - Promisifying a method without its receiver: `promisify(obj.method)` calls it with `this` as `undefined`. Use `promisify(obj.method.bind(obj))` or `.call(obj)`.
 - Expecting more than one result. The wrapper resolves with the first value after `error` and drops the rest, unless Node special-cases the function, as with `dns.lookup`, which resolves with `{ address, family }`.
-- Wrapping a function that already returns a promise. Node deprecates calling `util.promisify` on a function that already returns a promise (DEP0174: documentation-only in v20.8.0, a runtime warning since v21.0.0). Use the function directly.
+- Wrapping a function that already returns a promise. Node deprecates this (DEP0174) and Node 24 prints the warning when you call the promisified function, not when you create it. Use the function directly.
 
 ## Follow-ups
 

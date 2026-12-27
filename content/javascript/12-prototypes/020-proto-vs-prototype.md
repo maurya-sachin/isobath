@@ -1,6 +1,6 @@
 ---
 title: "`__proto__` vs `prototype` vs `Object.getPrototypeOf`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/new-operator
   - javascript/prototypes/object-create-null
   - javascript/classes/classes-vs-prototypes
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object.prototype.__proto__
   - https://tc39.es/ecma262/#sec-function-instances-prototype
@@ -34,7 +34,7 @@ tldr: >
 
 Four names, two ideas: the link (`[[Prototype]]`, with `getPrototypeOf` and `__proto__` as ways to reach it) and the constructor property that feeds it (`prototype`).
 
-- **`[[Prototype]]`** is an internal slot on every object: the link the engine follows during property lookup. Code can't touch the slot directly.
+- **`[[Prototype]]`** is an internal slot on every ordinary object: the link the engine follows during property lookup. Code can't touch the slot directly.
 - **`Object.getPrototypeOf(obj)`** and **`Object.setPrototypeOf(obj, proto)`** (also `Reflect.*`) read and write that slot. They are the standard API. Prefer `Object.create(proto)` to choose a prototype at creation.
 - **`obj.__proto__`** is a legacy accessor property defined on `Object.prototype`. Its getter returns `[[GetPrototypeOf]]` of `this`; its setter calls `[[SetPrototypeOf]]`. It exists for web compatibility and is marked legacy in the spec. Don't use it in new code. Because it is inherited, objects with no `Object.prototype` in their chain (`Object.create(null)`) don't have it.
 - **`F.prototype`** is an ordinary data property of constructor functions (not arrow functions or methods). Its value is the object that `new F()` uses as the `[[Prototype]]` of the new instance. It is **not** `F`'s own prototype: `Object.getPrototypeOf(F)` is `Function.prototype`.
@@ -49,7 +49,7 @@ Object.getPrototypeOf(User) === Function.prototype
 
 Each ordinary function gets a fresh `prototype` object whose only property is a non-enumerable `constructor` pointing back at the function. `constructor` is inherited, not an own property of instances, and it is just a convention: replacing `F.prototype` with a new object loses it.
 
-An object literal can set the prototype with `{ __proto__: proto }`. That literal form is different from the accessor: it is specified syntax for non-computed `__proto__` keys, and it doesn't trigger the setter.
+An object literal can set the prototype with `{ __proto__: proto }`. That literal form is different from the accessor: it is specified syntax for a non-computed `__proto__: value` pair (the shorthand `{ __proto__ }` just adds a key), and it doesn't trigger the setter.
 
 Changing `[[Prototype]]` after creation can be slow: in V8, an object's hidden class records its prototype, and inline caches key on hidden classes. Set it at creation.
 
@@ -77,7 +77,7 @@ console.log(dict.__proto__); // → undefined
 
 ## Pitfalls
 
-- Believing `obj.prototype` exists on instances. Only functions that can be constructors have it, and instances read their prototype through `Object.getPrototypeOf`.
+- Believing `obj.prototype` exists on instances. It belongs to functions (mainly constructors); instances expose their prototype through `Object.getPrototypeOf`.
 - Reassigning `F.prototype` after creating instances. Existing instances keep the old prototype, while later `new F()` calls get the new one.
 - Overwriting `Constructor.prototype = {...}` and forgetting that `constructor` goes with it. Code that reads `obj.constructor` then gets `Object`.
 - Using `__proto__` as a key on data from users: on an ordinary object, `obj['__proto__'] = value` runs the setter instead of adding a key: an object or `null` becomes the prototype, any other value is ignored.
@@ -88,7 +88,7 @@ console.log(dict.__proto__); // → undefined
 **A:** Browsers already shipped it and sites depended on it, so the spec documented it as a legacy accessor for compatibility. It is marked legacy and normative-optional: non-browser hosts may omit it. `getPrototypeOf`/`setPrototypeOf` are the standard API.
 
 **Q:** Which functions have no `prototype` property?
-**A:** Arrow functions, shorthand methods, accessors and async functions aren't constructors and have none. Bound functions have none either, yet `new` works on one whose target is a constructor. Classes and ordinary `function`s have one; so do generator functions, sync and async (for the objects they return, not for `new`).
+**A:** Arrow functions, shorthand methods, accessors, async functions and most built-ins aren't constructors and have none. Bound functions have none, yet `new` works if the target is a constructor. Classes and ordinary `function`s have one; so do generator functions, sync and async (for the objects they return, not for `new`).
 
 **Q:** What happens if you try to change `Object.prototype`'s prototype?
 **A:** It throws a `TypeError`. `Object.prototype` is an immutable prototype exotic object, so its `[[Prototype]]` stays `null`.

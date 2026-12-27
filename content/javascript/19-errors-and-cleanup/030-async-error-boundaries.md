@@ -1,6 +1,6 @@
 ---
 title: "Why doesn't `try`/`catch` catch errors in a callback?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,12 +11,13 @@ related:
   - javascript/async-and-the-event-loop/event-loop
   - javascript/async-and-the-event-loop/async-await-mechanics
   - javascript/errors-and-cleanup/try-catch-finally
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-try-statement
   - https://tc39.es/ecma262/#sec-promise-executor
   - https://tc39.es/ecma262/#sec-newpromisereactionjob
   - https://tc39.es/ecma262/#sec-asyncblockstart
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/try
   - https://nodejs.org/docs/latest-v24.x/api/errors.html#error-propagation-and-interception
   - https://nodejs.org/docs/latest-v24.x/api/events.html#error-events
   - https://nodejs.org/docs/latest-v24.x/api/util.html#utilpromisifyoriginal
@@ -75,7 +76,7 @@ try {
 - Wrapping `setTimeout`, `addEventListener`, or `fetch(...).then(...)` in `try`. The block ends before the callback runs.
 - Writing `try { callback(null, JSON.parse(text)); } catch (e) { callback(e); }`. If the consumer's `callback` throws, the `catch` calls it a second time. Only guard the code that can fail, and call `callback` outside the `try`.
 - Calling an `async` function without `await` or `.catch` inside `try`. The function's rejection is not an exception in your call stack, and it ends up as an unhandled rejection.
-- `array.forEach(async (x) => ...)` inside `try`. `forEach` ignores the returned promises, so rejections escape (see the sequential vs parallel `await` question). An `EventEmitter` that emits `'error'` with no listener throws the same way.
+- `array.forEach(async (x) => ...)` inside `try`. `forEach` ignores the returned promises, so rejections escape (see the sequential vs parallel `await` question). An `EventEmitter` that emits `'error'` with no listener throws out of `emit`, so your `try` catches it only if `emit` is called inside the block.
 
 ## Follow-ups
 
@@ -92,11 +93,11 @@ try {
 
 ### How it works
 
-The spec's try-statement rules evaluate the block, look at the resulting completion, and run `catch` if it is a throw. Evaluation of the block ends when the block's statements are done, so the `catch` clause has a fixed lifetime: the synchronous run of the block.
+The spec's try-statement rules evaluate the block, look at the resulting completion, and run `catch` if it is a throw. Evaluation of the block ends when the block's statements are done, so the `catch` clause covers only that run of the block, including any pauses at `await`.
 
 A callback is stored by the host (a timer, a socket, an event target). When the host fires it, the engine pushes a new execution context onto an empty stack. When that function throws, no enclosing `try` exists, so the throw completion reaches the host. The host reports it (browser: the `error` event on the global object, covered in the uncaught errors question; Node.js: the `'uncaughtException'` handling).
 
-Promises make failure a value instead of control flow. The spec does this in three places: the `Promise` constructor catches a throw from the executor and calls `reject`. A reaction job runs a `.then` handler and, if it throws, rejects the derived promise. `AsyncBlockStart` runs an `async` function body, and a throw completion rejects the function's promise. All three convert a throw to a rejection, so errors keep flowing down the chain until a handler takes them.
+Promises make failure a value instead of control flow. The spec does this in three main places: the `Promise` constructor catches a throw from the executor and calls `reject`. A reaction job runs a `.then` handler and, if it throws, rejects the derived promise. `AsyncBlockStart` runs an `async` function body, and a throw completion rejects the function's promise. (`Promise.try` does the same for its callback.) They all convert a throw to a rejection, so errors keep flowing down the chain until a handler takes them.
 
 ```js
 new Promise(() => { throw new Error('executor'); })
@@ -176,7 +177,7 @@ async function b() { try { return await fail(); } catch { return 'caught b'; } }
 console.log(await a().catch(() => 'a escaped'), await b());
 ```
 
-**Answer:** `a escaped caught b` (run in Node 24). `a` returns the promise without waiting, so `fail()`'s rejection settles after the `try` has exited. `b` awaits inside the `try`.
+**Answer:** `a escaped caught b` (run in Node 24). `fail()` returns an already rejected promise, not a throw. `a` returns that promise without awaiting it, so nothing is thrown inside its `try`. `b` awaits inside the `try`.
 
 ### The double callback
 

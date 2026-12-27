@@ -1,6 +1,6 @@
 ---
 title: "Which well-known symbols let you customize built-in behavior?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -11,13 +11,14 @@ related:
   - javascript/coercion-and-equality/object-to-primitive
   - javascript/prototypes/instanceof
   - javascript/errors-and-cleanup/explicit-resource-management
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-well-known-symbols
   - https://tc39.es/ecma262/#sec-toprimitive
   - https://tc39.es/ecma262/#sec-instanceofoperator
   - https://tc39.es/ecma262/#sec-object.prototype.tostring
   - https://tc39.es/ecma262/#sec-symbol.species
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Symbol.hasInstance
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol#well-known_symbols
 tldr: >
   Well-known symbols are built-in `Symbol.*` values the spec uses as property keys for extension points. Define the
@@ -39,7 +40,7 @@ Well-known symbols are built-in symbol values, stored as `Symbol.iterator` and s
 | `toStringTag` | `Object.prototype.toString` | string |
 | `species` | methods that build a new instance, such as `Array.prototype.map` | static getter returning a constructor |
 | `isConcatSpreadable` | `Array.prototype.concat` | boolean |
-| `match`, `matchAll`, `replace`, `search`, `split` | the matching `String.prototype` methods, and `IsRegExp` | method on any object |
+| `match`, `matchAll`, `replace`, `search`, `split` | the matching `String.prototype` methods; `IsRegExp` also reads `match` | method on any object |
 | `unscopables` | `with` statements | object of names to hide |
 | `dispose`, `asyncDispose` | `using` and `await using` | cleanup method |
 
@@ -100,12 +101,12 @@ console.log([...t]);
 
 ### How it works
 
-Each hook is an ordinary `Get` of the symbol from the object (or its prototype chain), followed by a call.
+Each hook is an ordinary `Get` of the symbol from the object (or its prototype chain), followed by a call when the value is a method (`toStringTag`, `isConcatSpreadable`, `species` and `unscopables` are only read).
 
 - **`ToPrimitive`** first calls `GetMethod(input, %Symbol.toPrimitive%)`. If it exists, the result must not be an object. If not, it runs `OrdinaryToPrimitive`: `toString` then `valueOf` for hint `"string"`, `valueOf` then `toString` otherwise. Of the built-ins, only `Date` and `Symbol` objects define their own: `Date` treats `"default"` as `"string"`, so `new Date(0) + 1` concatenates.
-- **`instanceof`** calls `GetMethod(target, %Symbol.hasInstance%)`; if present, it returns `ToBoolean(Call(...))`. If absent it falls back to the prototype-chain walk (`OrdinaryHasInstance`). `Function.prototype[Symbol.hasInstance]` is non-writable and non-configurable, so `class A { static [Symbol.hasInstance]() {} }` works (a static method defines an own property) but plain assignment `A[Symbol.hasInstance] = …` does not.
+- **`instanceof`** calls `GetMethod(target, %Symbol.hasInstance%)`; if present, it returns `ToBoolean(Call(...))`. Ordinary functions inherit `Function.prototype[Symbol.hasInstance]`, which does the prototype-chain walk (`OrdinaryHasInstance`); the operator runs that walk itself only if the method is missing. The inherited property is non-writable and non-configurable, so `class A { static [Symbol.hasInstance]() {} }` works (a static method defines an own property) but plain assignment `A[Symbol.hasInstance] = …` does not.
 - **`Object.prototype.toString`** picks a built-in tag from internal slots (`Array`, `Function`, `Error`, `Date`, …), then reads `Symbol.toStringTag`. If it's a string it replaces the built-in tag. That is how `Map`, `Promise` and generators print `[object Map]`, `[object Promise]`, `[object Generator]`.
-- **Species**: `ArraySpeciesCreate` reads `constructor`, then `constructor[Symbol.species]`. The spec uses species for arrays, typed arrays, `ArrayBuffer`, `Promise` and `RegExp`.
+- **Species**: `ArraySpeciesCreate` reads `constructor`, then `constructor[Symbol.species]`. The spec uses species for arrays, typed arrays, `ArrayBuffer`, `SharedArrayBuffer`, `Promise` and `RegExp`.
 
 ### Edge cases
 

@@ -1,6 +1,6 @@
 ---
 title: "What happens with circular imports?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/modules/es-module-loading
   - javascript/modules/esm-vs-commonjs
   - javascript/scope-and-execution-contexts/temporal-dead-zone
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-cyclic-module-records
   - https://tc39.es/ecma262/#sec-source-text-module-record-initialize-environment
@@ -71,7 +71,7 @@ export const b = 'b';
 
 - Believing the entry file always runs first. In a cycle, the entry runs last. Which module hits the TDZ depends on which file starts the program or is imported first, so the same code can break from a different entry point (`node b.mjs` throws in `a.mjs`).
 - Using `const f = () => ...` where `function f() {}` would have survived. Both can be exported, but only the declaration is available during the cycle.
-- In CommonJS, `const { x } = require('./other')` in a cycle gives `undefined` forever. Read `other.x` when you need it.
+- In CommonJS, `const { x } = require('./other')` in a cycle gives `undefined` forever if `x` isn't set yet. Read `other.x` when you need it.
 - Relying on cycles that "happen to work" today. Adding an import or reordering them changes evaluation order.
 
 ## Follow-ups

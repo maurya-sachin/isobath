@@ -1,6 +1,6 @@
 ---
 title: "How does promise chaining work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/promises/promise-error-handling
   - javascript/async-and-the-event-loop/task-microtask-ordering
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise.prototype.then
   - https://tc39.es/ecma262/#sec-performpromisethen

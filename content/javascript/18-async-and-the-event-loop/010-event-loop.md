@@ -1,6 +1,6 @@
 ---
 title: "How does the event loop work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,11 +9,12 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/async-and-the-event-loop/task-microtask-ordering
   - javascript/async-and-the-event-loop/single-threaded
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-jobs
   - https://tc39.es/ecma262/#sec-hostenqueuepromisejob
   - https://tc39.es/ecma262/#sec-agents
+  - https://html.spec.whatwg.org/multipage/webappapis.html#definitions-3
   - https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model
   - https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint
   - https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuepromisejob
@@ -79,12 +80,12 @@ console.log('sync work done');
 
 ### How it works
 
-ECMA-262 describes *Jobs and Host Operations to Enqueue Jobs*. A Job is an Abstract Closure with no parameters, run when no other computation is in progress in that agent. The requirements are: the execution context stack must be empty when it starts and again when it ends, only one job is active at a time, and it runs to completion. The spec also says hosts may treat jobs non-uniformly. Browsers and Node.js give promise jobs higher priority than other work. The hook `HostEnqueuePromiseJob` requires only that these jobs run in the same order they were enqueued.
+ECMA-262 describes *Jobs and Host Operations to Enqueue Jobs*. A Job is an Abstract Closure with no parameters, run when no other computation is in progress in that agent. The requirements are: the execution context stack must be empty when it starts and again when it ends, only one job is active at a time, and it runs to completion. The spec also says hosts may treat jobs non-uniformly. Browsers and Node.js give promise jobs higher priority than other work. The one ordering rule the hook `HostEnqueuePromiseJob` adds is that promise jobs run in the order they were enqueued.
 
 The HTML Standard fills in the rest. Its event loop processing model, in the order the spec writes the steps, is:
 
 1. Choose a task queue that has a runnable task, in an implementation-defined way.
-2. Remove the oldest task from that queue and run it.
+2. Remove the first runnable task from that queue and run it.
 3. Perform a microtask checkpoint.
 4. Report long tasks and update timing bookkeeping.
 
@@ -120,7 +121,7 @@ runEventLoop();
 
 A microtask that keeps queueing microtasks prevents the loop from ever reaching the next task, because the checkpoint runs until the queue is empty. Timers, input and rendering starve. See the ordering question.
 
-Different task sources are different queues. HTML lets the browser choose between queues, so two callbacks from different sources, such as a timer and a message event, have no guaranteed order. The only guarantee is order within one queue.
+HTML assigns every task source to a task queue, and lets the browser decide which sources share one and which queue to serve next, so two callbacks from different sources, such as a timer and a message event, have no guaranteed order. The only guarantee is order within one queue.
 
 Node.js runs microtasks at different moments than a browser. Its docs describe phases: *timers* runs expired `setTimeout` and `setInterval` callbacks, *poll* retrieves I/O events, and *check* runs `setImmediate` callbacks. After each callback Node drains the `process.nextTick` queue and then the microtask queue. In a CommonJS main script the `nextTick` queue runs first, so `nextTick` runs before a promise job. In an ES module the module is already being evaluated inside a microtask drain, so the promise job runs first. Ordering of `setTimeout(fn, 0)` against `setImmediate` in the main module depends on process performance, so it is not guaranteed. Phase detail belongs in the Node.js topic.
 

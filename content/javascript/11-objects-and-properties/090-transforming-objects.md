@@ -1,6 +1,6 @@
 ---
 title: "How do you map or filter an object's properties?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/objects-and-properties/property-keys-and-order
   - javascript/keyed-collections/groupby
   - javascript/keyed-collections/map-vs-object
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object.entries
   - https://tc39.es/ecma262/#sec-enumerableownproperties

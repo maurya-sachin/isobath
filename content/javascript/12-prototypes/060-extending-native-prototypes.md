@@ -1,6 +1,6 @@
 ---
 title: "Should you extend native prototypes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/objects-and-properties/property-descriptors
   - javascript/objects-and-properties/enumerating-properties
   - javascript/classes/extending-built-ins
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ecmascript-standard-built-in-objects
   - https://developer.chrome.com/blog/smooshgate
@@ -32,7 +32,7 @@ tldr: >
 
 1. **Enumerability.** Plain assignment creates an *enumerable* property, so `for...in` over any array (or object, if you patched `Object.prototype`) now yields your key. Built-in methods are non-enumerable.
 2. **Collisions.** Two libraries adding the same name overwrite each other, and the name may later be standardised with different semantics.
-3. **Web compatibility pressure.** Existing sites constrain what the language can do. TC39 wanted `Array.prototype.contains` but renamed it `includes` (2014) because the name wasn't web-compatible. The proposed `flatten` shipped in Firefox Nightly and broke sites using **MooTools**, which defined its own enumerable `flatten` and copied every key of `Array.prototype` onto its `Elements` with `for...in`. Once the native, non-enumerable `flatten` existed, assigning to it didn't make it enumerable, so the copy skipped it. The method was renamed `flat` (the "SmooshGate" episode).
+3. **Web compatibility pressure.** Existing sites constrain what the language can do. TC39 wanted `Array.prototype.contains` but renamed it `includes` (2014) because the name wasn't web-compatible. The proposed `flatten` shipped in Firefox Nightly and broke at least one popular site using **MooTools**, which defined its own enumerable `flatten` and copied every key of `Array.prototype` onto its `Elements` with `for...in`. Once the native, non-enumerable `flatten` existed, assigning to it didn't make it enumerable, so the copy skipped it. The method was renamed `flat` (the "SmooshGate" episode).
 4. **Hidden coupling.** Behaviour depends on which scripts loaded first, and code that iterates with `for...in` breaks without any visible change in that code.
 
 Alternatives: a standalone function (`last(array)`), a wrapper or subclass you own, or a module-local helper.

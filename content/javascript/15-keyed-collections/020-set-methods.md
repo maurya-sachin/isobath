@@ -1,15 +1,13 @@
 ---
 title: "What can a `Set` do in ES2025?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
 tags: [set, set-methods, union, intersection, difference, set-like, es2025]
 related:
   - javascript/keyed-collections/map-vs-object
-verified: 2026-10
-perishable:
-  - Baseline newly available since June 2024; widely available not yet
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-set-objects
   - https://tc39.es/ecma262/#sec-getsetrecord
@@ -48,7 +46,7 @@ Properties worth stating in an interview:
 - **Validation.** `size` must convert to a number that is not `NaN` (else `TypeError`) and not negative (else `RangeError`); `has` and `keys` must be callable.
 - **Ordering.** `union` puts `a`'s members first, then `b`'s new ones. `intersection` iterates whichever side is smaller (compared by `size`), so the result follows `b`'s order when `b` is smaller than `a`.
 
-Support: Baseline newly available since June 2024 per MDN (not yet widely available), and available in Node 24 (run below).
+Support: Baseline widely available per MDN (in all major browsers since June 2024), and available in Node 24 (run below).
 
 ## Example
 
@@ -76,7 +74,7 @@ console.log(a.intersection(new Set([4, 3]))); // → Set(2) { 4, 3 }
 
 - Passing an array. `a.union([5])` throws a `TypeError`; use `a.union(new Set([5]))`.
 - Expecting mutation. These methods return a new `Set`; to update in place, reassign or loop with `add`/`delete`.
-- Using them on engines without support. Guard with `typeof Set.prototype.union === 'function'` or polyfill, because older engines lack them.
+- Using them on engines without support. Guard with `typeof Set.prototype.union === 'function'` or polyfill when you must support engines from before mid-2024.
 - Comparing sets with `===`. Two sets with equal contents are different objects; check `a.size === b.size && a.isSubsetOf(b)`.
 
 ## Follow-ups

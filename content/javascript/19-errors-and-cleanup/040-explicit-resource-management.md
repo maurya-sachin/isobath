@@ -1,6 +1,6 @@
 ---
 title: "What do `using` and `await using` do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: true
@@ -10,10 +10,10 @@ related:
   - javascript/errors-and-cleanup/custom-errors
   - javascript/values-and-types/symbols
   - javascript/scope-and-execution-contexts/var-let-const
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Expected in ES2027 (TC39 finished proposals)
-  - Safari support listed as preview only in MDN compat data
+  - Safari support since 27.3 (December 2026)
 sources:
   - https://github.com/tc39/proposal-explicit-resource-management
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
@@ -24,7 +24,9 @@ sources:
   - https://tc39.es/ecma262/#sec-suppressederror-objects
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Resource_management
-  - https://github.com/mdn/browser-compat-data/blob/main/javascript/statements.json
+  - https://v8.dev/features/explicit-resource-management
+  - https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/141
+  - https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes
   - https://nodejs.org/docs/latest-v24.x/api/fs.html#filehandlesymbolasyncdispose
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/FinalizationRegistry
 tldr: >
@@ -46,7 +48,7 @@ tldr: >
 - **Errors are not lost.** If a disposer throws while an error is already pending, the new error is thrown as a `SuppressedError`: its `error` is the new one and its `suppressed` is the earlier one.
 - **`DisposableStack` / `AsyncDisposableStack`** collect cleanups at runtime: `use(resource)`, `adopt(value, fn)` for things without a dispose method, `defer(fn)`, `move()` to transfer ownership, and `dispose()`. Use them when the number of resources is dynamic, such as in a constructor.
 
-**Availability.** It is a Stage 4 TC39 proposal, expected in ES2027. Per MDN's compatibility data, Chrome 134 and Firefox 141 support the syntax and built-ins, and Safari lists it as preview only. In Node.js, the syntax and `DisposableStack` work in Node 24 and 26, not in Node 22, where `using` is a `SyntaxError`. Check your runtime and your build tool before relying on it.
+**Availability.** It is a Stage 4 TC39 proposal, expected in ES2027. Chrome 134, Firefox 141, and Safari 27.3 (December 2026) support it. In Node.js, the syntax and `DisposableStack` work in Node 24 and 26, not in Node 22, where `using` is a `SyntaxError`. Check your runtime and your build tool before relying on it.
 
 ## Example
 
@@ -76,14 +78,14 @@ try {
 // → caught failed
 ```
 
-Needs `using` syntax: run in Node 24+, Chrome 134+, or Firefox 141+.
+Needs `using` syntax: run in Node 24+, Chrome 134+, Firefox 141+, or Safari 27.3+.
 
 ## Pitfalls
 
-- Assuming it works everywhere, or using it at the top level of a classic script (it is for blocks, function bodies, and modules). Node 22 and older browsers throw a `SyntaxError` for the whole file, so a guard cannot be written in the same file. Check your support matrix and build tooling first.
-- Using `using` on a value that has no `Symbol.dispose`, such as a plain `fetch` response or an object you forgot to wrap. It throws a `TypeError` at the declaration. Wrap with `DisposableStack.adopt` or `defer`.
+- Assuming it works everywhere, or using it at the top level of a classic script or directly in a `switch` case (add a block there). Node 22 and older browsers throw a `SyntaxError` for the whole file, so a guard cannot be written in the same file. Check your support matrix and build tooling first.
+- Using `using` on a value that has no `Symbol.dispose`, such as a plain `fetch` response or an object you forgot to wrap. It throws a `TypeError` at the declaration. Wrap with a `DisposableStack`'s `adopt` or `defer`.
 - Expecting `using` to free memory. It runs your cleanup code at a known point. It does not make the garbage collector run.
-- Disposing twice or throwing from a disposer. Make `[Symbol.dispose]()` idempotent and avoid throwing, because a throw during disposal replaces or wraps the pending error.
+- Disposing twice or throwing from a disposer. Make `[Symbol.dispose]()` idempotent and avoid throwing, because a throw during disposal wraps any pending error, or fails a block that had succeeded.
 
 ## Follow-ups
 
@@ -91,7 +93,7 @@ Needs `using` syntax: run in Node 24+, Chrome 134+, or Firefox 141+.
 **A:** It works, but nesting grows with each resource, cleanup order is manual, and a throw in `finally` replaces the original error. `using` fixes order and keeps both errors.
 
 **Q:** Is the dispose method looked up at exit or at declaration?
-**A:** At declaration. Replacing `resource[Symbol.dispose]` afterwards does not change what runs, as the `Disposable` is captured when the `using` initializer is evaluated.
+**A:** At declaration. Replacing `resource[Symbol.dispose]` afterwards does not change what runs, because the method is saved when the `using` declaration is evaluated.
 
 **Q:** Can `using` appear in a `for` loop?
 **A:** Yes: `for (using item of items)` disposes each item at the end of its iteration.
@@ -126,7 +128,7 @@ try {
 
 ### Edge cases
 
-`await using` awaits each async disposer before starting the next. Even a `null` value costs one `await` at block exit. A resource that has only `Symbol.dispose` is also accepted: the engine wraps its method so a sync throw becomes a rejection.
+`await using` awaits each async disposer before starting the next. If every value is `null`, the block still awaits once at exit. A resource that has only `Symbol.dispose` is also accepted: the engine wraps its method so a sync throw becomes a rejection.
 
 ```js
 const asyncResource = (name) => ({
@@ -189,7 +191,7 @@ try {
 
 ### Trade-offs
 
-Compared to `try`/`finally`, `using` is flatter, orders cleanup for you, and keeps both errors. The cost is availability: tooling that does not know the syntax cannot parse the file, so check your bundler, linter, and runtimes before adopting it. The `Symbol.dispose` and `DisposableStack` APIs can be used earlier than the syntax, with `try`/`finally` calling `stack.dispose()`. Where you only need one cleanup in one function, plain `try`/`finally` is still fine.
+Compared to `try`/`finally`, `using` is flatter, orders cleanup for you, and keeps both errors. The cost is availability: tooling that does not know the syntax cannot parse the file, so check your bundler, linter, and runtimes before adopting it. The APIs can be polyfilled, unlike the syntax: Node 22 has `Symbol.dispose` but no `DisposableStack`, so with a polyfill you can call `stack.dispose()` in `finally`. Where you only need one cleanup in one function, plain `try`/`finally` is still fine.
 
 Disposal is explicit and scope-based. It does not replace garbage collection, and `FinalizationRegistry` is not a substitute, because whether and when its callbacks run is up to the engine.
 
@@ -230,10 +232,11 @@ try {
   console.log('ok');
 }
 try {
-  new Function('{ using notDisposable = {}; }')();
+  using notDisposable = {};
+  console.log('never runs');
 } catch (error) {
   console.log(error.name);
 }
 ```
 
-**Answer:** `ok`, then `TypeError` (run in Node 24). `null` and `undefined` are accepted and ignored. An object without `Symbol.dispose` throws a `TypeError` at the declaration, not at the end of the block. `new Function` is used here so a parse failure in an older runtime would stay a catchable `SyntaxError` instead of breaking the file.
+**Answer:** `ok`, then `TypeError` (run in Node 24). `null` and `undefined` are accepted and ignored. An object without `Symbol.dispose` throws a `TypeError` at the declaration, not at the end of the block.

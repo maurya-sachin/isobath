@@ -1,6 +1,6 @@
 ---
 title: "What does a closure keep alive in memory?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: true
@@ -10,7 +10,9 @@ related:
   - javascript/memory-and-gc/garbage-collection
   - javascript/memory-and-gc/memory-leaks
   - javascript/memory-and-gc/weakref-finalizationregistry
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - V8 context allocation and eval retention, checked in Node 24
 sources:
   - https://tc39.es/ecma262/#sec-environment-records
   - https://tc39.es/ecma262/#sec-ordinaryfunctioncreate
@@ -84,7 +86,7 @@ console.log(await isRetained(leaky)); // → [ 'tiny', true ]
 **A:** Take heap snapshots before and after the suspect operation and use DevTools' Comparison view. Select a survivor and read its Retainers: a path through a `system / Context` entry means a closure's captured variables hold it. Named functions make those paths readable.
 
 **Q:** Does setting the variable to `null` help?
-**A:** Yes, if it's a `let` or `var` that a closure captured. In V8 that clears the shared `Context` slot, so the object can be collected even while the closures live. It does nothing for a variable that was never captured, and `const` can't be reassigned.
+**A:** Yes, if it's a `let` or `var` that a closure captured. In V8 that clears the shared `Context` slot, so the object can be collected even while the closures live. An uncaptured local only needs it while its own call is still running, for example paused at an `await`.
 
 **Q:** Why doesn't V8 give each closure only the variables it uses?
 **A:** Captured bindings are live and writable: if two closures read and write `count`, both must see one storage location. A shared per-scope `Context` gives that for free with one allocation per scope entry. The cost is coarser retention when sibling closures capture different things.
@@ -95,7 +97,7 @@ console.log(await isRetained(leaky)); // → [ 'tiny', true ]
 
 The spec model is simple: `OrdinaryFunctionCreate` stores the current Environment Record in `[[Environment]]`, and each record links outward through `[[OuterEnv]]`. Read literally, a closure keeps every binding in every enclosing scope. The spec also says Environment Records need not correspond to any implementation artefact, so engines are free to keep only what can still be observed.
 
-V8 does this at parse time. Function activations live on the machine stack for speed, but an inner function can outlive the activation that created it. So variables referenced from inner functions are allocated on the heap, in a `Context`. When V8 evaluates a function literal, it creates a closure (a `JSFunction`) that points to the function's shared code (`SharedFunctionInfo`) and to the *current* context. The scope analysis records, per scope, how many context slots it needs; at run time, entering that scope creates one `Context` with those slots, linked to its parent through a `previous` pointer. A function call gets a function context only when the function has context-allocated variables; blocks with `let`/`const`, `catch` clauses, and modules have their own context types.
+V8 does this at parse time. Function activations live on the machine stack for speed, but an inner function can outlive the activation that created it. So variables referenced from inner functions are allocated on the heap, in a `Context`. When V8 evaluates a function literal, it creates a closure (a `JSFunction`) that points to the function's shared code (`SharedFunctionInfo`) and to the *current* context. The scope analysis records, per scope, how many context slots it needs; at run time, entering that scope creates one `Context` with those slots, linked to its parent through a `previous` pointer. A function call gets a function context only when the function has context-allocated variables; blocks whose `let`/`const` are captured, `catch` clauses, and scripts have their own context types.
 
 Because lazily compiled functions are only pre-parsed at first, the preparser still has to track which outer variables each inner function references — otherwise V8 couldn't decide allocation for the outer function correctly.
 

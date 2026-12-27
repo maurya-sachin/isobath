@@ -1,6 +1,6 @@
 ---
 title: "How does `async`/`await` work under the hood?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/promises/promise-chaining
   - javascript/async-and-the-event-loop/task-microtask-ordering
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-async-function-definitions
   - https://tc39.es/ecma262/#sec-runtime-semantics-evaluateasyncfunctionbody
@@ -98,7 +98,7 @@ Promise.resolve().then(() => console.log('other 1')).then(() => console.log('oth
 3. Otherwise call `AsyncFunctionStart`, which runs the body.
 4. Return the capability's promise.
 
-`AsyncBlockStart` is what `AsyncFunctionStart` uses. It runs the body in the async function's own execution context, using `RunSuspendedContext`. When the body completes without suspending, the closure calls the capability's `resolve` with the return value (or `undefined`), or `reject` with the thrown value. Then control goes back to the caller context. That means the body, up to its first `await`, ran inside the call, synchronously.
+`AsyncBlockStart` is what `AsyncFunctionStart` uses. It runs the body in the async function's own execution context, using `RunSuspendedContext`. When the body completes, now or after later resumptions, the closure calls the capability's `resolve` with the return value (or `undefined`), or `reject` with the thrown value. Control goes back to the caller context when the body completes or first awaits. That means the body, up to its first `await`, ran inside the call, synchronously.
 
 `Await(value)` does the following:
 

@@ -1,6 +1,6 @@
 ---
 title: "How do `Object.groupBy` and `Map.groupBy` work?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/keyed-collections/map-vs-object
   - javascript/prototypes/object-create-null
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object.groupby
   - https://tc39.es/ecma262/#sec-map.groupby
@@ -47,7 +47,7 @@ The null prototype means `'toString' in result` is `false`, so a group named `co
 
 The arrays hold the original element references, not copies. The methods do not mutate the input, and they are for synchronous iterables only.
 
-Support: `Object.groupBy` and `Map.groupBy` are Baseline widely available since September 2026 (newly available since March 2024), per MDN; the examples below ran in Node 24.
+Support: `Object.groupBy` and `Map.groupBy` are Baseline widely available per MDN (in all major browsers since March 2024); the examples below ran in Node 24.
 
 ## Example
 

@@ -1,6 +1,6 @@
 ---
 title: "What are the iteration protocols?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -8,7 +8,7 @@ tags: [iterator, iterable, symbol-iterator, for-of, protocols, iterator-close]
 related:
   - javascript/arrays/array-from-and-fromasync
   - javascript/metaprogramming/well-known-symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-iteration
   - https://tc39.es/ecma262/#sec-getiterator
@@ -32,7 +32,7 @@ Two small protocols, both duck-typed.
 
 An iterator may also have `return()` and `throw()`. `return()` is the important one: it means "I'm stopping early, release your resources."
 
-Consumers all start the same way. They call `obj[Symbol.iterator]()` (spec: `GetIterator`), read `next` once, and call it until `done` is `true`. If the method is missing, they throw a `TypeError`. That covers `for…of`, spread, array destructuring, `yield*`, `Array.from`, `new Map(iterable)`, `new Set(iterable)`, `Promise.all` and `Object.fromEntries`. Plain objects are not iterable. `Object.entries(obj)` gives you an array, and arrays are.
+Consumers all start the same way. They call `obj[Symbol.iterator]()` (spec: `GetIterator`), read `next` once, and call it until `done` is `true`. That covers `for…of`, spread, array destructuring, `yield*`, `Array.from`, `new Map(iterable)`, `new Set(iterable)`, `Promise.all` and `Object.fromEntries`. If the method is missing, most throw a `TypeError`. `Promise.all` returns a promise rejected with one, and `Array.from` treats the object as array-like instead, so `Array.from({})` is `[]`. Plain objects are not iterable. `Object.entries(obj)` gives you an array, and arrays are.
 
 Built-in iterators (from arrays, maps, generators) are themselves iterable, because they inherit `Iterator.prototype[Symbol.iterator]`, which returns `this`. A hand-written iterator is not iterable unless you add that method.
 
@@ -97,7 +97,7 @@ for (const item of list) if (item === 'b') break; // → closed
 
 ### How it works
 
-The spec wraps an iterator in an Iterator Record with three fields: `[[Iterator]]`, `[[NextMethod]]` and `[[Done]]`. `GetIterator(obj, sync)` looks up `@@iterator` with `GetMethod`, throws a `TypeError` if it is `undefined`, calls it, and requires an object back. `GetIteratorDirect` reads `next` once and stores it, so replacing `iterator.next` mid-loop has no effect on the running loop.
+The spec wraps an iterator in an Iterator Record with three fields: `[[Iterator]]`, `[[NextMethod]]` and `[[Done]]`. `GetIterator(obj, sync)` looks up `Symbol.iterator` with `GetMethod`, throws a `TypeError` if it is `undefined`, calls it, and requires an object back. `GetIteratorDirect` reads `next` once and stores it, so replacing `iterator.next` mid-loop has no effect on the running loop.
 
 Each step is `IteratorStepValue`: call `[[NextMethod]]`, require an object result (`TypeError` otherwise), read `done`, and if it is not true read `value`. If `next` throws, or `done` or `value` throws on a getter, `[[Done]]` is set to `true`. A broken iterator is never asked to close itself.
 
@@ -194,7 +194,7 @@ Without `return()`, the `break` would leave the lock held. In practice you rarel
 
 ### Trade-offs
 
-Protocols over concrete types let one syntax work across every collection and lets you add new ones without changing consumers. The cost is that each step allocates an IteratorResult object, and that the lazy, single-pass nature surprises code that expects to re-read. For fixed-size data that you will index or measure, an array is simpler; reach for an iterable when the data is lazy, large, or has cleanup.
+Protocols over concrete types let one syntax work across every collection and lets you add new ones without changing consumers. The cost is that each step goes through an IteratorResult object, and that the lazy, single-pass nature surprises code that expects to re-read. For fixed-size data that you will index or measure, an array is simpler; reach for an iterable when the data is lazy, large, or has cleanup.
 
 ## Exercises
 

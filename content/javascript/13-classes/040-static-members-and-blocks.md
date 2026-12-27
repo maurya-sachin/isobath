@@ -1,6 +1,6 @@
 ---
 title: "What are static members and static initialization blocks?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/classes/fields-vs-methods
   - javascript/classes/private-fields
   - javascript/classes/super-keyword
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-runtime-semantics-classdefinitionevaluation
   - https://tc39.es/ecma262/#sec-runtime-semantics-classstaticblockdefinitionevaluation
@@ -35,7 +35,7 @@ Static fields are initialised during class evaluation with define semantics, aft
 - `this` is the class. `super.x` reads the parent's static.
 - The block has its own **function-like scope**: `var` and `let` inside are local to it.
 - It can read **private names** (`#x`) declared in the class, which is how a class can export access to its private state to a sibling function in the surrounding scope.
-- `await`, `arguments`, and `return` are syntax errors.
+- `await`, `arguments`, and `return` are syntax errors directly in the block; a nested function can use its own.
 - It is evaluated synchronously during the class definition itself. An error thrown there propagates out of the class definition.
 
 Use blocks when field initialisers can't express the setup: `try/catch` around parsing, setting several statics from one computation, or wiring private-state access. For a single value, a plain `static x = ...` is enough.

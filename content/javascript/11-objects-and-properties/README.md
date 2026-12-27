@@ -1,6 +1,6 @@
 # 11 — Objects and properties
 
-> **Status:** 🔴 planned · **Published:** 0/9 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 9/9 · **Last verified:** 2026-12
 
 The property model — keys, attributes, accessors, integrity levels — and copying and comparing objects.
 
@@ -33,15 +33,15 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What can be a property key, and in what order are keys listed?](010-property-keys-and-order.md) | medium | 🟡 draft |
-| 020 | [What are property descriptors?](020-property-descriptors.md) | medium | 🟡 draft |
-| 030 | [`Object.freeze` vs `seal` vs `preventExtensions`?](030-freeze-seal-preventextensions.md) | easy | 🟡 draft |
-| 040 | [How do getters and setters work?](040-getters-and-setters.md) | easy | 🟡 draft |
-| 050 | [How do you list an object's properties?](050-enumerating-properties.md) | easy | 🟡 draft |
-| 060 | [Shallow vs deep copy — spread, `Object.assign`, or `structuredClone`?](060-shallow-vs-deep-copy.md) | medium | 🟡 draft |
-| 070 | [How do you compare two objects for equality?](070-deep-equality.md) | medium | 🟡 draft |
-| 080 | [What do computed keys, shorthand properties and method syntax change beyond brevity?](080-object-literal-syntax.md) | medium | 🟡 draft |
-| 090 | [How do you map or filter an object's properties?](090-transforming-objects.md) | easy | 🟡 draft |
+| 010 | [What can be a property key, and in what order are keys listed?](010-property-keys-and-order.md) | medium | 🟢 published |
+| 020 | [What are property descriptors?](020-property-descriptors.md) | medium | 🟢 published |
+| 030 | [`Object.freeze` vs `seal` vs `preventExtensions`?](030-freeze-seal-preventextensions.md) | easy | 🟢 published |
+| 040 | [How do getters and setters work?](040-getters-and-setters.md) | easy | 🟢 published |
+| 050 | [How do you list an object's properties?](050-enumerating-properties.md) | easy | 🟢 published |
+| 060 | [Shallow vs deep copy — spread, `Object.assign`, or `structuredClone`?](060-shallow-vs-deep-copy.md) | medium | 🟢 published |
+| 070 | [How do you compare two objects for equality?](070-deep-equality.md) | medium | 🟢 published |
+| 080 | [What do computed keys, shorthand properties and method syntax change beyond brevity?](080-object-literal-syntax.md) | medium | 🟢 published |
+| 090 | [How do you map or filter an object's properties?](090-transforming-objects.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

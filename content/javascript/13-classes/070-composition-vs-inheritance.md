@@ -1,6 +1,6 @@
 ---
 title: "Composition vs inheritance — when do mixins make sense?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/classes/super-keyword
   - javascript/classes/extending-built-ins
   - javascript/prototypes/prototype-chain
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes

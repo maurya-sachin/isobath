@@ -1,6 +1,6 @@
 ---
 title: "What is prototype pollution, and how do you prevent it?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -12,10 +12,11 @@ related:
   - javascript/objects-and-properties/object-literal-syntax
   - javascript/objects-and-properties/freeze-seal-preventextensions
   - javascript/keyed-collections/map-vs-object
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Node.js 24 --disable-proto accepts delete or throw"
   - "Node.js --frozen-intrinsics is still experimental"
+  - "Node.js 24 --frozen-intrinsics allows overriding inherited methods by assignment"
 sources:
   - https://tc39.es/ecma262/#sec-ordinaryset
   - https://tc39.es/ecma262/#sec-ordinarysetwithowndescriptor
@@ -93,7 +94,7 @@ delete Object.prototype.isAdmin;
 **A:** In a literal, a non-computed `__proto__: x` is special syntax that sets the new object's prototype and creates no own property, so there's nothing for `Object.keys` to return. Only data that arrives as an own key — from `JSON.parse`, a computed key, or a query-string parser — becomes dangerous.
 
 **Q:** Is `Object.freeze(Object.prototype)` a complete fix?
-**A:** It blocks writes to that one prototype, but other shared prototypes (`Array.prototype`, `Function.prototype`) stay writable. It also triggers the "override mistake": assigning `obj.toString = …` on any object fails, which breaks some libraries.
+**A:** It blocks writes to that one prototype, but other shared prototypes (`Array.prototype`, `Function.prototype`) stay writable. It also triggers the "override mistake": assigning `obj.toString = …` fails on any object that inherits it from there, which breaks some libraries.
 
 **Q:** Has this affected real libraries?
 **A:** Yes. jQuery before 3.4.0 copied an enumerable `__proto__` key in `jQuery.extend(true, {}, …)` (CVE-2019-11358), and lodash before 4.17.12 let `defaultsDeep` reach `Object.prototype` through `{constructor: {prototype: …}}` (CVE-2019-10744).
@@ -157,7 +158,7 @@ In production, validate the payload against a schema first (only known keys and 
 
 ### Trade-offs
 
-Deny-lists are easy to add to an existing merge but fragile: they must cover every write path, including path-string setters (`'a.__proto__.b'`). Allow-lists and schemas are robust but need upkeep as the shape changes. Null-prototype objects and `Map`s remove the problem for dictionaries, at the cost of no inherited methods and a different API. Freezing `Object.prototype`, or Node.js's experimental `--frozen-intrinsics`, is a strong backstop for applications that control all their code, but it breaks libraries that assign over inherited properties, so test before enabling it.
+Deny-lists are easy to add to an existing merge but fragile: they must cover every write path, including path-string setters (`'a.__proto__.b'`). Allow-lists and schemas are robust but need upkeep as the shape changes. Null-prototype objects and `Map`s remove the problem for dictionaries, at the cost of no inherited methods and a different API. Freezing `Object.prototype` is a strong backstop for applications that control all their code, but it breaks libraries that assign over inherited properties. Node.js's experimental `--frozen-intrinsics` freezes the other built-ins too; in Node.js 24 it still lets objects override inherited built-in methods by assignment, but code that patches built-ins throws. Test before enabling either.
 
 ## Exercises
 

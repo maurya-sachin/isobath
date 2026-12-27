@@ -1,6 +1,6 @@
 ---
 title: "How do you cancel async work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/promises/promise-combinators
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
   - javascript/async-and-the-event-loop/concurrency-limit-retry
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#interface-abortcontroller
   - https://dom.spec.whatwg.org/#interface-AbortSignal
@@ -34,7 +34,7 @@ Promises have no cancel method. A promise only reports an outcome, so you cancel
 - **APIs that accept `{ signal }`** do the rest. `fetch` rejects with `signal.reason`, and Node's `timers/promises`, `events.once` and streams accept signals too.
 - **Your own functions** must cooperate. Check `signal.throwIfAborted()` at the start and between steps, add an `abort` listener to stop timers or requests, reject with `signal.reason`, and remove the listener when done.
 - **`AbortSignal.timeout(ms)`** returns a signal that aborts after `ms` with a `TimeoutError`. It is the clean replacement for `Promise.race` with a timer, because it cancels the work.
-- **`AbortSignal.any([a, b])`** returns a signal that aborts when any input aborts, with that input's reason. Use it to combine a user cancel with a timeout. Both static methods exist in Node 24; browsers support them in current versions (check MDN's compatibility table for older ones).
+- **`AbortSignal.any([a, b])`** returns a signal that aborts when any input aborts, with that input's reason. Use it to combine a user cancel with a timeout. Both static methods exist in Node 24; MDN lists both as available across browsers since early 2024.
 - **Aborting is cooperative.** If the work ignores the signal, it keeps running. Abort only changes work that is built to listen.
 
 ## Example
@@ -68,7 +68,7 @@ try {
 ## Pitfalls
 
 - Using `Promise.race([work, timeout])` and calling it cancellation. The loser keeps running. Pass `AbortSignal.timeout(ms)` to the work.
-- Catching every error and treating it as a failure. An abort rejects too. Check `error.name === 'AbortError'` (or `'TimeoutError'`) and handle it as an expected outcome, not an incident.
+- Catching every error and treating it as a failure. An abort rejects too. Check `error.name === 'AbortError'` (or `'TimeoutError'`) and handle it as an expected outcome, not an incident. With a custom `reason` the rejection is that reason, so check `signal.aborted` instead.
 - Reusing an aborted controller. A signal aborts once and stays aborted. Create a new `AbortController` for the next operation, such as for each search keystroke.
 - Leaving an `abort` listener on a long-lived signal. Pass `{ once: true }` and remove the listener when the work finishes, or the listener stays registered for as long as the signal lives.
 

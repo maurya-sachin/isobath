@@ -1,6 +1,6 @@
 ---
 title: "What can a Proxy intercept, and what are its invariants?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/objects-and-properties/freeze-seal-preventextensions
   - javascript/metaprogramming/reflect-api
   - javascript/metaprogramming/exotic-objects
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots
   - https://tc39.es/ecma262/#sec-proxycreate
@@ -50,7 +50,7 @@ One syntax can trigger several traps: `Object.keys(proxy)` calls `ownKeys`, then
 
 Even a frozen target pins down only its own data properties, keys and prototype: `get` and `has` can still invent keys it lacks.
 
-**`Proxy.revocable(target, handler)`** returns `{ proxy, revoke }`. After `revoke()` every operation on the proxy throws `TypeError`, so you can hand out access and take it back.
+**`Proxy.revocable(target, handler)`** returns `{ proxy, revoke }`. After `revoke()` every operation that has a trap throws `TypeError` (`typeof` and `===` still work), so access can be taken back.
 
 Limits: a proxy is a different object from its target (`proxy !== target`), and it has none of the target's internal slots, so built-ins such as `Map` and `Date`, and classes with `#private` fields, fail when `this` is the proxy.
 
@@ -178,7 +178,7 @@ Note the second assignment prints nothing: `nested` is the raw inner object. For
 
 ### Trade-offs
 
-Proxies give full interception without changing the object's callers, but each intercepted operation runs JavaScript, and engines can't optimise property access through a proxy the way they do for plain objects. I measured 20 million `o.n` reads in Node.js 24.19: about 10–75 ms on a plain object, about 200 ms through an empty-handler proxy, and about 460 ms through a `get` trap forwarding to `Reflect.get`. Those numbers are one machine and one microbenchmark; the ratio is the point, so measure your own workload before deciding.
+Proxies give full interception without changing the object's callers, but each intercepted operation runs JavaScript, and in V8 a property read through a proxy stays much slower than one on a plain object. I measured 20 million `o.n` reads in Node.js 24.19: about 10–75 ms on a plain object, about 200 ms through an empty-handler proxy, and about 460 ms through a `get` trap forwarding to `Reflect.get`. Those numbers are one machine and one microbenchmark; the ratio is the point, so measure your own workload before deciding.
 
 Proxies are also invisible to `===`, `WeakMap` keys, `structuredClone` (which throws `DataCloneError` on a proxy in Node.js 24) and slot-based built-ins. Reach for getters, `Object.defineProperty`, or an explicit wrapper class when you only need to observe known keys. Use a Proxy when you need every key, `in`, `delete`, enumeration, or call interception.
 

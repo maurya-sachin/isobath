@@ -1,6 +1,6 @@
 ---
 title: "What are sparse arrays and holes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,7 +9,9 @@ related:
   - javascript/arrays/mutating-vs-copying-methods
   - javascript/arrays/implement-map-filter-reduce
   - javascript/arrays/array-from-and-fromasync
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - V8 makes an array packed after Array.prototype.fill
 sources:
   - https://tc39.es/ecma262/#sec-array-exotic-objects
   - https://tc39.es/ecma262/#sec-array-exotic-objects-defineownproperty-p-desc
@@ -38,13 +40,13 @@ A **hole** (empty slot) is an index below `length` with no own property. It come
 Methods differ in how they treat holes:
 
 - **Skip them (`HasProperty` check):** `forEach`, `map` (the hole is kept in the result), `filter`, `reduce`, `some`, `every`, `indexOf`, `lastIndexOf`, `flat`, `sort` (moves holes to the end), `Object.keys`, `for...in`.
-- **Read as `undefined` (`Get` only):** `includes`, `find`, `findIndex`, `findLast`, `join` (empty string), spread, `for...of`, `Array.from`, `entries`/`keys`/`values`, and the new copying methods such as `toSorted`.
+- **Read as `undefined` (`Get` only):** `includes`, `find`, `findIndex`, `findLast`, `join` (empty string), spread, `for...of`, `Array.from`, `entries`/`values` (`keys` yields the index too), and the new copying methods such as `toSorted`.
 
 Because the check is `HasProperty`, a hole is visible if the prototype chain has that index, which only matters if someone assigned `Array.prototype[1]`.
 
 `JSON.stringify` writes holes as `null`.
 
-Engine note (V8, not spec): arrays with holes are tracked as "holey" and stay that way, so their operations need extra checks. For performance, build arrays with literals or `push` rather than `new Array(n)`.
+Engine note (V8, not spec): arrays with holes are tracked as "holey", so their operations need extra checks, and assigning the missing indices one by one doesn't undo it. Prefer literals, `push` or `Array.from`; since 2025, `new Array(n).fill(x)` also ends up packed. The difference rarely matters in real code.
 
 ## Example
 
@@ -76,7 +78,7 @@ console.log(Array.from({ length: 3 }, (_, i) => i)); // → [ 0, 1, 2 ]
 
 - `new Array(3).map(...)` or `.forEach(...)` does nothing, because every index is a hole. Use `Array.from({ length: 3 }, fn)` or `new Array(3).fill().map(fn)`.
 - `new Array(n)` with a single number creates length `n`, while `new Array('3')` or `Array(2, 3)` creates elements. A negative or non-integer length throws a `RangeError`.
-- Assuming `length` counts elements. It is highest index plus one, so `b[1e6] = 1` gives `length` 1000001 with one element.
+- Assuming `length` counts elements. It is at least the highest index plus one, so `b[1e6] = 1` gives `length` 1000001 with one element.
 - Using `x[i] === undefined` to detect a hole. It can't tell a hole from a stored `undefined`; use `i in arr` or `Object.hasOwn(arr, i)`.
 
 ## Follow-ups

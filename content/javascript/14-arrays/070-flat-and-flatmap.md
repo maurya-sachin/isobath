@@ -1,6 +1,6 @@
 ---
 title: "How do `flat` and `flatMap` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [array, flat, flat-map, flatten, recursion, is-array]
 related:
   - javascript/arrays/sparse-arrays
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Node 24 flat(Infinity) RangeError on 20,000-deep nesting
 sources:
@@ -25,9 +25,9 @@ tldr: >
 
 ## Answer
 
-**`flat(depth = 1)`** returns a new array in which every element that is an array (`IsArray`) is replaced by its elements, recursively, up to `depth` levels. The default is `1`, so `[1, [2, [3]]].flat()` is `[1, 2, [3]]`. `flat(Infinity)` flattens everything; a depth below `1` just copies. The depth goes through `ToIntegerOrInfinity`, so `'1'` works and `NaN` is `0`.
+**`flat(depth = 1)`** returns a new array in which every element that is an array (`IsArray`) is replaced by its elements, recursively, up to `depth` levels. The default is `1`, so `[1, [2, [3]]].flat()` is `[1, 2, [3]]`. `flat(Infinity)` flattens everything; a depth below `1` just copies, minus any holes. The depth goes through `ToIntegerOrInfinity`, so `'1'` works and `NaN` is `0`.
 
-**`flatMap(fn, thisArg?)`** calls `fn(element, index, array)` on each element and flattens the results exactly **one** level. It is equivalent to `map(fn).flat(1)` but builds only one array. Use it when each input produces zero, one or many outputs:
+**`flatMap(fn, thisArg?)`** calls `fn(element, index, array)` on each element and flattens the results exactly **one** level. It is equivalent to `map(fn).flat(1)` but skips the intermediate mapped array. Use it when each input produces zero, one or many outputs:
 
 - return `[]` to drop an element (a combined map and filter),
 - return `[a, b]` to emit several,
@@ -82,7 +82,7 @@ console.log(flatten([1, , [2]]));        // → [ 1, 2 ]
 ## Follow-ups
 
 **Q:** `flatMap` or `map` + `filter`?
-**A:** `flatMap` does both in one pass and one allocation, but `map(...).filter(Boolean)` is often clearer. Pick by readability unless profiling says otherwise.
+**A:** `flatMap` does both in one pass, but each `[x]` or `[]` the callback returns is a temporary array. `map(...).filter(...)` is often clearer. Pick by readability unless profiling says otherwise.
 
 **Q:** Is there a nesting limit?
 **A:** The spec has none beyond the 2⁵³−1 element limit, but its `FlattenIntoArray` is recursive. In Node 24 (V8), `flat(Infinity)` on a 20,000-deep nest threw a `RangeError` (observed, not spec behaviour). An explicit stack avoids that.

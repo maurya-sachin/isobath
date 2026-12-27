@@ -1,6 +1,6 @@
 ---
 title: "Implement `map`, `filter`, and `reduce`."
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -8,7 +8,7 @@ tags: [array, map, filter, reduce, polyfill, callback, higher-order-function]
 related:
   - javascript/arrays/sparse-arrays
   - javascript/arrays/mutating-vs-copying-methods
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.map
   - https://tc39.es/ecma262/#sec-array.prototype.filter
@@ -41,7 +41,7 @@ The implementation below is deliberately small. It is **not** a full polyfill. C
 
 What it does keep: the `TypeError` for a non-callable callback, and the `TypeError` for `reduce` on an empty array without an initial value. `reduce` takes the initial value as a rest parameter and checks its length, because `reduce(fn, undefined)` is a legitimate initial value and `initialValue === undefined` cannot tell the two apart.
 
-`forEach` is the same loop without a result. It cannot be stopped early (use `for...of`, `some` or `every`), and it ignores the promises returned by `async` callbacks.
+`forEach` is the same loop without a result. It cannot be stopped early except by throwing (use `for...of`, `some` or `every`), and it ignores the promises returned by `async` callbacks.
 
 To install one as a method, define it on `Array.prototype` with `Object.defineProperty`; plain assignment would be enumerable and show up in `for...in`.
 
@@ -61,7 +61,8 @@ function filter(array, callback) {
   assertCallable(callback);
   const result = [];
   for (let i = 0, { length } = array; i < length; i++) {
-    if (callback(array[i], i, array)) result.push(array[i]);
+    const item = array[i]; // read once, like the spec
+    if (callback(item, i, array)) result.push(item);
   }
   return result;
 }
@@ -194,7 +195,7 @@ If the work has to run one item at a time, a `for…of` loop with `await` is cle
 
 ### Trade-offs
 
-Writing these by hand is an interview exercise; in production code use the built-ins. They are specified and handle holes, species and array-likes. A hand-written version is justified only when you need behaviour the built-ins can't give, such as early exit (`for…of`, `some`, `every`), async iteration, or a single pass that does `map` and `filter` together (one `reduce` or loop instead of two intermediate arrays). That last choice is about the allocation of the intermediate array; for typical sizes, readability should decide.
+Writing these by hand is an interview exercise; in production code use the built-ins. They are specified and handle holes, species and array-likes. A hand-written version is justified only when you need behaviour the built-ins can't give, such as early exit (`for…of`, `some`, `every`), async iteration, or a single pass that does `map` and `filter` together (one `reduce` or loop instead of two arrays, one of them thrown away). That last choice is about the allocation of the intermediate array; for typical sizes, readability should decide.
 
 ## Exercises
 

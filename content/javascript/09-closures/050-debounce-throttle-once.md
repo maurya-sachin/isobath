@@ -1,6 +1,6 @@
 ---
 title: "Implement `debounce`, `throttle`, and `once`."
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -11,7 +11,9 @@ related:
   - javascript/functions/higher-order-functions
   - javascript/this/lost-this-callbacks
   - javascript/async-and-the-event-loop/cancelling-async-work
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Node 24 mock timers show nested timers the end-of-tick clock
 sources:
   - https://developer.mozilla.org/en-US/docs/Glossary/Debounce
   - https://developer.mozilla.org/en-US/docs/Glossary/Throttle
@@ -33,7 +35,7 @@ Each is a factory: it takes `fn` and returns a wrapper. The wrapper's state live
 
 - **`debounce(fn, wait)`** — each call restarts a timer; `fn` runs once calls have stopped for `wait` ms, with the last call's arguments. Use it when only the final value matters: search-as-you-type, autosave, resize end.
 - **`throttle(fn, wait)`** — `fn` runs at most once per `wait` ms window while calls keep coming. Use it for steady updates during continuous activity: scroll position, drag, progress.
-- **`once(fn)`** — the first call runs `fn` and caches its result; later calls return the cache. Use it for idempotent setup.
+- **`once(fn)`** — the first call runs `fn` and caches its result; later calls return the cache. Use it for one-time setup.
 
 What interviewers check:
 

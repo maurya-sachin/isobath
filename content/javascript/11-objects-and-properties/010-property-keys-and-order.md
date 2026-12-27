@@ -1,6 +1,6 @@
 ---
 title: "What can be a property key, and in what order are keys listed?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/values-and-types/symbols
   - javascript/keyed-collections/map-vs-object
   - javascript/objects-and-properties/enumerating-properties
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object-type
   - https://tc39.es/ecma262/#sec-topropertykey
@@ -31,7 +31,7 @@ tldr: >
 **What can be a key.** The spec defines a property key as a String or a Symbol. Every other value used in `obj[expr]` or as a computed key goes through `ToPropertyKey`: `ToPrimitive` with string preference, then `ToString` unless the result is a Symbol. So:
 
 - Numbers become strings: `obj[1]`, `obj['1']` and `obj[1.0]` are one property; `-0` becomes `'0'`.
-- Objects become whatever their `toString` returns, usually `'[object Object]'`, so two different object keys collide.
+- Objects become whatever `Symbol.toPrimitive` or, by default, `toString` returns, usually `'[object Object]'`, so two different object keys collide.
 - A Symbol is kept as is, and is unique. `Symbol('a') !== Symbol('a')`. `Symbol.for('a')` is shared through the global registry.
 - Symbol keys are skipped by `for…in`, `Object.keys`, `Object.entries` and `JSON.stringify`; `Object.getOwnPropertySymbols` and `Reflect.ownKeys` see them.
 

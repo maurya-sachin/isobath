@@ -1,6 +1,6 @@
 ---
 title: "Implement a concurrency-limited task runner with retry."
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/promises/implement-promise-all
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
   - javascript/async-and-the-event-loop/cancelling-async-work
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise.all
   - https://tc39.es/ecma262/#await
@@ -73,7 +73,7 @@ async function runTasks(tasks, { limit, retries = 0, baseDelayMs = 100 }) {
 ## Pitfalls
 
 - Accepting an array of promises. They have already started, so the limit would limit nothing. Take functions.
-- Chunking: `for (const batch of chunks(tasks, limit)) await Promise.all(batch)`. It is correct but wasteful: each batch waits for its slowest task while slots sit idle. Workers that pull the next task keep all slots busy.
+- Chunking: `for (const batch of chunks(tasks, limit)) await Promise.all(batch.map((task) => task()))`. It is correct but wasteful: each batch waits for its slowest task while slots sit idle. Workers that pull the next task keep all slots busy.
 - Forgetting the stop flag. Without it, after one task fails, the other workers keep claiming and running the remaining tasks although the caller already got a rejection.
 - Retrying everything. A validation error or a 404 will fail the same way every time. Real code passes a `shouldRetry(error)` predicate, which this version leaves out.
 

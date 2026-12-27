@@ -4,8 +4,8 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`; `main` is production. Whyfloor was released on 2026-12-27; repo `maurya-sachin/whyfloor`.
-- Doing: stage 2 (see **Resume**). Published: JavaScript 01–08 (63 questions). 399 drafts left.
-- Next: JavaScript `09-closures`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
+- Doing: stage 2 (see **Resume**). Published: JavaScript 01–22 (155 questions). 307 drafts left.
+- Next: JavaScript `23-dates-temporal-intl`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
 - Open for the maintainer: **Waiting on the maintainer**.
 
 ## Resume (stage 2)
@@ -15,7 +15,6 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 4. At the end of the session (R25): `content:sync`, `content:check`, `examples:check`, `test`, `build`, then one commit for the batch and one push: `dev`, wait for CI, then `main`. Update **Now** in the same commit.
 
 ## Waiting on the maintainer
-- [ ] Put the new name on the dev.to post (its "everything is Draft" line too) and on LinkedIn
 - [ ] Portfolio still says isobath: passed to the portfolio project, not confirmed done
 - [ ] Check in Search Console that the new name and pages are picked up (sitemap submitted 2026-12-27)
 - [ ] Rich Results test, social card validator, PostHog email and annotations
@@ -78,7 +77,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 2 — Content correction and update
 - [ ] Check and publish every draft chapter (**Resume**)
-- [ ] Settle the flashcard pair with the same front: `bound-function-internal-methods` / `bound-function-exotic`
+- [ ] When checking `functional-programming`: `030-functors-and-monads` cites `#sec-promise-resolve-functions`, which the current spec draft no longer has
 - [ ] Settle the question format on 3 samples before any mass rewrite
 - [ ] Update and rewrite where needed, one chapter at a time
 - [ ] Mark 2–3 core cards per question; the default deck is core only

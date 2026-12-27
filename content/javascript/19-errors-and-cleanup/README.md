@@ -1,6 +1,6 @@
 # 19 — Errors and cleanup
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 Throwing, catching, and custom errors; why async errors escape `try`; and deterministic cleanup with `using`.
 
@@ -30,11 +30,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How do `try`, `catch`, and `finally` interact with `return`?](010-try-catch-finally.md) | medium | 🟡 draft |
-| 020 | [How do you create custom errors?](020-custom-errors.md) | easy | 🟡 draft |
-| 030 | [Why doesn't `try`/`catch` catch errors in a callback?](030-async-error-boundaries.md) | medium | 🟡 draft |
-| 040 | [What do `using` and `await using` do?](040-explicit-resource-management.md) | medium | 🟡 draft |
-| 050 | [How do you handle errors you didn't catch?](050-uncaught-errors.md) | medium | 🟡 draft |
+| 010 | [How do `try`, `catch`, and `finally` interact with `return`?](010-try-catch-finally.md) | medium | 🟢 published |
+| 020 | [How do you create custom errors?](020-custom-errors.md) | easy | 🟢 published |
+| 030 | [Why doesn't `try`/`catch` catch errors in a callback?](030-async-error-boundaries.md) | medium | 🟢 published |
+| 040 | [What do `using` and `await using` do?](040-explicit-resource-management.md) | medium | 🟢 published |
+| 050 | [How do you handle errors you didn't catch?](050-uncaught-errors.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

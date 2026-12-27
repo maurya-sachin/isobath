@@ -1,6 +1,6 @@
 ---
 title: "How does `Array.prototype.sort` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [array, sort, comparator, stable-sort, locale-compare]
 related:
   - javascript/arrays/mutating-vs-copying-methods
   - javascript/arrays/sparse-arrays
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 sorts with TimSort
 sources:
@@ -32,11 +32,11 @@ tldr: >
 
 **Default order.** With no comparator, every element is converted with `ToString` and the strings are compared by UTF-16 code units. That is why numbers sort as text (`[10, 9, 1, 100]` becomes `[1, 10, 100, 9]`) and why `'B'` sorts before `'a'`.
 
-**Comparator.** `(a, b) => number` returns a negative number to put `a` first, a positive number to put `b` first, and `0` to treat them as equal. For numbers, `a - b` ascending and `b - a` descending is the usual idiom (safe for finite numbers). The spec converts the result with `ToNumber`, and treats `NaN` as `0`. Returning a boolean (`a > b`) is wrong: `false` and `true` become `0` and `1`, and a comparator must be able to say "less than". The result depends on the algorithm, so it's implementation-defined.
+**Comparator.** `(a, b) => number` returns a negative number to put `a` first, a positive number to put `b` first, and `0` to treat them as equal. For numbers, `a - b` ascending and `b - a` descending is the usual idiom (as long as no value is `NaN`). The spec converts the result with `ToNumber`, and treats `NaN` as `0`. Returning a boolean (`a > b`) is wrong: `false` and `true` become `0` and `1`, and a comparator must be able to say "less than". The result depends on the algorithm, so it's implementation-defined.
 
 **Stability.** Since ES2019 the spec requires a stable sort: items the comparator calls equal keep their original relative order. That is what makes "sort by last name, then by country" work with two passes.
 
-**Consistent comparator.** If the comparator is not consistent (same answer for the same pair, transitive, symmetric), the resulting order is implementation-defined. A random comparator like `() => Math.random() - 0.5` is therefore not a correct shuffle.
+**Consistent comparator.** If the comparator is not consistent (same answer for the same pair, opposite sign when the arguments swap, transitive), the resulting order is implementation-defined. A random comparator like `() => Math.random() - 0.5` is therefore not a correct shuffle.
 
 **`undefined` and holes.** `undefined` values are never passed to the comparator. They are moved to the end, followed by holes (the spec collects only existing indices, sorts them, writes them back and deletes the remaining indices). `toSorted` instead reads holes as `undefined`.
 
@@ -71,13 +71,13 @@ console.log([3, 1, 2].sort((a, b) => a > b)); // → [ 3, 1, 2 ]
 
 - Calling `sort()` on numbers without a comparator.
 - Returning a boolean from the comparator. It looks right on a few inputs in some engines and breaks in others.
-- Using `a - b` where the values can be `NaN` or `Infinity`. `Infinity - Infinity` is `NaN`, which is treated as equal. For strings use `localeCompare` or explicit `<` / `>` checks.
+- Using `a - b` where a value can be `NaN`. It then compares as equal to everything, so the comparator is inconsistent and even the other numbers can end up unsorted. (`Infinity` is safe: `Infinity - Infinity` is `NaN`, treated as `0`.) For strings use `localeCompare` or explicit `<` / `>` checks.
 - Sorting a shared array in place (`props.items.sort(...)`) when the data belongs to someone else. Use `toSorted`.
 
 ## Follow-ups
 
 **Q:** Why did older code add an index tiebreaker to get a stable sort?
-**A:** Before ES2019 the spec did not require stability, and some engines used an unstable sort for larger arrays. V8 became stable in v7.0 (Chrome 70) and sorts with TimSort. Today equal keys keep their order, so a single sort with a tie-breaker comparator is enough.
+**A:** Before ES2019 the spec did not require stability, and some engines used an unstable sort for larger arrays. V8 became stable in v7.0 (Chrome 70) and sorts with TimSort. Today equal keys keep their order, so the index tiebreaker is unnecessary.
 
 **Q:** How do you sort by an expensive derived key?
 **A:** Compute the key once per element (map to `{ key, value }` pairs), sort the pairs, then map back. A comparator that recomputes the key runs O(n log n) times.

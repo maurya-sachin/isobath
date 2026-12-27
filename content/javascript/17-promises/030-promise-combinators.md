@@ -1,6 +1,6 @@
 ---
 title: "`Promise.all` vs `allSettled` vs `race` vs `any`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/promises/promise-error-handling
   - javascript/promises/implement-promise-all
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise.all
   - https://tc39.es/ecma262/#sec-performpromiseall
@@ -32,7 +32,7 @@ tldr: >
 
 ## Answer
 
-Each combinator runs all inputs at once. They do not start the work; the promises are already running. They only decide how to combine the outcomes.
+Each combinator waits on all its inputs at once. It does not start the work: the promises you pass are already running. The four methods only decide how to combine the outcomes.
 
 | Method | Fulfills when | Fulfills with | Rejects when |
 |---|---|---|---|
@@ -187,7 +187,7 @@ await withTimeout(work(100), 20).catch((error) => console.log(error.message)); /
 ### Trade-offs
 
 - **`all` vs `allSettled`.** `all` gives the fastest failure but discards the other outcomes. `allSettled` waits for the slowest input and always gives you everything, which suits batch jobs and reporting, but you must inspect each entry.
-- **No built-in concurrency limit.** Because all inputs start immediately, `Promise.all(urls.map(fetch))` over thousands of items opens them all at once. Limit concurrency yourself (a worker-pool loop or a small queue) and use `all` over the batches.
+- **No built-in concurrency limit.** Because all inputs start immediately, `Promise.all(urls.map((url) => fetch(url)))` over thousands of items opens them all at once. Limit concurrency yourself (a worker-pool loop or a small queue) and use `all` over the batches.
 - **`any` and `race` leave work running.** They return as soon as there is a winner. Pair them with an `AbortSignal` when the extra work costs bandwidth or money.
 
 ## Exercises

@@ -1,6 +1,6 @@
 ---
 title: "What do the regex flags do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/strings-and-unicode/utf16-string-length
   - javascript/strings-and-unicode/graphemes-and-code-points
   - javascript/regular-expressions/regex-methods
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-regexpbuiltinexec
   - https://tc39.es/ecma262/#sec-get-regexp.prototype.flags
@@ -39,7 +39,7 @@ Eight flags, readable back as `re.flags` in the alphabetical order `dgimsuvy`.
 | `m` | `multiline` | `^` and `$` also match at line breaks |
 | `s` | `dotAll` | `.` also matches line terminators |
 | `u` | `unicode` | match by code point; enables `\u{…}`, `\p{…}`, stricter syntax |
-| `v` | `unicodeSets` | superset of `u`: set operations, `\q{…}`, properties of strings |
+| `v` | `unicodeSets` | everything `u` enables, plus set operations, `\q{…}`, properties of strings |
 | `d` | `hasIndices` | adds `indices` (start and end offsets) to match results |
 
 Three things interviewers look for:
@@ -82,7 +82,7 @@ console.log(/(?i:ab)c/.test('ABc'), /(?i:ab)c/.test('ABC'));
 
 - Reusing a `g` or `y` regex with `test` or `exec` across different strings. `lastIndex` carries over, so a correct pattern returns `false` on the second input. Create the regex per use, reset `lastIndex = 0`, or drop `g` when you only need a boolean.
 - Expecting `y` to scan ahead like `g`. With `y`, a miss at `lastIndex` fails immediately and resets `lastIndex` to `0`.
-- Using `.` and `[^x]` on text with emoji or other astral characters without `u` or `v`. They match half a surrogate pair, and `i` uses simpler case folding without `u`: `/\u212a/i.test('k')` is `false`, `/\u212a/iu.test('k')` is `true`.
+- Using `.` and `[^x]` on text with emoji or other astral characters without `u` or `v`. They match half a surrogate pair, and without `u` or `v`, `i` compares by uppercase mapping instead of Unicode case folding: `/\u212a/i.test('k')` is `false`, `/\u212a/iu.test('k')` is `true`.
 - Combining `u` and `v`. It throws at construction. Also, `v` rejects some patterns `u` accepts (for example unescaped `(`, `)`, `[`, `{`, `}`, `/`, `-`, `|` inside a class), so migration needs a pass over every character class.
 
 ## Follow-ups

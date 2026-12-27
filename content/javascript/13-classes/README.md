@@ -1,6 +1,6 @@
 # 13 — Classes
 
-> **Status:** 🔴 planned · **Published:** 0/7 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 7/7 · **Last verified:** 2026-12
 
 What `class` adds over constructor functions: fields, private names, static blocks, `super`, and subclassing built-ins.
 
@@ -31,13 +31,13 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Are classes just syntactic sugar over prototypes?](010-classes-vs-prototypes.md) | medium | 🟡 draft |
-| 020 | [How do private fields (`#x`) work?](020-private-fields.md) | medium | 🟡 draft |
-| 030 | [Class fields vs methods — where does each live?](030-fields-vs-methods.md) | medium | 🟡 draft |
-| 040 | [What are static members and static initialization blocks?](040-static-members-and-blocks.md) | easy | 🟡 draft |
-| 050 | [How does `super` work?](050-super-keyword.md) | hard | 🟡 draft |
-| 060 | [How do you extend built-ins like `Array` and `Error`?](060-extending-built-ins.md) | hard | 🟡 draft |
-| 070 | [Composition vs inheritance — when do mixins make sense?](070-composition-vs-inheritance.md) | medium | 🟡 draft |
+| 010 | [Are classes just syntactic sugar over prototypes?](010-classes-vs-prototypes.md) | medium | 🟢 published |
+| 020 | [How do private fields (`#x`) work?](020-private-fields.md) | medium | 🟢 published |
+| 030 | [Class fields vs methods — where does each live?](030-fields-vs-methods.md) | medium | 🟢 published |
+| 040 | [What are static members and static initialization blocks?](040-static-members-and-blocks.md) | easy | 🟢 published |
+| 050 | [How does `super` work?](050-super-keyword.md) | hard | 🟢 published |
+| 060 | [How do you extend built-ins like `Array` and `Error`?](060-extending-built-ins.md) | hard | 🟢 published |
+| 070 | [Composition vs inheritance — when do mixins make sense?](070-composition-vs-inheritance.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

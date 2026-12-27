@@ -1,6 +1,6 @@
 ---
 title: "How does `instanceof` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,12 +10,13 @@ related:
   - javascript/prototypes/new-operator
   - javascript/values-and-types/type-checking
   - javascript/metaprogramming/well-known-symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-instanceofoperator
   - https://tc39.es/ecma262/#sec-ordinaryhasinstance
   - https://tc39.es/ecma262/#sec-function.prototype-%symbol.hasinstance%
   - https://tc39.es/ecma262/#sec-object.prototype.isprototypeof
+  - https://tc39.es/ecma262/#sec-object.prototype.tostring
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/instanceof
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/hasInstance
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/isPrototypeOf
@@ -76,9 +77,9 @@ console.log(rex instanceof Animal); // → false
 ## Pitfalls
 
 - Treating `instanceof` as "was created by `new Target`". It only tests the current chain, so `Object.create(Target.prototype)` passes and a re-parented object fails.
-- Using it across realms (iframes, `vm`, some test runners). The other realm's `Array`, `Error`, `Date` are different constructors. Use `Array.isArray`, or brand checks such as `Object.prototype.toString.call`.
+- Using it across realms (iframes, `vm`, some test runners). The other realm's `Array`, `Error`, `Date` are different constructors. Use `Array.isArray`, or `Object.prototype.toString.call`, which works across realms but can be fooled by `Symbol.toStringTag`.
 - Using it on primitives, where it returns `false`. Use `typeof` for those.
-- Expecting it to work with arrow functions or objects: an arrow function has no `prototype`, so `x instanceof arrow` throws a `TypeError` for object `x`, and a non-callable right-hand side throws too.
+- Expecting it to work with arrow functions or objects: an arrow function has no `prototype`, so `x instanceof arrow` throws a `TypeError` for object `x`, and a non-callable right-hand side without a `Symbol.hasInstance` method throws too.
 
 ## Follow-ups
 
@@ -86,7 +87,7 @@ console.log(rex instanceof Animal); // → false
 **A:** Same walk, different inputs. `instanceof` takes a constructor and reads its `prototype`; `proto.isPrototypeOf(obj)` takes the prototype object directly and returns `false` for primitives. It is inherited from `Object.prototype`, so on a null-prototype object call `Object.prototype.isPrototypeOf.call(proto, obj)`.
 
 **Q:** How would you make `instanceof` check for a shape rather than a class?
-**A:** Define `static [Symbol.hasInstance](value)` on the class and test the shape there, such as `'then' in value`. Use it sparingly: it makes `instanceof` mean something different from the inheritance relationship.
+**A:** Define `static [Symbol.hasInstance](value)` on the class and test the shape there, such as `typeof value?.then === 'function'` (`'then' in value` would throw for primitives). Use it sparingly: it makes `instanceof` mean something different from the inheritance relationship.
 
 **Q:** Why does `x instanceof BoundFn` work?
 **A:** Bound functions have no `prototype` of their own. `OrdinaryHasInstance` sees the `[[BoundTargetFunction]]` slot first and reruns `instanceof` against the target, so the target's `prototype`, or its own `Symbol.hasInstance`, decides.
@@ -105,4 +106,4 @@ console.log(Object.prototype.isPrototypeOf(a), Function.prototype.isPrototypeOf(
 console.log(Object instanceof Function, Function instanceof Object);
 ```
 
-**Answer:** `false true`, then `true true`, then `true true`. `a` links to the old `Box.prototype`, which is no longer the current one. `Object.prototype` is at the end of every ordinary chain, and `Function.prototype` is `Box`'s prototype. `Object` is a function, and `Function` is an object, so both checks hold.
+**Answer:** `false true`, then `true true`, then `true true`. `a` links to the old `Box.prototype`, which is no longer the current one. `Object.prototype` is at the end of `a`'s chain, and `Function.prototype` is `Box`'s prototype. `Object` is a function, and `Function` is an object, so both checks hold.

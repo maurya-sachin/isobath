@@ -1,6 +1,6 @@
 ---
 title: "Is JavaScript single-threaded?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,11 +8,12 @@ tags: [agent, thread, worker, web-worker, worker-threads, sharedarraybuffer, ato
 related:
   - javascript/async-and-the-event-loop/event-loop
   - javascript/async-and-the-event-loop/sequential-vs-parallel-await
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-agents
   - https://tc39.es/ecma262/#sec-agent-clusters
   - https://tc39.es/ecma262/#sec-jobs
+  - https://html.spec.whatwg.org/multipage/webappapis.html#integration-with-the-javascript-agent-formalism
   - https://nodejs.org/docs/latest-v24.x/api/worker_threads.html
   - https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop
   - https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers
@@ -28,10 +29,10 @@ tldr: >
 
 "Single-threaded" is true of one **agent**, and misleading for a whole program.
 
-- **The language.** The spec defines an agent: one execution context stack, one set of jobs, and an executing thread. Jobs run to completion, one at a time. Two pieces of JavaScript in the same agent never run at the same time, so a variable cannot change between two synchronous statements.
+- **The language.** The spec defines an agent: a set of execution contexts, one execution context stack, and an executing thread. Jobs run to completion, one at a time. Two pieces of JavaScript in the same agent never run at the same time, so a variable cannot change between two synchronous statements.
 - **The host.** Waiting is not done by your thread. Browsers and Node.js do network, timer and file work outside the JavaScript thread (in Node.js, partly in a worker pool of threads) and queue a callback when it finishes. That is why `await fetch()` does not freeze the page.
 - **More agents.** Web Workers in browsers and `worker_threads` in Node.js run JavaScript on other threads. Each worker is a separate agent with its own global object, heap and event loop. Objects are not shared: `postMessage` copies values (structured clone), or transfers ownership of some objects such as an `ArrayBuffer`.
-- **Shared memory.** A `SharedArrayBuffer` can be passed to several agents in the same agent cluster. Use `Atomics` for race-free updates and for waiting. `Atomics.wait` blocks the thread, so it is not allowed on a browser's main thread.
+- **Shared memory.** A `SharedArrayBuffer` can be passed to several agents in the same agent cluster. Use `Atomics` for race-free updates and for waiting. `Atomics.wait` blocks the thread, so browsers allow it only in dedicated and shared workers, never on the main thread.
 
 A good answer: JavaScript has no shared-memory threads by default and no preemption within an agent, but a program can use several threads through the host and workers.
 

@@ -1,6 +1,6 @@
 ---
 title: "What are property descriptors?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: true
@@ -10,7 +10,9 @@ related:
   - javascript/objects-and-properties/freeze-seal-preventextensions
   - javascript/objects-and-properties/getters-and-setters
   - javascript/objects-and-properties/enumerating-properties
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - "[[Get]]/[[Set]] attributes renamed [[Getter]]/[[Setter]] in the ES2027 draft"
 sources:
   - https://tc39.es/ecma262/#sec-property-attributes
   - https://tc39.es/ecma262/#sec-object.defineproperty
@@ -99,7 +101,7 @@ try {
 
 ### How it works
 
-The spec stores attributes as internal slots on each property: `[[Value]]` and `[[Writable]]` for data properties, `[[Get]]` and `[[Set]]` for accessors, plus `[[Enumerable]]` and `[[Configurable]]` for both. A *Property Descriptor* is the specification type that carries a subset of those fields, and `Object.defineProperty` turns your plain object into one with `ToPropertyDescriptor`.
+The spec gives each property a set of *attributes*: `[[Value]]` and `[[Writable]]` for data properties, `[[Get]]` and `[[Set]]` for accessors (renamed `[[Getter]]` and `[[Setter]]` in the ES2027 draft), plus `[[Enumerable]]` and `[[Configurable]]` for both. A *Property Descriptor* is the specification type that carries a subset of those fields, and `Object.defineProperty` turns your plain object into one with `ToPropertyDescriptor`.
 
 `ToPropertyDescriptor` reads each field with `HasProperty` then `Get`, so **inherited fields count**. It throws a `TypeError` if `get` or `set` is neither callable nor `undefined`, or if a getter or setter is combined with `value` or `writable`. Then `[[DefineOwnProperty]]` runs `ValidateAndApplyPropertyDescriptor` against the property's current descriptor:
 

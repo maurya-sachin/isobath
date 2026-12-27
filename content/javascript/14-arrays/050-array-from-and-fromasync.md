@@ -1,6 +1,6 @@
 ---
 title: "Array-likes vs iterables: how do `Array.from` and `Array.fromAsync` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,7 +8,7 @@ tags: [array, array-from, array-from-async, array-like, iterable, async-iterable
 related:
   - javascript/arrays/sparse-arrays
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.from
   - https://tc39.es/ecma262/#sec-array.fromasync
@@ -27,7 +27,7 @@ tldr: >
 
 ## Answer
 
-An **iterable** implements `[Symbol.iterator]()` (strings, `Set`, `Map`, generators, `arguments`). An **array-like** is any object with a `length` and indexed properties (`{ length: 2, 0: 'a', 1: 'b' }`). Only iterables work with spread and `for...of`; `[...{ length: 2 }]` throws a `TypeError`.
+An **iterable** implements `[Symbol.iterator]()` (strings, `Set`, `Map`, generators, `arguments`). An **array-like** is any object with a `length` and indexed properties (`{ length: 2, 0: 'a', 1: 'b' }`). Only iterables work with array spread and `for...of`; `[...{ length: 2 }]` throws a `TypeError`.
 
 **`Array.from(items, mapper?, thisArg?)`**:
 
@@ -42,7 +42,7 @@ An **iterable** implements `[Symbol.iterator]()` (strings, `Set`, `Map`, generat
 
 **`Array.fromAsync(items, mapper?, thisArg?)`** returns a `Promise` of an array. It checks `Symbol.asyncIterator` first, then `Symbol.iterator`, then falls back to an array-like. It processes **one item at a time**: it requests the next item, awaits it, and only then asks for the following one. The mapper's result is awaited, so an `async` mapper works. For sync iterables and array-likes each element is awaited too. It does not run work in parallel: for that, start the promises first and use `Promise.all`.
 
-Availability: Node 24.19 has it. MDN marks it Baseline "Widely available" (since July 2026; in every major browser since January 2024), and TC39 lists it as finished for ES2026. Check your target runtimes for older environments.
+Availability: Node 24 has it. MDN marks it Baseline "Widely available" (across browsers since January 2024), and TC39 lists it as finished for ES2026. Check your target runtimes for older environments.
 
 ## Example
 

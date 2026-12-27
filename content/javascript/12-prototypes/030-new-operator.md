@@ -1,6 +1,6 @@
 ---
 title: "What does the `new` operator do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/instanceof
   - javascript/this/this-binding-rules
   - javascript/classes/classes-vs-prototypes
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-evaluatenew
   - https://tc39.es/ecma262/#sec-construct

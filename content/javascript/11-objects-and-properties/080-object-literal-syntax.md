@@ -1,6 +1,6 @@
 ---
 title: "What do computed keys, shorthand properties and method syntax change beyond brevity?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -12,7 +12,7 @@ related:
   - javascript/functions/function-name-and-length
   - javascript/classes/super-keyword
   - javascript/prototypes/proto-vs-prototype
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object-initializer
   - https://tc39.es/ecma262/#sec-object-initializer-runtime-semantics-evaluation
@@ -21,6 +21,7 @@ sources:
   - https://tc39.es/ecma262/#sec-runtime-semantics-definemethod
   - https://tc39.es/ecma262/#sec-makemethod
   - https://tc39.es/ecma262/#sec-evaluate-property-access-with-expression-key
+  - https://tc39.es/ecma262/#sec-object.prototype.__proto__
 tldr: >
   Method shorthand creates a non-constructor with a [[HomeObject]], so it can use `super`;
   `key: function () {}` can't. A computed key is evaluated and converted with ToPropertyKey before
@@ -34,7 +35,7 @@ Object literals are evaluated property by property, left to right, by `PropertyD
 
 **Shorthand properties.** `{ x }` is `{ x: x }`: it reads the binding `x` and creates an own data property. Nothing more.
 
-**Method syntax.** `{ greet() {} }` differs from `{ greet: function () {} }` in two ways. `DefineMethod` calls `MakeMethod`, which records the object as the function's `[[HomeObject]]`, so `super.greet()` works: it looks up the `[[Prototype]]` of the home object. And a method has no `[[Construct]]` and no `prototype` property, so `new obj.greet()` throws a TypeError. A `function` expression value is a constructor and can't contain `super` at all — that's a SyntaxError. Getters, setters, generator and async methods follow the method rules.
+**Method syntax.** `{ greet() {} }` differs from `{ greet: function () {} }` in two ways. `DefineMethod` calls `MakeMethod`, which records the object as the function's `[[HomeObject]]`, so `super.greet()` works: it looks up the `[[Prototype]]` of the home object. And a method has no `[[Construct]]` and no `prototype` property, so `new obj.greet()` throws a TypeError. A `function` expression value is a constructor and can't contain `super` at all — that's a SyntaxError. Getters, setters, generator and async methods follow the same rules, except that a generator method does have a `prototype` object, which its generators inherit from.
 
 **Computed keys.** `{ [expr]: value }` evaluates `expr`, then runs `ToPropertyKey` on it, then evaluates `value`. So a key object's `toString` runs before the value expression, and each property finishes before the next starts. Assignment is different: in `obj[key] = value()` the current spec delays `ToPropertyKey` until after the right-hand side, and Node.js 24 follows that order.
 
@@ -80,7 +81,7 @@ console.log(Object.keys({ 0x10: 'a', 1.0: 'b', '01': 'c' })); // → [ '1', '16'
 ## Follow-ups
 
 **Q:** Why is `{ __proto__: null, … }` a useful idiom?
-**A:** It creates a dictionary with no prototype in one expression, like `Object.create(null)` plus properties. Lookups never hit `Object.prototype`, so keys like `toString` or `constructor` aren't pre-defined. It's spec syntax, unlike the `Object.prototype.__proto__` accessor, which is legacy.
+**A:** It creates a dictionary with no prototype in one expression, like `Object.create(null)` plus properties. Lookups never hit `Object.prototype`, so keys like `toString` or `constructor` aren't pre-defined. Every engine must support this syntax, while the spec marks the `Object.prototype.__proto__` accessor as optional and legacy.
 
 **Q:** Does a method's `name` come from a computed key?
 **A:** Yes. Methods get `SetFunctionName` with the evaluated key, so `{ [Symbol('id')]() {} }` has the name `'[id]'`. An anonymous function or arrow as a property value gets the key through NamedEvaluation — except under a non-computed `__proto__` key.

@@ -1,6 +1,6 @@
 ---
 title: "When do you use `Object.create(null)`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/prototype-chain
   - javascript/keyed-collections/map-vs-object
   - javascript/objects-and-properties/enumerating-properties
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object.create
   - https://tc39.es/ecma262/#sec-object.prototype.__proto__
@@ -78,7 +78,7 @@ console.log(dict instanceof Object, Object.hasOwn(dict, '__proto__')); // → fa
 
 - Using a plain `{}` as a counter or cache keyed by user input. Keys like `constructor`, `toString` and `__proto__` collide with inherited members.
 - Calling `dict.hasOwnProperty(key)` on a null-prototype object. There is no such method, so the call throws a `TypeError`. Use `Object.hasOwn`.
-- Logging or concatenating one and getting a `TypeError`. Convert explicitly, e.g. with `JSON.stringify(dict)` or `Object.entries`.
+- Interpolating or concatenating one and getting a `TypeError` (`console.log(dict)` itself is fine). Convert explicitly, e.g. with `JSON.stringify(dict)` or `Object.entries`.
 - Copying it with spread or `Object.assign({}, dict)` and expecting the null prototype to survive. `Object.assign` also uses `[[Set]]`, so a `__proto__` key in the source runs the setter on the target instead of copying a key.
 
 ## Follow-ups
@@ -90,7 +90,7 @@ console.log(dict instanceof Object, Object.hasOwn(dict, '__proto__')); // → fa
 **A:** Yes, as an own data property: `JSON.parse('{"__proto__": 1}')` has the own key `"__proto__"` and an unchanged prototype. The spec skips the object-literal special case during `ParseJSON`. The danger comes later, when code copies or merges those keys with assignment.
 
 **Q:** Is `Object.create(null)` the same as `{ __proto__: null }`?
-**A:** The result is the same. The literal sets `[[Prototype]]` as syntax; it doesn't call the `__proto__` setter, and it only works as a non-computed key.
+**A:** The result is the same. The literal sets `[[Prototype]]` as syntax; it doesn't call the `__proto__` setter, and it only works as a non-computed, non-shorthand `__proto__: value` pair.
 
 ## Exercises
 

@@ -1,6 +1,6 @@
 ---
 title: "Shallow vs deep copy — spread, `Object.assign`, or `structuredClone`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -11,7 +11,9 @@ related:
   - javascript/objects-and-properties/property-descriptors
   - javascript/objects-and-properties/deep-equality
   - javascript/json-and-binary-data/json-stringify-edge-cases
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - structuredClone of an Error keeps cause in Node.js 24; AggregateError becomes Error
 sources:
   - https://tc39.es/ecma262/#sec-copydataproperties
   - https://tc39.es/ecma262/#sec-object.assign
@@ -40,18 +42,18 @@ tldr: >
 | Writes with | `CreateDataProperty` (defines) | `[[Set]]` (can run setters, including a source key `__proto__`) |
 | Prototype | the result is a plain object | the target keeps its own |
 
-Both skip inherited and non-enumerable properties. `Object.assign` also mutates its target, so use `{ ...a, ...b }` for non-mutating merges.
+Both skip inherited and non-enumerable properties. `Object.assign` also mutates its target; `{ ...a, ...b }` doesn't.
 
 **Deep copies:**
 
-- `structuredClone(value)` (browsers and Node) walks the object graph and builds a new one. It records each object in a memory map, so **cycles and shared references are preserved**. It supports primitives (including `BigInt`, `NaN`, `-0`), plain objects, arrays, `Date`, `RegExp`, `Map`, `Set`, typed arrays and `ArrayBuffer`, boxed primitives, and built-in `Error` types.
-- `JSON.parse(JSON.stringify(x))` is a poor deep copy: it drops `undefined` and functions, turns `Date` into a string, `Map` into `{}`, `NaN` into `null`, and throws on cycles and `BigInt`.
+- `structuredClone(value)` (browsers and Node) walks the object graph and builds a new one. It records each object in a memory map, so **cycles and shared references are preserved**. It supports primitives (including `BigInt`, `NaN`, `-0`), plain objects, arrays, `Date`, `RegExp`, `Map`, `Set`, typed arrays and `ArrayBuffer`, boxed primitives, and most built-in `Error` types.
+- `JSON.parse(JSON.stringify(x))` is a poor deep copy: it drops `undefined` and functions (`null` in arrays), turns `Date` into a string, `Map` into `{}`, `NaN` into `null`, and throws on cycles and `BigInt`.
 
-**What `structuredClone` cannot clone or keeps:**
+**What `structuredClone` can't clone or keep:**
 
 - **Throws** `DataCloneError` for functions (including methods), symbol values, `Promise`, `WeakMap`/`WeakSet`, `Proxy`, and platform objects that aren't serializable (such as DOM nodes).
 - **Silently drops**: symbol keys, non-enumerable properties, and attributes (a frozen object comes back unfrozen; the prototype chain is gone).
-- **Flattens**: a class instance comes back as a plain `Object` without its methods; a getter's current value becomes a data property; custom `Error` subclasses lose `name` and extra fields; `RegExp` loses `lastIndex`.
+- **Flattens**: a class instance comes back as a plain `Object` without its methods; an own getter's current value becomes a data property; custom `Error` subclasses lose `name` and extra fields; `RegExp` loses `lastIndex`.
 
 Use spread for flat or immutable-update cases, `structuredClone` for plain data, and custom code for class instances.
 
@@ -117,7 +119,7 @@ For an ordinary object, the serialize step does, per the HTML spec:
 2. For each key it checks `HasOwnProperty`, then reads `value.[[Get]](key, value)`. Reading through `[[Get]]` is what runs a getter and stores its result, and why the clone has data properties.
 3. It never reads `[[Prototype]]`, so deserialization creates a plain `Object`.
 
-`Error` objects take their own branch: the serialized `name` is kept only if it is one of the seven built-in error names (otherwise it becomes `"Error"`), and `message` is kept only when it is an own data property. The record holds only `name`, `message` and an implementation-defined stack; custom fields are not part of it.
+`Error` objects take their own branch: the serialized `name` is kept only if it is one of the seven built-in error names (otherwise it becomes `"Error"`), and `message` is kept only when it is an own data property. The record holds `name`, `message` and an implementation-defined stack, and an engine may attach other data it finds interesting (Node 24 keeps `cause`). Custom fields are lost, and an `AggregateError` comes back as a plain `Error`.
 
 ```js
 let reads = 0;
@@ -184,7 +186,7 @@ try {
 port1.close();
 ```
 
-The usual fix is to send data and rebuild behaviour on the other side: send `cart.items` (or a `toJSON`-style plain snapshot) and construct `new Cart(items)` where it is received.
+The usual fix is to send data and rebuild behaviour on the other side: send `cart.items` (or a `toJSON`-style plain snapshot) and rebuild the instance where it is received, for example `Object.assign(new Cart(), { items })`.
 
 ### Trade-offs
 

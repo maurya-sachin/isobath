@@ -1,6 +1,6 @@
 ---
 title: "Why does a `for (var i…)` loop with `setTimeout` print the same number?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/var-let-const
   - javascript/async-and-the-event-loop/event-loop
   - javascript/functions/iife
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-createperiterationenvironment
   - https://tc39.es/ecma262/#sec-forbodyevaluation

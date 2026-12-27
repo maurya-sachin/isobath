@@ -1,6 +1,6 @@
 ---
 title: "What is an exotic object?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -11,10 +11,11 @@ related:
   - javascript/functions/arguments-object
   - javascript/this/call-apply-bind
   - javascript/modules/es-module-loading
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ordinary-object-internal-methods-and-internal-slots
   - https://tc39.es/ecma262/#sec-built-in-exotic-object-internal-methods-and-slots
+  - https://tc39.es/ecma262/#sec-invariants-of-the-essential-internal-methods
   - https://tc39.es/ecma262/#sec-array-exotic-objects
   - https://tc39.es/ecma262/#sec-arguments-exotic-objects
   - https://tc39.es/ecma262/#sec-string-exotic-objects
@@ -44,7 +45,7 @@ Every object has **essential internal methods** (`[[Get]]`, `[[Set]]`, `[[GetOwn
 | Immutable prototype | `Object.prototype`: `[[SetPrototypeOf]]` only accepts its current value |
 | Proxy | Essential methods call handler traps (see the Proxy question) |
 
-Exotic behaviour is why some things can't be rebuilt in userland: you can't make a plain object whose `length` updates itself, or a function that is both a bound function and behaves as one. It is also why Proxy invariants exist: a proxy must not misreport what these objects guarantee.
+Ordinary objects can't imitate this: nothing tells a plain object that a new index was written, so its `length` data property never moves. Only a Proxy lets your own code replace internal methods. Every object, exotic ones included, must keep the spec's invariants for those methods; a Proxy keeps them through run-time checks on trap results.
 
 ## Example
 
@@ -170,4 +171,4 @@ console.log(new Uint8Array(2)[7], [][7]);
 delete Object.prototype[7];
 ```
 
-**Answer:** `undefined proto`. TypedArrays never consult the prototype chain for numeric keys; an ordinary array does.
+**Answer:** `undefined proto`. TypedArrays never consult the prototype chain for numeric keys; an Array does, because its `[[Get]]` is the ordinary one.

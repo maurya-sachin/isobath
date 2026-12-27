@@ -1,6 +1,6 @@
 ---
 title: "What does `Map.prototype.getOrInsert` solve?"
-status: draft
+status: published
 difficulty: easy
 frequency: 1
 core: false
@@ -8,9 +8,9 @@ tags: [map, weakmap, upsert, get-or-insert, get-or-insert-computed, default-valu
 related:
   - javascript/keyed-collections/map-vs-object
   - javascript/keyed-collections/groupby
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Node 24.19 lacks getOrInsert; Node 26.7 has it
+  - Node 24.24 lacks getOrInsert; Node 26.15 has it
 sources:
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
   - https://github.com/tc39/proposal-upsert
@@ -48,12 +48,12 @@ Details from the spec:
 - `getOrInsertComputed` throws a `TypeError` if `callback` is not callable. If `callback` itself adds that key to the map, the spec's re-check overwrites the entry with the callback's return value.
 - `WeakMap` has both methods, with the same `CanBeHeldWeakly` key rule as `set`.
 
-**Availability (checked, not assumed).** The TC39 upsert proposal is at Stage 4, and `getOrInsert` / `getOrInsertComputed` are in the living ECMAScript specification. MDN lists them as Baseline 2026 (newly available since February 2026). In this repo's runs, Node 24.19 does **not** have them (`typeof` is `undefined`) and Node 26.7 does. So feature-detect, or use a small helper for older runtimes, as below. TC39's finished-proposals list gives 2026 as the publication year, so they are ES2026.
+**Availability (checked, not assumed).** The TC39 upsert proposal is at Stage 4, and `getOrInsert` / `getOrInsertComputed` are in the living ECMAScript specification. MDN lists them as Baseline 2026 (newly available since February 2026). In this repo's runs, Node 24.24 does **not** have them (`typeof` is `undefined`) and Node 26.15 does. So feature-detect, or use a small helper for older runtimes, as below. TC39's finished-proposals list gives 2026 as the publication year, so they are ES2026.
 
 ## Example
 
 ```js
-// Native where available (it was in Node 26.7), the same logic over has/get/set otherwise.
+// Native where available (it was in Node 26.15), the same logic over has/get/set otherwise.
 const getOrInsertComputed = (map, key, callback) => {
   if (typeof map.getOrInsertComputed === 'function') return map.getOrInsertComputed(key, callback);
   if (map.has(key)) return map.get(key);

@@ -1,6 +1,6 @@
 ---
 title: "How do async iterators and `for await…of` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/iterators-and-generators/iteration-protocols
   - javascript/iterators-and-generators/generators
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-asynciterator-interface
   - https://tc39.es/ecma262/#sec-getiterator
@@ -44,7 +44,7 @@ It is only allowed where `await` is: async functions and module top level.
 
 `async function*` is the easy way to write an async iterator. `await` and `yield` both work in the body. `yield` awaits its operand, and `return` does too. The generator object queues requests, so calling `next()` three times without waiting returns three promises that settle in order, and the body runs one step at a time.
 
-Typical sources are paged APIs, `ReadableStream`, Node `Readable` streams, `readline`, and `events.on`. By default, leaving a Node `Readable` loop early destroys the stream (`destroyOnReturn: false` changes that).
+Typical sources are paged APIs, `ReadableStream`, Node `Readable` streams, `readline`, and `events.on`. By default, leaving a Node `Readable` loop early destroys the stream (loop over `stream.iterator({ destroyOnReturn: false })` to keep it open).
 
 Async iteration is not parallelism. For concurrency, start the work first and await the results (`Promise.all`).
 
@@ -90,7 +90,7 @@ for await (const value of [sleep(10).then(() => 'slow'), 'plain']) {
 **A:** Both calls are queued as requests. The first resumes the body; the second waits for the first to finish. The promises settle in call order.
 
 **Q:** What does the sync-iterator fallback do with a rejected promise?
-**A:** The returned promise rejects with that reason. The wrapper then calls `return()` on the underlying sync iterator, so a sync generator's `finally` runs (this ran in Node 24).
+**A:** The wrapper first calls `return()` on the underlying sync iterator, so a sync generator's `finally` runs. Then the promise it returned rejects with that reason, and the loop throws it (run in Node 24).
 
 **Q:** Can I use it without `async function*`?
 **A:** Yes. Implement `[Symbol.asyncIterator]() { return { next: async () => … } }`, with an optional async `return()`. An async generator is the same contract with less code.

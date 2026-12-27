@@ -1,6 +1,6 @@
 ---
 title: "What are iterator helpers, and why are they lazy?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/iterators-and-generators/iteration-protocols
   - javascript/iterators-and-generators/generators
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Async iterator helpers at Stage 2
   - Baseline newly available (March 2025), not yet widely available
@@ -43,7 +43,7 @@ Iterator helpers are methods on `Iterator.prototype`, so every built-in iterator
 
 The eager methods are the terminal step of a pipeline. `toArray()` is how you get back to an array.
 
-The callbacks get `(value, counter)`, with the counter starting at 0. `reduce` without an initial value on an empty iterator throws a `TypeError`. `flatMap` must return an iterable or iterator, and strings are rejected, unlike `Iterator.from`.
+The callbacks get `(value, counter)`, with the counter starting at 0. `reduce` without an initial value on an empty iterator throws a `TypeError`. A `flatMap` callback must return an iterable or iterator object; strings are rejected there, unlike in `Iterator.from`.
 
 Arrays themselves do not have these methods (`[].take` is `undefined`); use `array.values()` or `array[Symbol.iterator]()`. A hand-written `{ next() {…} }` object does not inherit from `Iterator.prototype` either. Wrap it with `Iterator.from(obj)` to get a proper iterator, which returns the argument unchanged if it already inherits from `Iterator.prototype`.
 

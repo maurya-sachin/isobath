@@ -1,6 +1,6 @@
 ---
 title: "What's new for iterators after ES2025?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: false
@@ -8,30 +8,35 @@ tags: [iterator-concat, iterator-zip, joint-iteration, chunks, windows, iterator
 related:
   - javascript/iterators-and-generators/iterator-helpers
   - javascript/iterators-and-generators/generators
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Node 24.24 has none of these; Node 26.15 has only concat
+  - ES2027 is still a draft
+  - Iterator.range and async iterator helpers at Stage 2
 sources:
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
+  - https://tc39.es/ecma262/#sec-iterator-objects
   - https://tc39.es/ecma262/#sec-iterator.concat
   - https://tc39.es/ecma262/#sec-iterator.zip
   - https://tc39.es/ecma262/#sec-iterator.prototype.join
   - https://github.com/tc39/proposal-iterator-sequencing
   - https://github.com/tc39/proposal-joint-iteration
   - https://github.com/tc39/proposal-iterator-chunking
-  - https://github.com/michaelficarra/proposal-iterator-includes
+  - https://github.com/tc39/proposal-iterator-includes
   - https://github.com/tc39/proposal-iterator-join
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/concat
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/zip
 tldr: >
   After the ES2025 helpers, TC39 has finished `Iterator.concat` (ES2026), then `Iterator.zip`/`zipKeyed`,
-  `Iterator.prototype.join`, `chunks`/`windows` and `includes` (expected ES2027). As of October 2026 none
-  of these exists in Node 24.19, and only `concat` exists in Node 26.7, so detect features or polyfill.
+  `Iterator.prototype.join`, `chunks`/`windows` and `includes` (expected ES2027). As of December 2026
+  none of these exists in Node 24.24, and only `concat` exists in Node 26.15, so detect features or polyfill.
 ---
 
 ## Answer
 
-Several follow-ups to the ES2025 iterator helpers have reached Stage 4. This is the status as of October 2026, checked against the tc39/proposals finished list, the current ECMA-262 draft, and Node 24.19.0 and 26.7.0 (both tested).
+Several follow-ups to the ES2025 iterator helpers have reached Stage 4. This is the status as of December 2026, checked against the tc39/proposals finished list, the ES2027 draft, and Node 24.24.0 and 26.15.1 (both tested).
 
-| Feature | What it does | Edition (tc39/proposals) | Node 24.19 | Node 26.7 |
+| Feature | What it does | Edition (tc39/proposals) | Node 24.24 | Node 26.15 |
 |---|---|---|---|---|
 | `Iterator.concat(...iterables)` | Yields each iterable in turn | ES2026 | no | yes |
 | `Iterator.zip` / `zipKeyed` | Steps iterables in lockstep into arrays or objects | ES2027 | no | no |
@@ -39,13 +44,13 @@ Several follow-ups to the ES2025 iterator helpers have reached Stage 4. This is 
 | `chunks(n)` / `windows(n)` | Non-overlapping or sliding groups | ES2027 | no | no |
 | `includes(value)` | SameValueZero membership test | ES2027 | no | no |
 
-The current ECMA-262 draft contains `concat`, `zip`, `zipKeyed` and `join`. It did not yet contain `chunks`, `windows` or `includes` when I read it. For those three, the proposal repositories still said Stage 3 while the tc39/proposals commits record Stage 4 on 29 September 2026, so treat their final shape as slightly less settled.
+The ES2027 draft of ECMA-262 now contains all of them. That edition is not published yet.
 
 Key behaviour:
 
 - `concat` takes iterables only. Strings and bare iterators throw a `TypeError`; wrap an iterator with `Iterator.from`.
 - `zip` takes an iterable of iterables and an options bag with `mode`: `"shortest"` (default), `"longest"` (with optional `padding`) or `"strict"` (throws if lengths differ). In `"shortest"` mode it closes the other inputs when one ends, so an infinite input is fine there; `"longest"` never ends with one.
-- `chunks` yields a shorter final group. `windows` yields only full windows unless you pass `"allow-partial"`.
+- `chunks` yields a shorter final group. Both sizes must be integers of at least 1. `windows` yields only full windows unless you pass `"allow-partial"`.
 
 Still unfinished: `Iterator.range` and async iterator helpers are Stage 2.
 
@@ -53,7 +58,7 @@ Until you can rely on these, feature-detect or use a polyfill such as core-js, o
 
 ## Example
 
-The outputs come from running this on Node 24.19 with core-js 3.50.0 loaded. On plain Node 24 it prints the "Not available" line.
+The outputs come from running this on Node 24.24 with core-js 3.52.0 loaded. On plain Node 24 it prints the "Not available" line.
 
 ```js no-run
 const missing = ['concat', 'zip', 'zipKeyed'].filter((name) => typeof Iterator[name] !== 'function');
@@ -90,7 +95,7 @@ if (missing.length > 0) {
 ## Follow-ups
 
 **Q:** How do I get these today?
-**A:** Feature-detect and fall back, or load core-js, which has modules for all of them (I ran the examples on 3.50.0). Or write generators: `concat` is `yield*` in sequence, and `chunks` is a buffer that you flush at the size.
+**A:** Feature-detect and fall back, or load core-js, which has modules for all of them (tested on 3.52.0). Or write generators: `concat` is `yield*` in sequence, and `chunks` is a buffer that you flush at the size.
 
 **Q:** Why does `zip` take an array of iterables instead of varargs?
 **A:** Varargs would leave no room for the options bag or a later combiner argument. The proposal records this decision.

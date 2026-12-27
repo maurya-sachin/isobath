@@ -1,6 +1,6 @@
 ---
 title: "How do you create custom errors?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/errors-and-cleanup/try-catch-finally
   - javascript/promises/promise-combinators
   - javascript/classes/classes-vs-prototypes
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Error Stack Accessor proposal at Stage 3
   - Error.captureStackTrace proposal at Stage 2
@@ -91,7 +91,7 @@ try {
 **A:** Yes. The constructor checks that the options object *has* a `cause` property, not that its value is defined. `new Error('x')` has no `cause`; `new Error('x', { cause: undefined })` has one set to `undefined`.
 
 **Q:** Does a custom error survive `structuredClone` or `postMessage`?
-**A:** Only partly. The HTML spec serializes `name` (changed to `"Error"` unless it is a built-in error name), `message`, and the stack. Your subclass and its extra fields are lost.
+**A:** Only partly. The HTML spec serializes `name` (changed to `"Error"` unless it is a built-in error name), `message`, and the stack. Your subclass and its extra fields are lost. Engines may keep more: Node 24 also keeps `cause`.
 
 **Q:** What is `Error.captureStackTrace`?
 **A:** A non-standard function that creates a `stack` property on any object. Its second argument hides frames above a given function. V8 created it; MDN lists Firefox and Safari support too. It is a Stage 2 proposal.
@@ -157,7 +157,7 @@ The loop stops at the first non-error `cause`, which also guards against a `caus
 
 ### Trade-offs
 
-A class hierarchy (`NotFoundError`, `ValidationError`, ...) makes `instanceof` branching easy, but it is fragile when the same module is bundled twice or errors cross `postMessage`. A single class with a string `code` (`error.code === 'ENOENT'`, like Node's own errors) survives both. Pick one convention for the codebase. Keep the hierarchy shallow either way.
+A class hierarchy (`NotFoundError`, `ValidationError`, ...) makes `instanceof` branching easy, but it is fragile when the same module is bundled twice or errors cross `postMessage`. A single class with a string `code` (`error.code === 'ENOENT'`, like Node's own errors) survives duplicate bundling, but structured cloning drops the field, so send the `code` as plain data across `postMessage`. Pick one convention for the codebase. Keep the hierarchy shallow either way.
 
 ## Exercises
 

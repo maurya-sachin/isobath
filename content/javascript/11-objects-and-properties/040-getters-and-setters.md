@@ -1,6 +1,6 @@
 ---
 title: "How do getters and setters work?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/objects-and-properties/property-descriptors
   - javascript/objects-and-properties/shallow-vs-deep-copy
   - javascript/this/this-binding-rules
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object-initializer
   - https://tc39.es/ecma262/#sec-runtime-semantics-methoddefinitionevaluation
@@ -18,6 +18,7 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/set
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects#defining_getters_and_setters
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion
 tldr: >
   `get` and `set` define an accessor property: reading it calls the getter, assigning to it
   calls the setter, both with `this` set to the object the property was accessed on. There is
@@ -40,13 +41,13 @@ Because the receiver is `this`, an inherited accessor works on the child: `child
 - Validation or normalisation on write.
 - Derived, read-only values (`fullName`, `area`).
 - Lazy computation.
-- Built-ins: `Map.prototype.size`, `RegExp.prototype.flags`, and `Object.prototype.__proto__` are getters.
+- Built-ins: `Map.prototype.size` and `RegExp.prototype.flags` are getters; `Object.prototype.__proto__` has both.
 
 **Details:**
 
-- A literal's accessors are enumerable and configurable. Accessors in a `class` body live on the prototype and are non-enumerable, so they don't appear in `Object.keys` or `JSON.stringify` of an instance.
+- A literal's accessors are enumerable and configurable. Non-static accessors in a `class` body live on the prototype and are non-enumerable, so they don't appear in `Object.keys` or `JSON.stringify` of an instance.
 - Getter and setter functions get names like `get balance` and `set balance`.
-- A getter that reads its own property name (`get v() { return this.v; }`) recurses until a `RangeError`.
+- A getter that reads its own property name (`get v() { return this.v; }`) recurses until the stack overflows (a `RangeError` in V8, an `InternalError` in Firefox).
 - Spread and `Object.assign` read through the getter and store the plain value. They don't copy the accessor.
 - `Object.defineProperty(o, 'k', { get() {…}, set(v) {…} })` creates the same thing programmatically.
 

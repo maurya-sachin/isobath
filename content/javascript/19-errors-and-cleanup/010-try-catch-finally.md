@@ -1,6 +1,6 @@
 ---
 title: "How do `try`, `catch`, and `finally` interact with `return`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/promises/promise-error-handling
   - javascript/errors-and-cleanup/custom-errors
   - javascript/errors-and-cleanup/async-error-boundaries
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-try-statement
   - https://tc39.es/ecma262/#sec-completion-record-specification-type

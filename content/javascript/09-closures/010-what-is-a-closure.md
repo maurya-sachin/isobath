@@ -1,6 +1,6 @@
 ---
 title: "What is a closure?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -11,7 +11,7 @@ related:
   - javascript/closures/closures-in-loops
   - javascript/closures/closure-memory
   - javascript/closures/private-state
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-environment-records
   - https://tc39.es/ecma262/#sec-ordinaryfunctioncreate

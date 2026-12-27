@@ -1,6 +1,6 @@
 ---
 title: "ES modules vs CommonJS — what differs and how do they interoperate?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/modules/circular-imports
   - javascript/modules/dynamic-import
   - javascript/modules/top-level-await
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#interoperability-with-commonjs
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#differences-between-es-modules-and-commonjs
@@ -20,9 +20,10 @@ sources:
   - https://tc39.es/ecma262/#sec-cyclic-module-records
   - https://tc39.es/ecma262/#sec-source-text-module-record-initialize-environment
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#json-modules
+  - https://nodejs.org/en/blog/release/v24.15.0
 tldr: >
-  CommonJS runs a file synchronously on `require()` and hands back a plain `module.exports` object, so it is a
-  value copy and can be dynamic. ES modules are statically linked, asynchronous-capable, strict, and expose live
+  CommonJS runs a file synchronously on `require()` and hands back `module.exports`, an ordinary value
+  with no live bindings, and can be dynamic. ES modules are statically linked, asynchronous-capable, strict, and expose live
   bindings. In Node.js, `import` of CommonJS gives `module.exports` as the default export, and `require()` of
   ESM returns the namespace object unless the graph has top-level `await`.
 ---
@@ -70,7 +71,7 @@ console.log(ns.answer, ns.default(21));
 - Assuming `import { name } from './x.cjs'` always works. Named-export detection is a best-effort syntax scan; with `module.exports = makeApi()` it fails with `SyntaxError: Named export 'name' not found`. Use `import x from './x.cjs'` and read `x.name`.
 - Expecting live bindings across the boundary. A CommonJS `exports.count = count` stores the value at that moment, and the detected named import is a snapshot too.
 - Shipping a package with both an ESM and a CommonJS build and letting the two be loaded together. They are two separate module instances with separate state (the dual package hazard).
-- Using `__dirname`, `require`, or `module` in `.mjs`. They are `undefined`, and `require` throws `ReferenceError` (create one with `module.createRequire`).
+- Using `__dirname`, `require`, or `module` in `.mjs`. They don't exist there, so reading one throws `ReferenceError` (`typeof` gives `'undefined'`). Create a `require` with `module.createRequire`.
 
 ## Follow-ups
 

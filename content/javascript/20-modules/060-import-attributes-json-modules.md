@@ -1,6 +1,6 @@
 ---
 title: "What are import attributes and JSON modules?"
-status: draft
+status: published
 difficulty: easy
 frequency: 1
 core: false
@@ -9,9 +9,11 @@ related:
   - javascript/modules/es-module-loading
   - javascript/modules/dynamic-import
   - javascript/modules/esm-vs-commonjs
-verified: 2026-10
+verified: 2026-12
 perishable:
   - HTML allowed module types are javascript-or-wasm, json, css, text
+  - Import text at Stage 4, December 2026; not in ES2026
+  - Node.js 24 needs --experimental-import-text for text modules
 sources:
   - https://tc39.es/ecma262/#sec-HostLoadImportedModule
   - https://tc39.es/ecma262/#sec-import-calls
@@ -21,6 +23,7 @@ sources:
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#import-attributes
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#json-modules
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with
+  - https://tc39.es/proposal-import-text/
 tldr: >
   Import attributes add metadata to a module request: `import data from './x.json' with { type: 'json' }`, or
   `import('./x.json', { with: { type: 'json' } })`. The `type: 'json'` attribute is required for JSON modules, which
@@ -76,7 +79,7 @@ console.log(Object.keys(dynamic), dynamic.default === data);
 **A:** On the web the media type, not the extension, decides how a response is handled. The attribute lets the author assert the expected type, so a response that turns into JavaScript fails instead of running as code.
 
 **Q:** What other types exist?
-**A:** The HTML spec's allowed module types are JavaScript or Wasm (no `type` attribute), `json`, `css`, and `text`. ECMAScript itself mandates only `json`; support for the others depends on the host.
+**A:** The HTML spec's allowed module types are JavaScript or Wasm (no `type` attribute), `json`, `css`, and `text`. ECMAScript 2026 mandates only `json`; the import text proposal, which adds `text`, reached Stage 4 by December 2026. Node.js 24 supports `text` only behind a flag.
 
 **Q:** Does Node.js let CommonJS `require` a JSON file?
 **A:** Yes, without attributes. Node.js shares one cache entry between `require` and a JSON `import` of the same path.

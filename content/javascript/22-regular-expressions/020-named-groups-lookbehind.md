@@ -1,6 +1,6 @@
 ---
 title: "How do named groups and lookbehind work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/regular-expressions/regex-flags
   - javascript/regular-expressions/regex-methods
   - javascript/regular-expressions/catastrophic-backtracking
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-patterns
   - https://tc39.es/ecma262/#sec-compileassertion
@@ -69,7 +69,7 @@ const when = /(?<y>\d{4})-\d\d|\d\d\/(?<y>\d{4})/;
 console.log(when.exec('2026-10').groups.y, when.exec('10/2026').groups.y);
 // → 2026 2026
 
-// Lookahead: thousands separators
+// Lookahead: thousands separators (would also split 4+ decimals)
 console.log('1234567.891'.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
 // → 1,234,567.891
 
@@ -103,4 +103,4 @@ console.log('$30 and €40'.match(/(?<=\$)\d+/g), '$30 and €40'.match(/(?<!\$)
 console.log(/(?=(a+))a*b\1/.exec('baaabac'));
 ```
 
-**Answer:** `[ 'aba', 'a', index: 3, input: 'baaabac', groups: undefined ]`. At index 1 the lookahead captures `'aaa'`. Then `a*b` consumes `'aaab'` but `\1` (`'aaa'`) does not match `'ac'`. The engine cannot backtrack into the lookahead to try `'aa'` or `'a'`, so index 1 fails. At index 3 the lookahead captures `'a'`, `a*` takes it, `b` matches, `\1` matches `'a'`, giving `'aba'`.
+**Answer:** `[ 'aba', 'a', index: 3, input: 'baaabac', groups: undefined ]`. At index 1 the lookahead captures `'aaa'`. Then `a*b` consumes `'aaab'` but `\1` (`'aaa'`) does not match `'ac'`. The engine cannot backtrack into the lookahead to try `'aa'` or `'a'`, so index 1 fails, and index 2 fails the same way with `'aa'`. At index 3 the lookahead captures `'a'`, `a*` takes it, `b` matches, `\1` matches `'a'`, giving `'aba'`.

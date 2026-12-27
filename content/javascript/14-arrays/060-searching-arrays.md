@@ -1,6 +1,6 @@
 ---
 title: "`includes` vs `indexOf` vs `find` vs `findLast` vs `at`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [array, includes, index-of, find, find-last, at, same-value-zero]
 related:
   - javascript/arrays/sparse-arrays
   - javascript/arrays/implement-map-filter-reduce
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.includes
   - https://tc39.es/ecma262/#sec-array.prototype.indexof
@@ -21,8 +21,8 @@ sources:
 tldr: >
   Use `includes` for a yes/no check by value (SameValueZero, so it finds `NaN`), `indexOf` for the
   position by value (strict equality, no `NaN`), `find`/`findIndex` and `findLast`/`findLastIndex`
-  when a predicate decides, and `at(-1)` for relative indexing. `at` and `find*` return
-  `undefined` when nothing matches; `indexOf` and `findIndex` return `-1`.
+  when a predicate decides, and `at(-1)` for relative indexing. `at`, `find` and
+  `findLast` return `undefined` when nothing matches; the index methods return `-1`.
 ---
 
 ## Answer
@@ -41,7 +41,7 @@ Two questions decide the method: *do I match by value or by a predicate*, and *d
 
 **`find` family.** The predicate receives `(element, index, array)`, and iteration stops at the first truthy result. `findLast` and `findLastIndex` (ES2023) scan from the end, which avoids `arr.slice().reverse().find(...)`. `find` returns `undefined` for no match, which is ambiguous if the array can hold `undefined`, so use `findIndex` there. All of them visit holes as `undefined`.
 
-**`at`.** `at(i)` accepts negative integers, counting from the end: `arr.at(-1)` is the last item, where `arr[-1]` is just a property lookup of `"-1"` and gives `undefined`. The index is truncated to an integer (`NaN` becomes `0`), and out-of-range returns `undefined`. It's generic, so it works on strings too.
+**`at`.** `at(i)` accepts negative integers, counting from the end: `arr.at(-1)` is the last item, where `arr[-1]` is just a property lookup of `"-1"` and gives `undefined`. The index is truncated to an integer (`NaN` becomes `0`), and out-of-range returns `undefined`. Strings have their own `at`.
 
 `includes` and `indexOf` take a `fromIndex`; a negative one counts from the end.
 

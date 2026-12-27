@@ -1,6 +1,6 @@
 ---
 title: "What is delegation-style object linking, and how does it compare with constructors and classes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -12,7 +12,7 @@ related:
   - javascript/classes/classes-vs-prototypes
   - javascript/classes/super-keyword
   - javascript/classes/composition-vs-inheritance
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-object.create
   - https://tc39.es/ecma262/#sec-ordinaryhasinstance
@@ -36,7 +36,7 @@ A delegation-style "type" is just an object with methods. Instead of a construct
 How it compares with classes:
 
 - **Same chain, fewer moving parts.** There's no `.prototype` property, no `constructor` back-link to keep right, and no "forgot `new`" bug.
-- **Type checks change.** `instanceof` needs a callable right-hand side with a `prototype` (`OrdinaryHasInstance`), so `x instanceof Square` throws a TypeError when `Square` is a plain object. Use `Square.isPrototypeOf(x)` instead. `x.constructor` is just the inherited `Object`.
+- **Type checks change.** `instanceof` by default needs a callable right-hand side with a `prototype` (`OrdinaryHasInstance`), so `x instanceof Square` throws a TypeError when `Square` is a plain object. Use `Square.isPrototypeOf(x)` instead. `x.constructor` is just the inherited `Object`.
 - **Methods are enumerable.** Object-literal methods show up in `for…in` on every instance; class methods don't.
 - **Class-only features.** Private `#fields` exist only in `class` bodies, and subclassing built-ins like `Array` or `Error` with their internal slots needs a constructor call (`class … extends` and `new`, or `Reflect.construct`).
 - **Familiarity.** Most codebases, frameworks and tools expect classes, so delegation style is a team decision, not a free upgrade.

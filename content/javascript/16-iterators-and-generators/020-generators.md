@@ -1,6 +1,6 @@
 ---
 title: "How do generators pause and resume?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -8,7 +8,7 @@ tags: [generator, yield, yield-star, execution-context, coroutine, iterator]
 related:
   - javascript/iterators-and-generators/iteration-protocols
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-generator-objects
   - https://tc39.es/ecma262/#sec-generatorresume
@@ -18,6 +18,7 @@ sources:
   - https://tc39.es/ecma262/#sec-runtime-semantics-evaluategeneratorbody
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator
+  - https://github.com/tj/co
 tldr: >
   Calling a `function*` runs its parameter setup and returns a generator object without running the body.
   Each `next(value)` resumes the body's suspended execution context until the next `yield`, which hands a
@@ -104,7 +105,7 @@ When you call a generator function, `EvaluateGeneratorBody` runs `FunctionDeclar
 2. If the state is `completed`, return `{ value: undefined, done: true }`.
 3. Set the state to `executing` and resume the saved execution context with the normal completion `value`.
 
-At a `yield`, `GeneratorYield` sets the state to `suspended-yield` and hands an IteratorResult back to the caller's execution context. The generator's context is kept off the execution context stack. The next resume pops it back on, and the `yield` expression evaluates to the resumption value. If the body finishes, the state becomes `completed` and the spec notes that its context is never resumed and can be discarded.
+At a `yield`, `GeneratorYield` sets the state to `suspended-yield` and hands an IteratorResult back to the caller's execution context. The generator's context is kept off the execution context stack. The next resume pushes it back on, and the `yield` expression evaluates to the resumption value. If the body finishes, the state becomes `completed` and the spec notes that its context is never resumed and can be discarded.
 
 `return()` and `throw()` use `GeneratorResumeAbrupt`, which resumes with a return or throw completion. If the state is `suspended-start`, it first sets `completed`. For a `completed` generator, `return(v)` gives `{ value: v, done: true }` and `throw(e)` throws `e`.
 

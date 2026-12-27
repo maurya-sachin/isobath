@@ -1,6 +1,6 @@
 ---
 title: "`call` vs `apply` vs `bind`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -11,7 +11,7 @@ related:
   - javascript/this/lost-this-callbacks
   - javascript/this/implement-bind
   - javascript/functions/currying-partial-application
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-function.prototype.call
   - https://tc39.es/ecma262/#sec-function.prototype.apply

@@ -1,6 +1,6 @@
 ---
 title: "How does prototypal inheritance work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/objects-and-properties/getters-and-setters
   - javascript/this/this-binding-rules
   - javascript/prototypes/proto-vs-prototype
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ordinaryget
   - https://tc39.es/ecma262/#sec-ordinaryset
@@ -27,7 +27,7 @@ tldr: >
 
 ## Answer
 
-Every object has an internal slot, `[[Prototype]]`, that holds another object or `null`. Following those links gives the **prototype chain**. It ends at `null`; for most objects the last link is `Object.prototype`.
+Every ordinary object has an internal slot, `[[Prototype]]`, that holds another object or `null` (a `Proxy` has no such slot; it asks its trap or target). Following those links gives the **prototype chain**. It ends at `null`; for most objects the last link is `Object.prototype`.
 
 **Reading** (`obj.key`): if `obj` has an own property `key`, use it. Otherwise ask `[[Prototype]]` the same question, and repeat. If the chain reaches `null`, the result is `undefined`. An inherited getter is called with `this` set to the *original* object, not the prototype where it was found.
 
@@ -133,8 +133,8 @@ Assignment is blocked by the inherited non-writable property; `defineProperty` o
 
 Other edge cases:
 
-- **Primitives.** `'abc'.length` or `(5).toFixed(1)` works because property access on a primitive applies `ToObject`, which makes a temporary wrapper whose chain leads to `String.prototype` or `Number.prototype`.
-- **Cycles.** `OrdinarySetPrototypeOf` walks the new prototype's chain and returns `false` if it meets the object being modified; `Object.setPrototypeOf` turns that into a `TypeError`. The walk stops at any non-ordinary object (such as a `Proxy`), so a cycle through one is not detected.
+- **Primitives.** `'abc'.toUpperCase()` or `(5).toFixed(1)` works because property access on a primitive applies `ToObject`, which makes a temporary wrapper whose chain leads to `String.prototype` or `Number.prototype`.
+- **Cycles.** `OrdinarySetPrototypeOf` walks the new prototype's chain and returns `false` if it meets the object being modified; `Object.setPrototypeOf` turns that into a `TypeError`. The walk stops at any object with a non-ordinary `[[GetPrototypeOf]]` (such as a `Proxy`), so a cycle through one is not detected.
 - **Non-extensible objects.** `Object.preventExtensions`, `seal` and `freeze` also fix `[[Prototype]]`: `OrdinarySetPrototypeOf` returns `false` if the object is non-extensible and the prototype would change.
 - **`Object.prototype`** is an immutable prototype exotic object: its `[[Prototype]]` can never be changed from `null`.
 

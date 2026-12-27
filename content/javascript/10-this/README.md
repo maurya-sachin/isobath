@@ -1,6 +1,6 @@
 # 10 — `this`
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 How `this` is bound at each call site, why arrows differ, and how to control it.
 
@@ -29,11 +29,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How is the value of `this` determined?](010-this-binding-rules.md) | medium | 🟡 draft |
-| 020 | [Why don't arrow functions have their own `this`?](020-arrow-functions-this.md) | easy | 🟡 draft |
-| 030 | [`call` vs `apply` vs `bind`?](030-call-apply-bind.md) | easy | 🟡 draft |
-| 040 | [Why does a method lose `this` when passed as a callback?](040-lost-this-callbacks.md) | medium | 🟡 draft |
-| 050 | [Implement `Function.prototype.bind`.](050-implement-bind.md) | hard | 🟡 draft |
+| 010 | [How is the value of `this` determined?](010-this-binding-rules.md) | medium | 🟢 published |
+| 020 | [Why don't arrow functions have their own `this`?](020-arrow-functions-this.md) | easy | 🟢 published |
+| 030 | [`call` vs `apply` vs `bind`?](030-call-apply-bind.md) | easy | 🟢 published |
+| 040 | [Why does a method lose `this` when passed as a callback?](040-lost-this-callbacks.md) | medium | 🟢 published |
+| 050 | [Implement `Function.prototype.bind`.](050-implement-bind.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

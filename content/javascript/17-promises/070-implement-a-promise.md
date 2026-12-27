@@ -1,6 +1,6 @@
 ---
 title: "Implement a Promise from scratch."
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/promises/promise-chaining
   - javascript/promises/implement-promise-all
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://promisesaplus.com/
   - https://github.com/promises-aplus/promises-tests
@@ -195,7 +195,7 @@ The one-shot pair is created again each time a thenable is adopted. The outer pa
 
 ### Edge cases
 
-Running the official suite, `promises-aplus-tests` 2.1.2 (installed with `npx` in a scratch directory), against `MyPromise` through the usual adapter (`resolved`, `rejected` and `deferred` built on the constructor) gave **872 passing, 0 failing**. For contrast, the short `MiniPromise` fails most of the suite in the same setup (266 passing, 592 failing), because it has no resolution procedure. The one A+ note `MyPromise` does not follow is optional: 3.6 encourages detecting a circular chain of distinct thenables, and this code recurses until the stack overflows instead.
+Running the official suite, `promises-aplus-tests` 2.1.2 (installed with `npx` in a scratch directory), against `MyPromise` through the usual adapter (`resolved`, `rejected` and `deferred` built on the constructor) gave **872 passing, 0 failing**. For contrast, the short `MiniPromise` fails most of the suite in the same setup (266 passing, 592 failing), because it has no resolution procedure. The one A+ note `MyPromise` does not follow is optional: 3.6 encourages detecting a circular chain of distinct thenables, and this code recurses until the stack overflows and leaves the promise pending.
 
 Timing differs from the native promise when a handler returns a promise. The native `resolve` schedules a separate job to call `then` on the returned promise, which costs extra ticks. `MyPromise` calls `then` immediately, which A+ allows. The result is observable:
 
@@ -214,7 +214,7 @@ for (const [name, P] of [['native', Promise], ['MyPromise', MyPromise]]) {
 
 ### Trade-offs
 
-Both versions leave out `finally`, the static methods (`resolve`, `reject`, `all`) and unhandled-rejection reporting, because the interview version is about the state machine and the resolution procedure. For production, native promises are faster, report unhandled rejections to the host, and integrate with `async`/`await`; `await` on a custom thenable still works because `await` reads `then` the same way.
+Both versions leave out `finally`, the static methods (`resolve`, `reject`, `all`) and unhandled-rejection reporting, because the interview version is about the state machine and the resolution procedure. For production, native promises report unhandled rejections to the host, and integrate with `async`/`await`; `await` on a custom thenable still works because `await` reads `then` the same way.
 
 ## Exercises
 

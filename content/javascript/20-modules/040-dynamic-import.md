@@ -1,6 +1,6 @@
 ---
 title: "How does dynamic `import()` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/modules/esm-vs-commonjs
   - javascript/modules/import-attributes-json-modules
   - javascript/promises/what-is-a-promise
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-import-calls
   - https://tc39.es/ecma262/#sec-HostLoadImportedModule
@@ -37,7 +37,7 @@ How it differs from static `import`:
 
 It is syntax, not a function: `import.call(...)` and `const f = import` are `SyntaxError`s, and there is no `import` binding to override.
 
-Relative specifiers resolve against the module that contains the `import()` call, not the working directory. The second argument is an options object (`{ with: { type: 'json' } }`) for import attributes.
+Relative specifiers resolve against the script or module that contains the `import()` call, not the working directory. The second argument is an options object (`{ with: { type: 'json' } }`) for import attributes.
 
 The main use is lazy loading: defer a heavy module until a feature is used, and let bundlers turn each `import()` into a separately downloaded chunk (covered in the tooling topic).
 
@@ -90,12 +90,12 @@ The spec's `EvaluateImportCall` runs these steps in order:
 2. Evaluate the specifier and options.
 3. Create a promise capability.
 4. `ToString` the specifier. If that throws, reject.
-5. Read `options.with`, which must be an object whose values are strings, and reject with `TypeError` if not. Reject with `TypeError` if the host does not support a given attribute key.
+5. Read `options.with`. Reject with `TypeError` if `options` isn't an object, or `with` isn't an object whose values are strings. Reject with `TypeError` if the host does not support a given attribute key.
 6. Call the host hook `HostLoadImportedModule` with the referrer and a module request `{ specifier, attributes }`.
 
 Once the host delivers a Module Record, `ContinueDynamicImport` calls `LoadRequestedModules` to fetch the rest of the graph, then `Link()`, then `Evaluate()`. It resolves the promise with `GetModuleNamespace(module)` only after evaluation (including any top-level `await`) fulfills. Any step's failure rejects the same promise.
 
-Because the checks in steps 4 and 5 produce rejections, not exceptions, bad arguments never throw synchronously:
+Because the checks in steps 4 and 5 produce rejections, not exceptions, bad argument values never throw synchronously (an error while evaluating the argument expression itself still does):
 
 ```js
 const p = import(Symbol('x'));

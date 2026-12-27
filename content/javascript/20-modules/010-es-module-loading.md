@@ -1,6 +1,6 @@
 ---
 title: "How do ES modules load?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/scope-and-execution-contexts/temporal-dead-zone
   - javascript/modules/esm-vs-commonjs
   - javascript/modules/circular-imports
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-cyclic-module-records
   - https://tc39.es/ecma262/#sec-source-text-module-records
@@ -78,7 +78,7 @@ try {
 ## Follow-ups
 
 **Q:** Why can a module fail with `SyntaxError` before logging anything?
-**A:** Resolving `import { nope }` happens during link, before evaluation. A missing export, or a name exported by two `export *` sources, is reported there, so no module body in the graph runs.
+**A:** Resolving `import { nope }` happens during link, before evaluation. A missing export, or a name that two `export *` sources resolve to different bindings, is reported there, so no module body in the graph runs.
 
 **Q:** What does importing the same module from two files do?
 **A:** Both get the same Module Record, hence the same bindings and one evaluation. The host keys its cache by resolved URL, plus the module type for JSON.
@@ -123,7 +123,7 @@ console.log(Object.getOwnPropertyDescriptor(ns, 'count'));
 
 The `value: 1` is the state after the example's single `inc()` call. Writes fail even though the descriptor says `writable: true`; the descriptor is a reflection of the live value, not a promise that `[[Set]]` works.
 
-`export * from` skips `default`, and a name provided by two star exports is ambiguous. `import * as hub` just omits it, but `import { x }` is a link-time `SyntaxError` (Node.js 24 reports "contains conflicting star exports"). An explicit local export wins over a star export.
+`export * from` skips `default`, and a name that two star exports resolve to different bindings is ambiguous (re-exporting the same binding twice is fine). `import * as hub` just omits it, but `import { x }` is a link-time `SyntaxError` (Node.js 24 reports "contains conflicting star exports"). An explicit local export wins over a star export.
 
 ### Real-world scenario
 

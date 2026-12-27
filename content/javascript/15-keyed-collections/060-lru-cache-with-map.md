@@ -1,6 +1,6 @@
 ---
 title: "Implement an LRU cache with `Map`."
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/keyed-collections/weakmap-weakset
   - javascript/keyed-collections/map-upsert
   - javascript/closures/memoization
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 Map iteration skips deleted-entry holes one by one
   - Node 24 eviction timings for the Map-based LRU
@@ -42,7 +42,7 @@ So keep the `Map` ordered from least to most recently used:
 
 The `delete` before `set` is the detail interviewers look for. `Map.prototype.set` on an existing key updates the value *in place*; only a key that isn't present is appended. Without the `delete`, updating a key would leave it at its old position and it could be evicted next.
 
-On complexity, be precise. The spec doesn't promise O(1): it requires *sublinear* average access time. In V8, `get`, `set` and `delete` are hash-table operations, constant on average. Eviction is the weak spot: deleted entries stay as holes until the table is rebuilt, and `keys().next()` steps over the holes at the front one by one, so in Node 24 its cost grows with the keys evicted since the last rebuild. For a guaranteed O(1) answer, build the textbook hash map plus doubly linked list (see the deep dive).
+On complexity, be precise. The spec doesn't promise O(1): it requires *sublinear* average access time. In V8, `get`, `set` and `delete` are hash-table operations, constant on average. Eviction is the weak spot: deleted entries stay as holes until the table is rebuilt, and `keys().next()` steps over the holes at the front one by one, so in Node 24 its cost grows with the keys evicted since the last rebuild. To keep eviction constant-time too, build the textbook hash map plus doubly linked list (see the deep dive).
 
 Use `has` rather than checking `get(key) === undefined`, so a cached `undefined` still counts as a hit.
 
@@ -92,7 +92,7 @@ console.log(cache.get('b'), cache.get('a'), cache.get('c')); // → undefined 1 
 **A:** Return `this.#entries.get(key)` without the `delete`/`set` pair. Recency changes only on purpose, so monitoring or debugging reads don't keep entries alive.
 
 **Q:** How would you add expiry (TTL)?
-**A:** Store `{ value, expiresAt }` and treat an expired entry as a miss in `get`, deleting it there. Eviction by recency stays the same; expired entries are cleaned up lazily, or by a periodic sweep from the front of the `Map`.
+**A:** Store `{ value, expiresAt }` and treat an expired entry as a miss in `get`, deleting it there. Eviction by recency stays the same; expired entries are cleaned up lazily, or by a periodic sweep of the whole `Map`, because recency order is not expiry order.
 
 **Q:** Is `map.keys().next().value` safe on an empty map?
 **A:** It returns `undefined` with `done: true`. The example only calls it when `size` exceeds capacity, so the map is never empty there.
@@ -103,7 +103,7 @@ console.log(cache.get('b'), cache.get('a'), cache.get('c')); // → undefined 1 
 
 The spec models a `Map` as a list of records, `[[MapData]]`. Four algorithm details make the LRU work:
 
-1. **`Map.prototype.set`** walks the list; if a live entry has the same key (SameValueZero, after `CanonicalizeKeyedCollectionKey` turns `-0` into `+0`), it overwrites `[[Value]]` and returns. Only otherwise does it *append* a new record.
+1. **`Map.prototype.set`** walks the list; if a live entry has the same key (`SameValue`, after `CanonicalizeKeyedCollectionKey` turns `-0` into `+0`; together that is SameValueZero), it overwrites `[[Value]]` and returns. Only otherwise does it *append* a new record.
 2. **`Map.prototype.delete`** doesn't remove the record. It sets the entry's key and value to the spec value *empty*, a tombstone. A note says implementations may physically remove it instead.
 3. **`CreateMapIterator`** walks the list from index 0 and skips empty entries, so the first value it yields is the oldest live key.
 4. **Sublinear access.** The section intro says the list is only a description of observable behaviour and that real implementations must give sublinear average access time.
@@ -121,7 +121,7 @@ console.log([...m.keys()]); // → [ 'b', 'a' ]
 
 **In V8** (from its source, not the spec), `Map` and `Set` use `OrderedHashTable`, based on the "deterministic hash table" design: hash buckets point into a data table where entries sit in insertion order. A new entry is written at the end of the data table; a deleted entry leaves a hole and increments a deleted-element count. When the data table is full, V8 rehashes into a new table, at the same capacity if at least half the slots are holes, otherwise doubled. An LRU's churn fills the table with holes that a rehash eventually clears.
 
-The cost shows up in eviction. V8's iterator builtin (`NextSkipHashTableHoles`) starts at slot 0 and steps over every hole, and an LRU deletes its oldest key on every eviction, so holes pile up exactly at the front. Measured on Node 24.19 (V8 13.6) with a 20,000-entry `Map`, `keys().next()` took about 90 ns; after the first 10,000 keys were deleted, about 7 µs. An eviction-heavy benchmark of the example's class went from about 0.5 µs per `set` at capacity 1,000 to about 8.5 µs at 10,000, while the linked-list version below stayed near 0.1 µs. These numbers are one machine's, but the trend follows from the source.
+The cost shows up in eviction. V8's iterator builtin (`NextSkipHashTableHoles`) starts at slot 0 and steps over every hole, and an LRU deletes its oldest key on every eviction, so holes pile up exactly at the front. Measured on Node 24.24 (V8 13.6) with a 20,000-entry `Map`, `keys().next()` took about 70 ns; after the first 10,000 keys were deleted, about 5 µs. An eviction-heavy benchmark of the example's class went from about 0.3 µs per `set` at capacity 1,000 to about 5 µs at 10,000, while the linked-list version below stayed near 0.1 µs. These numbers are one machine's, but the trend follows from the source.
 
 ### Edge cases
 
@@ -132,9 +132,9 @@ The cost shows up in eviction. V8's iterator builtin (`NextSkipHashTableHoles`) 
 
 ### Real-world scenario
 
-A memoized function with unbounded storage leaks: every distinct argument stays forever. Bounding it with an LRU keeps the hot results and drops the rest, which suits lookups with a skewed access pattern (recently used keys are likely to be reused): parsed templates, compiled regexes, resolved module paths, formatted dates. Swap the memo `Map` for an `LRUCache` with the same `get`/`set`/`has` surface and the memoizer doesn't change.
+A memoized function with unbounded storage leaks: every distinct argument stays forever. Bounding it with an LRU keeps the hot results and drops the rest, which suits lookups with a skewed access pattern (recently used keys are likely to be reused): parsed templates, compiled regexes, resolved module paths, formatted dates. Add a `has` method to `LRUCache`, swap it in for the memo `Map`, and the memoizer doesn't change.
 
-When the interviewer asks for guaranteed O(1), says "don't rely on `Map` ordering", or the cache is large and eviction-heavy, write the textbook version. The `Map` is only an index; order lives in a doubly linked list with sentinel nodes, so every operation is a constant number of pointer updates:
+When the interviewer asks for O(1) eviction, says "don't rely on `Map` ordering", or the cache is large and eviction-heavy, write the textbook version. The `Map` is only an index; order lives in a doubly linked list with sentinel nodes, so every operation is one or a few hash lookups (constant on average) plus a constant number of pointer updates:
 
 ```js
 class LinkedLRU {
@@ -182,7 +182,7 @@ class LinkedLRU {
 
 ### Trade-offs
 
-The `Map` version is about 20 lines and hard to get wrong; it leans on spec-defined ordering and on the engine's hash table. A `get` costs up to four hash operations (`has`, `get`, `delete`, `set`); drop the `has` when `undefined` is never a valid value. It's a fine answer for small caches. The linked-list version costs one node object per entry and more code, but its constant-time bound doesn't depend on how the engine treats deleted entries, and it ports to any language. Both are single-threaded structures with no notion of entry size; caches that bound memory rather than count, or need TTLs and statistics, usually come from a maintained library.
+The `Map` version is about 20 lines and hard to get wrong; it leans on spec-defined ordering and on the engine's hash table. A `get` costs up to four hash operations (`has`, `get`, `delete`, `set`); drop the `has` when `undefined` is never a valid value. It's a fine answer for small caches. The linked-list version costs one node object per entry and more code, but finding the oldest entry doesn't depend on how the engine treats deleted entries, and it ports to any language. Both are single-threaded structures with no notion of entry size; caches that bound memory rather than count, or need TTLs and statistics, usually come from a maintained library.
 
 ## Exercises
 

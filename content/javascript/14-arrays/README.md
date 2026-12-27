@@ -1,6 +1,6 @@
 # 14 — Arrays
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 Array semantics and methods — mutating vs copying, sorting, holes, searching — and the polyfills interviewers ask for.
 
@@ -32,14 +32,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Which array methods mutate, and what are their copying versions?](010-mutating-vs-copying-methods.md) | easy | 🟡 draft |
-| 020 | [How does `Array.prototype.sort` work?](020-array-sort.md) | medium | 🟡 draft |
-| 030 | [Implement `map`, `filter`, and `reduce`.](030-implement-map-filter-reduce.md) | medium | 🟡 draft |
-| 040 | [What are sparse arrays and holes?](040-sparse-arrays.md) | medium | 🟡 draft |
-| 050 | [Array-likes vs iterables: how do `Array.from` and `Array.fromAsync` work?](050-array-from-and-fromasync.md) | medium | 🟡 draft |
-| 060 | [`includes` vs `indexOf` vs `find` vs `findLast` vs `at`?](060-searching-arrays.md) | easy | 🟡 draft |
-| 070 | [How do `flat` and `flatMap` work?](070-flat-and-flatmap.md) | medium | 🟡 draft |
-| 080 | [Why does `[].every(fn)` return `true`, and what does `fill` do with an object?](080-some-every-fill-copywithin.md) | easy | 🟡 draft |
+| 010 | [Which array methods mutate, and what are their copying versions?](010-mutating-vs-copying-methods.md) | easy | 🟢 published |
+| 020 | [How does `Array.prototype.sort` work?](020-array-sort.md) | medium | 🟢 published |
+| 030 | [Implement `map`, `filter`, and `reduce`.](030-implement-map-filter-reduce.md) | medium | 🟢 published |
+| 040 | [What are sparse arrays and holes?](040-sparse-arrays.md) | medium | 🟢 published |
+| 050 | [Array-likes vs iterables: how do `Array.from` and `Array.fromAsync` work?](050-array-from-and-fromasync.md) | medium | 🟢 published |
+| 060 | [`includes` vs `indexOf` vs `find` vs `findLast` vs `at`?](060-searching-arrays.md) | easy | 🟢 published |
+| 070 | [How do `flat` and `flatMap` work?](070-flat-and-flatmap.md) | medium | 🟢 published |
+| 080 | [Why does `[].every(fn)` return `true`, and what does `fill` do with an object?](080-some-every-fill-copywithin.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

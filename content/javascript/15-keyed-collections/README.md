@@ -1,6 +1,6 @@
 # 15 — Keyed collections
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 `Map`, `Set`, and their weak variants, plus grouping and upsert helpers.
 
@@ -31,12 +31,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [When do you use a `Map` instead of an object?](010-map-vs-object.md) | easy | 🟡 draft |
-| 020 | [What can a `Set` do in ES2025?](020-set-methods.md) | easy | 🟡 draft |
-| 030 | [What are `WeakMap` and `WeakSet` for, and why can't you iterate them?](030-weakmap-weakset.md) | medium | 🟡 draft |
-| 040 | [How do `Object.groupBy` and `Map.groupBy` work?](040-groupby.md) | easy | 🟡 draft |
-| 050 | [What does `Map.prototype.getOrInsert` solve?](050-map-upsert.md) | easy | 🟡 draft |
-| 060 | [Implement an LRU cache with `Map`.](060-lru-cache-with-map.md) | medium | 🟡 draft |
+| 010 | [When do you use a `Map` instead of an object?](010-map-vs-object.md) | easy | 🟢 published |
+| 020 | [What can a `Set` do in ES2025?](020-set-methods.md) | easy | 🟢 published |
+| 030 | [What are `WeakMap` and `WeakSet` for, and why can't you iterate them?](030-weakmap-weakset.md) | medium | 🟢 published |
+| 040 | [How do `Object.groupBy` and `Map.groupBy` work?](040-groupby.md) | easy | 🟢 published |
+| 050 | [What does `Map.prototype.getOrInsert` solve?](050-map-upsert.md) | easy | 🟢 published |
+| 060 | [Implement an LRU cache with `Map`.](060-lru-cache-with-map.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 # 17 — Promises
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 Promise states and resolution, chaining, combinators, error propagation, and implementing promises yourself.
 
@@ -31,17 +31,17 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What is a Promise?](010-what-is-a-promise.md) | easy | 🟡 draft |
-| 020 | [How does promise chaining work?](020-promise-chaining.md) | medium | 🟡 draft |
-| 030 | [`Promise.all` vs `allSettled` vs `race` vs `any`?](030-promise-combinators.md) | easy | 🟡 draft |
-| 040 | [How do errors propagate through promises, and what is an unhandled rejection?](040-promise-error-handling.md) | medium | 🟡 draft |
-| 050 | [What do `Promise.withResolvers` and `Promise.try` solve?](050-withresolvers-and-try.md) | medium | 🟡 draft |
-| 060 | [Implement `Promise.all`.](060-implement-promise-all.md) | medium | 🟡 draft |
-| 070 | [Implement a Promise from scratch.](070-implement-a-promise.md) | hard | 🟡 draft |
-| 080 | [How do you convert a callback API to promises?](080-promisify.md) | easy | 🟡 draft |
+| 010 | [What is a Promise?](010-what-is-a-promise.md) | easy | 🟢 published |
+| 020 | [How does promise chaining work?](020-promise-chaining.md) | medium | 🟢 published |
+| 030 | [`Promise.all` vs `allSettled` vs `race` vs `any`?](030-promise-combinators.md) | easy | 🟢 published |
+| 040 | [How do errors propagate through promises, and what is an unhandled rejection?](040-promise-error-handling.md) | medium | 🟢 published |
+| 050 | [What do `Promise.withResolvers` and `Promise.try` solve?](050-withresolvers-and-try.md) | medium | 🟢 published |
+| 060 | [Implement `Promise.all`.](060-implement-promise-all.md) | medium | 🟢 published |
+| 070 | [Implement a Promise from scratch.](070-implement-a-promise.md) | hard | 🟢 published |
+| 080 | [How do you convert a callback API to promises?](080-promisify.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources
 
-- **Spec:** [Promise objects](https://tc39.es/ecma262/#sec-promise-objects) · [Promise resolve functions](https://tc39.es/ecma262/#sec-promise-resolve-functions) · [Promise.all](https://tc39.es/ecma262/#sec-promise.all) · [Promise.try](https://tc39.es/ecma262/#sec-promise.try)
+- **Spec:** [Promise objects](https://tc39.es/ecma262/#sec-promise-objects) · [CreateResolvingFunctions](https://tc39.es/ecma262/#sec-createresolvingfunctions) · [Promise.all](https://tc39.es/ecma262/#sec-promise.all) · [Promise.try](https://tc39.es/ecma262/#sec-promise.try)
 - **MDN:** [Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises) · [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) · [Promise.withResolvers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers)

@@ -1,6 +1,6 @@
 ---
 title: "Why does `[].every(fn)` return `true`, and what does `fill` do with an object?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/arrays/sparse-arrays
   - javascript/arrays/searching-arrays
   - javascript/arrays/array-from-and-fromasync
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.every
   - https://tc39.es/ecma262/#sec-array.prototype.some
@@ -42,7 +42,7 @@ Three details:
 
 **`copyWithin(target, start, end)`** copies the elements in `[start, end)` to positions starting at `target`, inside the same array. It never grows the array: copying stops at `length`. When the ranges overlap and the target is after the source, the spec copies backwards, like C's `memmove`, so the source isn't overwritten before it's read.
 
-All of them read negative indices relative to `length` and clamp out-of-range ones (`ToClampedIndex`), and all are generic: they work on any array-like object.
+`fill` and `copyWithin` read negative indices relative to `length` and clamp out-of-range ones (`ToClampedIndex`). All four methods are generic: they work on any array-like object.
 
 ## Example
 

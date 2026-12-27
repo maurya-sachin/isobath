@@ -1,6 +1,6 @@
 ---
 title: "Class fields vs methods — where does each live?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/this/lost-this-callbacks
   - javascript/this/arrow-functions-this
   - javascript/prototypes/prototype-chain
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-definefield
   - https://tc39.es/ecma262/#sec-runtime-semantics-classfielddefinitionevaluation
@@ -29,7 +29,7 @@ tldr: >
 
 **Methods** (`name() {}`) are created once, when the class is evaluated, and stored on `Class.prototype` as writable, configurable, non-enumerable properties. Every instance reaches the same function object through the chain.
 
-**Fields** (`name = value;`, or `name;`) are not on the prototype. Each field is recorded in the constructor's `[[Fields]]` list, with an initializer function if it has `= value`. On every construction `InitializeInstanceElements` runs the initializers with `this` set to the new instance and calls `CreateDataPropertyOrThrow(this, name, value)`. So each instance gets an own, enumerable, writable, configurable data property, and a field without an initializer is created as `undefined`.
+**Fields** (`name = value;`, or `name;`) are not on the prototype. Each field is recorded in the constructor's `[[Fields]]` list, with an initializer function if it has `= value`. On every construction `InitializeInstanceElements` runs the initializers with `this` set to the new instance and, for a public field, calls `CreateDataPropertyOrThrow(this, name, value)`. So each instance gets an own, enumerable, writable, configurable data property, and a field without an initializer is created as `undefined`.
 
 Consequences:
 

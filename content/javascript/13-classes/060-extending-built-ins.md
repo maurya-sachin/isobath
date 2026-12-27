@@ -1,6 +1,6 @@
 ---
 title: "How do you extend built-ins like `Array` and `Error`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/new-operator
   - javascript/errors-and-cleanup/custom-errors
   - javascript/metaprogramming/well-known-symbols
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Restricting built-in subclassing is a Stage 1 proposal
 sources:
@@ -25,6 +25,7 @@ sources:
   - https://github.com/tc39/proposals/blob/main/stage-1-proposals.md
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/species
+  - https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm
 tldr: >
   `class X extends Array` works because `super()` runs the built-in constructor with the original
   `new.target`, so it allocates the exotic object with `X.prototype`. Methods like `map` and
@@ -83,8 +84,8 @@ console.log(err instanceof Error, String(err), err.cause); // → true HttpError
 
 - Changing the constructor signature of an `Array`/`Promise` subclass. Species calls `new Subclass(length)` or `new Subclass(executor)`, so extra required parameters break internal calls.
 - Forgetting `name`. `class E extends Error {}` gives `new E('m').name === 'Error'`, so logs and `String(err)` show `Error` unless you set it.
-- Overriding `set`/`add` on a `Map`/`Set` subclass without knowing the constructor calls it for every initial entry. The override runs during construction, possibly before your own fields exist.
-- Relying on `structuredClone` to keep the subclass. The copy of an error is a plain `Error`, not an instance of your class.
+- Overriding `set`/`add` on a `Map`/`Set` subclass without knowing the constructor calls it for every initial entry. The override runs inside `super(entries)`, before your own fields exist, so using one there reads `undefined`, or throws for a private field.
+- Relying on `structuredClone` to keep the subclass. The copy of an error is a built-in error chosen by its `name` (plain `Error` for a custom name), not an instance of your class.
 
 ## Follow-ups
 

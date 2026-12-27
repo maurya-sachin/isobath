@@ -1,6 +1,6 @@
 ---
 title: "How do private fields (`#x`) work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/classes/classes-vs-prototypes
   - javascript/classes/fields-vs-methods
   - javascript/metaprogramming/proxy-traps-invariants
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-private-names
   - https://tc39.es/ecma262/#sec-privateelement-specification-type
@@ -85,7 +85,7 @@ console.log(acct.balance); // → 20
 **A:** Yes. `ClassDefinitionEvaluation` makes a fresh Private Name per `#name` every time it runs, so a factory that returns a class expression gives each result its own names, and `#x in obj` is false across them.
 
 **Q:** Private fields or `WeakMap` for privacy?
-**A:** Private fields. They are simpler, checked by the engine, and give you brand checks. A `WeakMap` is only needed for targets that predate private names.
+**A:** Private fields. They are simpler, checked by the engine, and give you brand checks. A `WeakMap` still fits when you attach private data to objects your class doesn't construct, or when targets predate private names.
 
 **Q:** Can a field be added twice to the same object?
 **A:** No. `PrivateFieldAdd` throws a `TypeError` if the object already has that name. This can happen when a base constructor returns an existing object and the same derived class is constructed over it twice.

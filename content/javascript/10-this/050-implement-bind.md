@@ -1,6 +1,6 @@
 ---
 title: "Implement `Function.prototype.bind`."
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/this/call-apply-bind
   - javascript/this/this-binding-rules
   - javascript/functions/currying-partial-application
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-function.prototype.bind
   - https://tc39.es/ecma262/#sec-boundfunctioncreate
@@ -42,7 +42,7 @@ Use the rest parameter and spread for argument merging; the old `Array.prototype
 - The result is a normal function. It has an own `prototype` (non-configurable, so you can't delete it), so `new bound() instanceof bound` is `false`, where for a native bound function `instanceof` is delegated to the target.
 - `name` and `length` are those of the inner function unless you define them (`bound <name>`, target length minus bound arguments); they can be copied with `Object.defineProperties`.
 - Its `[[Prototype]]` is `Function.prototype`, not the target's, and `toString` shows your source instead of the spec's `NativeFunction` form (V8 prints `function () { [native code] }`).
-- It isn't a real exotic object, so engines can't treat it specially and tools can't see the target.
+- It isn't a bound function exotic object: it has no `[[BoundTargetFunction]]`, only a closure over the target.
 
 State these limits out loud in an interview; they show you know it is an approximation.
 
@@ -84,7 +84,7 @@ console.log(point instanceof Point, point instanceof OnYAxis); // → true false
 ## Pitfalls
 
 - Using `target.apply(boundThis, allArgs)`. It breaks if the target overrides `apply` or inherits a different one; `Reflect.apply` always performs the call.
-- Skipping the `new` path. `new bound()` would then call the target with the saved `this` and return the wrapper's own empty object instead of constructing an instance of the target.
+- Skipping the `new` path. `new bound()` would then call the target with the saved `this`: a class target throws, and otherwise you usually get the wrapper's own empty object, not an instance of the target.
 - Implementing it as an arrow function. Arrows have no `new.target` of their own and can't be constructed, so the `new` path is unreachable.
 - Forgetting that `bound(...args)` must prepend the *bound* arguments: `[...args, ...boundArgs]` is the wrong order.
 

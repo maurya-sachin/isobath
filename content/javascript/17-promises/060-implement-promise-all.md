@@ -1,6 +1,6 @@
 ---
 title: "Implement `Promise.all`."
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/promises/promise-combinators
   - javascript/promises/what-is-a-promise
   - javascript/promises/implement-a-promise
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-promise.all
   - https://tc39.es/ecma262/#sec-performpromiseall
@@ -116,7 +116,7 @@ Once the outer promise has rejected, later rejections reach the same `reject`, w
 
 ### Real-world scenario
 
-The usual interview follow-up is to limit concurrency, because `promiseAll(urls.map(fetch))` starts everything at once. That is a different tool: a worker pool that takes tasks (functions, not promises) a few at a time. See the concurrency-limit question in the async chapter.
+The usual interview follow-up is to limit concurrency, because `promiseAll(urls.map((url) => fetch(url)))` starts everything at once. That is a different tool: a worker pool that takes tasks (functions, not promises) a few at a time. See the concurrency-limit question in the async chapter.
 
 ### Trade-offs
 

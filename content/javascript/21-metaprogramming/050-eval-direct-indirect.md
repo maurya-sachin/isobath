@@ -1,6 +1,6 @@
 ---
 title: "Why is `eval` dangerous, and what's the difference between direct and indirect eval?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,8 +10,9 @@ related:
   - javascript/scope-and-execution-contexts/environment-records
   - javascript/scope-and-execution-contexts/global-object-globalthis
   - javascript/scope-and-execution-contexts/realms
-verified: 2026-10
+verified: 2026-12
 perishable:
+  - HostGetCodeForEval step as in the ES2027 draft
   - ShadowRealm at Stage 2.7, flag-only in Node.js 24
 sources:
   - https://tc39.es/ecma262/#sec-eval-x
@@ -19,6 +20,8 @@ sources:
   - https://tc39.es/ecma262/#sec-function-calls-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-createdynamicfunction
   - https://tc39.es/ecma262/#sec-hostensurecancompilestrings
+  - https://tc39.es/ecma262/#sec-hostgetcodeforeval
+  - https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html
   - https://w3c.github.io/webappsec-csp/#can-compile-strings
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src
@@ -49,7 +52,7 @@ tldr: >
 
 - **Injection.** The string runs with the page's or process's full privileges. Any user-controlled part is arbitrary code execution (XSS in a browser).
 - **Optimisation.** A direct eval can read and create any local, so scopes around it can't be treated as fixed; MDN notes minifiers give up on them.
-- **Policy.** A CSP with `script-src` blocks `eval`, `new Function` and string timers unless `'unsafe-eval'` is set.
+- **Policy.** A CSP with `script-src` or `default-src` blocks `eval`, `new Function` and string timers unless `'unsafe-eval'` is set.
 
 Prefer `JSON.parse` for data, bracket access for dynamic keys, and callbacks or `Function` with explicit allow-listed inputs for dynamic behaviour. If you must, prefer an indirect eval of `"use strict"` code: it can't read or create your locals.
 
@@ -103,18 +106,18 @@ Only the first call sees `x = 'local'`. The `var` from the direct eval became a 
 
 ### How it works
 
-When a `CallExpression` is evaluated and the callee is an identifier reference named `eval` (not a property reference), the engine checks `SameValue(func, %eval%)`. If it matches, the call is direct, and the spec calls `PerformEval(arg, strictCaller, true)`. Otherwise it is an ordinary call: the `eval` function itself calls `PerformEval(x, false, false)`. That is why `o.eval(x)`, `(0, eval)(x)` and `eval?.(x)` are indirect: none is a plain identifier call. Shadowing is also covered: if `eval` is a local variable that isn't `%eval%`, the call is a normal call to that function.
+When a `CallExpression` is evaluated and the callee is an identifier reference named `eval` (not a property reference), the engine checks `SameValue(func, %eval%)`. If it matches, the call is direct, and the spec runs `PerformEval` as a direct eval and passes the caller's strictness. Otherwise it is an ordinary call: the `eval` function itself runs `PerformEval` as indirect and non-strict. That is why `o.eval(x)`, `(0, eval)(x)` and `eval?.(x)` are indirect: none is a plain identifier call. Shadowing is also covered: if `eval` is a local variable that isn't `%eval%`, the call is a normal call to that function.
 
 `PerformEval` then:
 
-1. Returns the argument if it isn't a string.
+1. Returns the argument if it isn't a string. In the ES2027 draft the host may first turn an object into code (`HostGetCodeForEval`), which is how `eval` accepts a `TrustedScript`.
 2. Calls the host hook `HostEnsureCanCompileStrings`. Browsers use it to apply CSP and Trusted Types; by default it does nothing.
-3. For direct eval, checks context: `new.target`, `super.x` and `super()` are a `SyntaxError` unless the caller is in a function, a method or a derived constructor.
+3. For direct eval, checks context: `new.target`, `super.x` and `super()` are a `SyntaxError` unless the caller is in a function, a method or a derived constructor respectively, and `arguments` is one inside a class field initializer.
 4. Parses the text as a *Script*. Parse errors throw `SyntaxError`.
 5. Chooses environments. Direct: a new declarative environment inside the caller's lexical environment, with the caller's variable environment. Indirect: a new declarative environment inside the realm's global environment, with the global one as variable environment. If the eval code is strict (strict caller or its own directive), the variable environment is the new one, so `var` stays inside.
 6. Runs `EvalDeclarationInstantiation`, then evaluates the body.
 
-`CreateDynamicFunction` (behind `Function`) builds source text from the parameter and body strings, parses it, and creates the function in the realm's global environment. It calls the same host hook, with `direct` set to `false`.
+`CreateDynamicFunction` (behind `Function`) builds source text from the parameter and body strings, parses it, and creates the function in the realm's global environment. It calls the same host hook, marked as a function compilation rather than an eval.
 
 ### Edge cases
 
@@ -137,7 +140,7 @@ The direct eval inherits strict mode, so `inner` stays inside. The indirect eval
 
 Other results, run in Node.js 24 as CommonJS: `eval('({a:1})')` is `{ a: 1 }`, `eval('{a:1}')` is `1`, `eval(42)` is `42`, `eval('let q = 1')` declares nothing outside, `(0, eval)('typeof module')` is `'undefined'` because CommonJS wrapper variables aren't global, and `new Function('return this')() === globalThis` is `true` even when called from a module.
 
-CSP: with `script-src` and no `'unsafe-eval'`, direct eval, indirect eval and `Function()` throw `EvalError` and report a violation. String arguments to `setTimeout`/`setInterval` are blocked too, but quietly: the call returns `0`, the code never runs, and only the violation report shows it. I checked all four in Chrome 155 under `script-src 'self'`. MDN also describes a way to allow string compilation under Trusted Types: pass `TrustedScript` values created by a policy and add `'trusted-types-eval'` (not tested).
+CSP: with `script-src` and no `'unsafe-eval'`, direct eval, indirect eval and `Function()` throw `EvalError` and report a violation. String arguments to `setTimeout`/`setInterval` are blocked too, but quietly, as the HTML spec requires: the call returns `0`, the code never runs, and only the violation report shows it. I checked all four in Chrome 155 under `script-src 'self'`. MDN also describes a way to allow string compilation under Trusted Types: pass `TrustedScript` values created by a policy and add `'trusted-types-eval'` (not tested).
 
 ### Real-world scenario
 

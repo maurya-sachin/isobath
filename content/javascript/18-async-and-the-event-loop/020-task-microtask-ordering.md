@@ -1,6 +1,6 @@
 ---
 title: "Predict the order: `setTimeout` vs promises vs `queueMicrotask`."
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/async-and-the-event-loop/event-loop
   - javascript/promises/promise-chaining
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model
   - https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint
@@ -42,7 +42,7 @@ Details that decide trick questions:
 - **A `.then` handler is queued when its promise settles.** On a settled promise, `then` queues the job at once. A chain `a.then(f).then(g)` queues `g` only after `f` has run, so two chains advance one step per round, interleaved.
 - **Returning a promise from a handler is slower than returning a value.** Adopting a promise needs a job to call its `then`, and a further job for the reaction: two extra ticks for a native promise.
 - **Timer delays are minimums, and they are clamped.** The HTML Standard raises a timeout below 4 ms to 4 ms once the timer nesting level is over 5, which covers chained `setTimeout` calls and `setInterval`. Node.js sets a delay below 1 ms to 1 ms, so `setTimeout(f, 0)` and `setTimeout(f, 1)` are the same delay and run in call order.
-- **Node.js adds `process.nextTick`.** Its queue is drained before the microtask queue in CommonJS. In an ES module, promise jobs run first, because the module already runs inside a microtask drain.
+- **Node.js adds `process.nextTick`.** Its queue is drained before the microtask queue, except at the top level of an ES module: that code already runs inside a microtask drain, so promise jobs run first.
 - **Errors differ.** A throw inside a promise handler rejects the derived promise. A throw inside a `queueMicrotask` callback is reported as an uncaught exception, as HTML invokes the callback with "report".
 
 ## Example
@@ -76,7 +76,7 @@ console.log('2 script end');
 - Believing `setTimeout(fn, 0)` runs before a resolved promise because it was written first. Order of writing does not matter across queues: all microtasks run before any timer.
 - Writing a recursive `queueMicrotask` or promise loop that never ends. Timers, I/O and rendering never get a turn, because the drain only stops when the queue is empty. Use a timer or other task when you need to give the loop room.
 - Relying on exact tick counts. They follow from spec steps, and a spec edit or a different promise implementation can change them. Rely on the guarantees (a chain runs in order, handlers run asynchronously), not on counting.
-- Mixing up `process.nextTick` with `setImmediate`. `nextTick` runs right after the current operation, before promise jobs in CommonJS. `setImmediate` runs in the check phase of a later loop iteration. Node.js now documents `nextTick` as legacy and recommends `queueMicrotask`.
+- Mixing up `process.nextTick` with `setImmediate`. `nextTick` runs right after the current operation, before promise jobs in CommonJS. `setImmediate` runs in the next check phase of the loop. Node.js now documents `nextTick` as legacy and recommends `queueMicrotask`.
 
 ## Follow-ups
 
@@ -101,7 +101,7 @@ The HTML Standard says when the queue is drained:
 - Also whenever a script finishes running and the JavaScript execution context stack is empty ("clean up after running script"). That covers callbacks that are not tasks of their own, such as the listeners of one event. If a script calls `el.click()`, the stack isn't empty when the listeners run, so their microtasks wait until the outermost script ends; for a real user click the stack is empty after each listener, so microtasks run between listeners. (This follows from the spec text; it is not something the examples here run.)
 - Timers are tasks. `setTimeout` queues a task only after the timer's delay has elapsed (with the clamping in the Answer), so a timer can never run before pending microtasks.
 
-Node.js has the same rule with different machinery: libuv runs callbacks in phases (timers, poll, check, and so on), and Node runs the `nextTick` queue and then the microtask queue between callbacks. The observable result in Node 24.19 is that microtasks run *between* two timers that expire together, not after both:
+Node.js has the same rule with different machinery: libuv runs callbacks in phases (timers, poll, check, and so on), and Node runs the `nextTick` queue and then the microtask queue between callbacks. The observable result in Node 24.24 is that microtasks run *between* two timers that expire together, not after both:
 
 ```js
 setTimeout(() => {

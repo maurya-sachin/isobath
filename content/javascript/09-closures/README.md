@@ -1,6 +1,6 @@
 # 09 — Closures
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 What a closure is in terms of environments, what it keeps alive, and the patterns built on it.
 
@@ -29,12 +29,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What is a closure?](010-what-is-a-closure.md) | medium | 🟡 draft |
-| 020 | [Why does a `for (var i…)` loop with `setTimeout` print the same number?](020-closures-in-loops.md) | medium | 🟡 draft |
-| 030 | [What does a closure keep alive in memory?](030-closure-memory.md) | hard | 🟡 draft |
-| 040 | [How do closures create private state?](040-private-state.md) | medium | 🟡 draft |
-| 050 | [Implement `debounce`, `throttle`, and `once`.](050-debounce-throttle-once.md) | medium | 🟡 draft |
-| 060 | [Implement `memoize`. What makes the cache key hard?](060-memoization.md) | medium | 🟡 draft |
+| 010 | [What is a closure?](010-what-is-a-closure.md) | medium | 🟢 published |
+| 020 | [Why does a `for (var i…)` loop with `setTimeout` print the same number?](020-closures-in-loops.md) | medium | 🟢 published |
+| 030 | [What does a closure keep alive in memory?](030-closure-memory.md) | hard | 🟢 published |
+| 040 | [How do closures create private state?](040-private-state.md) | medium | 🟢 published |
+| 050 | [Implement `debounce`, `throttle`, and `once`.](050-debounce-throttle-once.md) | medium | 🟢 published |
+| 060 | [Implement `memoize`. What makes the cache key hard?](060-memoization.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

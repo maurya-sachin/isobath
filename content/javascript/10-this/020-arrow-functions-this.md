@@ -1,6 +1,6 @@
 ---
 title: "Why don't arrow functions have their own `this`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/this/call-apply-bind
   - javascript/this/lost-this-callbacks
   - javascript/functions/function-forms
-verified: 2026-10
+verified: 2026-12
 perishable:
   - CommonJS top-level `this` is `module.exports` (Node.js behaviour, undocumented)
 sources:

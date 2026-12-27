@@ -1,6 +1,6 @@
 ---
 title: "Sequential vs parallel `await` — and `await` inside loops?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/async-and-the-event-loop/async-await-mechanics
   - javascript/async-and-the-event-loop/concurrency-limit-retry
   - javascript/iterators-and-generators/async-iteration
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#await
   - https://tc39.es/ecma262/#sec-promise.all
@@ -33,8 +33,8 @@ An `await` pauses the current function until a promise settles. Whether operatio
 - **Parallel.** `await Promise.all(xs.map(work))` calls `work` for every item first, which starts all operations, then waits for all of them. Total time is roughly the slowest one. The results keep input order.
 - **Also parallel.** Create the promises first, then await them one by one: `const a = f(); const b = g(); await a; await b;`. The combinator is only a convenient way to wait. The danger is below.
 - **`forEach` does not wait.** It calls the callback and ignores the returned promise. Code after `forEach` runs before the async callbacks finish, and errors in them become unhandled rejections.
-- **`for await (const x of source)`** waits for each item in turn. Use it for async iterables, such as streams and paginated sources. If the source is a sync iterable of promises, it awaits each one in order, but the promises already run.
-- **Unbounded parallelism is not free.** `Promise.all(10_000_items.map(fn))` starts everything at once. Limit concurrency instead (see the task runner question).
+- **`for await (const x of source)`** waits for each item in turn. Use it for async iterables, such as streams and paginated sources. Given an array of promises, it awaits each one in order, but their work has already started.
+- **Unbounded parallelism is not free.** `Promise.all(tenThousandItems.map(fn))` starts everything at once. Limit concurrency instead (see the task runner question).
 
 Pick by dependency: dependent steps are sequential, independent steps are parallel.
 

@@ -1,6 +1,6 @@
 ---
 title: "When do you use a `Map` instead of an object?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/objects-and-properties/property-keys-and-order
   - javascript/prototypes/object-create-null
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-map-objects
   - https://tc39.es/ecma262/#sec-map.prototype.set
@@ -81,6 +81,7 @@ console.log(JSON.stringify([...copy]));           // → [["a",1],["b",2]]
 
 **Q:** When is an object still the better choice?
 **A:** For a fixed shape you read by name (`user.name`), for JSON round trips, and where destructuring or spread is wanted.
+
 **Q:** Does `Map` iterate in insertion order even after an update?
 **A:** Updating an existing key keeps its position. Deleting and re-adding it moves it to the end, because the spec appends a new entry.
 

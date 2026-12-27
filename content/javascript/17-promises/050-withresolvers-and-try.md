@@ -1,6 +1,6 @@
 ---
 title: "What do `Promise.withResolvers` and `Promise.try` solve?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: false
@@ -9,9 +9,9 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/promises/promise-chaining
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Promise.try result identity differs between Node 24 and Chrome 155
+  - Promise.try result identity differs between Node 24/26 and Chrome 159
   - Promise.try Baseline newly available since January 2025
 sources:
   - https://tc39.es/ecma262/#sec-promise.withResolvers
@@ -87,7 +87,7 @@ console.log(order);
 **A:** An async function wrapper also runs the body synchronously and converts throws. `Promise.try(fn, ...args)` does that for a function you already have, without writing a wrapper.
 
 **Q:** Does `Promise.try(() => p)` return `p` itself?
-**A:** The current draft spec says yes for a native promise with the same constructor, after a 2026 change (ecma262 PR 3883). Node 24 still returns a new promise (`false`); Chrome 155 already returns `p` (`true`). Engines disagree for now, so do not depend on identity.
+**A:** The current draft spec says yes for a native promise with the same constructor, after a 2026 change (ecma262 PR 3883). Node 24 and 26 still return a new promise (`false`); Chrome 159 returns `p` (`true`). Engines disagree for now, so do not depend on identity.
 
 **Q:** How was a deferred written before `withResolvers`?
 **A:** `let resolve, reject; const promise = new Promise((res, rej) => { resolve = res; reject = rej; });`. The executor runs synchronously, so the variables are set before `new Promise` returns.
@@ -114,4 +114,4 @@ resolve('second');
 console.log(await promise);
 ```
 
-**Answer:** `first`. The three functions share one already-resolved flag, as in the constructor, so later calls do nothing.
+**Answer:** `first`. `resolve` and `reject` share one already-resolved flag, as in the constructor, so later calls do nothing.

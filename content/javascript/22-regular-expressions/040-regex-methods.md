@@ -1,6 +1,6 @@
 ---
 title: "`match` vs `matchAll` vs `exec` vs `replace` — and `RegExp.escape`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/regular-expressions/regex-flags
   - javascript/regular-expressions/named-groups-lookbehind
   - javascript/metaprogramming/well-known-symbols
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-regexpbuiltinexec
   - https://tc39.es/ecma262/#sec-regexp.prototype-%symbol.match%
@@ -33,7 +33,7 @@ tldr: >
 
 ## Answer
 
-All of them end up in `RegExpBuiltinExec`; they differ in what they return and who drives the loop.
+Given a regex, all end up in `RegExpBuiltinExec`; they differ in what they return and who drives the loop.
 
 | Need | Use | Returns |
 |---|---|---|
@@ -45,10 +45,10 @@ All of them end up in `RegExpBuiltinExec`; they differ in what they return and w
 | Replace every match | `s.replaceAll(re \| str, str \| fn)` | new string; a regex must have `g` |
 | Split on a pattern | `s.split(re)` | array; captured groups are spliced into the result |
 
-- `exec` is the primitive. With `g` or `y` it starts at `lastIndex` and updates it, so you drive the loop (`while ((m = re.exec(s)))`). `matchAll` is that loop done for you, on a **clone** of the regex, so your regex's `lastIndex` is untouched.
+- `exec` is the primitive. With `g` or `y` it starts at `lastIndex` and updates it, so you drive the loop (`while ((m = re.exec(s)))`). `matchAll` is that loop done for you, on a **clone** that starts at your regex's `lastIndex` and leaves it untouched.
 - `replace` callbacks receive `(match, ...captures, offset, string, groups)`; `groups` is only passed when the pattern has named groups. In replacement strings, `$1`, `$<name>`, `$&`, `` $` ``, `$'` and `$$` are special.
 - Whether a **string** argument is a pattern depends on the method. `match`, `matchAll` and `search` convert a string to a regex. `replace`, `replaceAll`, `split`, `includes` and `indexOf` treat it literally.
-- **`RegExp.escape(string)`** (ES2025) returns the string with every character that is special in a pattern escaped, so `new RegExp(RegExp.escape(input), 'g')` matches `input` literally. Node.js 24, Chrome 136, Firefox 134 and Safari 18.2 have it; older code used `s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')`.
+- **`RegExp.escape(string)`** (ES2025) escapes every character that is special in a pattern, so `new RegExp(RegExp.escape(input), 'g')` matches `input` literally. Node.js 24, Chrome 136, Firefox 134 and Safari 18.2 have it; older code used `s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')`.
 
 ## Example
 
@@ -88,7 +88,7 @@ console.log(RegExp.escape('a.b'));
 ## Follow-ups
 
 **Q:** Why does `matchAll` throw without `g`?
-**A:** The spec checks the flags and throws `TypeError` for a non-global regex, because iterating all matches without `g` would be ambiguous. `replaceAll` does the same. `match` and `replace` do not throw; they just stop at the first match.
+**A:** The spec checks the flags and throws `TypeError` for a non-global regex, which catches a likely mistake: without `g`, only one match is ever found. `replaceAll` does the same. `match` and `replace` do not throw; they just stop at the first match.
 
 **Q:** What does `split` do with a capturing group?
 **A:** The captured text is included in the output: `'a1b2'.split(/(\d)/)` is `['a', '1', 'b', '2', '']`. A `limit` argument caps the array length after that.

@@ -1,6 +1,6 @@
 ---
 title: "Implement `memoize`. What makes the cache key hard?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -12,7 +12,7 @@ related:
   - javascript/keyed-collections/map-vs-object
   - javascript/keyed-collections/weakmap-weakset
   - javascript/keyed-collections/lru-cache-with-map
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-map.prototype.set
   - https://tc39.es/ecma262/#sec-canonicalizekeyedcollectionkey
@@ -20,6 +20,7 @@ sources:
   - https://tc39.es/ecma262/#sec-json.stringify
   - https://tc39.es/ecma262/#sec-serializejsonproperty
   - https://tc39.es/ecma262/#sec-weakmap-objects
+  - https://tc39.es/ecma262/#sec-canbeheldweakly
   - https://react.dev/reference/react/useMemo
   - https://lodash.com/docs/4.17.15#memoize
 tldr: >
@@ -119,7 +120,7 @@ const area = memoizeArgs((w, h) => { calls++; return w * h; });
 console.log(area(2, 3), area(2, 3), area('2', 3), calls); // → 6 6 6 2
 ```
 
-Keys keep their type and identity, objects work as keys, and `f(1)` and `f(1, undefined)` are separate entries, which matters if `fn` reads `arguments.length`. To stop object arguments from being retained, use a `WeakMap` for object keys and a `Map` for primitives at each level; a `WeakMap` can't hold primitives, so neither alone is enough.
+Keys keep their type and identity, objects work as keys, and `f(1)` and `f(1, undefined)` are separate entries, which matters if `fn` reads `arguments.length`. To stop object arguments from being retained, use a `WeakMap` for object keys and a `Map` for primitives at each level; a `WeakMap` rejects every primitive except non-registered symbols, so neither alone is enough.
 
 ### Edge cases
 
@@ -152,7 +153,7 @@ Two `load(7)` calls made together trigger one request and both see the same resu
 
 ### Trade-offs
 
-Memoization trades memory for time, and the key is part of the cost. A primitive `Map` lookup is cheap; `JSON.stringify` on large objects can cost more than the function it protects. Bounded caches (LRU via `Map` insertion order, or a TTL) cap memory but add eviction logic. `WeakMap` caches free entries with their keys but only accept objects and can't be iterated or sized. If inputs rarely repeat, the hit rate is low and memoization only adds overhead — measure before adding it.
+Memoization trades memory for time, and the key is part of the cost. A primitive `Map` lookup is cheap; `JSON.stringify` on large objects can cost more than the function it protects. Bounded caches (LRU via `Map` insertion order, or a TTL) cap memory but add eviction logic. `WeakMap` caches free entries with their keys but accept only objects and non-registered symbols as keys, and can't be iterated or sized. If inputs rarely repeat, the hit rate is low and memoization only adds overhead — measure before adding it.
 
 ## Exercises
 

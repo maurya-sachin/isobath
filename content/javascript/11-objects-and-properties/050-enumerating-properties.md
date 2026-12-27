@@ -1,6 +1,6 @@
 ---
 title: "How do you list an object's properties?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/objects-and-properties/property-keys-and-order
   - javascript/objects-and-properties/property-descriptors
   - javascript/prototypes/prototype-chain
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-enumerableownproperties
   - https://tc39.es/ecma262/#sec-enumerate-object-properties

@@ -1,6 +1,6 @@
 ---
 title: "What is `import.meta`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/modules/es-module-loading
   - javascript/modules/esm-vs-commonjs
   - javascript/modules/dynamic-import
-verified: 2026-10
+verified: 2026-12
 perishable:
   - import.meta.main at Stability 1.0, early development, in Node.js 24
 sources:
@@ -18,10 +18,12 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import.meta
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import.meta/resolve
   - https://nodejs.org/docs/latest-v24.x/api/esm.html#importmeta
+  - https://html.spec.whatwg.org/multipage/webappapis.html#hostgetimportmetaproperties
+  - https://docs.deno.com/examples/module_metadata_tutorial/
 tldr: >
   `import.meta` is a per-module object, created by the host the first time it's read, holding metadata about
   that module. ECMAScript defines none of its properties. Browsers and Node.js provide `url` and `resolve()`, and
-  Node.js adds `filename` and `dirname`. It only exists in modules, and replaces `__filename` and `__dirname`.
+  server runtimes such as Node.js add `filename` and `dirname`. It only exists in modules, and replaces `__filename` and `__dirname`.
 ---
 
 ## Answer
@@ -30,10 +32,10 @@ tldr: >
 
 The language specifies no properties. By convention, hosts provide:
 
-- **`import.meta.url`**: the module's absolute URL. In browsers it is the script's URL (for an inline module, the document's URL); in Node.js it is a `file:` URL.
-- **`import.meta.resolve(specifier)`**: resolves a specifier the way `import` would, relative to this module, and returns a URL string. It does not load anything and, in Node.js, returns a string synchronously.
-- **`import.meta.filename`** and **`import.meta.dirname`** (Node.js only): the absolute path of the file (symlinks resolved) and its directory, available for `file:` modules. They replace CommonJS `__filename` and `__dirname`.
-- **`import.meta.main`** (Node.js): `true` in the entry module, the counterpart to `require.main === module`. Node.js documents it as Stability 1.0, early development.
+- **`import.meta.url`**: the module's absolute URL. In browsers it is the script's URL (for an inline module, the document's base URL); in Node.js it is a `file:` URL.
+- **`import.meta.resolve(specifier)`**: resolves a specifier the way `import` would, relative to this module, and returns a URL string synchronously. It does not load anything.
+- **`import.meta.filename`** and **`import.meta.dirname`** (Node.js and Deno, not browsers): the absolute path of the file (symlinks resolved) and its directory, available for `file:` modules. They replace CommonJS `__filename` and `__dirname`.
+- **`import.meta.main`** (Node.js and Deno): `true` in the entry module, the counterpart to `require.main === module`. Node.js documents it as Stability 1.0, early development.
 
 The common job is finding files next to the module. Relative paths in `fs` calls resolve against the working directory, not the module, so build the location from `import.meta.url` or `dirname`.
 
@@ -60,7 +62,7 @@ console.log(import.meta.resolve('./data.json') === new URL('./data.json', import
 
 - Using `__dirname` or `__filename` in an ES module. They don't exist.
 - Treating `import.meta.url` as a path. It is a URL string, so pass it to `new URL(...)` or `fileURLToPath`, and don't concatenate path strings onto it.
-- Relying on `dirname`/`filename` in code that also runs in browsers. They are Node.js-only conventions, and Node.js defines them only for `file:` modules.
+- Relying on `dirname`/`filename` in code that also runs in browsers. They are conventions of server runtimes, and Node.js defines them only for `file:` modules.
 - Assuming one `import.meta` for the app. Each module gets its own object, so `import.meta.url` always names the file it is written in.
 
 ## Follow-ups

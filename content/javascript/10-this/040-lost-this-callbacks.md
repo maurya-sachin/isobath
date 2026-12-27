@@ -1,6 +1,6 @@
 ---
 title: "Why does a method lose `this` when passed as a callback?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/this/arrow-functions-this
   - javascript/this/call-apply-bind
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Node.js timer callbacks receive the `Timeout` object as `this` (undocumented)
 sources:
@@ -35,7 +35,7 @@ A method has no link to its object. `this` comes from the **Reference Record** p
 
 As soon as you read the function into a value, `GetValue` discards the reference: `const callback = counter.increment` stores, and `setTimeout(counter.increment, 0)` passes, just a function value.
 
-The code that eventually calls it (`setTimeout`, `forEach`, a promise job, your own `run(cb)`) calls a plain function value, so there is no receiver. The callee gets `undefined` in strict code, so `this.count` throws; in sloppy code it gets `globalThis`, so you silently read or write globals, which is worse.
+The code that eventually calls it (`forEach`, a promise job, your own `run(cb)`) calls a plain function value, so there is no receiver. The callee gets `undefined` in strict code, so `this.count` throws; in sloppy code it gets `globalThis`, so you silently read or write globals, which is worse. Timers and DOM events do pass a `this`, but it is their own (the window, the element), so even a strict method can fail silently on the wrong object.
 
 Fixes, in order of preference:
 

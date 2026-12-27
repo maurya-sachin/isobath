@@ -1,6 +1,6 @@
 ---
 title: "What does top-level `await` do to the module graph?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/modules/esm-vs-commonjs
   - javascript/modules/dynamic-import
   - javascript/async-and-the-event-loop/async-await-mechanics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-cyclic-module-records
   - https://tc39.es/ecma262/#sec-async-module-execution-fulfilled

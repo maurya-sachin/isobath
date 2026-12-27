@@ -1,6 +1,6 @@
 ---
 title: "How does tree shaking work, and what stops it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,9 +9,10 @@ related:
   - javascript/modules/es-module-loading
   - javascript/modules/esm-vs-commonjs
   - javascript/modules/dynamic-import
-verified: 2026-10
+verified: 2026-12
 perishable:
   - esbuild 0.28.2, Rollup 4.65.0, webpack 5.112.1 outputs shown
+  - webpack 5.113 and later also drop side-effect-free CommonJS modules
   - Rollup core ignores package.json sideEffects; node-resolve plugin reads it
 sources:
   - https://tc39.es/ecma262/#sec-imports
@@ -36,16 +37,16 @@ tldr: >
 
 Tree shaking is dead-code elimination done by bundlers and minifiers (esbuild, Rollup, webpack with Terser), not by the language. ECMAScript contributes syntax a tool can analyse without running it: `import` and `export` declarations only appear at the top level of a module, and their specifiers are string literals. So the tool can build the import graph statically, mark which exports the entry point actually reaches, and leave out the rest.
 
-Removal is conservative: top-level code that *might* have a side effect stays. Calls, property reads (a getter could run) and global writes are kept even when their result is unused. Two hints relax that:
+Removal is conservative: top-level code that *might* have a side effect stays. Calls, global writes, and property reads that could run a getter or throw are kept even when their result is unused. Two hints relax that:
 
 - **`/*#__PURE__*/` (or `/* @__PURE__ */`) before a call or `new`:** "this call can be removed if its result is unused." It promises nothing about the function being pure in the functional sense, and it covers only the call, not side effects in its arguments.
 - **`"sideEffects"` in a package's `package.json`:** a webpack convention, also honoured by esbuild, saying which files have side effects. With `false`, a module whose exports are all unused can be skipped entirely, including its top-level code. Rollup's core doesn't read this field; `@rollup/plugin-node-resolve` passes it on.
 
 What defeats tree shaking:
 
-- **CommonJS.** `require` is an ordinary call that can take a computed path anywhere, and `module.exports` is a mutable object read and written by computed keys. esbuild doesn't shake CommonJS at all; webpack 5 recognises a few static patterns (`exports.x = …`, `require('a').x`) and bails out on anything else.
+- **CommonJS.** `require` can take a computed path, and `module.exports` is a mutable object. esbuild doesn't shake CommonJS at all; webpack 5 recognises some static patterns (`exports.x = …`, `module.exports = { … }`, `require('a').x`) and keeps everything it can't analyse.
 - **Compiling ESM to CommonJS too early**, e.g. a Babel config that transforms modules before bundling.
-- **Exporting one big object** (`export default { a, b, c }`): the object is used, so all of it stays.
+- **Exporting one big object** (`export default { a, b, c }`): it's one export, so esbuild and Rollup keep it whole (webpack can inline simple cases).
 - **Top-level side effects** in libraries, such as patching prototypes on import.
 
 ## Example
@@ -88,7 +89,7 @@ console.log(add(2, 3));
 **A:** Put `/*#__NO_SIDE_EFFECTS__*/` before the function declaration. Rollup then treats every unused call as removable, across modules. esbuild 0.28.2 also reads it, but in a test it removed only calls in the declaring file, not calls to an imported function.
 
 **Q:** Does dynamic `import()` prevent tree shaking?
-**A:** It limits it. `import('./x.js')` yields the whole namespace object, and a tool can't always see which properties are read from it. With `--splitting`, esbuild 0.28.2 put every export of the example's `math.js` into the lazy chunk, unused ones included. Static `import { x }` gives tools the most information.
+**A:** It limits it. `import('./x.js')` yields the whole namespace object, and a tool can't always see which properties are read. With `--splitting`, esbuild 0.28.2 keeps every export of the example's `math.js`; Rollup 4.65 and webpack 5.112 drop unused ones when the result is destructured directly.
 
 ## Exercises
 

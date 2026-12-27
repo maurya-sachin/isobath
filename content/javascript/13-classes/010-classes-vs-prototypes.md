@@ -1,6 +1,6 @@
 ---
 title: "Are classes just syntactic sugar over prototypes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/new-operator
   - javascript/scope-and-execution-contexts/temporal-dead-zone
   - javascript/classes/private-fields
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-class-definitions
   - https://tc39.es/ecma262/#sec-runtime-semantics-classdefinitionevaluation
@@ -18,9 +18,10 @@ sources:
   - https://tc39.es/ecma262/#sec-ecmascript-function-objects-construct-argumentslist-newtarget
   - https://tc39.es/ecma262/#sec-strict-mode-code
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes
+  - https://www.typescriptlang.org/tsconfig/useDefineForClassFields.html
 tldr: >
   Partly. A class still builds a constructor function, a `prototype` object and a chain, and
-  methods live on the prototype. But it adds things a plain function can't copy: the constructor
+  methods live on the prototype. But it adds rules a plain function doesn't have: the constructor
   throws without `new`, methods are non-enumerable and non-constructible, the body is strict,
   the name is in a TDZ, and derived constructors and private names have no ES5 equivalent.
 ---
@@ -80,7 +81,7 @@ try { Counter.reset(); } catch (e) { console.log(e.name); } // → TypeError
 **A:** On `Class.prototype`, as writable, configurable, non-enumerable properties. Static methods live on the constructor itself. Fields live on each instance, which is covered in the fields-vs-methods question.
 
 **Q:** Can you write `class Foo extends Bar` in ES5?
-**A:** Only approximately. `Object.create` and `Parent.call(this)` rebuild the chain and the initialisation, but you lose the enforced `new`, the non-enumerable methods, private names, and the parent allocating `this`, so subclassing `Array` or `Error` falls short. `Reflect.construct` (ES2015, not ES5) is needed for that.
+**A:** Only approximately. `Object.create` and `Parent.call(this)` rebuild the chain and the initialisation. Enforced `new` and non-enumerable methods must be added by hand, and there are no private names. The parent can't allocate `this`, so subclassing `Array` or `Error` falls short. `Reflect.construct` (ES2015, not ES5) is needed for that.
 
 ## Deep dive
 
@@ -117,7 +118,7 @@ console.log(Config.current.retries); // → 3
 
 A derived constructor may return an object, which replaces `this`; returning anything else but `undefined` throws a `TypeError`. A base constructor ignores non-object returns.
 
-Methods defined by class syntax (or object shorthand) have no `[[Construct]]` and no own `prototype`, so `new instance.method()` throws.
+Methods defined by class syntax (or object shorthand) have no `[[Construct]]`, so `new instance.method()` throws. Only generator methods have an own `prototype`.
 
 ```js
 class Base { ready = true; }
@@ -133,7 +134,7 @@ new Child();
 
 ### Trade-offs
 
-Use the model "classes are a stricter surface over prototypes". For reasoning about lookup, `instanceof`, or `Object.getPrototypeOf`, think prototypes. For reasoning about construction, calling, `this` and privacy, think class semantics. Transpiling to ES5 can only approximate these rules with helpers, which is why compiled output has historically differed from native in edge cases (for example fields using assignment instead of definition).
+Use the model "classes are a stricter surface over prototypes". For reasoning about lookup, `instanceof`, or `Object.getPrototypeOf`, think prototypes. For reasoning about construction, calling, `this` and privacy, think class semantics. Transpiling to ES5 can only approximate these rules with helpers, which is why compiled output has historically differed from native in edge cases. For example, TypeScript with a target below ES2022 emits fields as assignments by default, so an inherited setter runs.
 
 ## Exercises
 

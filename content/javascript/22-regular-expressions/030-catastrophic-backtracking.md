@@ -1,6 +1,6 @@
 ---
 title: "What is catastrophic backtracking?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/regular-expressions/named-groups-lookbehind
   - javascript/regular-expressions/regex-methods
   - javascript/regular-expressions/regex-flags
-verified: 2026-10
+verified: 2026-12
 perishable:
   - V8 experimental linear-engine flags and fallback limits (V8 13.6)
 sources:
@@ -86,15 +86,15 @@ console.log(atomic.test('aaa'), atomic.test('a'.repeat(100_000) + '!'));
 - Testing only with inputs that match. Backtracking blows up on **failure**, so test with a long near-miss, such as the valid prefix plus one bad character at the end.
 - "Fixing" with `(a+?)+?` or `(a*)*`. Lazy quantifiers and `*` change the order of attempts, not the number of ways to split. At n = 22 I measured 21 ms for `^(a+?)+?$` and 54 ms for `^(a*)*$`, against 29 ms for `^(a+)+$`.
 - Believing a length limit alone is safe. An input limit of a few hundred characters still lets `(a+)+` run for years (the cost doubles per character), so it must be paired with a fixed pattern.
-- Counting on V8's fallback flag as a general fix. It skips patterns with backreferences or lookarounds, and with the `i` or `u` flag (I confirmed lookahead, `i` and `u` on Node.js 24), so the lookahead-based atomic idiom opts out of it.
+- Counting on V8's fallback flag as a general fix. It skips patterns with backreferences or lookaheads, large bounded repetitions, and the `i`, `u` or `v` flag (all confirmed on Node.js 24), so the lookahead-based atomic idiom opts out of it.
 
 ## Follow-ups
 
 **Q:** Why can't the engine just detect this?
-**A:** JavaScript semantics (ordered alternatives, greedy and lazy choice, captures, backreferences, lookarounds) are defined as a backtracking search. Linear-time engines such as RE2 get their guarantee by dropping backreferences and lookarounds, so a general fix would change which patterns are legal.
+**A:** JavaScript semantics (ordered alternatives, greedy and lazy choice, captures, backreferences, lookarounds) are defined as a backtracking search. V8 can count backtracks and switch engines, behind a flag, but linear-time engines support only part of the syntax: RE2 rejects backreferences and lookarounds. So no switch covers every legal pattern.
 
 **Q:** Does `y` or `^` protect me?
-**A:** Anchors avoid retrying from every start position, which removes the quadratic case, but not the exponential one: `^(a+)+$` is anchored and still explodes.
+**A:** Anchors avoid retrying from every start position, which removes that source of quadratic time. Ambiguity inside the pattern remains: `^a*a*$` is still quadratic and `^(a+)+$` still exponential.
 
 **Q:** Is `(?>…)` available?
 **A:** No. JavaScript has no atomic groups or possessive quantifiers. The lookahead-plus-backreference idiom is the standard emulation.
@@ -105,7 +105,7 @@ console.log(atomic.test('aaa'), atomic.test('a'.repeat(100_000) + '!'));
 
 The specification defines matching as a chain of matchers that each call a *continuation* for "the rest of the pattern". A greedy `+` tries one more iteration first, and if the continuation returns *failure*, tries fewer. The first successful path wins, so results depend on the order of attempts, and a straightforward backtracking engine does not remember that a given suffix already failed at a given position.
 
-For `/^(a+)+$/` on `'aaa!'`, the outer group can consume `aaa`, `aa|a`, `a|aa`, `a|a|a`, and so on: 2^(n-1) compositions, each ending in a failed `$`. V8's own write-up shows the same shape with `/(a*)*b/` and states that it "does not finish within our lifetimes" for 100 characters. My measurements on one machine (Node.js 24.19, V8 13.6, warm regex) were about 7, 27, 106 and 426 ms for n = 20, 22, 24, 26, and about 1.7 s for n = 28. At n = 26 the cold first call took about 2.2 s, because V8 first runs a regex in its bytecode interpreter and only recompiles to native code when it is reused (see the tier-up post). Absolute numbers will differ; the growth rate is the point.
+For `/^(a+)+$/` on `'aaa!'`, the outer group can consume `aaa`, `aa|a`, `a|aa`, `a|a|a`, and so on: 2^(n-1) compositions, each ending in a failed `$`. V8's own write-up shows the same shape with `/(a*)*b/` and states that it "does not finish within our lifetimes" for 100 characters. My measurements on one machine (Node.js 24.19, V8 13.6, warm regex) were about 7, 27, 106 and 426 ms for n = 20, 22, 24, 26, and about 1.7 s for n = 28. At n = 26 the cold first call took about 2.2 s, because V8 normally first runs a regex in its bytecode interpreter and only recompiles to native code when it is reused (see the tier-up post). Absolute numbers will differ; the growth rate is the point.
 
 ### Edge cases
 
@@ -169,10 +169,10 @@ I confirmed that both `vm` with `timeout` and `worker.terminate()` stop this reg
 | Lookahead + backreference | Extra capture group, renumbering | Changes semantics: `/^(?=(a+))\1a$/.test('aaa')` is `false` while `/^a+a$/.test('aaa')` is `true`, because the engine cannot give back an `a` |
 | Input length limit | One comparison | Only a bound; exponential growth makes any limit above a few dozen characters unsafe on its own |
 | RE2 (`re2` on npm) | Native addon; different engine | Rejects backreferences and lookarounds (RE2 syntax lists them as unsupported) |
-| V8 `--enable-experimental-regexp-engine-on-excessive-backtracks` | A process flag | Falls back after 50,000 backtracks (`--regexp-backtracks-before-fallback`), only for patterns without backreferences or lookarounds |
+| V8 `--enable-experimental-regexp-engine-on-excessive-backtracks` | A process flag | Falls back after 50,000 backtracks (`--regexp-backtracks-before-fallback`), only for patterns its linear engine supports (no backreferences or lookaheads) |
 | V8 `l` flag (`--enable-experimental-regexp-engine`) | Non-standard flag, much slower on ordinary patterns | Throws on construction for patterns it cannot run in linear time |
 
-With the fallback flag, `/^(a+)+$/` on 40 `a`s plus `!` returned in about a millisecond on my machine, while the same pattern with a lookahead added (`/^(?=)(a+)+$/`) or the `i` flag still took about 0.5 s cold at n = 24 because the fallback does not apply. V8's post calls the engine experimental and warns that Irregexp is far faster on most ordinary patterns. These are V8 flags and V8 behaviour, not part of ECMAScript, and other engines differ.
+With the fallback flag, `/^(a+)+$/` on 40 `a`s plus `!` returned in about a millisecond on my machine, while the same pattern with a lookahead added (`/^(?=)(a+)+$/`) or the `i` flag still took about 0.5 s cold at n = 24 because the fallback does not apply. V8's post calls the engine experimental and warns that Irregexp is far faster on most ordinary patterns. These are V8 flags and V8 behaviour, not part of ECMAScript, and other engines differ. V8's post also rules out lookbehinds, but in Node.js 24 (V8 13.6) capture-free ones such as `/(?<=a)b/` do run on the linear engine.
 
 ## Exercises
 

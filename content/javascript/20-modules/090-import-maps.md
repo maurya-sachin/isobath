@@ -1,6 +1,6 @@
 ---
 title: "How do browsers resolve bare specifiers with import maps?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,9 +10,9 @@ related:
   - javascript/modules/import-meta
   - javascript/modules/dynamic-import
   - javascript/modules/esm-vs-commonjs
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Multiple import maps not Baseline; Firefox behind a flag
+  - Multiple import maps in Chrome 133, Safari 18.4, Firefox 162 (December 2026)
   - Import map integrity key in Chrome 127, Firefox 138, Safari 18
   - External import maps (src) not supported by the HTML spec
   - Node.js has no built-in import map support
@@ -26,6 +26,7 @@ sources:
   - https://nodejs.org/docs/latest-v24.x/api/module.html#import-maps
   - https://nodejs.org/docs/latest-v24.x/api/packages.html#subpath-imports
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap
+  - https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162
 tldr: >
   A bare specifier like `'lodash'` isn't a URL, so a browser throws a `TypeError` unless an import map
   says where it lives. An inline `<script type="importmap">` maps specifiers (or prefixes ending in `/`)
@@ -47,7 +48,7 @@ Resolution order: matching scopes, then `imports`, then plain URL resolution, el
 
 A document can now have several import maps. Each is merged into one global map when registered, even after modules have loaded, but a new rule is dropped if its scope and specifier already exist or if it would change an already-resolved specifier. Import maps can't be external: a `src` attribute fires an `error` event.
 
-Support: import maps are Baseline widely available, in every major engine since March 2023. Multiple import maps aren't Baseline yet: Chrome 133 and Safari 18.4 ship them, Firefox only behind a flag. Node.js has no import maps; its docs show a resolve hook implementing a subset, and package.json `"imports"` covers in-package aliases.
+Support: import maps are Baseline widely available, in every major engine since March 2023. Multiple import maps are newer: Chrome 133, Safari 18.4, and Firefox 162 (December 2026). Older versions accept only one. Node.js has no import maps; its docs show a resolve hook implementing a subset, and package.json `"imports"` covers in-package aliases.
 
 ## Example
 

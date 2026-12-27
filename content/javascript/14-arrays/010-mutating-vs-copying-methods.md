@@ -1,6 +1,6 @@
 ---
 title: "Which array methods mutate, and what are their copying versions?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [array, mutation, immutability, to-sorted, to-reversed, to-spliced, with]
 related:
   - javascript/arrays/array-sort
   - javascript/arrays/sparse-arrays
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.tosorted
   - https://tc39.es/ecma262/#sec-array.prototype.toreversed

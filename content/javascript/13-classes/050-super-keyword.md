@@ -1,6 +1,6 @@
 ---
 title: "How does `super` work?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/classes/fields-vs-methods
   - javascript/classes/extending-built-ins
   - javascript/this/this-binding-rules
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-super-keyword-runtime-semantics-evaluation
   - https://tc39.es/ecma262/#sec-getsuperbase

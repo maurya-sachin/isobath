@@ -1,6 +1,6 @@
 ---
 title: "`Object.freeze` vs `seal` vs `preventExtensions`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/objects-and-properties/property-descriptors
   - javascript/objects-and-properties/shallow-vs-deep-copy
   - javascript/how-javascript-runs/strict-mode
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-setintegritylevel
   - https://tc39.es/ecma262/#sec-testintegritylevel
@@ -44,7 +44,7 @@ Each level includes the one before it:
 
 `Object.isExtensible`, `isSealed` and `isFrozen` test the levels. An empty non-extensible object counts as both sealed and frozen.
 
-**Shallow.** Only the object's own properties change. Nested objects, arrays inside it, and the internal data of a `Map`, `Set` or `Date` stay mutable. Typed arrays with elements can't be frozen at all (`TypeError`).
+**Shallow.** Only the object's own properties change. Nested objects, arrays inside it, and the internal data of a `Map`, `Set` or `Date` stay mutable. Typed arrays with elements can't be sealed or frozen at all (`TypeError`).
 
 **Irreversible.** There is no unfreeze; you copy instead.
 
@@ -104,10 +104,11 @@ for (const [level, apply] of Object.entries(levels)) {
 ### Write `deepFreeze`
 
 ```js
-function deepFreeze(value) {
-  if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value;
+function deepFreeze(value, seen = new WeakSet()) {
+  if (typeof value !== 'object' || value === null || seen.has(value)) return value;
+  seen.add(value);
   Object.freeze(value);
-  for (const key of Reflect.ownKeys(value)) deepFreeze(value[key]);
+  for (const key of Reflect.ownKeys(value)) deepFreeze(value[key], seen);
   return value;
 }
 const config = deepFreeze({ db: { host: 'a' }, list: [{ id: 1 }] });
@@ -118,4 +119,4 @@ try {
 }
 ```
 
-**Answer:** Freeze first, then recurse, so a cycle stops at the `isFrozen` check. Reading `value[key]` runs getters, and `Map`/`Set` contents stay mutable, so deep freezing suits plain data only.
+**Answer:** Record each object before recursing, so a cycle stops at the `seen` check. `Object.isFrozen` is the wrong guard: it skips an object that is already frozen but only shallowly, leaving its children mutable. Reading `value[key]` runs getters, and `Map`/`Set` contents stay mutable, so deep freezing suits plain data only.

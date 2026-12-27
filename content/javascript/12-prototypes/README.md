@@ -1,6 +1,6 @@
 # 12 — Prototypes and inheritance
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 The `[[Prototype]]` chain, how lookup and assignment walk it, and what `new` and `instanceof` do.
 
@@ -33,14 +33,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does prototypal inheritance work?](010-prototype-chain.md) | medium | 🟡 draft |
-| 020 | [`__proto__` vs `prototype` vs `Object.getPrototypeOf`?](020-proto-vs-prototype.md) | medium | 🟡 draft |
-| 030 | [What does the `new` operator do?](030-new-operator.md) | medium | 🟡 draft |
-| 040 | [How does `instanceof` work?](040-instanceof.md) | medium | 🟡 draft |
-| 050 | [When do you use `Object.create(null)`?](050-object-create-null.md) | medium | 🟡 draft |
-| 060 | [Should you extend native prototypes?](060-extending-native-prototypes.md) | medium | 🟡 draft |
-| 070 | [What is prototype pollution, and how do you prevent it?](070-prototype-pollution.md) | hard | 🟡 draft |
-| 080 | [What is delegation-style object linking, and how does it compare with constructors and classes?](080-delegation-vs-constructors.md) | medium | 🟡 draft |
+| 010 | [How does prototypal inheritance work?](010-prototype-chain.md) | medium | 🟢 published |
+| 020 | [`__proto__` vs `prototype` vs `Object.getPrototypeOf`?](020-proto-vs-prototype.md) | medium | 🟢 published |
+| 030 | [What does the `new` operator do?](030-new-operator.md) | medium | 🟢 published |
+| 040 | [How does `instanceof` work?](040-instanceof.md) | medium | 🟢 published |
+| 050 | [When do you use `Object.create(null)`?](050-object-create-null.md) | medium | 🟢 published |
+| 060 | [Should you extend native prototypes?](060-extending-native-prototypes.md) | medium | 🟢 published |
+| 070 | [What is prototype pollution, and how do you prevent it?](070-prototype-pollution.md) | hard | 🟢 published |
+| 080 | [What is delegation-style object linking, and how does it compare with constructors and classes?](080-delegation-vs-constructors.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

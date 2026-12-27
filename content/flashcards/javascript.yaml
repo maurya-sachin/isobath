@@ -1501,7 +1501,7 @@
   question: javascript/closures/memoization
 - id: memoize-weakmap-primitives-trie
   front: "How can a multi-argument memoize avoid retaining object arguments, and why do both collections matter?"
-  back: "Use a trie of maps: a `WeakMap` for object keys and a `Map` for primitives at each level, since a `WeakMap` can't hold primitives. A private symbol can mark the stored result at the end of the path."
+  back: "Use a trie of maps: a `WeakMap` for object keys and a `Map` for primitives at each level, since a `WeakMap` rejects primitives other than non-registered symbols. A private symbol can mark the stored result at the end of the path."
   question: javascript/closures/memoization
 - id: memoize-bad-trade
   front: "When is memoization a bad trade?"
@@ -1565,7 +1565,7 @@
   back: "`counter.increment` evaluates to a Reference Record with base `counter`. `GetValue` discards the reference when the function is read into a value, so the call has no receiver."
   question: javascript/this/lost-this-callbacks
 - id: lost-this-failure-mode
-  front: "What does a method with a lost `this` do in strict versus sloppy code?"
+  front: "What does a method called with no receiver do in strict versus sloppy code?"
   back: "Strict: `this` is `undefined`, so `this.count` throws. Sloppy: `this` is `globalThis`, so it silently reads or writes globals, which is worse."
   question: javascript/this/lost-this-callbacks
 - id: lost-this-destructuring
@@ -1675,7 +1675,7 @@
   question: javascript/objects-and-properties/getters-and-setters
 - id: accessor-self-recursion
   front: "Why does `set balance(v) { this.balance = v }` never finish?"
-  back: "It calls the same setter forever, ending in `RangeError`. A getter that reads its own name recurses the same way. Use a differently named backing field."
+  back: "It calls the same setter until the stack overflows (a `RangeError` in V8). A getter that reads its own name recurses the same way. Use a differently named backing field."
   question: javascript/objects-and-properties/getters-and-setters
 - id: enumeration-api-matrix
   front: "How do `Object.keys`, `getOwnPropertyNames` and `Reflect.ownKeys` differ?"
@@ -1711,7 +1711,7 @@
   question: javascript/objects-and-properties/shallow-vs-deep-copy
 - id: json-clone-losses
   front: "What does `JSON.parse(JSON.stringify(x))` lose or break on?"
-  back: "It drops `undefined` and functions, turns `Date` into a string, `Map` into `{}` and `NaN` into `null`, and throws on cycles and `BigInt`."
+  back: "It drops `undefined` and functions (`null` in arrays), turns `Date` into a string, `Map` into `{}` and `NaN` into `null`, and throws on cycles and `BigInt`."
   question: javascript/objects-and-properties/shallow-vs-deep-copy
 - id: assign-proto-pollution
   front: "Why is `Object.assign` riskier than spread for untrusted parsed JSON?"
@@ -1759,7 +1759,7 @@
   question: javascript/objects-and-properties/object-literal-syntax
 - id: literal-proto-null-dictionary
   front: "Why is `{ __proto__: null, … }` a useful idiom?"
-  back: "It creates a prototype-less dictionary in one expression, like `Object.create(null)` plus properties, so keys like `toString` or `constructor` aren't pre-defined. It is spec syntax, unlike the legacy `Object.prototype.__proto__` accessor."
+  back: "It creates a prototype-less dictionary in one expression, like `Object.create(null)` plus properties, so keys like `toString` or `constructor` aren't pre-defined. The syntax is required in every engine; the `Object.prototype.__proto__` accessor is optional and legacy."
   question: javascript/objects-and-properties/object-literal-syntax
 - id: method-name-from-computed-key
   front: "How do methods and anonymous property-value functions get their `name` from a computed key?"
@@ -1936,7 +1936,7 @@
   question: javascript/prototypes/prototype-pollution
 - id: freeze-object-prototype-limits
   front: "Is `Object.freeze(Object.prototype)` a complete fix?"
-  back: "No. Other shared prototypes (`Array.prototype`, `Function.prototype`) stay writable. It also triggers the \"override mistake\": assigning `obj.toString = …` on any object fails, which breaks some libraries."
+  back: "No. Other shared prototypes (`Array.prototype`, `Function.prototype`) stay writable. It also triggers the \"override mistake\": assigning `obj.toString = …` fails on any object that inherits it from there, which breaks some libraries."
   question: javascript/prototypes/prototype-pollution
 - id: disable-proto-node24
   front: "What do Node.js 24's `--disable-proto=delete` and `=throw` do, and do they stop all pollution?"
@@ -1956,7 +1956,7 @@
   question: javascript/prototypes/delegation-vs-constructors
 - id: delegation-instanceof-throws
   front: "Why does `x instanceof Square` throw when `Square` is a plain delegation object, and what do you use?"
-  back: "`instanceof` needs a callable right-hand side with a `prototype` (`OrdinaryHasInstance`), so it throws a TypeError. Use `Square.isPrototypeOf(x)`. `x.constructor` is just the inherited `Object`."
+  back: "By default `instanceof` needs a callable right-hand side with a `prototype` (`OrdinaryHasInstance`), so it throws a TypeError. Use `Square.isPrototypeOf(x)`. `x.constructor` is just the inherited `Object`."
   question: javascript/prototypes/delegation-vs-constructors
 - id: delegation-methods-enumerable
   front: "How do delegation-style methods differ from class methods in `for…in`?"
@@ -2017,7 +2017,7 @@
   question: javascript/classes/fields-vs-methods
 - id: arrow-field-tradeoff
   front: "What does an arrow-function class field gain and cost compared with a method?"
-  back: "It captures the instance as `this`, so it survives being passed as a callback. It costs a new closure per instance and shadows the prototype, so subclasses cannot override it with `super.method()`."
+  back: "It captures the instance as `this`, so it survives being passed as a callback. It costs a new closure per instance. As an own property it shadows a subclass method of the same name, and `super.method()` cannot reach it."
   question: javascript/classes/fields-vs-methods
 - id: field-declaration-without-value
   front: "Is declaring `x;` in a class the same as not declaring it?"
@@ -2118,7 +2118,7 @@
   question: javascript/arrays/array-sort
 - id: sort-subtraction-comparator-nan
   front: "When does the comparator `(a, b) => a - b` fail?"
-  back: "When values can be `NaN` or `Infinity`: `Infinity - Infinity` is `NaN`, which the spec treats as `0` (equal). It is safe only for finite numbers."
+  back: "When a value is `NaN`: the result is `NaN`, which the spec treats as `0`, so `NaN` equals everything, the comparator is inconsistent and the order is implementation-defined. `Infinity` is safe."
   question: javascript/arrays/array-sort
 - id: reduce-initial-value-detection
   front: "Why does a `reduce` implementation check the argument count rather than `initialValue === undefined`?"
@@ -2158,7 +2158,7 @@
   question: javascript/arrays/sparse-arrays
 - id: iterable-vs-array-like
   front: "What is the difference between an iterable and an array-like, and which works with spread?"
-  back: "An iterable implements `[Symbol.iterator]()`; an array-like has `length` and indexed properties. Spread and `for...of` need an iterable, so `[...{ length: 2 }]` throws `TypeError`. `Array.from` accepts both."
+  back: "An iterable implements `[Symbol.iterator]()`; an array-like has `length` and indexed properties. Array spread and `for...of` need an iterable, so `[...{ length: 2 }]` throws `TypeError`. `Array.from` accepts both."
   question: javascript/arrays/array-from-and-fromasync
 - id: array-from-source-order
   front: "In what order does `Array.from(items)` decide how to read `items`?"
@@ -2202,7 +2202,7 @@
   question: javascript/arrays/flat-and-flatmap
 - id: flatmap-one-level
   front: "How many levels does `flatMap` flatten, and what is it equivalent to?"
-  back: "Exactly one level, equivalent to `map(fn).flat(1)` but with one array allocation. Returning `[]` drops an element, so `[1].flatMap(() => [[2]])` gives `[[2]]`."
+  back: "Exactly one level, equivalent to `map(fn).flat(1)` without the intermediate mapped array. Returning `[]` drops an element, so `[1].flatMap(() => [[2]])` gives `[[2]]`."
   question: javascript/arrays/flat-and-flatmap
 - id: flat-only-real-arrays
   front: "Which values does `flat` flatten, and what happens to holes?"
@@ -2323,7 +2323,7 @@
   question: javascript/keyed-collections/map-upsert
 - id: get-or-insert-availability
   front: "Is `Map.prototype.getOrInsert` safe to call without a feature check?"
-  back: "No. It is a newly available feature (MDN: Baseline 2026), and it was absent in the Node 24.19 runs in this repo. Feature-detect it or use a helper."
+  back: "No. It is a newly available feature (MDN: Baseline 2026), and it was absent in the Node 24.24 runs in this repo. Feature-detect it or use a helper."
   question: javascript/keyed-collections/map-upsert
 - id: get-or-insert-computed-callback
   front: "What does `getOrInsertComputed` pass to its callback?"
@@ -2338,8 +2338,8 @@
   back: "The spec requires only sublinear average access time, not O(1). In V8 `get`, `set` and `delete` are constant on average, but eviction via `keys().next()` slows down as deleted-entry holes pile up at the front."
   question: javascript/keyed-collections/lru-cache-with-map
 - id: v8-map-delete-holes
-  front: "In V8, what happens to a deleted `Map` entry, and how did it affect `keys().next()` on Node 24.19?"
-  back: "In V8's `OrderedHashTable` a deleted entry leaves a hole until a rehash. On Node 24.19 (V8 13.6) with 20,000 entries, `keys().next()` took about 90 ns, and about 7 µs after the first 10,000 keys were deleted (one machine's numbers)."
+  front: "In V8, what happens to a deleted `Map` entry, and how did it affect `keys().next()` on Node 24.24?"
+  back: "In V8's `OrderedHashTable` a deleted entry leaves a hole until a rehash. On Node 24.24 (V8 13.6) with 20,000 entries, `keys().next()` took about 70 ns, and about 5 µs after the first 10,000 keys were deleted (one machine's numbers)."
   question: javascript/keyed-collections/lru-cache-with-map
 - id: spec-map-delete-tombstone
   front: "In the spec's model, what does `Map.prototype.delete` do to the entry record?"
@@ -2363,7 +2363,7 @@
   question: javascript/keyed-collections/lru-cache-with-map
 - id: lru-linked-list-version
   front: "When and why write an LRU with a hash map plus doubly linked list instead of a single `Map`?"
-  back: "When you need guaranteed O(1), can't rely on `Map` ordering, or the cache is large and eviction-heavy. The `Map` is only an index; order lives in a doubly linked list with sentinel nodes, so each operation is a constant number of pointer updates."
+  back: "When eviction must be O(1), you can't rely on `Map` ordering, or the cache is large and eviction-heavy. The `Map` is only an index; order lives in a doubly linked list with sentinel nodes, so eviction never scans past deleted `Map` entries."
   question: javascript/keyed-collections/lru-cache-with-map
 - id: lru-peek-no-recency
   front: "How do you add a `peek` to a `Map`-based LRU that doesn't count as a use?"
@@ -2371,7 +2371,7 @@
   question: javascript/keyed-collections/lru-cache-with-map
 - id: lru-ttl-lazy-expiry
   front: "How would you add expiry (TTL) to a `Map`-based LRU?"
-  back: "Store `{ value, expiresAt }` and treat an expired entry as a miss in `get`, deleting it there. Eviction by recency stays the same; expired entries are cleaned up lazily, or by a periodic sweep from the front of the `Map`."
+  back: "Store `{ value, expiresAt }` and treat an expired entry as a miss in `get`, deleting it there. Eviction by recency stays the same; expired entries are cleaned up lazily, or by a periodic sweep of the whole `Map` (recency order is not expiry order)."
   question: javascript/keyed-collections/lru-cache-with-map
 # 16 Iterators and generators
 - id: iterable-vs-iterator-contract
@@ -2658,7 +2658,7 @@
   question: javascript/async-and-the-event-loop/task-microtask-ordering
 - id: next-tick-before-promises
   front: "How does `process.nextTick` order against promise jobs in Node.js?"
-  back: "In CommonJS, the `nextTick` queue drains before the microtask queue. In an ES module, promise jobs run first because the module already runs inside a microtask drain."
+  back: "The `nextTick` queue drains before the microtask queue. The exception is the top level of an ES module, where promise jobs run first because the module already runs inside a microtask drain."
   question: javascript/async-and-the-event-loop/task-microtask-ordering
 - id: queue-microtask-error-reporting
   front: "How does an error in a `queueMicrotask` callback differ from one in a `.then` handler?"
@@ -2802,8 +2802,8 @@
   back: "`setTimeout` only registers `fn`. The `try` block finishes normally, and the event loop later calls `fn` on an empty stack with no enclosing `try`."
   question: javascript/errors-and-cleanup/async-error-boundaries
 - id: promise-throw-to-rejection
-  front: "Name the three places where the spec converts a throw into a promise rejection."
-  back: "The `Promise` constructor's executor, a `.then` reaction job (rejecting the derived promise), and an `async` function body via `AsyncBlockStart`."
+  front: "Name three places where the spec converts a throw into a promise rejection."
+  back: "The `Promise` constructor's executor, a `.then` reaction job (rejecting the derived promise), and an `async` function body via `AsyncBlockStart`. `Promise.try` does it too."
   question: javascript/errors-and-cleanup/async-error-boundaries
 - id: return-await-in-try
   front: "In an async function, how does `return promise` differ from `return await promise` inside `try`?"
@@ -2916,7 +2916,7 @@
   question: javascript/modules/esm-vs-commonjs
 - id: node-module-system-detection
   front: "How does Node.js decide whether a file is ESM or CommonJS?"
-  back: "`.mjs` is ESM, `.cjs` is CommonJS, and `.js` follows the nearest `package.json` `\"type\"`."
+  back: "`.mjs` is ESM, `.cjs` is CommonJS, and `.js` follows the nearest `package.json` `\"type\"`. Without a `type`, it runs as CommonJS unless it contains ESM syntax."
   question: javascript/modules/esm-vs-commonjs
 - id: import-cjs-default
   front: "What does `import` give you from a CommonJS file in Node.js?"
@@ -2960,7 +2960,7 @@
   question: javascript/modules/dynamic-import
 - id: dynamic-import-errors-reject
   front: "How does `import()` report bad arguments, a missing file or an evaluation error?"
-  back: "It rejects the returned promise and never throws synchronously. Evaluation errors are remembered, so a second `import()` rejects with the same error."
+  back: "It rejects the returned promise instead of throwing synchronously. Evaluation errors are remembered, so a second `import()` rejects with the same error."
   question: javascript/modules/dynamic-import
 - id: dynamic-import-cached
   front: "Does calling `import()` on the same module twice run its body twice?"
@@ -2968,7 +2968,7 @@
   question: javascript/modules/dynamic-import
 - id: dynamic-import-scope
   front: "Where does `import()` work, and what do relative specifiers resolve against?"
-  back: "In classic scripts, CommonJS and ES modules. Relative specifiers resolve against the module containing the call, not the working directory."
+  back: "In classic scripts, CommonJS and ES modules. Relative specifiers resolve against the script or module containing the call, not the working directory."
   question: javascript/modules/dynamic-import
 - id: tla-propagation
   front: "What does top-level `await` in a module do to modules that import it?"
@@ -3016,11 +3016,11 @@
   question: javascript/modules/import-meta
 - id: import-meta-resolve
   front: "What does `import.meta.resolve(specifier)` do?"
-  back: "It resolves the specifier as `import` would, relative to this module, and returns a URL string. It loads nothing. In Node.js it is synchronous."
+  back: "It resolves the specifier as `import` would, relative to this module, and returns a URL string. It is synchronous and loads nothing."
   question: javascript/modules/import-meta
 - id: import-meta-dirname-node
   front: "What do `import.meta.filename` and `import.meta.dirname` replace, and where do they exist?"
-  back: "They replace CommonJS `__filename` and `__dirname`. They are Node.js-only conventions, defined for `file:` modules."
+  back: "They replace CommonJS `__filename` and `__dirname`. They exist in server runtimes such as Node.js (for `file:` modules) and Deno, not in browsers."
   question: javascript/modules/import-meta
 - id: tree-shaking-who-does-it
   front: "Who performs tree shaking, and what does ECMAScript contribute?"
@@ -3028,7 +3028,7 @@
   question: javascript/modules/tree-shaking
 - id: tree-shaking-conservative
   front: "What top-level code does a tree shaker keep even when its result is unused?"
-  back: "Code that might have a side effect: calls, property reads (a getter could run) and global writes. Removal is conservative. In the esbuild 0.28.2 example, an unannotated `makeTable()` call was kept while a `/*#__PURE__*/` one was dropped."
+  back: "Code that might have a side effect: calls, global writes, and property reads that could run a getter or throw. Removal is conservative. In the esbuild 0.28.2 example, an unannotated `makeTable()` call was kept while a `/*#__PURE__*/` one was dropped."
   question: javascript/modules/tree-shaking
 - id: pure-annotation-meaning
   front: "What does `/*#__PURE__*/` before a call promise?"
@@ -3044,11 +3044,11 @@
   question: javascript/modules/tree-shaking
 - id: tree-shaking-commonjs
   front: "Why does CommonJS defeat tree shaking, and how do esbuild and webpack 5 treat it?"
-  back: "`require` is an ordinary call that can take a computed path, and `module.exports` is a mutable object with computed keys. esbuild doesn't shake CommonJS at all; webpack 5 recognises a few static patterns (`exports.x = …`, `require('a').x`) and bails out on anything else."
+  back: "`require` is an ordinary call that can take a computed path, and `module.exports` is a mutable object with computed keys. esbuild doesn't shake CommonJS at all; webpack 5 recognises some static patterns (`exports.x = …`, `module.exports = { … }`, `require('a').x`) and keeps every export when it can't analyse the code."
   question: javascript/modules/tree-shaking
 - id: tree-shaking-other-blockers
   front: "Besides CommonJS, what else stops tree shaking?"
-  back: "Compiling ESM to CommonJS too early (e.g. a Babel config transforming modules before bundling), exporting one big object like `export default { a, b, c }` (the object is used, so all of it stays), and top-level side effects such as patching prototypes on import."
+  back: "Compiling ESM to CommonJS too early (e.g. a Babel config transforming modules before bundling), exporting one big object like `export default { a, b, c }` (a single export, which esbuild and Rollup keep whole), and top-level side effects such as patching prototypes on import."
   question: javascript/modules/tree-shaking
 - id: tree-shaking-mode-dependent
   front: "When do webpack and esbuild actually tree shake?"
@@ -3100,7 +3100,7 @@
   question: javascript/modules/import-maps
 - id: import-map-support
   front: "What is the browser support status of import maps and of multiple import maps?"
-  back: "Import maps are Baseline widely available, in every major engine since March 2023. Multiple import maps aren't Baseline yet: Chrome 133 and Safari 18.4 ship them, Firefox only behind a flag."
+  back: "Import maps are Baseline widely available, in every major engine since March 2023. Multiple import maps are newer: Chrome 133, Safari 18.4 and Firefox 162 (December 2026)."
   question: javascript/modules/import-maps
 - id: import-map-node-and-workers
   front: "Do import maps work in Node.js or in workers?"
@@ -3141,7 +3141,7 @@
   question: javascript/metaprogramming/proxy-traps-invariants
 - id: proxy-revocable
   front: "What does `Proxy.revocable(target, handler)` return, and what happens after `revoke()`?"
-  back: "It returns `{ proxy, revoke }`. After `revoke()` every operation on the proxy throws `TypeError`, so access can be handed out and taken back."
+  back: "It returns `{ proxy, revoke }`. After `revoke()` every operation that has a trap throws `TypeError` (`typeof` still works), so access can be handed out and taken back."
   question: javascript/metaprogramming/proxy-traps-invariants
 - id: proxy-set-false-strict
   front: "What happens in strict code if a Proxy `set` trap returns `false`?"
@@ -3161,7 +3161,7 @@
   question: javascript/metaprogramming/reflect-api
 - id: reflect-boolean-results
   front: "How do `Reflect.defineProperty` and `Reflect.set` differ from their `Object.*` or assignment counterparts on failure?"
-  back: "`Reflect.defineProperty`, `deleteProperty`, `set`, `setPrototypeOf` and `preventExtensions` return `false` instead of throwing. That is the boolean a trap must return."
+  back: "`Reflect.defineProperty`, `deleteProperty`, `set`, `setPrototypeOf` and `preventExtensions` return `false` instead of throwing. That is the result the matching trap reports."
   question: javascript/metaprogramming/reflect-api
 - id: reflect-no-coercion
   front: "How does `Reflect.getPrototypeOf(1)` differ from `Object.getPrototypeOf(1)`?"
@@ -3185,7 +3185,7 @@
   question: javascript/metaprogramming/well-known-symbols
 - id: hasinstance-priority
   front: "In what order does `instanceof` consult `Symbol.hasInstance` and the prototype chain?"
-  back: "It looks up `Symbol.hasInstance` first; if present, the result of calling it is used. Only if absent does it walk the prototype chain."
+  back: "It calls `Symbol.hasInstance` first and uses the result as a boolean. Ordinary functions inherit a default from `Function.prototype` that walks the prototype chain, so your own static method overrides the walk."
   question: javascript/metaprogramming/well-known-symbols
 - id: tostringtag-scope
   front: "What does `Symbol.toStringTag` change?"
@@ -3218,10 +3218,6 @@
 - id: namespace-exotic-write
   front: "Why can't you add a property to a module namespace or assign to an export through it?"
   back: "It is non-extensible and its keys mirror the exports. `[[Set]]` returns `false`, so strict-mode assignment throws `TypeError`, and `defineProperty` of a new key returns `false`."
-  question: javascript/metaprogramming/exotic-objects
-- id: bound-function-exotic
-  front: "What do a bound function's `[[Call]]` and `[[Construct]]` do?"
-  back: "`[[Call]]` ignores the caller's `this` and prepends the stored arguments. `[[Construct]]` ignores the bound `this`. Both forward to the target."
   question: javascript/metaprogramming/exotic-objects
 - id: mapped-arguments
   front: "When does the `arguments` object alias parameter bindings?"
@@ -3342,11 +3338,11 @@
   question: javascript/regular-expressions/catastrophic-backtracking
 - id: anchor-quadratic-vs-exponential
   front: "Does anchoring a regex with `^` or using `y` prevent catastrophic backtracking?"
-  back: "It removes the quadratic retry from every start position, but not the exponential case: `^(a+)+$` is anchored and still explodes."
+  back: "It removes only the retry from every start position. Ambiguity inside the pattern remains: `^a*a*$` is still quadratic and `^(a+)+$` still exponential."
   question: javascript/regular-expressions/catastrophic-backtracking
 - id: re2-limits
   front: "Why are RE2-style linear-time engines not a drop-in replacement for JavaScript regexes?"
-  back: "Their guarantee comes from dropping backreferences and lookarounds. JavaScript semantics are defined as a backtracking search, so a general fix would change which patterns are legal."
+  back: "Their guarantee comes from dropping backreferences and lookarounds. JavaScript semantics are defined as a backtracking search, so such an engine cannot run every legal JavaScript pattern."
   question: javascript/regular-expressions/catastrophic-backtracking
 - id: regex-vm-timeout
   front: "How can Node.js cap the damage of a regex you cannot rewrite, and what does it not do?"

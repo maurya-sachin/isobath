@@ -1,6 +1,6 @@
 ---
 title: "What is `Reflect` for?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - javascript/prototypes/prototype-chain
   - javascript/objects-and-properties/getters-and-setters
   - javascript/this/call-apply-bind
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-reflect-object
   - https://tc39.es/ecma262/#sec-reflect.get
@@ -32,7 +32,7 @@ tldr: >
 Why use it instead of `target[key]` or the `Object.*` functions:
 
 - **`receiver`.** `Reflect.get(target, key, receiver)` and `Reflect.set(target, key, value, receiver)` pass the receiver to `[[Get]]` and `[[Set]]`. It becomes `this` for a getter or setter, and it is where `set` creates the data property. `target[key]` always uses `target`.
-- **Boolean results.** `Reflect.defineProperty`, `deleteProperty`, `set`, `setPrototypeOf` and `preventExtensions` return `true` or `false` where `Object.defineProperty` and friends throw. That is exactly what a trap must return.
+- **Boolean results.** `Reflect.defineProperty`, `deleteProperty`, `set`, `setPrototypeOf` and `preventExtensions` return `true` or `false` where `Object.defineProperty` and friends throw. Those are the results the matching traps report.
 - **Functions, not syntax.** `in`, `delete`, `new` and spread-call become ordinary functions you can pass around. `Reflect.apply(fn, thisArg, args)` also works when `fn.apply` has been overwritten.
 - **No coercion.** Passing a non-object as the target throws `TypeError`; `Object.getPrototypeOf(1)` quietly boxes it.
 - **`Reflect.construct(target, args, newTarget)`** runs a constructor with a different `new.target`, which `new` cannot do.
@@ -79,7 +79,7 @@ With `t[key]` the getter runs with `this` set to the raw target, so the proxy ne
 ## Pitfalls
 
 - Writing `t[key]` or `t[key] = value` in a trap. It works until a getter, a setter, or an inheriting object appears, and then `this` is wrong.
-- Ignoring the return value of `Reflect.set`. A `set` trap must return a boolean, and in strict code `false` makes the assignment throw.
+- Ignoring the return value of `Reflect.set`. A `set` trap must return `true` (or any truthy value) on success; in strict code a falsy result makes the assignment throw.
 - Passing `target` as the receiver by hand. If you pass the target, `this` is the raw object and the setter writes there, skipping the proxy.
 - Assuming `Reflect.*` and `Object.*` are interchangeable. The ones that overlap differ on errors (`Reflect` returns booleans where `Object` throws) and on coercion of primitives.
 
