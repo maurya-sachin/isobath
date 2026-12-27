@@ -3,11 +3,11 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Whyfloor (stage 4) and rename step 3 are built and checked in Chrome and Firefox; not in Safari or on a phone.
-- Next (maintainer, testing now; no results yet): old-backup import, question page on a phone, focus and sounds, run examples (iPhone Safari), VoiceOver; then OK the Anki cost, then release from `main`.
-- Consent banner needs a key locally: `VITE_POSTHOG_KEY=local-test npm run build && npm run preview -- --host` in `app/` (not yet tried).
-- No Opus content agents or question writing until the maintainer restarts them (stage 2).
-- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `anki_download` waits for release; `dead-clicks-autocapture.js` blocked by filename. Awaiting maintainer: Search Console, Rich Results, card validator, one Anki import, PostHog email/annotations/dashboard. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- Branch `dev`. Whyfloor was released from `main` on 2026-12-27; small bugs and the Anki re-import are fixed.
+- Next: Rename step 4. The repo is `maurya-sachin/whyfloor` (renamed 2026-12-27); sitemap submitted (594 pages read).
+- Content (stage 2): the maintainer restarted checking on 2026-12-27.
+- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `dead-clicks-autocapture.js` blocked by filename.
+- Awaiting maintainer: Rich Results, card validator, PostHog email/annotations. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
 
 ## Goal
 Interview Q&A for any software engineer — language → spec/engine → runtimes → frontend, backend, infrastructure, practice. Not introductory.
@@ -32,6 +32,7 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 | 2026-12-26 | Progress sync later; comments and reactions stay on giscus |
 | 2026-12-26 | Design signed off: Bricolage Grotesque, Source Sans 3, Iosevka; "Bedrock" colours; "Landing" motion; "Shaft" layout; "Coach" voice |
 | 2026-12-26 | Paths and Roadmap become one Roadmap screen; old addresses keep working |
+| 2026-12-27 | Release without the maintainer's Mac, iPhone and screen reader tests or the say-the-name test |
 
 ## Rules (settled — change only on maintainer request)
 - R1 Content lives in the repo; contributions via PR. The app is client-only and reads generated JSON.
@@ -61,11 +62,6 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 0 — Safety and repo hygiene
 - [ ] Protect `main` (CI must pass); turn on Dependabot alerts; pin third-party actions to a commit (maintainer OK for GitHub settings)
-- [ ] Search Console verified, sitemap submitted (maintainer)
-- [ ] Answer issue 8; close issue 9 (the 15 and 21 December link runs were clean)
-
-### Before release
-- [ ] Maintainer OK for the Anki cost: anyone who imported before card ids gets every card twice on re-import (a notice sits by the download link)
 
 ### 2 — Content correction and update (runs alongside later stages)
 - [ ] Pilot: check the 8 questions of "How JavaScript runs" against sources; record errors and review minutes (Opus)
@@ -79,31 +75,24 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - [ ] Watch 3–5 people use today's site on a phone; write what stopped them
 
 ### 4 — Build and release
-- [ ] Real phone (set aside 2026-12-26 until development was done): long code, the bottom button, keyboard, screen reader, sounds, focus mode
-- [ ] "Guess the output, then run it" in Safari (spec `2026-12-26-run-examples-design.md`, "Not checked yet")
-- [ ] A few run examples print differently from their `// →` lines (Node): quoted object keys, strings inside arrays, `Promise { <pending> }`, extra properties on typed arrays, and engine differences (`Math.sumPrecise`, sort, stack traces, tail calls)
 - [ ] Depth colour 1 is 2.15:1 on the page; decorative, so change only if the maintainer wants it
-- [ ] Phone: the Focus button scrolls away, so leaving focus mode means scrolling up
-- [ ] The topic filter's placeholder is clipped at 375 px
-- [ ] VoiceOver, NVDA, Windows forced colours, real Safari, consent banner included (maintainer)
 - [ ] On the live site: saved progress from the old site still shows; Lighthouse not lower than before
 
 ## Rename to Whyfloor (shipped with stage 4)
 
 ### 1. Name: Whyfloor (picked 2026-12-26)
 Checked that day: `.com`, `.dev`, npm and GitHub looked free; no matching mark on TMview (IN, US, EU, GB, WIPO); no Apple app with the name (IN, US). Sound-alikes, Google Play and social handles not checked.
-- [ ] Say it to 3 people and ask them to type it; if they struggle, reopen the choice (runner-up: Whydepth)
 - [ ] Optional, maintainer only: register `whyfloor.com` (costs money; the site address does not change)
 
-### 3. Left in the code
-- [ ] One Anki import: see what the new deck and tag names (`Whyfloor::…`) do to cards imported before
+### 3. Old names still read
 
 Reader-data names `isobath:analytics` and `isobath-progress` were renamed to `whyfloor:analytics` and `whyfloor-progress` on 2026-12-26. The old names are still read, so keep that fallback.
 
+Anki decks imported before card ids are named `isobath::…` and update from `anki-update.txt` (matched on the front), so keep that file.
+
 ### 4. Outside the code (maintainer OK for each)
-- [ ] Rename the GitHub repo (old links redirect); then change `REPO_URL`, the giscus repo and their tests (`app/src/lib/repo.ts`), and check the Vercel connection, comments and issue links
-- [ ] Rename the PostHog dashboard; update the portfolio link, dev.to post and LinkedIn
-- [ ] Check after release: titles and social card on the live site, old URLs, saved progress, Search Console
+- [ ] Update the portfolio (still says isobath), the dev.to post and LinkedIn
+- [ ] Check in Search Console that the new name and pages are picked up
 - The web address stays `learn.sachinmaurya.com`, so no redirects or new domain are needed
 
 ## Later: progress sync (needs a spec and the maintainer's OK to start)
