@@ -3,11 +3,26 @@
 Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene.
 
 ## Now
-- Branch `dev`. Whyfloor was released from `main` on 2026-12-27; small bugs and the Anki re-import are fixed.
-- Next: Rename step 4. The repo is `maurya-sachin/whyfloor` (renamed 2026-12-27); sitemap submitted (594 pages read).
-- Content (stage 2): the maintainer restarted checking on 2026-12-27.
-- PostHog (checked 2026-12-26): event properties arrive; `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `dead-clicks-autocapture.js` blocked by filename.
-- Awaiting maintainer: Rich Results, card validator, PostHog email/annotations. Tags `v1-archive`, `v1-site-archive`, `archive/improvements`.
+- Branch `dev`; `main` is production. Whyfloor was released on 2026-12-27; repo `maurya-sachin/whyfloor`.
+- Doing: stage 2 (see **Resume**). Published: JavaScript 01–08 (63 questions). 399 drafts left.
+- Next: JavaScript `09-closures`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
+- Open for the maintainer: **Waiting on the maintainer**.
+
+## Resume (stage 2)
+1. In `app/`, `npm run content:status` shows published questions per chapter. Take the first chapter not fully published, in the order above.
+2. Check every answer in that one chapter against primary sources (Opus, R21); fix; publish when it passes (R24).
+3. Keep finished chapters uncommitted or as patches in the shared files until the work session ends or pauses. Claude project sessions keep the checking brief, chapter notes, unpushed patches and progress table under `content-checks/`.
+4. At the end of the session (R25): `content:sync`, `content:check`, `examples:check`, `test`, `build`, then one commit for the batch and one push: `dev`, wait for CI, then `main`. Update **Now** in the same commit.
+
+## Waiting on the maintainer
+- [ ] Put the new name on the dev.to post (its "everything is Draft" line too) and on LinkedIn
+- [ ] Portfolio still says isobath: passed to the portfolio project, not confirmed done
+- [ ] Check in Search Console that the new name and pages are picked up (sitemap submitted 2026-12-27)
+- [ ] Rich Results test, social card validator, PostHog email and annotations
+- [ ] Protect `main` (CI must pass) and turn on Dependabot alerts
+- [ ] Optional: register `whyfloor.com` (costs money; the site address does not change)
+- [ ] Optional: watch 3–5 people use the site on a phone and write what stopped them
+- [ ] Optional: depth colour 1 is 2.15:1 on the page (decorative); change only if wanted
 
 ## Goal
 Interview Q&A for any software engineer — language → spec/engine → runtimes → frontend, backend, infrastructure, practice. Not introductory.
@@ -56,47 +71,30 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 - R21 Content accuracy work (writing questions, audits) runs on Opus; Sonnet only for mechanical work such as flashcards from finished text.
 - R22 JS examples with `// →` run in CI (`examples:check`, spec `docs/superpowers/specs/2026-11-05-example-runner-design.md`); fence meta `script`/`no-run`; a new example must pass or say why it can't.
 - R23 Colour has one source: `src/theme/palette.ts`; never hard-code a colour elsewhere. Users pick a hue only, and it changes only the accent; neutrals, syntax and depth colours are fixed; lightness is fixed so contrast holds.
-- R24 Publish chapter by chapter: a chapter goes `published` after the maintainer has read it and given an OK. Unreviewed questions stay `draft`. The dev.to post's "everything is Draft" paragraph changes with the first chapter.
+- R24 Publish chapter by chapter: a chapter goes `published` once its answers pass the check against primary sources. On 2026-12-27 the maintainer gave that OK for every chapter in this pass ("publish after checking"). Unchecked questions stay `draft`.
+- R25 Few commits (maintainer, 2026-12-27): one meaningful commit per batch of work and one push per work session. No separate commits for each chapter or for minor changes.
 
 ## Stages
 
-### 0 — Safety and repo hygiene
-- [ ] Protect `main` (CI must pass); turn on Dependabot alerts; pin third-party actions to a commit (maintainer OK for GitHub settings)
-
-### 2 — Content correction and update (runs alongside later stages)
-- [ ] Pilot: check the 8 questions of "How JavaScript runs" against sources; record errors and review minutes (Opus)
-- [ ] Maintainer reads and publishes that chapter
+### 2 — Content correction and update
+- [ ] Check and publish every draft chapter (**Resume**)
+- [ ] Settle the flashcard pair with the same front: `bound-function-internal-methods` / `bound-function-exotic`
 - [ ] Settle the question format on 3 samples before any mass rewrite
-- [ ] Correct → update → rewrite, one chapter at a time: JavaScript, TypeScript, React, then the rest
+- [ ] Update and rewrite where needed, one chapter at a time
 - [ ] Mark 2–3 core cards per question; the default deck is core only
-- [ ] One starter issue open for contributors; reply within 7 days
+- [ ] Reply to contributors within 7 days (starter issues 3–6 are open)
 
-### 3 — Design
-- [ ] Watch 3–5 people use today's site on a phone; write what stopped them
-
-### 4 — Build and release
-- [ ] Depth colour 1 is 2.15:1 on the page; decorative, so change only if the maintainer wants it
+### 4 — After release
 - [ ] On the live site: saved progress from the old site still shows; Lighthouse not lower than before
+- [ ] PostHog (checked 2026-12-26): `practice_session_finish` and `flashcard_session_finish` never fired in 60 days; `dead-clicks-autocapture.js` is blocked by filename
 
-## Rename to Whyfloor (shipped with stage 4)
-
-### 1. Name: Whyfloor (picked 2026-12-26)
-Checked that day: `.com`, `.dev`, npm and GitHub looked free; no matching mark on TMview (IN, US, EU, GB, WIPO); no Apple app with the name (IN, US). Sound-alikes, Google Play and social handles not checked.
-- [ ] Optional, maintainer only: register `whyfloor.com` (costs money; the site address does not change)
-
-### 3. Old names still read
-
-Reader-data names `isobath:analytics` and `isobath-progress` were renamed to `whyfloor:analytics` and `whyfloor-progress` on 2026-12-26. The old names are still read, so keep that fallback.
-
-Anki decks imported before card ids are named `isobath::…` and update from `anki-update.txt` (matched on the front), so keep that file.
-
-### 4. Outside the code (maintainer OK for each)
-- [ ] Update the portfolio (still says isobath), the dev.to post and LinkedIn
-- [ ] Check in Search Console that the new name and pages are picked up
-- The web address stays `learn.sachinmaurya.com`, so no redirects or new domain are needed
+## Old names still read (keep)
+- Reader data `isobath:analytics` and `isobath-progress` were renamed to `whyfloor:analytics` and `whyfloor-progress`; the old names are still read.
+- Anki decks imported before card ids are named `isobath::…` and update from `anki-update.txt` (matched on the front).
+- Tags `v1-archive`, `v1-site-archive`, `archive/improvements` stay.
 
 ## Later: progress sync (needs a spec and the maintainer's OK to start)
-- Start only after stage 1 is done, 3 chapters are published and people return to practise.
+- Start only after the content pass (stage 2), once people return to practise.
 - Scope: optional GitHub sign-in, used only to sync progress. Site stays static and works signed out; save on the device first. Needs account deletion, data export and a new privacy page.
 - Leaning: Cloudflare Workers + D1 (check limits and pricing again when starting).
 - Comments and reactions stay on giscus; don't build our own.
@@ -112,7 +110,7 @@ Each gets a short spec and an OK before code; model in brackets:
 - Skip: AI features, company tags, i18n (until traffic).
 
 ## Parked (don't start without maintainer)
-- New topics. Order when they resume: state-and-data-fetching (scaffolded, spec `docs/superpowers/specs/2026-11-12-state-and-data-fetching-topic-design.md`) → accessibility → react-native → web-performance → web-security → testing → tooling → nodejs → http-and-apis → authentication → databases → caching → backend-patterns → messaging-and-jobs → git → ci-cd → networking → containers-and-kubernetes → cloud-and-iac → observability → data-structures-and-algorithms (after the runner) → system-design.
+- New topics. Order when they resume: state-and-data-fetching (its planned questions are not written yet; spec `docs/superpowers/specs/2026-11-12-state-and-data-fetching-topic-design.md`) → accessibility → react-native → web-performance → web-security → testing → tooling → nodejs → http-and-apis → authentication → databases → caching → backend-patterns → messaging-and-jobs → git → ci-cd → networking → containers-and-kubernetes → cloud-and-iac → observability → data-structures-and-algorithms (after the runner) → system-design.
   - Main session on Sonnet coordinates; topic spec and questions go to the Opus `question-writer` (R21), flashcards to the Sonnet `flashcards` agent.
   - Browser-run examples run in the installed Chrome and Firefox via puppeteer-core in the scratchpad, never in the repo; browser-specific behaviour names the browser and version.
 - In-browser AI (WebLLM + retrieval; no paid APIs, no fine-tuning).
