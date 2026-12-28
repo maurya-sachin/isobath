@@ -1,6 +1,6 @@
 ---
 title: "What is the module pattern, and what did ES modules take over from it?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/modules/es-module-loading
   - javascript/how-javascript-runs/scripts-vs-modules
   - javascript/design-patterns/singleton
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-module-environment-records
   - https://tc39.es/ecma262/#sec-createimportbinding
@@ -37,7 +37,7 @@ ES modules took over each piece:
 
 - **Scope.** Every module gets its own Module Environment Record. Top-level declarations are not global properties, so no wrapper is needed.
 - **API.** `export` replaces the returned object. An import is an immutable indirect binding (`CreateImportBinding`): importers see the exporter's current value and can't assign to it.
-- **Run once.** A host gives back the same Module Record for the same request, and the record is evaluated once. In practice that means once per resolved URL per realm (browser window or worker, Node.js process), which is the IIFE's "single instance" behaviour.
+- **Run once.** A host must return the same Module Record when one module repeats a request, and a record is evaluated once. In practice hosts cache by resolved URL, so a module runs once per URL per realm (browser window or worker, Node.js thread), which is the IIFE's "single instance" behaviour.
 - **Dependencies.** Static `import` declarations replace IIFE parameters, so tools can see the graph before running it.
 - **Strictness.** Module code is always strict.
 

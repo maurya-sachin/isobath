@@ -1,6 +1,6 @@
 ---
 title: "Implement an event emitter. How does observer differ from publish/subscribe?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/memory-and-gc/memory-leaks
   - javascript/errors-and-cleanup/uncaught-errors
   - javascript/design-patterns/singleton
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Node.js EventEmitter default max listeners is 10
 sources:
@@ -36,7 +36,7 @@ tldr: >
 
 **Observer** and **publish/subscribe** solve the same problem, telling interested code that something happened, with different coupling.
 
-- **Observer:** the subject owns its list of observers and calls them directly. Observers subscribe *on the subject*, so each side holds a reference to the other. A DOM element's `addEventListener` and a Node.js stream's `'data'` event are observer.
+- **Observer:** the subject owns its list of observers and calls them directly. Observers subscribe *on the subject*, so they must know it, and it holds a reference to each of them. A DOM element's `addEventListener` and a Node.js stream's `'data'` event are observer.
 - **Publish/subscribe:** publishers and subscribers know only a **broker** and a **topic** name. Neither can reach the other. The broker can be an app-wide event bus or a message system that adds asynchronous delivery, buffering and filtering.
 
 The same emitter class can be either: owned by one object, it's observer; shared as a global bus, it's pub/sub. People use the words loosely, so name the coupling rather than argue the label.
@@ -99,7 +99,7 @@ console.log(bus.emit('save', 'b.txt')); // → false
 **A:** Node.js's `EventEmitter` and DOM `dispatchEvent` are synchronous: `emit` returns after every listener ran, in order. That keeps ordering obvious and stack traces useful. A listener that needs to defer can schedule its own work; Node.js's docs suggest `setImmediate()` or `process.nextTick()`.
 
 **Q:** What does Node.js do when an `'error'` event has no listener?
-**A:** `emit('error', err)` throws `err`; uncaught, it crashes the process. So any `EventEmitter` that can fail needs an `'error'` listener. Node.js's `EventTarget` has no such special case.
+**A:** `emit('error', err)` throws `err` (a value that isn't an `Error` is wrapped in one); uncaught, it crashes the process. So any `EventEmitter` that can fail needs an `'error'` listener. Node.js's `EventTarget` has no such special case.
 
 **Q:** How does the DOM make unsubscribing easier?
 **A:** `addEventListener` takes `{ once: true }` and `{ signal }`: aborting the `AbortController` removes the listener. It also ignores a second registration with the same type, callback and capture flag, so duplicates can't pile up.
@@ -113,7 +113,7 @@ console.log(bus.emit('save', 'b.txt')); // → false
 
 The listener list is the whole design. Two decisions in it are worth explaining in an interview.
 
-**Copy-on-write.** `on` and `off` build a new array and swap it into the map; nothing ever mutates an array that `emit` might be iterating. The cost moves to subscription time (O(n) per `on`/`off`), and `emit` allocates nothing. The alternative is to mutate in place and have `emit` copy the list (`[...list]`) on every call, which is cheaper when emits are rare and listeners change often. Both produce the same behaviour.
+**Copy-on-write.** `on` and `off` build a new array and swap it into the map; nothing ever mutates an array that `emit` might be iterating. The cost moves to subscription time (O(n) per `on`/`off`), and `emit` copies no list. The alternative is to mutate in place and have `emit` copy the list (`[...list]`) on every call, which is cheaper when emits are rare and listeners change often. Both produce the same behaviour.
 
 **The `once` wrapper.** The wrapper removes itself *before* calling the listener, so a listener that emits the same event again doesn't re-enter itself. Storing the original on `wrapper.listener` is what lets `off(event, original)` match. Node.js's own `once` wrappers keep the original on a `listener` property too; its docs show it through `rawListeners()`.
 
@@ -172,7 +172,7 @@ try {
 // → AggregateError 1
 ```
 
-**The `'error'` event in Node.js.** If nothing listens, `emit('error', err)` throws `err` itself. This is specific to `EventEmitter`; the Example's emitter treats `'error'` like any other name unless you add the rule.
+**The `'error'` event in Node.js.** If nothing listens, `emit('error', err)` throws `err` itself, or an `ERR_UNHANDLED_ERROR` error when `err` isn't an `Error`. This is specific to `EventEmitter`; the Example's emitter treats `'error'` like any other name unless you add the rule.
 
 ### Real-world scenario
 

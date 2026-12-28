@@ -1243,7 +1243,7 @@
   back: "It accepts a function, returns a function, or both. Functions are first-class: objects with `[[Call]]` that can be assigned, passed and returned like any value."
   question: javascript/functions/higher-order-functions
 - id: map-parseint-radix
-  front: "Why does `['10','10','10'].map(parseInt)` misbehave?"
+  front: "What goes wrong when you pass a function with optional extra parameters, like `parseInt`, straight to `map`?"
   back: "`map` calls the callback with `(element, index, array)`, so `index` is passed to `parseInt` as the radix. Wrap it or use a single-purpose function."
   question: javascript/functions/higher-order-functions
 - id: callbacks-not-always-async
@@ -4103,7 +4103,7 @@
   question: javascript/functional-programming/immutable-updates
 - id: structuredclone-not-update-tool
   front: "Why is `structuredClone` not an update tool, and where is it defined?"
-  back: "It is defined by the HTML Standard, not ECMAScript. It copies the whole tree and shares nothing, so every unchanged branch gets a new identity and memoised consumers all re-render. It suits snapshots, not updates."
+  back: "It is defined by the HTML Standard, not ECMAScript. It copies the whole tree and reuses none of its objects, so every unchanged branch gets a new identity and memoised consumers all re-render. It suits snapshots, not updates."
   question: javascript/functional-programming/immutable-updates
 - id: immutable-update-cost
   front: "What does one immutable update cost, and what does it preserve?"
@@ -4138,8 +4138,8 @@
   back: "A hash array mapped trie: hash the key, use 5 bits of the hash per level to pick one of 32 branches, and store only present branches in a compact array indexed by a 32-bit bitmap and a population count."
   question: javascript/functional-programming/persistent-data-structures
 - id: persistent-32-way-four-nodes
-  front: "Why does updating a million-entry persistent collection copy only about four nodes?"
-  back: "With 32-way nodes a million entries fit in four levels (32⁴ = 1,048,576), so path copying copies about four nodes. In Immutable.js 5's source, `SHIFT = 5`, so nodes are 32 wide."
+  front: "Why does updating one item in a million-item persistent list copy only four nodes?"
+  back: "With 32-way nodes a million items fit in four levels (32⁴ = 1,048,576), and path copying copies one node per level. Hash tries can run a level or two deeper. In Immutable.js 5's source, `SHIFT = 5`, so nodes are 32 wide."
   question: javascript/functional-programming/persistent-data-structures
 - id: immutablejs-structures
   front: "What does Immutable.js's README say its `Map` and `List` use, and does JavaScript have built-in persistent collections?"
@@ -4220,7 +4220,7 @@
   question: javascript/design-patterns/module-pattern
 - id: esm-run-once-scope
   front: "How often does an ES module body run, and what gives a second copy?"
-  back: "Once per Module Record: a host returns the same record for the same request, in practice once per resolved URL per realm. A different resolved URL (even a different query string in Node.js) or a different realm gives a second copy."
+  back: "Once per Module Record: hosts cache records by resolved URL, so in practice once per URL per realm (window, worker or Node.js thread). A different resolved URL (even a different query string in Node.js) or a different realm gives a second copy."
   question: javascript/design-patterns/module-pattern
 - id: iife-survives-where
   front: "Where does the IIFE module pattern still survive, and what if you need many instances?"
@@ -4244,7 +4244,7 @@
   question: javascript/design-patterns/module-pattern
 - id: observer-vs-pubsub
   front: "How does observer differ from publish/subscribe?"
-  back: "Observer: the subject owns its list of observers and calls them directly, so each side holds a reference to the other. Pub/sub: publishers and subscribers know only a broker and a topic name. The list lives in the subject versus in the broker; the same emitter can be either."
+  back: "Observer: the subject owns its list of observers and calls them directly, so observers must know the subject. Pub/sub: publishers and subscribers know only a broker and a topic name. The list lives in the subject versus in the broker; the same emitter can be either."
   question: javascript/design-patterns/observer-and-pub-sub
 - id: emitter-five-requirements
   front: "What five things does an interview-grade event emitter do?"
@@ -4260,7 +4260,7 @@
   question: javascript/design-patterns/observer-and-pub-sub
 - id: emitter-copy-on-write-tradeoff
   front: "What is the trade-off of copy-on-write listener arrays versus copying in `emit`?"
-  back: "Copy-on-write puts the O(n) cost in each `on`/`off` and lets `emit` allocate nothing. Mutating in place and copying the list (`[...list]`) on every `emit` is cheaper when emits are rare and listeners change often. Behaviour is the same."
+  back: "Copy-on-write puts the O(n) cost in each `on`/`off` and lets `emit` copy no list. Mutating in place and copying the list (`[...list]`) on every `emit` is cheaper when emits are rare and listeners change often. Behaviour is the same."
   question: javascript/design-patterns/observer-and-pub-sub
 - id: emit-sync-vs-async
   front: "Should `emit` deliver synchronously or asynchronously?"
@@ -4272,7 +4272,7 @@
   question: javascript/design-patterns/observer-and-pub-sub
 - id: eventtarget-no-error-special-case
   front: "Does Node.js's `EventTarget` treat an `'error'` event specially like `EventEmitter`?"
-  back: "No. The `'error'` special case, where `emit('error', err)` with no listener throws `err`, is specific to `EventEmitter`."
+  back: "No. The `'error'` special case, where `emit('error', err)` with no listener throws, is specific to `EventEmitter`."
   question: javascript/design-patterns/observer-and-pub-sub
 - id: addeventlistener-once-signal-dedupe
   front: "How does the DOM make unsubscribing easier than a hand-rolled emitter?"
@@ -4304,7 +4304,7 @@
   question: javascript/design-patterns/observer-and-pub-sub
 - id: singleton-module-export
   front: "What is the idiomatic JavaScript singleton, and why does a `static` getter class not fully enforce one?"
-  back: "Export an instance from a module (`export const config = createConfig();`); every importer gets the same object because the module body runs once. JavaScript can't make a constructor private, so with a class `new` still makes a second instance."
+  back: "Export an instance from a module (`export const config = createConfig();`); every importer gets the same object because the module body runs once. JavaScript has no private constructors, so with a class `new` still makes a second instance unless the constructor guards against it."
   question: javascript/design-patterns/singleton
 - id: singleton-once-means-module-record
   front: "What does \"once\" mean for a module singleton in Node.js, bundles, and browsers?"
@@ -4324,7 +4324,7 @@
   question: javascript/design-patterns/singleton
 - id: singleton-duplicate-detection
   front: "How do you check whether duplicate copies of a package are your problem, and how do you fix them?"
-  back: "Run `npm ls <package>` to see every path to it in the dependency tree, and look for it twice in bundle analysis. Copies usually come from incompatible version ranges; deduplicating, or making it a peer dependency of your library, fixes that."
+  back: "Run `npm ls <package>`: entries not marked `deduped` are separate copies. Look for it twice in bundle analysis too. Copies usually come from incompatible version ranges; align the ranges, or make it a peer dependency of your library."
   question: javascript/design-patterns/singleton
 - id: singleton-testing-injection
   front: "How do you avoid singleton state leaking between tests?"

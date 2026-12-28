@@ -1,6 +1,6 @@
 ---
 title: "Factory functions vs classes: when do you pick which?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -12,7 +12,7 @@ related:
   - javascript/closures/private-state
   - javascript/this/lost-this-callbacks
   - javascript/prototypes/instanceof
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-ordinaryfunctioncreate
   - https://tc39.es/ecma262/#sec-runtime-semantics-instantiatearrowfunctionexpression

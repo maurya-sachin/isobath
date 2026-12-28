@@ -1,6 +1,6 @@
 ---
 title: "Is a Promise a monad? `map`, `flatMap` and `then` in functional terms"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/promises/what-is-a-promise
   - javascript/functions/compose-and-pipe
   - javascript/modules/dynamic-import
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-array.prototype.map
   - https://tc39.es/ecma262/#sec-array.prototype.flatmap
@@ -19,7 +19,7 @@ sources:
   - https://tc39.es/ecma262/#sec-isarray
   - https://tc39.es/ecma262/#sec-isconcatspreadable
   - https://tc39.es/ecma262/#sec-promise.prototype.then
-  - https://tc39.es/ecma262/#sec-promise-resolve-functions
+  - https://tc39.es/ecma262/#sec-createresolvingfunctions
   - https://tc39.es/ecma262/#sec-newpromiseresolvethenablejob
   - https://tc39.es/ecma262/#sec-promise-resolve
   - https://github.com/fantasyland/fantasy-land
@@ -27,8 +27,8 @@ sources:
 tldr: >
   Not a lawful one. Arrays are: `map` is the functor operation and `flatMap` the monadic bind,
   flattening exactly one level of what the function returns. `then` acts as both `map` and
-  `flatMap`, chosen at run time, and the resolve step unwraps any thenable recursively, so a
-  Promise of a Promise can't exist and the laws fail for thenable values.
+  `flatMap`, chosen at run time, and the resolve step unwraps any thenable recursively, so
+  ordinary Promises never nest and the laws fail for thenable values.
 ---
 
 ## Answer
@@ -38,11 +38,11 @@ The vocabulary comes from the Fantasy Land specification, a community spec (not 
 - A **functor** is a container with `map` that obeys two laws: mapping the identity function changes nothing, and `m.map(x => f(g(x)))` equals `m.map(g).map(f)`.
 - A **monad** adds `of` (wrap a value) and `chain` (map with a function that returns a wrapped value, then remove one layer). It obeys left identity (`of(a).chain(f)` equals `f(a)`), right identity (`m.chain(of)` equals `m`) and associativity.
 
-**Arrays fit.** `map` is the functor operation; `x => [x]` is `of`; `flatMap` is `chain`. In the spec, `flatMap` calls `FlattenIntoArray` with depth 1: each result that passes `IsArray` is spread one level, and anything else is appended as a value. Nested arrays inside a result stay nested, which is exactly what the laws need.
+**Arrays fit.** `map` is the functor operation; `x => [x]` is `of`; `flatMap` is `chain`. In the spec, `flatMap` calls `FlattenIntoArray` with depth 1: each result that passes `IsArray` is spread one level, and anything else is appended as a value. Nested arrays inside a result stay nested, which is what the laws need. They hold for one-argument callbacks on arrays without holes: both methods also pass the index and the array, so `flatMap(Array.of)` isn't `flatMap(x => [x])`.
 
-**Promises nearly fit.** `Promise.resolve` is `of`, and `then` plays both roles: if the callback returns a plain value, `then` behaves like `map`; if it returns a promise, like `chain`. The break is in the promise resolve function. It reads `.then` from *any* object it's resolved with and, if it's callable, adopts that thenable's eventual value, recursively. So a promise can never be fulfilled with a thenable, a Promise of a Promise can't exist, and the functor and monad laws fail whenever a value happens to be thenable.
+**Promises nearly fit.** `Promise.resolve` is `of`, and `then` plays both roles: if the callback returns a plain value, `then` behaves like `map`; if it returns a promise, like `chain`. The break is in the promise resolve function. It reads `.then` from *any* object it's resolved with and, if it's callable, adopts that thenable's eventual value, recursively. So an object that is thenable when it reaches that function is unwrapped, not delivered as the value; ordinary promises can't nest, and the functor and monad laws fail whenever a value happens to be thenable.
 
-So in an interview: "Monad-like, not a lawful monad." For everyday code the auto-flattening is a convenience, and the laws do hold for values that aren't thenables. It matters when you write generic code over "any container", or when your own objects happen to have a `then` method.
+So in an interview: "Monad-like, not a lawful monad." In everyday code auto-flattening is convenient, and the laws hold for values that aren't thenables. It matters when you write generic code over "any container", or when your own objects happen to have a `then` method.
 
 ## Example
 

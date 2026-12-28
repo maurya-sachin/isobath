@@ -1,6 +1,6 @@
 # 28 — Design patterns
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 The classic patterns as JavaScript actually expresses them: closures and modules instead of access modifiers, functions instead of factory classes, and events instead of hand-rolled callbacks.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What is the module pattern, and what did ES modules take over from it?](010-module-pattern.md) | easy | 🟡 draft |
-| 020 | [Implement an event emitter. How does observer differ from publish/subscribe?](020-observer-and-pub-sub.md) | medium | 🟡 draft |
-| 030 | [How do you make a singleton in JavaScript, and when is one a mistake?](030-singleton.md) | medium | 🟡 draft |
-| 040 | [Factory functions vs classes: when do you pick which?](040-factory-functions-vs-classes.md) | medium | 🟡 draft |
+| 010 | [What is the module pattern, and what did ES modules take over from it?](010-module-pattern.md) | easy | 🟢 published |
+| 020 | [Implement an event emitter. How does observer differ from publish/subscribe?](020-observer-and-pub-sub.md) | medium | 🟢 published |
+| 030 | [How do you make a singleton in JavaScript, and when is one a mistake?](030-singleton.md) | medium | 🟢 published |
+| 040 | [Factory functions vs classes: when do you pick which?](040-factory-functions-vs-classes.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 ---
 title: "What are persistent data structures, and how does structural sharing make them cheap?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/functional-programming/immutable-updates
   - javascript/values-and-types/why-no-records-and-tuples
   - javascript/objects-and-properties/freeze-seal-preventextensions
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Immutable.js 5 uses 32-way nodes (SHIFT = 5)
 sources:
@@ -17,11 +17,13 @@ sources:
   - https://github.com/immutable-js/immutable-js/blob/main/README.md
   - https://immutable-js.com/
   - https://tc39.es/ecma262/#sec-object.freeze
+  - https://blogs.igalia.com/compilers/2025/05/20/summary-of-the-april-2025-tc39-plenary/
+  - https://tc39.es/proposal-composites
 tldr: >
   A persistent data structure keeps every old version valid: an update returns a new version
   instead of changing the old one. It stays cheap through structural sharing: the new version
   copies only the nodes on the path to the change and points at the rest. With 32-way trees, an
-  update to a million entries copies about four small nodes.
+  update to a million-item list copies four small nodes.
 ---
 
 ## Answer
@@ -30,7 +32,7 @@ tldr: >
 
 Copying the whole collection on every update would make that useless at scale, so persistent structures rely on **structural sharing**. Data is stored as a tree of small, never-mutated nodes. An update uses **path copying**: it copies only the nodes from the root to the changed leaf and reuses every other node. The cost is the tree's depth times the node width, not the collection size.
 
-The width is what makes it fast. Bagwell's *Ideal Hash Trees* (2001) describes the **hash array mapped trie (HAMT)**: hash the key, use 5 bits of the hash per level to pick one of 32 branches, and store only present branches in a compact array indexed by a 32-bit bitmap and a population count. The paper presents it as a fast, compact hash table; persistent libraries combine that layout with path copying. With 32-way nodes, a million entries fit in four levels (32⁴ = 1,048,576), so an update copies about four nodes.
+The width is what makes it fast. Bagwell's *Ideal Hash Trees* (2001) describes the **hash array mapped trie (HAMT)**: hash the key, use 5 bits of the hash per level to pick one of 32 branches, and store only present branches in a compact array indexed by a 32-bit bitmap and a population count. The paper presents it as a fast, compact hash table; persistent libraries combine that layout with path copying. With 32-way nodes, a million list items fit in four levels (32⁴ = 1,048,576), so an update copies four nodes. Hash tries aren't perfectly full, so they can run a level or two deeper.
 
 JavaScript has no built-in persistent collections; the Records & Tuples proposal was withdrawn. Libraries fill the gap: Immutable.js's README says its `Map` and `List` use structural sharing via hash map tries and vector tries.
 
@@ -114,7 +116,7 @@ const position = popcount(bitmap & ((1 << slot) - 1)); // set bits below slot 5
 console.log(present, position); // → true 2
 ```
 
-Bagwell's paper uses a hardware population-count instruction (CTPOP) where one exists. Inserting into a persistent HAMT copies the node where the key lands, with one more entry and one more bit set, then copies each parent on the path so it points at the new child.
+Bagwell's paper uses a hardware population-count instruction (CTPOP) where one exists. Inserting a key into an empty slot of a persistent HAMT copies the node where it lands, with one more entry and one more bit set, then copies each parent on the path so it points at the new child.
 
 ### Trade-offs
 

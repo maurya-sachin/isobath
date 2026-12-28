@@ -1,6 +1,6 @@
 ---
 title: "How do you make a singleton in JavaScript, and when is one a mistake?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/modules/esm-vs-commonjs
   - javascript/scope-and-execution-contexts/realms
   - javascript/classes/static-members-and-blocks
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-HostLoadImportedModule
   - https://tc39.es/ecma262/#sec-symbol.for
@@ -20,7 +20,7 @@ sources:
   - https://nodejs.org/api/modules.html#caching
   - https://nodejs.org/api/modules.html#module-caching-caveats
   - https://nodejs.org/api/esm.html#urls
-  - https://docs.npmjs.com/cli/v11/commands/npm-ls
+  - https://docs.npmjs.com/cli/v12/commands/npm-ls
 tldr: >
   Export an instance from a module: the module is evaluated once, so every importer shares it.
   But "once" means once per module record: per resolved URL or path, per realm, per worker.
@@ -30,7 +30,7 @@ tldr: >
 
 ## Answer
 
-The idiomatic singleton is a module export: `export const config = createConfig();`. Every importer gets the same object because a module body runs once. A class with a `static` field and a lazy getter works too, but JavaScript can't make a constructor private, so `new` still makes a second instance.
+The idiomatic singleton is a module export: `export const config = createConfig();`. Every importer gets the same object because a module body runs once. A class with a `static` field and a lazy getter works too, but JavaScript has no private constructors, so `new` still makes a second instance unless the constructor guards against it.
 
 The catch is what "once" covers. ECMAScript only requires a host to return the same Module Record for the same referrer and request; hosts build on that by caching per **resolved URL or path**:
 
@@ -38,7 +38,7 @@ The catch is what "once" covers. ECMAScript only requires a host to return the s
 - **Bundles.** Two bundles (micro-frontends, a library bundled into each consumer) that each include the module each carry their own copy.
 - **Realms and workers.** In HTML, each window, iframe and worker has its own module map; a Node.js worker thread loads its own copy of every module.
 
-When copies are a real risk, libraries sometimes store the instance under a `Symbol.for` key on `globalThis`. That is shared across copies within one realm, but still not across workers.
+When copies are a real risk, libraries sometimes store the instance under a `Symbol.for` key on `globalThis`. Copies in one realm then share it; workers still don't.
 
 When it's a mistake is mostly about state. A singleton is a global variable with an import statement: any module can change it, tests that touch it leak into each other, and you can't substitute a fake without module mocking. A stateless logger or one connection pool per process is a reasonable singleton; mutable app state usually isn't. My default, a judgement call: create the instance once at the entry point and pass it to whoever needs it.
 
@@ -77,7 +77,7 @@ console.log(new Config() === Config.instance); // → false
 ## Follow-ups
 
 **Q:** How do you check whether duplicates are your problem?
-**A:** Run `npm ls <package>`, which shows every path to it in the dependency tree, and look for it twice in bundle analysis. Copies usually come from incompatible version ranges; deduplicating, or making it a peer dependency of your library, fixes that.
+**A:** Run `npm ls <package>`: it shows every path to it, and entries not marked `deduped` are separate copies. Look for it twice in bundle analysis too. Copies usually come from incompatible version ranges; align the ranges, or make it a peer dependency of your library.
 
 **Q:** Is `Symbol.for` on `globalThis` a cure?
 **A:** It's a workaround. The global symbol registry belongs to the agent, so copies in the same thread, even across realms, get the same symbol. But `globalThis` is per realm, so an iframe still has its own slot, and a worker is another agent entirely.

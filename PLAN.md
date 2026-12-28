@@ -4,8 +4,8 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`; `main` is production. Whyfloor was released on 2026-12-27; repo `maurya-sachin/whyfloor`.
-- Doing: stage 2 (see **Resume**). Published: JavaScript 01–26 (176 questions). 286 drafts left.
-- Next: JavaScript `27-functional-programming`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
+- Doing: stage 2 (see **Resume**). Published: all of JavaScript (183 questions). 279 drafts left.
+- Next: TypeScript, React, browser, HTML and CSS, Next.js.
 - Open for the maintainer: **Waiting on the maintainer**.
 
 ## Resume (stage 2)
@@ -77,7 +77,6 @@ Working if, 90 days after release (proposed): 3 chapters published, Google click
 
 ### 2 — Content correction and update
 - [ ] Check and publish every draft chapter (**Resume**)
-- [ ] When checking `functional-programming`: `030-functors-and-monads` cites `#sec-promise-resolve-functions`, which the current spec draft no longer has
 - [ ] Settle the question format on 3 samples before any mass rewrite
 - [ ] Update and rewrite where needed, one chapter at a time
 - [ ] Mark 2–3 core cards per question; the default deck is core only
