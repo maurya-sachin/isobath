@@ -1,6 +1,6 @@
 ---
 title: "What are `const` type parameters and `NoInfer`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/generics/generic-inference
   - typescript/type-system-basics/literal-types-as-const
   - typescript/inference-and-narrowing/satisfies-operator
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html
@@ -33,16 +33,16 @@ Rules from the PR and release notes:
 
 - Allowed on type parameters of functions, methods and classes; an error on interfaces and type aliases (TS1277).
 - It only affects literals written directly in the call. A variable argument is untouched: `names(list)` stays `string[]`.
-- If the constraint is a **mutable** array type (`T extends string[]`), the readonly tuple candidate fails the constraint. The 5.0 notes say inference falls back to `string[]`. Since 5.3 (PR #55229) it infers the mutable tuple `["a", "b"]` instead (5.2.2 gave `string[]`; 5.3.3, 6.0.3 and 7.0.2 give the tuple). A `readonly string[]` constraint gives the precise result on every version and is the portable form.
+- If the constraint is a **mutable** array type (`T extends string[]`), the readonly tuple candidate fails the constraint. The 5.0 notes say inference falls back to `string[]`. Since 5.3 (PR #55229) it infers the mutable tuple `["a", "b"]` instead (5.2.2 gave `string[]`; 5.3.3, 6.0.3 and 7.1.2 give the tuple). A `readonly string[]` constraint gives the precise result on every version and is the portable form.
 
 **`NoInfer<T>` (TS 5.4).** Wrapping a type in `NoInfer` blocks inference *to* that position; it is otherwise identical to `T` (the PR says the two are the same type outside inference). In `light<C extends string>(colors: C[], fallback?: C)` a stray `"blue"` becomes another candidate and widens `C`, so the call is accepted. With `fallback?: NoInfer<C>`, only `colors` supplies candidates and `"blue"` is checked against them and rejected.
 
-The alternative before 5.4 was a second type parameter `D extends C`, which the notes call a smell: a parameter used once.
+The alternative before 5.4 was a second type parameter `D extends C`, which the 5.4 notes call awkward: a type parameter used only once is often a code smell.
 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict (messages from 7.0.2; 6.0.3 orders unions differently)
+// TypeScript 7.1.2 and 6.0.3, --strict (messages from 7.1.2; 6.0.3 orders unions differently)
 declare function plain<T>(x: T): T;
 declare function konst<const T>(x: T): T;
 declare function names<const T extends readonly string[]>(xs: T): T;

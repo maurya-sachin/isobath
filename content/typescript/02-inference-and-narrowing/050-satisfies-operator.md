@@ -1,6 +1,6 @@
 ---
 title: "What does `satisfies` do, and how is it different from a type annotation?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,13 +9,13 @@ related:
   - typescript/inference-and-narrowing/how-inference-works
   - typescript/inference-and-narrowing/assertions-and-non-null
   - typescript/type-system-basics/excess-property-checks
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions
 tldr: >
   `expr satisfies T` (TS 4.9) checks that the expression is assignable to `T`, including excess
-  property checks, without changing its type. An annotation checks and then replaces the type
+  property checks, without converting it to `T`. An annotation checks and then replaces the type
   with `T`; `as T` overrides it without a full check. Use `satisfies` to validate a config
   object while keeping its precise inferred shape.
 ---
@@ -39,7 +39,7 @@ When not to: when you want the variable to be the wider type (use an annotation,
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 type Colors = "red" | "green" | "blue";
 type RGB = [red: number, green: number, blue: number];
 
@@ -70,7 +70,7 @@ const wrong = { red: 1 } as Record<Colors, string | RGB>;
 
 ## Pitfalls
 
-- Reading `satisfies` as a conversion. It never changes the type: `const xs = [] satisfies string[]` is `never[]`, not `string[]` (checked on 7.0.2 and 6.0.3). Annotate when you need the declared type.
+- Reading `satisfies` as a conversion. It never turns the type into `T`: `const xs = [] satisfies string[]` is `never[]`, not `string[]` (checked on 7.1.2 and 6.0.3). Annotate when you need the declared type.
 - Expecting literals to be preserved always. They are kept when `T` has a literal type at that position (`{ kind: "a" } satisfies { kind: "a" | "b" }` gives `kind: "a"`), but against `Record<string, string>` the property is `string` (both checked).
 - Using `as` for config objects. It accepts missing keys, and extra keys when none is missing; only a typo that drops one key and adds another (`bleu` for `blue`) trips TS2352. `satisfies` rejects all three.
 - Treating it as validation. It is compile-time only; external data still needs a runtime check.
@@ -78,7 +78,7 @@ const wrong = { red: 1 } as Record<Colors, string | RGB>;
 ## Follow-ups
 
 **Q:** Can `satisfies` replace `as const`?
-**A:** No, they do different jobs. `as const` makes the value readonly with literal types; `satisfies` checks it. Combine them: `[1, 2] as const satisfies readonly number[]` is typed `readonly [1, 2]` (checked on 7.0.2).
+**A:** No, they do different jobs. `as const` makes the value readonly with literal types; `satisfies` checks it. Combine them: `[1, 2] as const satisfies readonly number[]` is typed `readonly [1, 2]` (checked on 7.1.2).
 
 **Q:** Why not just annotate and narrow later?
 **A:** The annotation discards per-property types for the whole variable lifetime, so every use site must re-narrow (`typeof x.green === "string"`). `satisfies` keeps the types and moves the check to the declaration.

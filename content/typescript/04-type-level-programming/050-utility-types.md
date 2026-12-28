@@ -1,6 +1,6 @@
 ---
 title: "Which built-in utility types do you use, and how would you implement them?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,16 +10,17 @@ related:
   - typescript/type-level-programming/conditional-types
   - typescript/type-level-programming/infer-keyword
   - typescript/generics/keyof-typeof-indexed-access
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/utility-types.html
   - https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/reference/Utility%20Types.md
+  - https://www.typescriptlang.org/docs/handbook/advanced-types.html#mapped-types
   - https://raw.githubusercontent.com/microsoft/TypeScript/v6.0.3/src/lib/es5.d.ts
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-8.html
   - https://github.com/microsoft/TypeScript/pull/21919
 tldr: >
-  Utility types are aliases in `lib.es5.d.ts`. Object ones are homomorphic mapped types
-  (`Partial`, `Required`, `Readonly`, `Pick`, `Record`); union ones are distributive
+  Utility types are aliases in `lib.es5.d.ts`. Object ones are mapped types, homomorphic
+  (`Partial`, `Required`, `Readonly`, `Pick`) or not (`Record`); union ones are distributive
   conditionals (`Exclude`, `Extract`); `Omit` is `Pick` over `Exclude<keyof T, K>`;
   `NonNullable<T>` is `T & {}`; `ReturnType` and `Parameters` use `infer`.
 ---
@@ -42,11 +43,11 @@ type Parameters<T extends (...args: any) => any> = T extends (...args: infer P) 
 type ReturnType<T extends (...args: any) => any> = T extends (...args: any) => infer R ? R : any;
 ```
 
-(From the TS 6.0.3 lib, identical in 7.0.2; `NonNullable` became `T & {}` in 4.8.)
+(From the TS 6.0.3 lib, identical in 7.1.2; `NonNullable` became `T & {}` in 4.8.)
 
 What to say about them:
 
-- **Homomorphic ones keep modifiers.** `Partial` and `Readonly` add `?` / `readonly`; `Required` removes `?` with `-?`. `Pick` keeps the picked properties' modifiers.
+- **Homomorphic ones keep modifiers.** `Partial` and `Readonly` add `?` / `readonly`; `Required` removes `?` with `-?`. `Pick` keeps the picked properties' modifiers. `Record` has no source type to copy from, so it isn't homomorphic.
 - **All are shallow.** `Partial<User>` leaves `address` as a full object; for nested use a recursive type.
 - **`Exclude` / `Extract` filter unions** by distribution. `Omit` is not distributive.
 - **`Omit`'s key type is `keyof any`**, so a typo such as `Omit<User, "nope">` compiles silently, while `Pick<User, "nope">` is an error.
@@ -58,7 +59,7 @@ Use them to derive types from one source of truth: DTO variants, partial updates
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 interface User { readonly id: number; name: string; email?: string; address: { city: string } }
 type MyRequired<T> = { [K in keyof T]-?: T[K] };
 type MyPick<T, K extends keyof T> = { [P in K]: T[P] };
@@ -90,7 +91,7 @@ frozen.a = { b: 1 };
 - Using `Omit` or `Pick` on a union. They collapse it: `Omit<Shape, "kind">` is `{}` and `Pick<Shape, "kind">` is `{ kind: "a" | "b" }`. Distribute with a helper like `DistOmit` above.
 - Treating `Partial` / `Readonly` as deep. They only touch top-level properties.
 - Trusting `Omit`'s key argument for typo safety. It accepts any key; wrap it in a stricter alias with `K extends keyof T` if you want the check.
-- Assuming `Record<string, T>` indexing is safe. `Record<string, number>["anything"]` is `number` (without `noUncheckedIndexedAccess`), not `number | undefined`.
+- Assuming `Record<string, T>` indexing is safe. Reading `rec["anything"]` from a `Record<string, number>` gives `number`, not `number | undefined`, unless `noUncheckedIndexedAccess` is on. The type `Record<string, number>["anything"]` is `number` either way.
 
 ## Follow-ups
 
@@ -107,7 +108,7 @@ frozen.a = { b: 1 };
 
 ### How it works
 
-The mapped-type utilities depend on being **homomorphic**: the key source is `keyof T` or `K extends keyof T`, so the compiler copies each property's `readonly` and `?` unless a `+` / `-` says otherwise. That is why `MyPick<User, "id" | "name">` kept `readonly` on `id`, and why `Omit` (built on `Pick`) also keeps modifiers.
+The mapped-type utilities except `Record` depend on being **homomorphic**: the key source is `keyof T` or `K extends keyof T`, so the compiler copies each property's `readonly` and `?` unless a `+` / `-` says otherwise. That is why `MyPick<User, "id" | "name">` kept `readonly` on `id`, and why `Omit` (built on `Pick`) also keeps modifiers.
 
 `Exclude` and `Extract` are distributive conditionals, so a union input is filtered member by member. `Exclude<boolean, true>` is `false` because `boolean` is `true | false`. They are also the base of key-level filtering: `Omit` first computes `Exclude<keyof T, K>` and then picks.
 

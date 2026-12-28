@@ -1,6 +1,6 @@
 # 03 — Generics
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 Parameterised types and functions: constraints, defaults, inference of type arguments, variance, and the `keyof` / `typeof` / indexed-access operators.
 
@@ -28,11 +28,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What are generics, and how do `extends` constraints work?](010-generics-and-constraints.md) | medium | 🟡 draft |
-| 020 | [How are generic type arguments inferred, and when does inference go wrong?](020-generic-inference.md) | hard | 🟡 draft |
-| 030 | [What are covariance and contravariance, and what do `in` and `out` do?](030-variance.md) | hard | 🟡 draft |
-| 040 | [What do `keyof`, `typeof`, and indexed access types do?](040-keyof-typeof-indexed-access.md) | medium | 🟡 draft |
-| 050 | [What are `const` type parameters and `NoInfer`?](050-const-type-params-noinfer.md) | hard | 🟡 draft |
+| 010 | [What are generics, and how do `extends` constraints work?](010-generics-and-constraints.md) | medium | 🟢 published |
+| 020 | [How are generic type arguments inferred, and when does inference go wrong?](020-generic-inference.md) | hard | 🟢 published |
+| 030 | [What are covariance and contravariance, and what do `in` and `out` do?](030-variance.md) | hard | 🟢 published |
+| 040 | [What do `keyof`, `typeof`, and indexed access types do?](040-keyof-typeof-indexed-access.md) | medium | 🟢 published |
+| 050 | [What are `const` type parameters and `NoInfer`?](050-const-type-params-noinfer.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

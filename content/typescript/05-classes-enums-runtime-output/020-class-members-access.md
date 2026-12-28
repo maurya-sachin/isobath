@@ -1,6 +1,6 @@
 ---
 title: "How do TypeScript classes differ from JavaScript classes: modifiers, parameter properties, `#private`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/classes-enums-runtime-output/abstract-classes-implements
   - typescript/classes-enums-runtime-output/erasable-syntax-only
   - typescript/type-system-basics/structural-typing
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/classes.html
   - https://www.typescriptlang.org/docs/handbook/mixins.html
@@ -34,14 +34,14 @@ Classes themselves are JavaScript (fields, `#private`, `static` blocks). TypeScr
 - **Parameter properties** (`constructor(public id: string)`) declare a field and assign it. This is one of the few class features that emits code.
 - **`override`** (TS 4.3) asserts the base class has that member; `noImplicitOverride` makes it mandatory.
 
-Two compatibility rules matter: classes with `private` or `#` members are compared **nominally for those members**. Two unrelated classes with an identically named private member are not assignable to each other, and a class with a private member is not assignable to an object type with the same public-looking property.
+Two compatibility rules matter: classes with `private`, `protected` or `#` members are compared **nominally for those members**. Two unrelated classes with an identically named private member are not assignable to each other, and a class with a private member is not assignable to an object type with the same public-looking property.
 
 Choose `#` when privacy must hold at runtime (libraries, secrets in objects that get serialised or inspected). Choose `private` when you want test access or have to support targets where `WeakMap` emit is unwanted. With `erasableSyntaxOnly`, parameter properties are rejected.
 
 ## Example
 
 ```ts no-run
-// TypeScript 7.0.2 and 6.0.3, --strict --noImplicitOverride --target es2022
+// TypeScript 7.1.2 and 6.0.3, --strict --noImplicitOverride --target es2022
 class Account {
   #pin = 1234; // hard private: ECMAScript private field
   private secret = "s3"; // soft private: erased after type checking
@@ -69,7 +69,7 @@ console.log(a["secret"], Object.keys(a)); // bracket access skips the check
 ## Pitfalls
 
 - Thinking `private` protects data. It does not exist at runtime, and `a["secret"]` passes the checker too. Use `#` for real privacy.
-- Using a parameter property in a field initializer with `target` ES2022+. `class A { constructor(public x: number) {} y = this.x * 2; }` errors (TS2729) on 7.0.2 and 6.0.3, and `new A(2).y` printed `NaN` when compiled for ES2022 but `4` for ES2021, because `useDefineForClassFields` is true from ES2022 and fields initialise before the constructor body.
+- Using a parameter property in a field initializer with `target` ES2022+. `class A { constructor(public x: number) {} y = this.x * 2; }` errors (TS2729) on 7.1.2 and 6.0.3, and `new A(2).y` printed `NaN` when compiled for ES2022 but `4` for ES2021, because `useDefineForClassFields` is true from ES2022 and fields initialise before the constructor body.
 - Forgetting that `protected` members widen to `public` in a subclass that redeclares them without a modifier (Handbook, "Exposure of protected members").
 - Mixing up `override` errors: TS4114 (missing `override`) only appears with `noImplicitOverride`; a wrong `override` on a non-existent base member is TS4113 regardless.
 
@@ -79,4 +79,4 @@ console.log(a["secret"], Object.keys(a)); // bracket access skips the check
 **A:** Yes. Checked on both versions: `Q` to `P` fails with "Types have separate declarations of a private property 'v'", and `#v` gives a similar error. A structural `{ v: number }` target also rejects a class with `private v`.
 
 **Q:** How do you do mixins?
-**A:** A function that takes a constructor type and returns a class expression extending it, e.g. `Timestamped(User)`. Checked: instances have both `name` and `createdAt`. With `declaration` on, an exported mixin's class cannot have `private`/`protected` members (TS4094), hence the Handbook's advice to use `#` fields.
+**A:** A function that takes a constructor type and returns a class expression extending it, e.g. `Timestamped(User)`. Checked: instances have both `name` and `createdAt`. With `declaration` on, an exported mixin's class cannot have `private`, `protected` or `#` members (TS4094) unless you annotate the return type; the Handbook suggests `#` fields.

@@ -1,6 +1,6 @@
 ---
 title: "How do mapped types work, including key remapping and `+` / `-` modifiers?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -10,10 +10,11 @@ related:
   - typescript/type-level-programming/conditional-types
   - typescript/type-level-programming/template-literal-types
   - typescript/type-level-programming/utility-types
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/mapped-types.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-1.html
+  - https://www.typescriptlang.org/docs/handbook/advanced-types.html#mapped-types
   - https://github.com/microsoft/TypeScript/pull/21919
   - https://github.com/microsoft/TypeScript/pull/40336
 tldr: >
@@ -38,7 +39,7 @@ This is how `Partial`, `Required` and `Readonly` are defined.
 
 **Behaviours to know:**
 
-- Homomorphic mapped types **distribute over unions** and leave primitives unchanged; applied to arrays and tuples they map the elements and keep the array or tuple shape.
+- Homomorphic mapped types **distribute over unions** and leave primitives unchanged; applied to arrays and tuples they map the elements and keep the array or tuple shape, but only without an `as` clause.
 - You cannot declare extra properties next to the `[K in ...]` part (TS7061); intersect two types instead.
 - Iterating `Exclude<keyof T, X>` directly (no `as`) is not homomorphic and **loses modifiers**.
 - With `as`, the key set can be any union, not only `string | number | symbol`: you can map over a union of objects with `as E["kind"]`.
@@ -46,7 +47,7 @@ This is how `Partial`, `Required` and `Readonly` are defined.
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 type Point = { readonly x: number; y?: string; z: boolean };
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -73,7 +74,7 @@ type Bad = { [K in "a"]: K; extra: 1 };
 
 - Writing the key union by hand (`[K in Exclude<keyof T, X>]`) and silently dropping `readonly` and `?`. Keep `keyof T` and filter with `as`, or use `Pick`, which is homomorphic.
 - Expecting `-?` to keep `undefined`. On a homomorphic type it removes the `undefined` the optional added (`Required<{ a?: string }>` is `{ a: string }`).
-- Using `` `get${K}` `` where `K` can be `symbol` or `number`. Template literal placeholders only accept `string | number | bigint | boolean | null | undefined` (checked: `` `x${symbol}` `` is TS2322), so write `string & K`, as the handbook does.
+- Using `` `get${K}` `` where `K` can be `symbol`. Template literal placeholders only accept `string | number | bigint | boolean | null | undefined` (checked: `` `x${symbol}` `` is TS2322), so write `string & K`, as the handbook does. `Capitalize` needs a `string` anyway.
 - Assuming mapped types are "deep". They touch only the first level; nested objects need recursion.
 
 ## Follow-ups
@@ -94,10 +95,10 @@ Because instantiation of a homomorphic type over a union distributes, `Plain<{ a
 
 ### Edge cases
 
-- Arrays and tuples: `Plain<[a: 1, b?: 2]>` printed `[a: 1, b?: 2 | undefined]`, and `Mutable<readonly string[]>` printed `string[]`.
+- Arrays and tuples: `Plain<[a: 1, b?: 2]>` printed `[a: 1, b?: 2 | undefined]`, and `Mutable<readonly string[]>` is `string[]`. With `as`, every member is mapped, methods included: `{ [K in keyof T as K]: boolean }` over `[1, 2]` has `length: boolean`.
 - Index signatures survive: `Plain<{ [k: string]: number; a: 1 }>` equals `{ [x: string]: number; a: 1 }`.
 - `as never` for every key gives `{}`.
-- Mapping over a union of objects with `as`: `{ [E in Ev as E["kind"]]: (e: E) => void }` with `Ev = { kind: "sq"; s: number } | { kind: "ci"; r: number }` printed `{ sq: (e: { kind: "sq"; s: number; }) => void; ci: (e: { kind: "ci"; r: number; }) => void; }` on 6.0.3; 7.0.2 lists `ci` first.
+- Mapping over a union of objects with `as`: `{ [E in Ev as E["kind"]]: (e: E) => void }` with `Ev = { kind: "sq"; s: number } | { kind: "ci"; r: number }` is `{ sq: (e: { kind: "sq"; s: number }) => void; ci: (e: { kind: "ci"; r: number }) => void }`.
 - `Omit` keeps modifiers (checked: `Omit<Point, "z">` equals `D`) even though it is defined with `Exclude<keyof T, K>`, because it goes through the homomorphic `Pick`.
 
 ### Real-world scenario

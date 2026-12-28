@@ -1,6 +1,6 @@
 ---
 title: "When do you use `abstract` classes versus `implements` an interface?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/classes-enums-runtime-output/class-members-access
   - typescript/type-system-basics/type-vs-interface
   - typescript/the-compiler/type-erasure
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/classes.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-2.html
@@ -25,7 +25,7 @@ tldr: >
 Both describe "what a subclass must provide", but only one exists at runtime.
 
 - **`implements Interface`** is a compile-time check that the class is assignable to the interface. It adds no members, infers no parameter types (`log(msg)` is still an implicit `any`), and emits nothing: the interface and the `implements` clause are erased. A class can implement several. You cannot `instanceof` an interface.
-- **`abstract class`** is emitted as an ordinary JavaScript class. `abstract` members have no body and emit nothing. It can hold constructor logic, fields, and concrete methods that call abstract ones (the **template method** pattern). The checker stops `new` on it (TS2511) and requires concrete subclasses to implement every abstract member (TS2515). A class can `extends` only one base.
+- **`abstract class`** is emitted as an ordinary JavaScript class. `abstract` members have no body and emit nothing. It can hold constructor logic, fields, and concrete methods that call abstract ones (the **template method** pattern). The checker stops `new` on it (TS2511) and requires concrete subclasses to implement every abstract member (TS2515, or TS2654 when several are missing). A class can `extends` only one base.
 - **`instanceof`** works with an abstract class, so it can serve as a runtime type check. A class that merely `implements` the same shape is not an instance.
 
 Rule of thumb: start with an interface; reach for an `abstract` class when subclasses genuinely share implementation, or when the base needs to enforce an order of steps. Composition is often better than either.
@@ -39,7 +39,7 @@ All of this is type-level. The emitted JavaScript has no guard, so a cast defeat
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 interface Named { name: string }
 
 abstract class Shape implements Named {
@@ -78,7 +78,7 @@ console.log(new Weak("w") instanceof Shape);
 ## Follow-ups
 
 **Q:** Can an abstract class implement an interface without defining its members?
-**A:** Only by redeclaring them as `abstract`. `abstract class A implements Named {}` is TS2420 on both versions; `abstract name: string; abstract greet(): string;` passes and pushes the work to the concrete subclass.
+**A:** Yes, by redeclaring them as `abstract`. `abstract class A implements Named {}` is TS2420 on both versions; `abstract name: string; abstract greet(): string;` passes and pushes the work to the concrete subclass.
 
 **Q:** Can a class both `extends` and `implements`?
 **A:** Yes: `class C extends Base implements A, B`. `extends` brings runtime code; `implements` only adds compile-time checks.

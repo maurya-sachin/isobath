@@ -1,6 +1,6 @@
 ---
 title: "How do conditional types work, and what is distribution?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -9,27 +9,29 @@ related:
   - typescript/generics/generics-and-constraints
   - typescript/type-system-basics/any-unknown-never
   - typescript/type-level-programming/infer-keyword
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html
   - https://github.com/microsoft/TypeScript/pull/21316
+  - https://github.com/microsoft/TypeScript/pull/64237
+  - https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/
   - https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en/reference/Utility%20Types.md
 tldr: >
-  `T extends U ? X : Y` picks `X` when `T` is assignable to `U`, else `Y`, and stays deferred
-  while type variables remain. When the checked type is a naked type parameter it distributes
+  `T extends U ? X : Y` picks `X` when `T` is assignable to `U`, else `Y`, and is deferred
+  while a type variable leaves that open. When the checked type is a naked type parameter it distributes
   over unions and `never` gives `never`. `[T] extends [U]` compares the union whole.
 ---
 
 ## Answer
 
-`T extends U ? X : Y` is a type-level `if`: it resolves to `X` when `T` is assignable to `U`, otherwise `Y`. While `T` or `U` still contains an unresolved type parameter the conditional is **deferred**: it stays as written until the alias is instantiated. That is why a function returning `T extends string ? "s" : "n"` cannot return a plain `"s"` from its body: the compiler cannot know which branch applies.
+`T extends U ? X : Y` is a type-level `if`: it resolves to `X` when `T` is assignable to `U`, otherwise `Y`. While the answer depends on an unresolved type parameter the conditional is **deferred**: it stays as written until the alias is instantiated. That is why a function returning `T extends string ? "s" : "n"` cannot return a plain `"s"` from its body: the compiler cannot know which branch applies.
 
 **Distribution.** If the checked type is a *naked type parameter* (just `T`, not `T[]`, `keyof T` or `[T]`), the conditional is distributive. Instantiated with a union, it is applied to each member and the results are unioned:
 
 - `IsString<string | number>` is `boolean`, because it is `true | false`.
 - `never` is the empty union, so a distributive conditional over `never` yields `never`, not either branch.
-- `any` evaluates to the union of both branches.
+- `any` evaluates to the union of both branches, unless `U` is `any` or `unknown`.
 
 Distribution is usually what you want: `Exclude<T, U>` and `Extract<T, U>` rely on it to filter unions.
 
@@ -44,7 +46,7 @@ Interview-level summary: conditional types are lazy, distribute over naked type 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 type IsString<T> = T extends string ? true : false;
 type A = IsString<"a">; // true
 type B = IsString<string | number>; // boolean
@@ -79,7 +81,7 @@ function label<T extends string | number>(x: T): T extends string ? "s" : "n" {
 ## Follow-ups
 
 **Q:** How do you detect `any`?
-**A:** `0 extends 1 & T ? true : false`. `1 & any` is `any`, which accepts `0`; for any other `T` the intersection is `1`, a narrower `1 & …` or `never`, none of which accepts `0`. Checked on 6.0.3 and 7.0.2 with `any`, `unknown`, `string` and `never`.
+**A:** `0 extends 1 & T ? true : false`. `1 & any` is `any`, which accepts `0`; for any other `T` the intersection is `1`, a narrower `1 & …` or `never`, none of which accepts `0`. Checked on 6.0.3 and 7.1.2 with `any`, `unknown`, `string` and `never`.
 
 **Q:** Does `Exclude<boolean, true>` work?
 **A:** Yes. `boolean` is `true | false`, so it distributes and leaves `false`.
@@ -88,17 +90,19 @@ function label<T extends string | number>(x: T): T extends string ? "s" : "n" {
 
 ### How it works
 
-Introduced in TypeScript 2.8 (PR 21316). At instantiation the checker substitutes the type arguments, and if the check type is a naked type parameter that became a union, it maps over the members, evaluates each, and unions the results. If, after substitution, either side still contains a type variable, the result is a deferred conditional type object that is re-evaluated when more is known. A plain literal is not assignable to a still-deferred conditional, which produced the two TS2322 errors above.
+Introduced in TypeScript 2.8 (PR 21316). At instantiation the checker substitutes the type arguments, and if the check type is a naked type parameter that became a union, it maps over the members, evaluates each, and unions the results. If the outcome still depends on a type variable, the result is a deferred conditional type object that is re-evaluated when more is known. A check that no type argument can change resolves at once: inside a generic function, `T[] extends string ? 1 : 2` is already `2`. A plain literal is not assignable to a still-deferred conditional, which produced the two TS2322 errors above.
 
 In the true branch of a distributive conditional, references to `T` are the individual member and carry the additional constraint `U`, so `T extends string ? Uppercase<T> : never` type-checks without a cast.
 
+TypeScript 7.1 tells that member apart from the original `T` in both branches (PR 64237). With `Show<A, B extends A>`, the alias `type Issue<A, B extends A> = A extends B ? never : Show<A, B>` compiled up to 7.0; 7.1 reports TS2344, because `B` extends the whole `A`, not the member. Writing `[A] extends [B]` avoids it.
+
 ### Edge cases
 
-- `never`: zero members, zero results. Checked on both versions: `IsString<never>` is `never`, while `Whole<never>` and `IsNever<never>` are `true`.
-- `any` as the check type produces both branches (`IsString<any>` printed `boolean`).
+- `never`: zero members, zero results. Checked: `IsString<never>` is `never`, while `Whole<never>` and `IsNever<never>` are `true`.
+- `any` as the check type produces both branches (`IsString<any>` is `boolean`). The tuple-wrapped form does not: `Whole<any>` is `true`.
 - `boolean` is `true | false`, so `IsString<boolean>` is `false` per member.
-- `keyof T extends "a" | "b" ? 1 : 2` is not distributive: with `{ a: 1 }` it gives `1`, with `{ a: 1; c: 2 }` it gives `2` (checked on 6.0.3 and 7.0.2).
-- A union inside an object, function return, or tuple position is not distributed by an outer alias; the conditional there distributes when its own check type is a naked parameter at instantiation, e.g. `Obj<string | number>` printed `{ v: 1 | 2 }` on 7.0.2 and `{ v: 2 | 1 }` on 6.0.3.
+- `keyof T extends "a" | "b" ? 1 : 2` is not distributive: with `{ a: 1 }` it gives `1`, with `{ a: 1; c: 2 }` it gives `2` (checked on 6.0.3 and 7.1.2).
+- A union inside an object, function return, or tuple position is not distributed by an outer alias; the conditional there distributes when its own check type is a naked parameter at instantiation, e.g. with `type Obj<T> = { v: T extends string ? 1 : 2 }`, `Obj<string | number>` is `{ v: 1 | 2 }`.
 - To force distribution without a conditional you otherwise need, the idiom `T extends T ? ... : never` works (checked: `Dist<1 | 2>` gave `[1] | [2]`, printed in either order).
 
 ### Trade-offs

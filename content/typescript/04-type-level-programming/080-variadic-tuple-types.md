@@ -1,6 +1,6 @@
 ---
 title: "How do variadic tuple types work, and how do you do arithmetic with tuples at the type level?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/type-level-programming/infer-keyword
   - typescript/type-level-programming/conditional-types
   - typescript/type-system-basics/function-types-overloads
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-0.html#variadic-tuple-types
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-0.html#labeled-tuple-elements
@@ -43,7 +43,7 @@ This only works for small non-negative integers. The builder is a recursive cond
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict; run on Node 24.19
+// TypeScript 7.1.2 and 6.0.3, --strict; run on Node 24.24
 // 1. Generic spreads keep every element's position and type
 function concat<T extends readonly unknown[], U extends readonly unknown[]>(
   a: T, b: U,
@@ -76,7 +76,7 @@ type Checks = [Add<7, 5>, Sub<7, 5>, Sub<5, 7>]; // [12, 2, never]
 
 ## Pitfalls
 
-- Constraining to `unknown[]` and passing an `as const` tuple. A readonly tuple is not assignable to a mutable one: 7.0.2 reports TS4104 ("The type 'readonly [1, 2]' is 'readonly' and cannot be assigned to the mutable type 'unknown[]'"), 6.0.3 reports TS2345 with that line as elaboration. Constrain to `readonly unknown[]`.
+- Constraining to `unknown[]` and passing a variable declared `as const` (an inline `[1, 2] as const` argument passes). A readonly tuple is not assignable to a mutable one: 7.1.2 reports TS4104 ("The type 'readonly [1, 2]' is 'readonly' and cannot be assigned to the mutable type 'unknown[]'"), 6.0.3 reports TS2345 with that line as elaboration. Constrain to `readonly unknown[]`.
 - Spreading an unconstrained type parameter. `type G<T> = [...T]` is TS2574, "A rest element type must be an array type".
 - Forgetting the `[...T]` hint. `<T extends unknown[]>(a: T)` called with `[1, "a"]` infers `(string | number)[]`, losing positions.
 - Feeding arithmetic a non-literal. `Add<number, 3>` is `3`, because `Tuple<number>` stops at `[]` (`0 extends number`).
@@ -90,7 +90,7 @@ type Checks = [Add<7, 5>, Sub<7, 5>, Sub<5, 7>]; // [12, 2, never]
 **A:** They are kept, so they reappear as parameter names: `[id: number, ...rest: [name: string, ok?: boolean]]` flattens to `[id: number, name: string, ok?: boolean | undefined]`, and `partial` above returns `(name: string, end: "!" | "?") => string`.
 
 **Q:** What does spreading an array in the middle give?
-**A:** An open tuple with fixed ends: `[...[1, 2], ...string[], ...[3]]` is `[1, 2, ...string[], 3]`. Only one rest may remain, so `[...string[], ...number[]]` is TS1265.
+**A:** An open tuple with fixed ends: `[...[1, 2], ...string[], ...[3]]` is `[1, 2, ...string[], 3]`. Writing two rests, `[...string[], ...number[]]`, is TS1265; when they come from type parameters they merge, so `[...T, ...U]` becomes `(string | number)[]`.
 
 ## Exercises
 
@@ -104,7 +104,7 @@ type X = Add<number, 3>;
 type Y = Add<-1, 1>;
 ```
 
-**Answer:** `X` is `3`: `Tuple<number>` returns `[]` at once because `0 extends number`. `Y` is TS2589 ("Type instantiation is excessively deep and possibly infinite") on 6.0.3 and 7.0.2, because no tuple has length `-1`, so the recursion never stops.
+**Answer:** `X` is `3`: `Tuple<number>` returns `[]` at once because `0 extends number`. `Y` is TS2589 ("Type instantiation is excessively deep and possibly infinite") on 6.0.3 and 7.1.2, because no tuple has length `-1`, so the recursion never stops.
 
 ### Type `tail`
 
@@ -117,4 +117,4 @@ const t = tail([1, "a", true] as const);
 console.log(t);
 ```
 
-**Answer:** It logs `[ 'a', true ]`, and `t` is `["a", true]`, not readonly: `readonly` belongs to the parameter's outer tuple, while `T` is inferred from the elements after the first. No cast is needed, because rest destructuring of that parameter is typed `[...T]` (6.0.3 and 7.0.2).
+**Answer:** It logs `[ 'a', true ]`, and `t` is `["a", true]`, not readonly: `readonly` belongs to the parameter's outer tuple, while `T` is inferred from the elements after the first. No cast is needed, because rest destructuring of that parameter is typed `[...T]` (6.0.3 and 7.1.2).

@@ -1,6 +1,6 @@
 ---
 title: "How does narrowing work, and what built-in checks narrow a type?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -8,7 +8,7 @@ tags: [narrowing, control-flow-analysis, type-guards, typeof, instanceof, in-ope
 related:
   - typescript/type-system-basics/any-unknown-never
   - typescript/inference-and-narrowing/how-inference-works
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/narrowing.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html#control-flow-analysis-of-aliased-conditions-and-discriminants
@@ -31,7 +31,7 @@ tldr: >
 The built-in narrowing forms:
 
 - **`typeof x === "string"`** narrows to the primitive. `typeof x === "object"` also leaves `null` in the type, because `typeof null` is `"object"`.
-- **Truthiness** (`if (x)`, `&&`, `!x`) removes `null`, `undefined`, and, for primitives, falsy values. In the false branch a `string` is still `string` (it could be `""`).
+- **Truthiness** (`if (x)`, `&&`, `!x`) removes `null`, `undefined`, and falsy literal types such as `""` or `0`; a plain `string` stays `string`. In the false branch it is also still `string` (it could be `""`).
 - **Equality** (`===`, `!==`, `==`, `!=`, `switch`) narrows to the compared literal, or to the types two operands share. `x != null` removes both `null` and `undefined`.
 - **`in`**: `"swim" in animal` keeps union members that have (or may have) that property in the true branch.
 - **`instanceof`**: narrows to the class instance type.
@@ -45,7 +45,7 @@ Narrowing is always relative to the **declared type**: assignments are checked a
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
+// TypeScript 7.1.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
 function describe(value: string | number | Date | string[] | null): string {
   if (value === null) return "null"; // equality removes null
   if (typeof value === "number") return value.toFixed(1); // typeof
@@ -68,14 +68,14 @@ function retryLater(options: { retries?: number }) {
 ## Pitfalls
 
 - `typeof x === "object"` on `T | null`. `null` survives (the handbook's `printAll` example); add `x !== null` or a truthiness check.
-- Truthiness on primitives. `if (s)` drops `""` and `if (n)` drops `0`. After `if (s) {} else { ... }` the else branch is `string | undefined`, not `undefined` (checked on 7.0.2). Compare with `!== undefined` when `0` or `""` are valid.
+- Truthiness on primitives. `if (s)` drops `""` and `if (n)` drops `0`. After `if (s) {} else { ... }` the else branch is `string | undefined`, not `undefined` (checked on 7.1.2). Compare with `!== undefined` when `0` or `""` are valid.
 - Expecting a narrowing to survive in a callback. Property narrowing (`options.retries`) is dropped in closures; for variables it survives only if the closure is created after the last assignment (5.4+).
 - Trusting narrowing across function calls. `reset(c)` can clear `c.retries`, and the compiler still believes it is a number (Deep dive).
 
 ## Follow-ups
 
 **Q:** Why does `"name" in obj` on `obj: object` now let you read `obj.name`?
-**A:** Since 4.9, `in` on a type that doesn't list the property intersects it with `Record<"name", unknown>`. On 7.0.2 and 6.0.3, `object` narrows to `object & Record<"name", unknown>`; you still have to narrow `name` itself.
+**A:** Since 4.9, `in` on a type that doesn't list the property intersects it with `Record<"name", unknown>`. On 7.1.2 and 6.0.3, `object` narrows to `object & Record<"name", unknown>`; you still have to narrow `name` itself.
 
 **Q:** Does narrowing change the runtime?
 **A:** No. Types are erased; narrowing only changes what the checker accepts. A runtime check must exist in the code for the narrowing to be true.
@@ -84,7 +84,7 @@ function retryLater(options: { retries?: number }) {
 
 ### How it works
 
-The binder builds a **flow graph**: nodes for assignments, conditions (`if`, `&&`, `switch` clauses), calls that may not return, and labels where branches merge. When the checker meets a reference such as `value` or `options.retries`, `getFlowTypeOfReference` in `checker.ts` starts at that reference's flow node and walks backward. At a condition node it applies the matching narrowing (`narrowTypeByTypeof` and friends) to the type from earlier on that path; at an assignment node it computes the assigned type; at a merge it unions the types from every incoming path; at a call to a function returning `never` the path is unreachable. (Read from the v5.9.3 source. TypeScript 7.0 is a native rewrite; I observed identical results on every example here, but did not read its source: ❓ for internals.)
+The binder builds a **flow graph**: nodes for assignments, conditions (`if`, `&&`, `switch` clauses), calls that may not return, and labels where branches merge. When the checker meets a reference such as `value` or `options.retries`, `getFlowTypeOfReference` in `checker.ts` starts at that reference's flow node and walks backward. At a condition node it applies the matching narrowing (`narrowTypeByTypeof` and friends) to the type from earlier on that path; at an assignment node it computes the assigned type; at a merge it unions the types from every incoming path; at a call to a function returning `never` the path is unreachable. (Read from the v5.9.3 source. TypeScript 7 is a native rewrite; I observed identical results on every example here, but did not read its source: ❓ for internals.)
 
 A few consequences follow from that design.
 
@@ -112,11 +112,11 @@ function run(c: Config) {
 }
 ```
 
-**Loops and joins.** At a loop head the checker unions the type from before the loop with the type at the end of each iteration, so `while (typeof x === "string") x = x.length;` leaves `x` as `number` afterwards (checked on 7.0.2 and 6.0.3).
+**Loops and joins.** At a loop head the checker unions the type from before the loop with the type at the end of each iteration, so `while (typeof x === "string") x = x.length;` leaves `x` as `number` afterwards (checked on 7.1.2 and 6.0.3).
 
 ### Edge cases
 
-Closures and aliased conditions are the cases people trip on. Version notes are from the 4.4 and 5.4 release notes; I re-ran them on 7.0.2, 6.0.3 and 5.3.3.
+Closures and aliased conditions are the cases people trip on. Version notes are from the 4.4 and 5.4 release notes; I re-ran them on 7.1.2, 6.0.3, 5.4.5, 5.3.3 and 4.3.5.
 
 ```ts
 function lastAssignment(url: string | URL, names: string[]) {
@@ -139,9 +139,9 @@ function aliased(value: unknown) {
 }
 ```
 
-- **Last-assignment rule (5.4).** For parameters and `let` variables, a closure created after the last assignment keeps the narrowing. An assignment anywhere in a nested function, or after the closure is created, disables it. The checker records each variable's last assignment position (`isPastLastAssignment`) for this.
-- **Aliased conditions (4.4).** Narrowing flows through a `const` that holds a guard, a `readonly` property, or an unmodified parameter. The same works for destructured discriminants: `const { kind } = shape; if (kind === "circle")` narrows `shape` per the release notes.
-- **`switch (true)` (5.3).** Each `case` expression acts as a condition. On 5.3.3, 6.0.3 and 7.0.2 `case typeof x === "string":` narrows `x` to `string`.
+- **Last-assignment rule (5.4).** For parameters and `let` variables, a closure created after the last assignment keeps the narrowing. A hoisted `function` declaration doesn't, because it could be called earlier. An assignment anywhere in a nested function, or after the closure is created, disables it. The checker records each variable's last assignment position (`isPastLastAssignment`) for this.
+- **Aliased conditions (4.4).** Narrowing flows through a `const` that holds a guard, provided the guarded value is itself a `const`, a `readonly` property, or a parameter that is never reassigned (5.4+ also accepts such a `let`). A `let` alias, an annotated alias (`const ok: boolean = ...`) or a mutable property doesn't work. The same works for destructured discriminants: `const { kind } = shape; if (kind === "circle")` narrows `shape` per the release notes.
+- **`switch (true)` (5.3).** Each `case` expression acts as a condition. On 5.3.3, 6.0.3 and 7.1.2 `case typeof x === "string":` narrows `x` to `string`.
 - **Properties are narrowed too, and are unsound.** Narrowing `options.retries` survives calls such as `reset(options)` because tracking every possible write is infeasible. Property narrowing does not survive an assignment to `options` itself, and it is dropped inside closures.
 
 ### Real-world scenario
@@ -167,7 +167,7 @@ try {
 }
 ```
 
-Verified on 7.0.2 and 6.0.3, output from Node 24. The `in` check relies on 4.9+ behavior, and `input` must first be narrowed to `object` (the `null` check matters: `typeof null === "object"`). When the shape is bigger than a field or two, switch to a type guard or a schema validator; chained narrowing does not scale.
+Verified on 7.1.2 and 6.0.3, output from Node 24. The `in` check relies on 4.9+ behavior, and `input` must first be narrowed to `object` (the `null` check matters: `typeof null === "object"`). When the shape is bigger than a field or two, switch to a type guard or a schema validator; chained narrowing does not scale.
 
 ### Trade-offs
 

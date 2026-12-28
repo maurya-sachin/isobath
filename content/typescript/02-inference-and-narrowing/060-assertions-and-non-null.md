@@ -1,6 +1,6 @@
 ---
 title: "What do `as`, `!`, and `!:` actually do, and when are they safe?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/inference-and-narrowing/custom-type-guards
   - typescript/inference-and-narrowing/satisfies-operator
   - typescript/type-system-basics/any-unknown-never
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-
@@ -24,7 +24,7 @@ tldr: >
 
 ## Answer
 
-All three are **assertions**: you tell the compiler something it cannot verify, and it believes you. They are removed from the emitted JavaScript. Nothing is checked at runtime, so a wrong assertion becomes a runtime error somewhere else.
+All three are **assertions**: you tell the compiler something it cannot verify, and it believes you. They are removed from the emitted JavaScript. Nothing is checked at runtime, so a wrong assertion can become a runtime error somewhere else, or silently wrong data.
 
 - **`value as T`** (or `<T>value`, not allowed in `.tsx`): treats `value` as `T`. TypeScript only allows it when the types sufficiently overlap (the handbook: a more or less specific version of the type), so `"hello" as number` is rejected (TS2352). To bypass, go through `unknown` or `any`: `x as unknown as T`, the *double assertion*. That deliberately gives up all checking.
 - **`value!`** (non-null assertion): removes `null` and `undefined` from the type. It only changes the type, so `maybe!.length` throws if `maybe` is `undefined`.
@@ -32,7 +32,7 @@ All three are **assertions**: you tell the compiler something it cannot verify, 
 
 **When they are safe:**
 
-- `as` that **widens** (`dog as Animal`) is always safe. `as` that **narrows** is a claim. It is reasonable right after a check the compiler can't model, for example a DOM lookup in a page you control, or data you have already validated.
+- `as` that **widens** (`dog as Animal`) is as safe as an assignment. `as` that **narrows** is a claim. It is reasonable right after a check the compiler can't model, for example a DOM lookup in a page you control, or data you have already validated.
 - `!` is safe when an invariant guarantees presence: a map entry just inserted, a ref set in a lifecycle hook, test code.
 - `!:` is reasonable for fields initialized by a framework (dependency injection, a lifecycle method) after the constructor.
 
@@ -41,7 +41,7 @@ All three are **assertions**: you tell the compiler something it cannot verify, 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
+// TypeScript 7.1.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
 const raw: unknown = JSON.parse('{"port":"8080"}');
 const config = raw as { port: number }; // compiles: nothing is checked at runtime
 try {
@@ -77,7 +77,7 @@ console.log(late); // → undefined
 
 - Using `as` on parsed or fetched data (`JSON.parse(...) as Config`). It compiles with any input, as the example's `port: "8080"` shows. Validate, or use a guard.
 - Silencing a real "possibly undefined" with `!` instead of handling it. `!` is not a null check; it is the absence of one.
-- Assuming `as` checks completeness. `{ a: 1 } as { a: number; b: string }` compiles (checked on 7.0.2 and 6.0.3), because the target is a subtype of the source.
+- Assuming `as` checks completeness. `{ a: 1 } as { a: number; b: string }` compiles (checked on 7.1.2 and 6.0.3), because the target is a subtype of the source.
 - Adding `!:` to hide a field that really is optional. Declare `prop?: T` or `prop: T | undefined` so callers must handle absence.
 
 ## Follow-ups
@@ -86,4 +86,4 @@ console.log(late); // → undefined
 **A:** `as` changes the type to `T` (when types overlap). `satisfies` checks the value is assignable to `T` and keeps its own type. Prefer `satisfies` when you only want validation.
 
 **Q:** Does `prop!: string` change the emitted JavaScript?
-**A:** The `!` itself is erased, but the field declaration is not. With `target: es2022`, TS 7.0.2 and 6.0.3 emitted `b;` for `class A { b!: string }`, which defines the field as `undefined`. `declare b: string` emitted no field, and so did `useDefineForClassFields: false` (both checked on 7.0.2 and 6.0.3).
+**A:** The `!` itself is erased, but the field declaration is not. With `target: es2022`, TS 7.1.2 and 6.0.3 emitted `b;` for `class A { b!: string }`, which defines the field as `undefined`. `declare b: string` emitted no field, and so did `useDefineForClassFields: false` (both checked on 7.1.2 and 6.0.3).

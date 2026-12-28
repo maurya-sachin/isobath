@@ -1,13 +1,13 @@
 ---
 title: "What are literal types, and what does `as const` do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
 tags: [literal-types, widening, const-assertions, as-const, unique-symbol]
 related:
   - typescript/type-system-basics/any-unknown-never
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html
@@ -15,6 +15,7 @@ sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html
   - https://github.com/microsoft/TypeScript/issues/47920
+  - https://github.com/microsoft/TypeScript/pull/55229
 tldr: >
   A literal type is a type with exactly one value, like "GET" or 42. Inference keeps the literal
   for `const` bindings but widens it to `string`/`number` where the value could change (`let`,
@@ -44,12 +45,12 @@ A **literal type** has exactly one value: `"GET"`, `42`, `true`. On their own th
 
 - `satisfies` (TS 4.9) checks a value against a type without widening it; `as const satisfies T` combines both.
 - `<const T>` type parameters (TS 5.0) infer literal types for arguments written inline.
-- `unique symbol` (TS 2.7): the type of a `const` symbol, distinct from `symbol` and from every other unique symbol.
+- `unique symbol` (TS 2.7): the type of a `const` or `static readonly` symbol, distinct from `symbol` and from every other unique symbol.
 
 ## Example
 
 ```ts
-// TypeScript 7.0.2, --strict
+// TypeScript 7.1.2, --strict
 type Method = "GET" | "POST";
 declare function request(url: string, method: Method): void;
 
@@ -79,7 +80,7 @@ dirs.push("left");
 
 - Thinking `as const` makes data immutable at runtime. It is erased, and `Object.isFrozen` on the result is `false`. Use `Object.freeze` if you need that, and it is shallow.
 - Applying `as const` to an expression: `(Math.random() ? "a" : "b") as const` fails with `TS1355: A 'const' assertion can only be applied to references to enum members, or string, number, boolean, array, or object literals.`
-- Passing a `readonly` tuple to a function that takes `string[]`. TypeScript 7.0 reports `TS4104: The type 'readonly ["up", "down"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'` (6.0 reports TS2345 with that line beneath); type the parameter `readonly string[]`.
+- Passing a `readonly` tuple to a function that takes `string[]`. TypeScript 7 reports `TS4104: The type 'readonly ["up", "down"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'` (6.0 reports TS2345 with that line beneath); type the parameter `readonly string[]`.
 - Using `as "GET"` on a single property as a fix everywhere. It works, but it is an assertion: if the value isn't `"GET"`, nothing complains.
 
 ## Follow-ups
@@ -88,4 +89,4 @@ dirs.push("left");
 **A:** `satisfies T` validates against `T` and keeps the inferred type: no `readonly`, and literals stay only where `T` expects them (`{ m: "GET" } satisfies { m: Method }` keeps `"GET"`). `as const` narrows fully; `{ a: 1 } as const satisfies Record<string, number>` is `{ readonly a: 1 }`.
 
 **Q:** How do you get literals from a generic function without `as const` at the call site?
-**A:** A `const` type parameter (TS 5.0): `function f<const T>(x: T)`. It only affects literals written inline in the call, and with a mutable constraint like `string[]` it won't infer a readonly tuple.
+**A:** A `const` type parameter (TS 5.0): `function f<const T>(x: T)`. It only affects literals written inline in the call, and with a mutable constraint like `string[]` it infers a mutable tuple, `["a", "b"]` (before TS 5.3, plain `string[]`).

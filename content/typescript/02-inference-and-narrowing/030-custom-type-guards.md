@@ -1,6 +1,6 @@
 ---
 title: "How do you write a user-defined type guard or assertion function?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [type-guards, type-predicates, assertion-functions, inferred-type-predicat
 related:
   - typescript/inference-and-narrowing/control-flow-narrowing
   - typescript/type-system-basics/any-unknown-never
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions
@@ -42,7 +42,7 @@ For untrusted `unknown` data, write the guard once at the boundary.
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
+// TypeScript 7.1.2 and 6.0.3, --strict; runs on Node 24 (type stripping)
 interface User { id: number; name: string }
 
 function isUser(value: unknown): value is User {
@@ -73,8 +73,8 @@ console.log(present); // → [ 1, 3 ]
 
 ## Pitfalls
 
-- Writing a predicate that does less than it claims. With `isNonEmpty(s): s is string { return !!s; }`, calling it with `""` returns `false`, so the compiler types the else branch as `undefined` (it accepted `const rest: undefined = s` on 7.0.2 and 6.0.3), yet the value there is `""` and `typeof rest` prints `string`.
-- Using `x => !!x` to filter `(number | undefined)[]`. No predicate is inferred, because `0` returns `false` and is still a `number`; the result stays `(number | undefined)[]` (checked on 7.0.2, 6.0.3). Use `x !== undefined`, which also keeps the zeros.
+- Writing a predicate that does less than it claims. With `isNonEmpty(s): s is string { return !!s; }`, calling it with `""` returns `false`, so the compiler types the else branch as `undefined` (it accepted `const rest: undefined = s` on 7.1.2 and 6.0.3), yet the value there is `""` and `typeof rest` prints `string`.
+- Using `x => !!x` to filter `(number | undefined)[]`. No predicate is inferred, because `0` returns `false` and is still a `number`; the result stays `(number | undefined)[]` (checked on 7.1.2, 6.0.3). Use `x !== undefined`, which also keeps the zeros.
 - Assuming an assertion function "just works" when assigned to an unannotated `const`: TS2775 at each call.
 - Upgrading across 5.5 with `const nums = [1, null].filter(x => x !== null)`. `nums` becomes `number[]`, so `nums.push(null)` now errors; annotate the variable if you meant the wider type (from the 5.5 release notes).
 

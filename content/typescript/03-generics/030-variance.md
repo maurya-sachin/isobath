@@ -1,6 +1,6 @@
 ---
 title: "What are covariance and contravariance, and what do `in` and `out` do?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -9,8 +9,9 @@ related:
   - typescript/type-system-basics/structural-typing
   - typescript/type-system-basics/function-types-overloads
   - typescript/generics/generics-and-constraints
-verified: 2026-10
+verified: 2026-12
 sources:
+  - https://www.typescriptlang.org/docs/handbook/2/generics.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-7.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-6.html
   - https://www.typescriptlang.org/tsconfig/#strictFunctionTypes
@@ -20,7 +21,7 @@ tldr: >
   Variance says how `G<Sub>` relates to `G<Super>`. Output positions are covariant (`Dog[]` to
   `Animal[]`), input positions contravariant (a handler of `Animal` can stand in for a handler of
   `Dog`), both is invariant. `strictFunctionTypes` enforces this for function types but not
-  method syntax. `in` / `out` (TS 4.7) declare and check it.
+  method syntax. `in` / `out` (TS 4.7) declare it, and must match the structure.
 ---
 
 ## Answer
@@ -28,19 +29,19 @@ tldr: >
 Given `Dog` is a subtype of `Animal`, variance describes how a generic `G<T>` treats that relation:
 
 - **Covariant** (`out T`): `G<Dog>` is assignable to `G<Animal>`. `T` is only produced: return types, readonly properties, `ReadonlyArray<T>`.
-- **Contravariant** (`in T`): `G<Animal>` is assignable to `G<Dog>`. `T` is only consumed: function parameters. A function accepting any `Animal` is safe wherever a function accepting `Dog` is expected, not the reverse.
-- **Invariant** (`in out T`): neither direction. `T` is both read and written, like a mutable box.
+- **Contravariant** (`in T`): `G<Animal>` is assignable to `G<Dog>`. `T` is only consumed: function parameters. A function accepting any `Animal` is safe where one accepting `Dog` is expected.
+- **Invariant** (`in out T`): neither direction. `T` is both read and written, like a getter plus a function-typed setter. A plain writable property `{ x: T }` should be, but TypeScript treats it as covariant (checked).
 
-**`strictFunctionTypes`** (TS 2.6, in `strict`) checks function parameters contravariantly. Without it they were bivariant (either direction passed). The PR excludes anything declared with **method syntax**, so `Array<T>` and most interfaces stay covariant: `interface H { handle(x: Dog): void }` is still bivariant, while `handle: (x: Dog) => void` is checked strictly. This is a deliberate unsoundness; `dogs` assigned to `Animal[]` then `push` of a non-Dog compiles.
+**`strictFunctionTypes`** (TS 2.6, in `strict`) checks function parameters contravariantly. Without it they were bivariant (either direction passed). The PR excludes anything declared with **method syntax**, so `Array<T>` and most interfaces stay covariant: `interface H { handle(x: Dog): void }` is still bivariant, while `handle: (x: Dog) => void` is checked strictly. This is deliberately unsound: assign `dogs` to `Animal[]`, and `push` of a non-Dog compiles.
 
-**`in` / `out` annotations** (TS 4.7) are written on type parameters of classes, interfaces and aliases. TypeScript normally measures variance itself by relating instantiations structurally; the annotation (a) documents intent, (b) is **checked**, producing TS2636 when the body contradicts it, and (c) lets the compiler compare type arguments directly instead of walking the structure, which the 4.7 notes say is faster for complex or recursive types.
+**`in` / `out` annotations** (TS 4.7) go on type parameters of classes, interfaces and aliases of object, function, constructor or mapped types. TypeScript already infers variance and uses it to compare type arguments instead of whole structures. An annotation documents intent and replaces that inference, which can be faster and more accurate for circular types. A wrong `in` or `out` is error TS2636; `in out` is assumed, never checked.
 
-An annotation overrides the method exemption: `Box<in out T>` with method-syntax `get()` and `set(v)` is invariant (neither direction assigns, checked), while the same members without annotations let `Plain` (with `Dog`) assign to `PlainA` (with `Animal`). The reverse also holds: `out T` on an interface whose `set(v: T)` is a method does not error (checked), because method parameters are bivariant, so the annotation cannot catch that unsoundness.
+Annotations apply only when two instantiations of the same type are compared. Put `in out` on a box with method-syntax `set(v: T)` and `Box<Dog>` no longer assigns to `Box<Animal>`, but a plain object type with the same members still does (checked). So the handbook says never to write one that differs from the structure. Nor does `out T` catch a method `set(v: T)`: method parameters are bivariant.
 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 interface Animal { name: string }
 interface Dog extends Animal { bark(): void }
 declare let dogs: Dog[];
@@ -62,7 +63,7 @@ declare let dogProperty: { handle: (x: Dog) => void };
 method = dogMethod; // OK: method syntax stays bivariant
 property = dogProperty;
 // Error TS2322: Type '{ handle: (x: Dog) => void; }' is not assignable to type 'HandlerFn'.
-interface Box<in out T> { get(): T; set(v: T): void }
+interface Box<in out T> { get: () => T; set: (v: T) => void }
 declare let dogBox: Box<Dog>;
 declare let animalBox: Box<Animal>;
 animalBox = dogBox;
@@ -75,8 +76,8 @@ interface Wrong<out T> { get: () => T; set: (v: T) => void }
 
 - Believing `Dog[]` to `Animal[]` is checked soundly. Array methods are method syntax, so it is covariant and unsound for writes. `readonly Dog[]` to `readonly Animal[]` is the sound covariant case.
 - Treating `strictFunctionTypes` as covering everything. `handle(x: Dog)` (method) remains bivariant; `handle: (x: Dog) => void` (property) does not. Choose the syntax deliberately.
-- Annotating `out T` on a type that takes `T` in a method parameter and assuming it is checked. It passed on 7.0.2 and 6.0.3; only function-typed properties trip TS2636.
-- Adding annotations only for speed. The 4.7 notes describe a type-checking speedup for complex or recursive types; ❓ the gain was not measured here, so add them for the checked contract first.
+- Annotating `out T` on a type that takes `T` in a method parameter and assuming it is checked. It passed on 7.1.2 and 6.0.3; function-typed properties trip TS2636.
+- Adding annotations by habit or to force a variance. The handbook says you should almost never need one, and promises at most a small speedup in extraordinarily complex types, after profiling.
 
 ## Follow-ups
 

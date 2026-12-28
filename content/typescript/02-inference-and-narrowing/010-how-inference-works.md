@@ -1,6 +1,6 @@
 ---
 title: "How does TypeScript infer types, and when should you annotate explicitly?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [inference, contextual-typing, best-common-type, widening, annotations, no
 related:
   - typescript/type-system-basics/literal-types-as-const
   - typescript/type-system-basics/function-types-overloads
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/type-inference.html
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-inference
@@ -32,17 +32,17 @@ Inference gives a type to anything without an annotation. The handbook lists whe
 
 **Where to annotate:**
 
-- Exported functions and public APIs: annotate the return type so a change in the body can't silently change the contract (and `isolatedDeclarations`, TS 5.5, requires it).
+- Exported functions and public APIs: annotate the return type so a change in the body can't silently change the contract (and `isolatedDeclarations`, TS 5.5, requires it for all but trivial returns).
 - Unannotated parameters with no contextual type: they are `any`, which `noImplicitAny` (part of `strict`) reports.
 - Empty collections and `new Map()` with no arguments: there is nothing to infer from, so you get `any`-flavored types.
 - When you want a wider type than the initializer gives (`const xs: Animal[] = [...]`).
 
-Elsewhere, leave annotations off. Local variables and callbacks read better, and stay correct under refactoring, when inferred.
+Elsewhere, leave annotations off. Local variables and callbacks read better when inferred.
 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 declare function draw(shape: { kind: "circle"; r: number }): void;
 
 const circle = { kind: "circle", r: 1 };
@@ -69,14 +69,14 @@ const miss: string = typed.get("a");
 ## Pitfalls
 
 - Assuming `const x = { kind: "a" }` keeps `"a"`. `const` freezes the binding, not the properties, so `kind` is `string` (see the example). Use `as const`, an annotation, or `satisfies`.
-- Expecting `[new Rhino(), new Elephant()]` to be `Animal[]`. It is the union of the two; the handbook's fix is an explicit `Animal[]`. (The union's member order in messages differs between 6.0.3 and 7.0.2; don't depend on it.)
+- Expecting `[new Rhino(), new Elephant()]` to be `Animal[]`. It is the union of the two; the handbook's fix is an explicit `Animal[]`. (The union's member order in messages differs between 6.0.3 and 7.1.2; don't depend on it.)
 - Relying on `new Map()` with no type arguments. The result is `Map<any, any>`, and everything read from it is unchecked (`new Set()` gives `Set<unknown>`: safe, but unusable until typed).
 - Letting inferred return types define a public API. A body edit changes the signature for every caller, and the diff doesn't show it.
 
 ## Follow-ups
 
 **Q:** What is an "evolving" array?
-**A:** With `noImplicitAny`, `const ids = []` has no fixed element type yet; each `push` widens it. After `ids.push(1)`, `ids[0]` is `number`, as the example shows. Reading it before any push, or from a nested function, reports TS7034/TS7005 (7.0.2).
+**A:** With `noImplicitAny`, `const ids = []` has no fixed element type yet; each `push` widens it. After `ids.push(1)`, `ids[0]` is `number`, as the example shows. Reading it before any push, or from a nested function, reports TS7034/TS7005 (7.1.2).
 
 **Q:** Does a contextual type override an annotation?
 **A:** No. An explicit annotation on a parameter wins over the contextual type. The handbook's own example annotates a handler parameter as `any` to silence an error that the contextual type would have raised.

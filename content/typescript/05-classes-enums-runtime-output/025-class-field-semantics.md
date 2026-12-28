@@ -1,6 +1,6 @@
 ---
 title: "How do `useDefineForClassFields`, `declare` fields, and `static` blocks change class fields?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -10,9 +10,9 @@ related:
   - typescript/tsconfig-and-strictness/target-lib-module
   - typescript/classes-enums-runtime-output/decorators
   - typescript/the-compiler/node-type-stripping
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "TS 6.0 default target is es2025, so define semantics by default"
+  - "Default target: es2025 on TS 6.0 and 7.0, es2026 on 7.1"
 sources:
   - https://www.typescriptlang.org/tsconfig/#useDefineForClassFields
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#the-usedefineforclassfields-flag-and-the-declare-property-modifier
@@ -34,7 +34,7 @@ tldr: >
 
 **Define, not assign.** ES2022 class fields go through ECMA-262's `DefineField`, which calls `CreateDataPropertyOrThrow` on the instance (static fields: on the constructor). A derived class does this right after `super()` returns, a base class before its constructor body. TypeScript's original emit assigned instead (`this.x = 1` in the constructor), which runs inherited setters and skips fields without initializers.
 
-`useDefineForClassFields` chooses. `true` keeps native fields (or emits `Object.defineProperty` below ES2022); `false` emits assignments. It defaults to `true` when `target` is ES2022 or later, and since the TS 6.0 default `target` is es2025, define semantics are the default on 6.0.3 and 7.0.2 (checked by emit). Node's type stripping keeps fields as written, so it always defines.
+`useDefineForClassFields` chooses. `true` keeps native fields (or emits `Object.defineProperty` below ES2022); `false` emits assignments. It defaults to `true` when `target` is ES2022 or later, and since TS 6.0 the default `target` is the newest yearly edition (es2025 on 6.0, es2026 on 7.1), so define semantics are the default (checked by emit). Node's type stripping keeps fields as written, so it always defines.
 
 **What define changes.**
 - A subclass that redeclares a base property, `data!: User`, now defines `data = undefined` after `super()`, wiping what the base constructor stored. TypeScript reports TS2612, only under define.
@@ -47,7 +47,7 @@ tldr: >
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict --target es2022 (useDefineForClassFields on); Node 24.19
+// TypeScript 7.1.2 and 6.0.3, --strict --target es2022 (useDefineForClassFields on); Node 24.24
 class Model {
   data: unknown;
   constructor(data: unknown) { this.data = data; }
@@ -88,7 +88,7 @@ console.log(Registry.idOf("b")); // → 1
 **A:** On both versions, instance fields became `this.x = 1` in the constructor and `static y = 2` became `static { this.y = 2; }`: a static block that assigns rather than defines.
 
 **Q:** Is a `declare` field visible at runtime?
-**A:** No. It is erased like any annotation, so `Object.hasOwn(obj, "data")` depends only on what the constructor or other code did. It is erasable syntax, so Node's type stripping accepts it (checked on Node 24.19).
+**A:** No. It is erased like any annotation, so `Object.hasOwn(obj, "data")` depends only on what the constructor or other code did. It is erasable syntax, so Node's type stripping accepts it (checked on Node 24.24).
 
 **Q:** When would you use a static block over a static field initializer?
 **A:** When initialisation needs statements: loops, `try`/`catch`, several related statics computed together, or giving an outside function access to a `#private` name, since the block runs inside the class's private scope.
@@ -116,4 +116,4 @@ class A { declare x: number = 1; }
 class B { declare #y: number; }
 ```
 
-**Answer:** Both, on 6.0.3 and 7.0.2. `A` is TS1039 ("Initializers are not allowed in ambient contexts"), because `declare` emits nothing so there is nowhere to put `= 1`. `B` is TS18019 ("'declare' modifier cannot be used with a private identifier"): a `#` name exists only if the class really defines it.
+**Answer:** Both, on 6.0.3 and 7.1.2. `A` is TS1039 ("Initializers are not allowed in ambient contexts"), because `declare` emits nothing so there is nowhere to put `= 1`. `B` is TS18019 ("'declare' modifier cannot be used with a private identifier"): a `#` name exists only if the class really defines it.

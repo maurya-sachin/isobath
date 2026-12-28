@@ -1,6 +1,6 @@
 ---
 title: "How do decorator metadata and `accessor` fields work, and what did `emitDecoratorMetadata` give DI frameworks?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,9 +10,9 @@ related:
   - typescript/classes-enums-runtime-output/class-field-semantics
   - typescript/modules-and-declaration-files/import-type-isolated-modules
   - typescript/classes-enums-runtime-output/erasable-syntax-only
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "Decorators and decorator metadata listed at Stage 2.7 (checked 2026-10)"
+  - "Decorators and decorator metadata listed at Stage 2.7 (checked 2026-12)"
   - "Node 24 lacks Symbol.metadata, decorators and the accessor keyword"
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-2.html#decorator-metadata
@@ -32,18 +32,18 @@ tldr: >
 
 ## Answer
 
-**Decorator metadata (TS 5.2).** Every standard decorator on a class and its members receives the same `context.metadata` object. After the class is defined it is stored on `Class[Symbol.metadata]`. For a subclass, the object's prototype is the parent's metadata, so reads fall back to the parent while writes stay local. This replaces the `reflect-metadata` global registry with plain objects: a `@column` field decorator records names, and an ORM reads `Model[Symbol.metadata].columns` later. The `tc39/proposals` list puts it at Stage 2.7 while its README says Stage 3 (fetched 2026-10).
+**Decorator metadata (TS 5.2).** Every standard decorator on a class and its members receives the same `context.metadata` object. After the class is defined it is stored on `Class[Symbol.metadata]`. For a subclass, the object's prototype is the parent's metadata, so reads fall back to the parent while writes stay local. This replaces the `reflect-metadata` global registry with plain objects: a `@column` field decorator records names, and an ORM reads `Model[Symbol.metadata].columns` later. The `tc39/proposals` list puts it at Stage 2.7 while its README says Stage 3 (fetched 2026-12).
 
-Runtime: Node 24.19 has no `Symbol.metadata`, and TypeScript's helper then passes `undefined`, so `context.metadata.x` throws a TypeError. Polyfill before any decorated class is evaluated. Types: `lib` must include `esnext` or `esnext.decorators`; without it `context.metadata` is typed `DecoratorMetadataObject | undefined` (TS18048).
+Runtime: Node 24.24 has no `Symbol.metadata`, and TypeScript's helper then passes `undefined`, so `context.metadata.x` throws a TypeError. Polyfill before any decorated class is evaluated. Types: `lib` must include `esnext` or `esnext.decorators`; without it `context.metadata` is typed `DecoratorMetadataObject | undefined` (TS18048).
 
-**`accessor` fields (TS 4.9).** `accessor status = "new"` turns into a `get`/`set` pair on the prototype over a private `#status_accessor_storage` field. Field decorators only see the initial value (their `value` is `undefined`); an accessor decorator gets `{ get, set }` and returns any of `{ get, set, init }`, so it can observe or validate every write: signals, change tracking, validation. Node 24.19 cannot parse `accessor` either (SyntaxError), so TypeScript lowers it below `--target esnext`.
+**`accessor` fields (TS 4.9).** `accessor status = "new"` turns into a `get`/`set` pair on the prototype over a private `#status_accessor_storage` field. Field decorators only see the initial value (their `value` is `undefined`); an accessor decorator gets `{ get, set }` and returns any of `{ get, set, init }`, so it can observe or validate every write: signals, change tracking, validation. Node 24.24 cannot parse `accessor` either (SyntaxError), so TypeScript lowers it below `--target esnext`.
 
-**`emitDecoratorMetadata` (legacy).** With `experimentalDecorators` (TS5052 without it), `tsc` adds `__metadata("design:paramtypes", [...])` to decorated classes, plus `design:type` and `design:returntype` on members. These are runtime constructor references for erased types, so a container reading them through `reflect-metadata` knows which classes to `new` for a constructor. Interfaces, unions and type aliases become `Object`, so those dependencies need explicit tokens. Standard decorators do not support it. TypeScript 7.0.2 still accepts both legacy flags, with emit identical to 6.0.3.
+**`emitDecoratorMetadata` (legacy).** With `experimentalDecorators` (TS5052 without it), `tsc` adds `__metadata("design:paramtypes", [...])` to decorated classes, plus `design:type` and `design:returntype` on members. These are runtime constructor references for erased types, so a container reading them through `reflect-metadata` knows which classes to `new` for a constructor. An interface or a union of different types becomes `Object` (an alias is resolved first: `type Id = string` gives `String`), so those dependencies need explicit tokens. Standard decorators do not support it. TypeScript 7.1.2 still accepts both legacy flags, with emit identical to 6.0.3.
 
 ## Example
 
 ```ts no-run
-// TypeScript 7.0.2 and 6.0.3, --strict --target es2022 --lib esnext; Node 24.19
+// TypeScript 7.1.2 and 6.0.3, --strict --target es2022 --lib esnext; Node 24.24
 (Symbol as { metadata?: symbol }).metadata ??= Symbol("Symbol.metadata"); // Node 24 has none
 
 // Field decorator: records column names on the class's metadata object
@@ -85,7 +85,7 @@ console.log(Object.keys(row)); // → [ 'id', 'name' ]
 ## Follow-ups
 
 **Q:** What exactly does `emitDecoratorMetadata` emit for a constructor?
-**A:** For `constructor(logger: Logger, clock: Clock, id: string | number, n: number)` on an `@Injectable()` class, 6.0.3 and 7.0.2 both emitted `__metadata("design:paramtypes", [Logger, Object, Object, Number])` inside `__decorate`. The helper calls `Reflect.metadata` only if a polyfill defined it.
+**A:** For `constructor(logger: Logger, clock: Clock, id: string | number, n: number)` on an `@Injectable()` class, 6.0.3 and 7.1.2 both emitted `__metadata("design:paramtypes", [Logger, Object, Object, Number])` inside `__decorate`. The helper calls `Reflect.metadata` only if a polyfill defined it.
 
 **Q:** Why do field decorators need `accessor` to intercept writes?
 **A:** A standard field is defined on the instance as a data property (`[[Define]]`), so there is no setter to wrap; a field decorator can only replace the initial value. `accessor` puts a real getter/setter on the prototype that the decorator replaces.
@@ -112,7 +112,7 @@ console.log(User[Symbol.metadata]!.required);
 ### What happens without the polyfill?
 
 ```ts
-// Same file, first line removed, compiled with --target es2022 and run on Node 24.19
+// Same file, first line removed, compiled with --target es2022 and run on Node 24.24
 ```
 
 **Answer:** `TypeError: Cannot read properties of undefined (reading 'required')` while the class is being defined. The emitted helper creates a metadata object only when `Symbol.metadata` exists; otherwise `context.metadata` is `undefined`, although `lib` esnext types it as always present.

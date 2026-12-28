@@ -1,6 +1,6 @@
 ---
 title: "How do you type a mixin in TypeScript?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/classes-enums-runtime-output/declaration-merging-namespaces
   - typescript/type-level-programming/class-and-this-utility-types
   - typescript/classes-enums-runtime-output/class-members-access
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/mixins.html#how-does-a-mixin-work
   - https://www.typescriptlang.org/docs/handbook/mixins.html#constrained-mixins
@@ -44,7 +44,7 @@ The handbook's alternative, interface merging plus a runtime `applyMixins` that 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict --target es2022; run on Node 24.19
+// TypeScript 7.1.2 and 6.0.3, --strict --target es2022; run on Node 24.24
 type Constructor<T = {}> = new (...args: any[]) => T;
 
 function Timestamped<TBase extends Constructor>(Base: TBase) {
@@ -80,7 +80,7 @@ function WithId<TBase extends Constructor>(Base: TBase) {
 - Giving the mixin its own constructor parameters. TS2545 forbids it; pass configuration to the mixin function instead (`Timestamped(Base, clock)`), or read it from the base.
 - Exporting a mixin with private state from a library. Under `declaration`, TS4094: "Property '#secret' of exported anonymous class type may not be private or protected". Annotate the return type.
 - Expecting `instanceof` to work per mixin. Each call creates a new class: two `WithDispose(Conn)` results are different (`A === B` printed `false`), and an instance of one is not `instanceof` the other. Add a brand or `Symbol.hasInstance` if you need it.
-- Reading tooltips. 7.0.2 printed `Movable.(Anonymous class) & Timestamped.(Anonymous class) & Point` where 6.0.3 printed the full instantiated chain; name the type with `InstanceType<typeof Sprite>`.
+- Reading tooltips. 7.1.2 printed `Movable.(Anonymous class) & Timestamped.(Anonymous class) & Point` where 6.0.3 printed the full instantiated chain; name the type with `InstanceType<typeof Sprite>`.
 
 ## Follow-ups
 
@@ -88,7 +88,7 @@ function WithId<TBase extends Constructor>(Base: TBase) {
 **A:** Constrain to `abstract new (...args: any[]) => T` and declare the returned class `abstract class M extends Base {}`. Returning a plain `class extends Base` is TS2797 on both versions, because the result could otherwise be instantiated.
 
 **Q:** Why `any[]` rather than `unknown[]`?
-**A:** The mixin's construct signature is meant to vanish into the base's (TS 2.2 rule). With `unknown[]` it is no longer a mixin constructor type, so the class body is rejected with TS2545 on 6.0.3 and 7.0.2.
+**A:** The mixin's construct signature is meant to vanish into the base's (TS 2.2 rule). With `unknown[]` it is no longer a mixin constructor type, so the class body is rejected with TS2545 on 6.0.3 and 7.1.2.
 
 **Q:** Do mixins work with decorators?
 **A:** Not for typing. The handbook's Constraints section says decorators cannot provide mixins through code-flow analysis: a class decorator that returns a subclass doesn't change the decorated class's type. Use the function form.
@@ -104,7 +104,7 @@ function Boxed<TBase extends Constructor>(Base: TBase) {
 }
 ```
 
-**Answer:** TS2545 on 6.0.3 and 7.0.2: a generic class is not accepted as a mixin class. Move the type parameter to the function, `function Boxed<V, TBase extends Constructor>(Base: TBase) { return class extends Base { value?: V } }`, which compiles.
+**Answer:** TS2545 on 6.0.3 and 7.1.2: a generic class is not accepted as a mixin class. Move the type parameter to the function, `function Boxed<V, TBase extends Constructor>(Base: TBase) { return class extends Base { value?: V } }`, which compiles.
 
 ### What does this print?
 

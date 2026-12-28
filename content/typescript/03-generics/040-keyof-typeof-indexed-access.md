@@ -1,6 +1,6 @@
 ---
 title: "What do `keyof`, `typeof`, and indexed access types do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,11 +9,12 @@ related:
   - typescript/generics/generics-and-constraints
   - typescript/type-system-basics/literal-types-as-const
   - typescript/type-system-basics/any-unknown-never
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/keyof-types.html
   - https://www.typescriptlang.org/docs/handbook/2/typeof-types.html
   - https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html
+  - https://github.com/microsoft/TypeScript/blob/v5.9.3/src/compiler/checker.ts
 tldr: >
   `keyof T` is the union of T's property names; type-position `typeof x` is the type of a value;
   `T[K]` looks up a property type, and `T[number]` gets an array's element type. Combined, they
@@ -35,7 +36,7 @@ Remember the namespaces: `typeof` bridges value to type; nothing here runs at ru
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 const roles = ["admin", "user"] as const;
 type Role = (typeof roles)[number]; // "admin" | "user" (order may vary by compiler)
 const bad: Role = "guest";
@@ -70,9 +71,9 @@ type ByValue = Config[key];
 ## Pitfalls
 
 - Indexing with a value. `Config[key]` fails; write `Config[typeof key]` or declare `type Key = "port"`.
-- Assuming `keyof` of a union lists all keys. It lists only the keys common to every member (`keyof ({ kind: "a"; a: 1 } | { kind: "b"; b: 2 })` is `"kind"`); an intersection gives all of them. Checked on 7.0.2 and 6.0.3.
+- Assuming `keyof` of a union lists all keys. It lists only the keys common to every member (`keyof ({ kind: "a"; a: 1 } | { kind: "b"; b: 2 })` is `"kind"`); an intersection gives all of them. Checked on 7.1.2 and 6.0.3.
 - Forgetting `as const`. Without it `typeof roles` is `string[]` and `[number]` gives `string`, not the literals.
-- Treating `keyof` on class values loosely: `keyof C` is the instance keys (`"x"`); the static side needs `keyof typeof C` (`"s" | "prototype"`).
+- Treating `keyof` on class values loosely: `keyof C` is the public instance keys (`"x"`); the static side needs `keyof typeof C` (`"s" | "prototype"`).
 
 ## Follow-ups
 
@@ -88,14 +89,14 @@ type ByValue = Config[key];
 
 TypeScript keeps values and types in separate namespaces. A type position cannot name a variable, so `typeof` is the explicit bridge: it queries the *declared or inferred type* of an identifier at that point. Because it asks about a name rather than evaluating code, calls are not allowed; `ReturnType<typeof connect>` asks for the function's type, then extracts the return type.
 
-`keyof` and `T[K]` are inverses in the sense of a lookup: `keyof T` enumerates the keys, `T[keyof T]` enumerates the value types. When `K` is a union, the lookup maps over each member and unions the results. When `T` is a tuple, `Pair[number]` unions all element types while `Pair[0]` gives one; an out-of-range tuple index is a compile error (TS2493), whereas an array index (`number`) never is.
+`keyof` and `T[K]` work as a pair: `keyof T` enumerates the keys, `T[keyof T]` enumerates the value types. When `K` is a union, the lookup maps over each member and unions the results. When `T` is a tuple, `Pair[number]` unions all element types while `Pair[0]` gives one; an out-of-range tuple index is a compile error (TS2493), whereas an array index (`number`) never is.
 
 ### Edge cases
 
-- Enums: `keyof typeof E` is `"A" | "B"`; plain `keyof E` on a numeric enum is the keys of `number` (`"toFixed" | "toString" | ...`), not its member names (checked on 7.0.2).
-- `keyof string` includes every `String` method name, plus `number` for index access and a `unique symbol`. It is rarely what you want.
-- `keyof` of a mapped type over `string`, such as `Record<string, 1>`, printed `string` on 6.0.3 and 7.0.2 rather than `string | number`, unlike an explicit index signature (❓ the cause was not investigated; do not rely on either).
-- Printed order of union members differs between compiler versions (`"admin" | "user"` on 7.0.2, `"user" | "admin"` on 6.0.3). Unions are unordered; do not depend on it.
+- Enums: `keyof typeof E` is `"A" | "B"`; plain `keyof E` on a numeric enum is the keys of `number` (`"toFixed" | "toString" | ...`), not its member names (checked on 7.1.2 and 6.0.3).
+- `keyof string` includes `"length"` and every `String` method name, plus `number` for index access and a `unique symbol`. It is rarely what you want.
+- `keyof` of a mapped type over `string`, such as `Record<string, 1>`, is `string` on 6.0.3 and 7.1.2, not `string | number` as for an explicit index signature: the checker returns the mapped type's own key constraint (`getIndexTypeForMappedType` in `checker.ts`).
+- Printed order of union members differs between compiler versions (`"admin" | "user"` on 7.1.2, `"user" | "admin"` on 6.0.3). Unions are unordered; do not depend on it.
 
 ### Real-world scenario
 

@@ -1,12 +1,12 @@
 ---
 title: "What is the difference between `type` and `interface`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
 tags: [type-alias, interface, declaration-merging, intersection, object-types]
 related: []
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces
   - https://www.typescriptlang.org/docs/handbook/2/objects.html#interface-extension-vs-intersection
@@ -28,7 +28,7 @@ Both name an object type, and for plain object shapes they are interchangeable: 
 **Where they differ:**
 
 - **Declaration merging.** Two `interface User` declarations in one scope merge into one type. Two `type` aliases with one name are a `Duplicate identifier` error. Merging is what makes module and global augmentation (`interface Window`) possible.
-- **Composition.** `interface B extends A` checks that `B` is compatible with `A` and reports a conflict at the declaration. `type B = A & {...}` accepts anything; a conflicting property silently becomes `never` (or the whole intersection collapses to `never` when the conflict is a discriminant).
+- **Composition.** `interface B extends A` checks that `B` is compatible with `A` and reports a conflict at the declaration. `type B = A & {...}` accepts anything; a property that is `string` in one and `number` in the other silently becomes `never` (or the whole intersection collapses to `never` when the conflict is a discriminant).
 - **What they can name.** Only `type` can alias unions, tuples, primitives, mapped types, and conditional types. An interface can only describe an object-like type.
 - **Implicit index signatures.** A type alias of an object literal type is assignable to `Record<string, string>`; an interface is not, by design, because it could still be merged with more members.
 - **Performance and messages.** The handbook says interfaces with `extends` can be cheaper for the compiler than intersections, and an interface used by name always appears by that name in error messages.
@@ -38,7 +38,7 @@ Both name an object type, and for plain object shapes they are interchangeable: 
 ## Example
 
 ```ts
-// TypeScript 7.0.2, --strict
+// TypeScript 7.1.2, --strict
 interface User { name: string }
 interface User { id: number } // merges: User is { name; id }
 const u: User = { name: "Ada" };
@@ -61,14 +61,14 @@ type Id = string | number;          // only `type` can alias a union
 ## Pitfalls
 
 - Saying "interfaces are for objects, types are for everything else" as if it were a rule. Both describe objects equally well; the differences are merging, conflict handling, and the types only `type` can name.
-- Treating `&` as a drop-in for `extends`. An incompatible property doesn't error; it becomes `never`, and the failure shows up later at a use site.
+- Treating `&` as a drop-in for `extends`. A `string` against `number` conflict doesn't error; the property becomes `never`, and the failure shows up later at a use site.
 - Relying on merging by accident. A second `interface Foo` in another file of the same scope silently changes `Foo`; a `type` would have errored.
-- Passing an interface-typed value where `Record<string, X>` is expected and being surprised by `Index signature for type 'string' is missing`. Declare the index signature, or use a type alias.
+- Passing an interface-typed value where `Record<string, X>` is expected and being surprised by `Index signature for type 'string' is missing` (`Record<string, any>` accepts it). Declare the index signature, or use a type alias.
 
 ## Follow-ups
 
 **Q:** Can a class `implements` a type alias?
-**A:** Yes, if the alias is an object type (or an intersection of object types with statically known members). If the alias is a union, `implements` fails with TS2422 and `interface ... extends` with TS2312 (checked on TS 7.0.2).
+**A:** Yes, if the alias is an object type (or an intersection of object types with statically known members). If the alias is a union, `implements` fails with TS2422 and `interface ... extends` with TS2312 (checked on TS 7.1.2).
 
 **Q:** Why does `Base & { tag: number }` not error?
 **A:** An intersection type is valid even when members conflict. TypeScript only reduces it to `never` when the conflicting property is a discriminant (a unit/literal type), as of TS 3.9; `string & number` on a plain property just gives that property type `never`.
@@ -91,7 +91,7 @@ A `type` alias is just a name for any type expression, so it is resolved, never 
 
 ### Edge cases
 
-Conflict handling is where intersections surprise people. A conflicting plain property becomes `never`, but the object itself is still usable; a conflicting discriminant collapses the whole type (TS 3.9 release notes):
+Conflict handling is where intersections surprise people. A plain property typed `string` on one side and `number` on the other becomes `never`, and object-typed properties are intersected in turn, but the object itself is still usable; a conflicting discriminant collapses the whole type (TS 3.9 release notes):
 
 ```ts
 type IsNever<T> = [T] extends [never] ? true : false;

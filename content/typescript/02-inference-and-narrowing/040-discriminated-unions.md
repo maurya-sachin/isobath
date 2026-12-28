@@ -1,6 +1,6 @@
 ---
 title: "What is a discriminated union, and how do you check it exhaustively?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -9,10 +9,11 @@ related:
   - typescript/inference-and-narrowing/control-flow-narrowing
   - typescript/type-system-basics/any-unknown-never
   - typescript/type-system-basics/literal-types-as-const
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
   - https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking
+  - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html#control-flow-analysis-of-aliased-conditions-and-discriminants
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-6.html#control-flow-analysis-for-destructured-discriminated-unions
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator
 tldr: >
@@ -35,14 +36,14 @@ Why this beats one object with optional fields: with `{ kind: "circle" | "square
 - **`default` with a `never` check**: pass the value to `assertNever(value: never)` or write `value satisfies never` (TS 4.9). If a member is unhandled, it is not assignable to `never` and you get an error pointing at the missing case. The helper also throws at runtime if bad data slips through.
 - **No `default`, annotated return type**: if the switch isn't exhaustive, TypeScript reports that the function lacks an ending return (TS2366). Cheap, but it only works for functions that return.
 
-Requirements: the tag must be a literal (or unit) type. `kind: string` doesn't discriminate. The tag should be a literal in every member, and checks must be on that property (or a `const` destructured from it, 4.6+).
+Requirements: the tag must be a literal (or unit) type. `kind: string` doesn't discriminate. The tag should be a literal in every member, and checks must be on that property (or a `const` destructured from it, 4.4+).
 
 Typical uses are Redux actions, async state (`idle | loading | success | error`), result types (`{ ok: true; value } | { ok: false; error }`), and messages over a network.
 
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 type Shape =
   | { kind: "circle"; radius: number }
   | { kind: "square"; side: number }
@@ -76,10 +77,10 @@ function area(shape: Shape): number {
 ## Follow-ups
 
 **Q:** Does destructuring the tag break narrowing?
-**A:** Not since 4.6: `const { kind } = shape; if (kind === "circle")` narrows `shape` (checked on 7.0.2 and 6.0.3). It works for `const` destructuring and parameters never assigned to. A `...rest` object does not narrow in the same way.
+**A:** Not since 4.4: `const { kind } = shape; if (kind === "circle")` narrows `shape`. Since 4.6 it also narrows variables destructured alongside it, for `const` and for parameters never reassigned. A `...rest` object does not narrow (checked on 7.1.2 and 6.0.3).
 
 **Q:** Can `in` replace a tag?
-**A:** Yes when a property exists on only one member: `"radius" in shape` narrowed to the circle member (7.0.2). It breaks once two members share the key, and a tag is clearer.
+**A:** Yes when a property exists on only one member: `"radius" in shape` narrowed to the circle member (7.1.2). It breaks once two members share the key, and a tag is clearer.
 
 ## Deep dive
 
@@ -91,7 +92,7 @@ Exhaustiveness is the same filtering run to completion. After `"circle"` and `"s
 
 ### Edge cases
 
-Three exhaustiveness spellings, and one case where the tag does not discriminate. Each error below was seen on 7.0.2 and 6.0.3.
+Three exhaustiveness spellings, and one case where the tag does not discriminate. Each error below was seen on 7.1.2 and 6.0.3.
 
 ```ts
 type Shape =
@@ -135,7 +136,7 @@ function wide(shape: Wide) {
 
 ### Real-world scenario
 
-Async UI state and a reducer. Two unions, two exhaustive switches. Adding a `"cancel"` action or a `"stale"` status makes both functions fail to compile until handled, instead of breaking at runtime in one screen.
+Async UI state and a reducer. Two unions, two exhaustive switches. Adding a `"cancel"` action breaks the build in `reducer`, and a `"stale"` status breaks it in `label`, until handled, instead of breaking at runtime in one screen.
 
 ```ts
 type State =
@@ -178,7 +179,7 @@ state = reducer(state, { type: "resolve", items: ["a", "b"] });
 console.log(label(state)); // → 2 items
 ```
 
-Verified on 7.0.2 and 6.0.3 and run on Node 24. `label` has no `default`: its annotated `string` return type enforces completeness through TS2366.
+Verified on 7.1.2 and 6.0.3 and run on Node 24. `label` has no `default`: its annotated `string` return type enforces completeness through TS2366.
 
 ### Trade-offs
 

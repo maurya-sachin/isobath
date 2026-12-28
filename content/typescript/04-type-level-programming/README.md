@@ -1,6 +1,6 @@
 # 04 — Type-level programming
 
-> **Status:** 🔴 planned · **Published:** 0/8 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 8/8 · **Last verified:** 2026-12
 
 Computing types from types: conditional types and `infer`, mapped types, template literal types, recursive types, and the built-in utility types.
 
@@ -32,14 +32,14 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How do conditional types work, and what is distribution?](010-conditional-types.md) | hard | 🟡 draft |
-| 020 | [What does `infer` do? Implement `ReturnType` and `Awaited`.](020-infer-keyword.md) | hard | 🟡 draft |
-| 030 | [How do mapped types work, including key remapping and `+` / `-` modifiers?](030-mapped-types.md) | hard | 🟡 draft |
-| 040 | [What are template literal types, and what are they used for?](040-template-literal-types.md) | medium | 🟡 draft |
-| 050 | [Which built-in utility types do you use, and how would you implement them?](050-utility-types.md) | medium | 🟡 draft |
-| 060 | [How do you write a recursive type such as `DeepPartial`, and what are the limits?](060-recursive-types.md) | hard | 🟡 draft |
-| 070 | [What do `InstanceType`, `ConstructorParameters`, and the `this` utility types do?](070-class-and-this-utility-types.md) | medium | 🟡 draft |
-| 080 | [How do variadic tuple types work, and how do you do arithmetic with tuples at the type level?](080-variadic-tuple-types.md) | hard | 🟡 draft |
+| 010 | [How do conditional types work, and what is distribution?](010-conditional-types.md) | hard | 🟢 published |
+| 020 | [What does `infer` do? Implement `ReturnType` and `Awaited`.](020-infer-keyword.md) | hard | 🟢 published |
+| 030 | [How do mapped types work, including key remapping and `+` / `-` modifiers?](030-mapped-types.md) | hard | 🟢 published |
+| 040 | [What are template literal types, and what are they used for?](040-template-literal-types.md) | medium | 🟢 published |
+| 050 | [Which built-in utility types do you use, and how would you implement them?](050-utility-types.md) | medium | 🟢 published |
+| 060 | [How do you write a recursive type such as `DeepPartial`, and what are the limits?](060-recursive-types.md) | hard | 🟢 published |
+| 070 | [What do `InstanceType`, `ConstructorParameters`, and the `this` utility types do?](070-class-and-this-utility-types.md) | medium | 🟢 published |
+| 080 | [How do variadic tuple types work, and how do you do arithmetic with tuples at the type level?](080-variadic-tuple-types.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources
@@ -48,4 +48,4 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 - [Conditional Types](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html)
 - [Mapped Types](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html)
 - [Template Literal Types](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html)
-- [Utility Types](https://www.typescriptlang.org/docs/handbook/2/utility-types.html)
+- [Utility Types](https://www.typescriptlang.org/docs/handbook/utility-types.html)

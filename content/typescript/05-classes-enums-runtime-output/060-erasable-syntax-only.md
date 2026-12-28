@@ -1,6 +1,6 @@
 ---
 title: "Which TypeScript syntax has runtime output, and why does `erasableSyntaxOnly` exist?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -10,7 +10,9 @@ related:
   - typescript/the-compiler/node-type-stripping
   - typescript/classes-enums-runtime-output/enums-vs-unions
   - typescript/classes-enums-runtime-output/declaration-merging-namespaces
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - "Node 24 has --experimental-transform-types; Node 26 removed it"
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html
@@ -20,8 +22,8 @@ sources:
   - https://nodejs.org/docs/latest/api/typescript.html
 tldr: >
   Most TypeScript syntax is erased. A few constructs need generated JavaScript: enums, namespaces
-  with values, parameter properties, `import =`/`export =`, and `<T>x` assertions. Node's type
-  stripping only deletes types, so it rejects those. `erasableSyntaxOnly` (TS 5.8) makes `tsc`
+  with values, parameter properties, and `import =`/`export =`. Node's type stripping only deletes
+  types, so it rejects those, and `<T>x` assertions too. `erasableSyntaxOnly` (TS 5.8) makes `tsc`
   report them up front.
 ---
 
@@ -33,20 +35,21 @@ Almost everything TypeScript adds is **erased**: annotations, interfaces, type a
 - `namespace` containing values (an IIFE); the legacy `module` keyword form is TS1540 anyway since 6.0
 - constructor **parameter properties** (`constructor(public x: number)`, which add `this.x = x`)
 - `import x = require()`, `import A = B.C`, and `export =`
-- angle-bracket assertions `<T>expr` (`as` is erasable; the angle form is a different syntax)
 
-**Why the flag exists.** Node 24 can run `.ts` files by *type stripping*: it blanks out type syntax without checking or transforming anything, and it does not read `tsconfig.json` (Node docs). Constructs that need generated code fail at runtime, e.g. `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: TypeScript enum is not supported in strip-only mode` (checked on Node 24.19.0). TS 5.8 added `--erasableSyntaxOnly`, which reports the same set at compile time as TS1294, so editor and CI see it before `node` does.
+Angle-bracket assertions `<T>expr` generate nothing, but Node's stripper and the flag reject them anyway; write `expr as T`.
+
+**Why the flag exists.** Node 24 can run `.ts` files by *type stripping*: it blanks out type syntax without checking or transforming anything, and it does not read `tsconfig.json` (Node docs). Unsupported constructs fail when the file loads, e.g. `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: TypeScript enum is not supported in strip-only mode` (checked on Node 24.24.0). TS 5.8 added `--erasableSyntaxOnly`, which reports the same set at compile time as TS1294, so editor and CI see it before `node` does.
 
 **Not on the list.** Type-only namespaces and `declare` namespaces/enums pass. Decorators are also not flagged, yet Node cannot parse them (SyntaxError, checked), so the flag does not guarantee Node-runnable code.
 
 **Pair it with `verbatimModuleSyntax`** so imports are not silently elided: importing a type without `type` is TS1484, and Node otherwise fails with "does not provide an export named 'Foo'". The Node docs suggest `erasableSyntaxOnly` and `verbatimModuleSyntax` together.
 
-**Escape hatch.** `node --experimental-transform-types` handled an enum and a parameter property on 24.19.0. The docs of the 24.x line mention the flag; the latest docs say it was removed in v26.0.0, so do not build on it.
+**Escape hatch.** `node --experimental-transform-types` handled an enum and a parameter property on 24.24.0. Node 26.0.0 rejects the flag (`bad option`), so do not build on it.
 
 ## Example
 
 ```ts no-run
-// TypeScript 7.0.2 and 6.0.3, --erasableSyntaxOnly
+// TypeScript 7.1.2 and 6.0.3, --erasableSyntaxOnly
 enum Dir { Up }
 // Error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
 class Point { constructor(public x: number) {} }
@@ -72,7 +75,7 @@ console.log(Direction.Up, new Pt(3).x, two, new Fine().sum);
 // → 0 3 2 3
 ```
 
-The `Fine` class and the rewrites were run alone as a `.ts` file on Node 24.19.0 and printed `0 3 2 3`.
+The `Fine` class and the rewrites were run alone as a `.ts` file on Node 24.24.0 and printed `0 3 2 3`.
 
 ## Pitfalls
 
@@ -84,7 +87,7 @@ The `Fine` class and the rewrites were run alone as a `.ts` file on Node 24.19.0
 ## Follow-ups
 
 **Q:** Which TypeScript version added it?
-**A:** 5.8, per the release notes (PR 61011, merged 2025-01-23). Checked on 6.0.3 and 7.0.2: the same four errors for the example, including the angle-bracket assertion.
+**A:** 5.8, per the release notes (PR 61011). Checked on 6.0.3 and 7.1.2: the same four errors for the example, including the angle-bracket assertion.
 
 **Q:** What replaces an enum under this flag?
 **A:** An `as const` object plus a derived union type; see the enums-vs-unions question. Parameter properties become explicit fields assigned in the constructor, and value namespaces become module exports.

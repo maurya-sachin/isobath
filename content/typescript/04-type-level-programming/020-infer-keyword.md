@@ -1,6 +1,6 @@
 ---
 title: "What does `infer` do? Implement `ReturnType` and `Awaited`."
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -9,7 +9,7 @@ related:
   - typescript/type-level-programming/conditional-types
   - typescript/generics/generic-inference
   - typescript/generics/variance
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html
@@ -47,7 +47,7 @@ type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T;   // simplifi
 ## Example
 
 ```ts
-// TypeScript 7.0.2 and 6.0.3, --strict
+// TypeScript 7.1.2 and 6.0.3, --strict
 type MyReturnType<T extends (...args: any) => any> = T extends (...args: any) => infer R ? R : never;
 type MyAwaited<T> = T extends PromiseLike<infer U> ? MyAwaited<U> : T;
 
@@ -80,7 +80,7 @@ type K = MyReturnType<string>;
 - Reading `infer` as a runtime operation. It only works as pattern matching inside a conditional type; if the pattern does not match, nothing is inferred and you get the false branch.
 - Matching `T[]` and expecting readonly arrays or tuples to fit. `Elem<readonly string[]>` is `never`; write `readonly (infer E)[]` to accept both (checked: gives `string` for a readonly array and the element union for a tuple).
 - Relying on `ReturnType` for overloaded functions. Only the last signature is seen, and a generic function's type parameters come out as their constraints, usually `unknown`.
-- Hand-rolling `Awaited` with `PromiseLike<infer U>` and assuming equivalence: for a thenable like `{ then(cb: (v: number) => void): void }`, the simple version returns the object unchanged while the lib `Awaited` gives `number` (checked on 6.0.3 and 7.0.2).
+- Hand-rolling `Awaited` with `PromiseLike<infer U>` and assuming equivalence: for a thenable like `{ then(cb: (v: number) => void): void }`, the simple version returns the object unchanged while the lib `Awaited` gives `number` (checked on 6.0.3 and 7.1.2).
 
 ## Follow-ups
 

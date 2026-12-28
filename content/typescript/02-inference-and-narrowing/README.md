@@ -1,6 +1,6 @@
 # 02 — Inference and narrowing
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 How the compiler infers types and narrows them through control flow: type guards, discriminated unions, `satisfies`, and assertions.
 
@@ -30,12 +30,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does TypeScript infer types, and when should you annotate explicitly?](010-how-inference-works.md) | medium | 🟡 draft |
-| 020 | [How does narrowing work, and what built-in checks narrow a type?](020-control-flow-narrowing.md) | medium | 🟡 draft |
-| 030 | [How do you write a user-defined type guard or assertion function?](030-custom-type-guards.md) | medium | 🟡 draft |
-| 040 | [What is a discriminated union, and how do you check it exhaustively?](040-discriminated-unions.md) | medium | 🟡 draft |
-| 050 | [What does `satisfies` do, and how is it different from a type annotation?](050-satisfies-operator.md) | medium | 🟡 draft |
-| 060 | [What do `as`, `!`, and `!:` actually do, and when are they safe?](060-assertions-and-non-null.md) | easy | 🟡 draft |
+| 010 | [How does TypeScript infer types, and when should you annotate explicitly?](010-how-inference-works.md) | medium | 🟢 published |
+| 020 | [How does narrowing work, and what built-in checks narrow a type?](020-control-flow-narrowing.md) | medium | 🟢 published |
+| 030 | [How do you write a user-defined type guard or assertion function?](030-custom-type-guards.md) | medium | 🟢 published |
+| 040 | [What is a discriminated union, and how do you check it exhaustively?](040-discriminated-unions.md) | medium | 🟢 published |
+| 050 | [What does `satisfies` do, and how is it different from a type annotation?](050-satisfies-operator.md) | medium | 🟢 published |
+| 060 | [What do `as`, `!`, and `!:` actually do, and when are they safe?](060-assertions-and-non-null.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

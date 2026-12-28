@@ -1,15 +1,15 @@
 ---
 title: "What is structural typing, and how does it differ from nominal typing?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
 tags: [structural-typing, nominal-typing, assignability, branded-types, private-members]
 related:
   - typescript/type-system-basics/type-vs-interface
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "Nominal types request #202 still open (checked 2026-10)"
+  - "Nominal types request #202 still open (checked 2026-12)"
 sources:
   - https://www.typescriptlang.org/docs/handbook/type-compatibility.html
   - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
@@ -42,7 +42,7 @@ This fits JavaScript, where code is written against shapes ("anything with `.len
 ## Example
 
 ```ts
-// TypeScript 7.0.2, --strict
+// TypeScript 7.1.2, --strict
 interface Point2D { x: number; y: number }
 interface Point3D { x: number; y: number; z: number }
 declare const p3: Point3D;
@@ -92,7 +92,7 @@ loadUser(orderId);
 
 Assignability asks whether the source type's members satisfy the target's, recursively. Names of interfaces, classes, and aliases play no part: a type alias is only a label, and the compiler compares what it expands to. For functions, the return type must be assignable, and parameters are compared by the rules in the function-types question. For generics, the handbook notes that type parameters only matter when used in a member: `Empty<number>` and `Empty<string>` with no members are mutually assignable.
 
-Nominal-like rules are layered on specific constructs. For private and protected members the handbook says the source must contain a member that "originated from the same class". Verified with TS 7.0.2:
+Nominal-like rules are layered on specific constructs. For private and protected members the handbook says the source must contain a member that "originated from the same class". Verified with TS 7.1.2:
 
 ```ts
 class SecretA { private secret = 1 }
@@ -110,7 +110,7 @@ const h: Hidden = new Hidden2();
 
 ### Edge cases
 
-- **Empty and top-like types.** `interface Empty {}` accepts `42`; `{}` accepts anything except `null`/`undefined` (`Type 'null' is not assignable to type '{}'`); `object` rejects primitives (`Type 'string' is not assignable to type 'object'`). All three checked on 7.0.2.
+- **Empty and top-like types.** `interface Empty {}` accepts `42`; `{}` accepts anything except `null`/`undefined` (`Type 'null' is not assignable to type '{}'`); `object` rejects primitives (`Type 'string' is not assignable to type 'object'`). All three checked on 7.1.2.
 - **Fewer parameters are assignable, more are not.** `(a: number, b: number) => number` accepts `(n: number) => n`, but not the reverse: `Target signature provides too few arguments. Expected 2 or more, but got 1.`
 - **Aliases of the same type are interchangeable.** A "branded alias" needs an actual extra member; a different name is not enough.
 - **The brand is erased.** After compilation there is only a string; nothing at runtime can tell a `UserId` from an `OrderId`.
@@ -133,7 +133,7 @@ send("a@b.co");
 //   Type 'string' is not assignable to type '{ readonly [brand]: "Email"; }'.
 ```
 
-Run on Node 24.19 with its built-in type stripping (type stripping is on by default; the `send("a@b.co")` line removed): `sending to a@b.co`, and `parseEmail("nope")` throws `not an email: nope`.
+Run on Node 24.24 with its built-in type stripping (type stripping is on by default; the `send("a@b.co")` line removed): `sending to a@b.co`, and `parseEmail("nope")` throws `not an email: nope`.
 
 ### Trade-offs
 
