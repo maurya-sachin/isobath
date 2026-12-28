@@ -1,6 +1,6 @@
 ---
 title: "How does context reach consumers, and why do they all re-render?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -15,7 +15,7 @@ related:
   - react/server-components/client-boundary
   - react/performance/memoization
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/reference/react/createContext#parameters
   - https://react.dev/reference/react/createContext#provider

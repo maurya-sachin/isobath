@@ -1,6 +1,6 @@
 ---
 title: "Why doesn't `fetch()` reject on a 404, and when does it reject?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -11,7 +11,7 @@ related:
   - javascript/async-and-the-event-loop/cancelling-async-work
   - javascript/errors-and-cleanup/async-error-boundaries
   - javascript/promises/promise-combinators
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Network error messages differ in Chrome 156 and Firefox 159
 sources:

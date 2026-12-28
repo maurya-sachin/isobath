@@ -1,6 +1,6 @@
 ---
 title: "How does the browser turn HTML and CSS into pixels?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -15,10 +15,11 @@ related:
   - html-and-css/box-model-and-formatting/block-formatting-context
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
   - html-and-css/documents-and-semantics/head-metadata
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chromium RenderingNG stage names and thread layout
   - Style and layout counts measured in Chrome 156
+  - Paint holding covers cross-origin navigations with user activation (Chromium, 2024)
   - content-visibility support (Chrome 85, Firefox 125, Safari 18)
 sources:
   - https://html.spec.whatwg.org/multipage/parsing.html#overview-of-the-parsing-model
@@ -32,7 +33,9 @@ sources:
   - https://w3c.github.io/paint-timing/#first-contentful-paint
   - https://developer.chrome.com/docs/chromium/renderingng-architecture#pipeline
   - https://developer.chrome.com/docs/chromium/blinkng
-  - https://firefox-source-docs.mozilla.org/gfx/RenderingOverview.html#high-level-overview
+  - https://developer.chrome.com/blog/paint-holding
+  - https://chromium.googlesource.com/chromium/src/+/c80d80e1ebd09d057d5c96e84807df539504e7c0
+  - https://source.firefox.dev/docs/gfx/RenderingOverview.html#high-level-overview
   - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility#browser_compatibility
 tldr: >
   The parser builds the DOM as bytes arrive, and style sheets are parsed alongside. At each
@@ -94,7 +97,7 @@ The first frame showing anything other than the default background is *first pai
 **A:** No. Parsing is incremental, and a partly parsed document can render. HTML treats it as render-blocked only until `<body>` starts and render-blocking resources from `<head>` arrive, with an implementation-defined timeout.
 
 **Q:** What is paint holding?
-**A:** A Chrome behaviour, not a spec rule: on same-origin navigations Chrome keeps showing the old page and defers compositor commits for the new one until first contentful paint or a timeout, to avoid a white flash.
+**A:** A Chrome behaviour, not a spec rule: Chrome keeps showing the old page and defers the new one's first compositor commit until first contentful paint or a timeout, avoiding a white flash. It began with same-origin navigations; cross-origin ones now qualify after user activation, such as a click.
 
 ## Deep dive
 
@@ -108,7 +111,7 @@ The first frame showing anything other than the default background is *first pai
 
 **Paint.** Paint walks the layout result in the order CSS 2 Appendix E defines. Within each stacking context: its background, children with negative `z-index`, block backgrounds, floats, inline content, then positioned descendants and positive `z-index` children. Chromium's pre-paint stage first builds *property trees* (transform, clip, effect, scroll), so paint can emit display items that refer to them.
 
-**Composite.** Chromium commits property trees and the display list to the compositor thread, *layerizes* the list, rasterizes tiles on raster threads and the GPU, and the Viz process aggregates frames from all tabs and draws them. In Firefox, the content process serialises a WebRender display list and sends it to the GPU process, which builds a scene, culls it to a frame, and renders it on the GPU.
+**Composite.** Chromium commits property trees and the display list to the compositor thread, *layerizes* the list, rasterizes tiles on raster threads and the GPU, and the Viz process aggregates frames from all tabs and draws them. In Firefox, the content process serialises a WebRender display list and sends it to the GPU process (on some platforms, part of the parent process), which builds a scene, culls it to a frame, and renders it on the GPU.
 
 ### Edge cases
 

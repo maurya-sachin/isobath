@@ -1,6 +1,6 @@
 ---
 title: "How do you find out why a component rendered?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -15,7 +15,7 @@ related:
   - react/context-and-composition/context-performance
   - react/concurrent-rendering/scheduler
   - react/concurrent-rendering/transitions
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Performance Tracks entry names and Changed Props messages in React 19.3.1
 sources:
@@ -47,7 +47,7 @@ First find *which* components rendered and how long they took, then ask *why* ea
 
 - **React DevTools Profiler** (browser extension). Record an interaction; for each commit it shows a flame chart and a ranked chart of the components that rendered and their durations. A setting records why each one rendered: which props, state or hooks changed. Another setting highlights components on screen as they render.
 - **React Performance Tracks** (React 19.2). Record in the browser's Performance panel and React adds a **Scheduler ⚛** track (each update's priority, its Render, Commit and effects phases) and a **Components ⚛** flame graph. In development, clicking a render shows its changed props, and an update shows which component's `setState` scheduled it. It sits next to the browser's own main-thread data.
-- **`<Profiler id onRender>`**. Wrap a subtree and React calls `onRender(id, phase, actualDuration, baseDuration, startTime, commitTime)` after each commit. Use it to collect numbers in code: tests, dashboards, a before/after comparison.
+- **`<Profiler id onRender>`**. Wrap a subtree and React calls `onRender(id, phase, actualDuration, baseDuration, startTime, commitTime)` each time something in that subtree commits an update. Use it to collect numbers in code: tests, dashboards, a before/after comparison.
 
 The answer is one of the three render causes: the component's own state, its parent rendering, or a context it reads. "Parent rendered, props deeply equal" is the case `memo` or the React Compiler fixes; a new object each render shows up as a changed prop.
 
@@ -97,7 +97,7 @@ Chrome 156 and Firefox 159, development build and profiling build of React 19.3.
 ## Follow-ups
 
 **Q:** How do you profile a production build?
-**A:** Use the profiling build: import `createRoot` from `react-dom/profiling` instead of `react-dom/client`, or alias it in the bundler as the docs recommend. `onRender` then fires and the Scheduler track appears; the Components track lists only components inside a `<Profiler>`.
+**A:** Use the profiling build: import `createRoot` from `react-dom/profiling` instead of `react-dom/client`, or alias it in the bundler as the docs recommend. `onRender` then fires and the Scheduler track appears; the Components track lists only components inside a `<Profiler>`, or all of them with the React DevTools extension enabled.
 
 **Q:** What does the `"nested-update"` phase mean?
 **A:** The commit was for an update scheduled synchronously during the previous commit. `setWidth` in `useLayoutEffect` produced it; the same call in `useEffect` reported `"update"`.
@@ -154,7 +154,7 @@ The entries for the click:
 - **Box**: Changed Props, `style`: "Referentially unequal but deeply equal objects. Consider memoization." A new object with the same contents: hoist it, `useMemo` it, or let the compiler cache it.
 - **Plain**: rendered, with no changed props listed. It rendered only because `App` did.
 
-The 19.3.1 source also flags, once per page load, a component without an update of its own whose props were all deeply equal and whose render took over 100 ms: "This component received deeply equal props. It might benefit from useMemo or the React Compiler in its owner."
+React 19.3.1 also flags a component without an update of its own whose changed props were all deeply equal and whose render took over 100 ms, without repeating the flag on components inside it: "This component received deeply equal props. It might benefit from useMemo or the React Compiler in its owner."
 
 ### Trade-offs
 

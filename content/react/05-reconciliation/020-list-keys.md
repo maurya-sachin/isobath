@@ -1,6 +1,6 @@
 ---
 title: "Why does React need keys, and what goes wrong with index keys?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -12,7 +12,7 @@ related:
   - react/forms-and-actions/controlled-vs-uncontrolled
   - react/concurrent-rendering/fiber
   - browser/the-dom/inserting-and-moving-nodes
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key
   - https://react.dev/learn/rendering-lists#where-to-get-your-key
@@ -22,6 +22,7 @@ sources:
   - https://legacy.reactjs.org/docs/reconciliation.html#keys
   - https://legacy.reactjs.org/docs/reconciliation.html#tradeoffs
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactChildFiber.js
+  - https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
 tldr: >
   A key is a child's identity among its siblings. React matches old and new children by key, so
   each item keeps its state and DOM node when the list is reordered, filtered or inserted into.
@@ -143,7 +144,7 @@ Chrome 156 and Firefox 159, development and production builds; `container` is th
 
 ### Real-world scenario
 
-A sortable table with an "edit" toggle per row keeps `isEditing` in each row's state. With `key={index}`, sorting by name leaves the editor open on whatever row is now third. With `key={row.id}`, the open editor travels with its row. The same applies to animations and focus: keyed rows keep their DOM nodes, so a focused input stays focused after a sort.
+A sortable table with an "edit" toggle per row keeps `isEditing` in each row's state. With `key={index}`, sorting by name leaves the editor open on whatever row now has that index. With `key={row.id}`, the open editor travels with its row. Focus works too: the row keeps its DOM node, and if the move blurs a focused input, React focuses it again after the commit. Running CSS animations can still restart on rows that move, because React 19.3.1 moves nodes with `insertBefore`, which resets them.
 
 ### Trade-offs
 

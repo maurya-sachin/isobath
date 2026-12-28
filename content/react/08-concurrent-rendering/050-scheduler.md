@@ -1,6 +1,6 @@
 ---
 title: "How does React's scheduler yield to the browser?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -14,7 +14,7 @@ related:
   - browser/html-event-loop/rendering-steps
   - browser/html-event-loop/timer-accuracy
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "`frameYieldMs` is 5 ms in scheduler 0.28.0 (React 19.3.1)"
   - "react-dom 19.3.1 uses the MessageChannel build, not postTask"
@@ -150,7 +150,7 @@ React's side is in `ReactFiberRootScheduler.js`: `lanesToEventPriority` maps the
 
 - **Fallbacks.** The browser build picks `setImmediate` if it exists (Node.js, old IE), then `MessageChannel`, then `setTimeout`. Without `MessageChannel`, slices stayed at 5 ms but the gaps between them grew to 3–5 ms (three runs per browser), the timer clamp at work.
 - **Back-to-back slices.** With nothing else queued, Chrome ran the next slice within 0.3 ms; the yield costs little when the browser has nothing to do.
-- **Frame rate override.** `unstable_forceFrameRate(fps)` changes the 5 ms interval to `1000 / fps`; it's an unstable export, not something React calls.
+- **Frame rate override.** `unstable_forceFrameRate(fps)` changes the 5 ms interval to `1000 / fps`, rounded down; it's an unstable export, not something React calls.
 
 ### Trade-offs
 

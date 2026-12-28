@@ -1,6 +1,6 @@
 ---
 title: "How do you schedule work by priority with `scheduler.postTask()` and `scheduler.yield()`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/html-event-loop/request-idle-callback
   - javascript/async-and-the-event-loop/event-loop
   - browser/workers/web-workers
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Supported in Chrome 94, Firefox 142; not in Safari
   - "`scheduler.yield()` shipped in Chrome 129 and Firefox 142"
@@ -47,7 +47,7 @@ The HTML event loop runs one task at a time and lets the browser choose which qu
 
 Among scheduler tasks, the highest priority runs first and ties go to the oldest. How they interleave with timers, messages, input and rendering is up to the browser; the spec suggests running `background` only when nothing else is waiting.
 
-**`await scheduler.yield()`** splits a long task. The rest of the function becomes a *continuation* task, so input handling and rendering get a turn first. Unlike `setTimeout(fn, 0)`, the continuation:
+**`await scheduler.yield()`** splits a long task. The rest of the function becomes a *continuation* task, so input handling and rendering can run first, though a frame isn't guaranteed. Unlike `setTimeout(fn, 0)`, the continuation:
 
 - runs one step above tasks of the same priority, so work queued meanwhile doesn't jump ahead;
 - inherits the priority and abort signal of the `postTask()` task it came from (`user-visible` otherwise);

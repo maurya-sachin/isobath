@@ -1,6 +1,6 @@
 ---
 title: "What does concurrent rendering mean in React?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -17,7 +17,7 @@ related:
   - react/suspense/suspense-and-transitions
   - react/performance/profiling
   - browser/html-event-loop/rendering-steps
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 time-slices only non-blocking lanes; sync and default render whole"
   - "Transition lanes expire after 5 s, then render without yielding"
@@ -28,6 +28,7 @@ sources:
   - https://github.com/reactwg/react-18/discussions/64
   - https://react.dev/reference/react/useTransition#starttransition-caveats
   - https://react.dev/reference/react/useDeferredValue#caveats
+  - https://react.dev/reference/react/ViewTransition#how-does-viewtransition-work
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberLane.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberRootScheduler.js
@@ -36,7 +37,7 @@ sources:
 tldr: >
   React can start rendering an update, pause so the browser can handle input and paint, resume,
   or discard the work and restart with newer state, all on one thread. DOM changes wait for the
-  commit, which never pauses, so nobody sees half a render. Only non-urgent updates render this
+  commit, so nobody sees half a render. Only non-urgent updates render this
   way, such as transitions; clicks render in one go.
 ---
 
@@ -48,7 +49,7 @@ Concurrent rendering means **rendering is interruptible**. It isn't parallelism:
 - **resume** it later where it left off;
 - **abandon** it and start over when a more urgent update arrives, or keep several versions of the UI in preparation.
 
-That's safe because rendering has no visible effects. React computes the new tree off screen and touches the DOM only in the commit, which is still synchronous and uninterruptible. So the user sees either the old UI or the complete new one. The price is that components must be pure: a render may run several times, or never commit.
+That's safe because rendering has no visible effects. React computes the new tree off screen and touches the DOM only in the commit, normally one synchronous, uninterruptible pass. So the user sees either the old UI or the complete new one. The price is that components must be pure: a render may run several times, or never commit.
 
 **Priorities decide what gets interrupted.** Each update gets a priority (a *lane*). Discrete input (click, keydown, input) is the most urgent, then continuous input (mousemove, scroll), then default updates (timers, network callbacks). Those render without yielding, as before. Transitions, `useDeferredValue` re-renders, Suspense retries and hidden `<Activity>` content are non-urgent: React renders them in slices, and a click or keystroke arriving meanwhile is handled first, after which the stale work restarts.
 
@@ -149,6 +150,7 @@ function handleClick() {
 Chrome 156 and Firefox 159, development and production: the transition finished first.
 
 - **Starvation.** A transition lane expires 5 s after it was scheduled; from then on the rest renders without yielding. With a 7 s transition in Chrome 156, the slicing stopped at 5,004 ms and the remaining 2 s ran as one task.
+- **`<ViewTransition>` commits.** A Transition that activates one commits inside `document.startViewTransition()`, which React may hold for fonts between the DOM mutations and layout effects.
 - **Prerendering.** Rendering a suspended tree's siblings in the background uses the concurrent loop even for sync lanes, so it never blocks.
 - **One component is one unit.** React yields between fibers, never inside a function; split slow work across components or move it out of render.
 

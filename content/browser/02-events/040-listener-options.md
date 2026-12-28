@@ -1,6 +1,6 @@
 ---
 title: "What do the `once`, `passive`, `capture`, and `signal` listener options do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,9 +10,8 @@ related:
   - browser/events/default-actions-and-propagation
   - javascript/async-and-the-event-loop/cancelling-async-work
   - browser/rendering-pipeline/compositing
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Default-passive wheel listeners not in Safari (bcd 8.1.7)
   - EventTarget.when() shipped in Chrome 135 only, experimental
 sources:
   - https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener
@@ -25,6 +24,11 @@ sources:
   - https://dom.spec.whatwg.org/#set-the-canceled-flag
   - https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-attributes
   - https://html.spec.whatwg.org/multipage/webappapis.html#activate-an-event-handler
+  - https://developer.chrome.com/blog/scrolling-intervention
+  - https://developer.chrome.com/blog/scrolling-intervention-2
+  - https://bugzilla.mozilla.org/show_bug.cgi?id=1449268
+  - https://bugzilla.mozilla.org/show_bug.cgi?id=1673278
+  - https://webkit.org/blog/11648/new-webkit-features-in-safari-14-1/
   - https://wicg.github.io/observable/#dom-eventtarget-when
   - https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when#browser_compatibility
@@ -46,9 +50,9 @@ tldr: >
 
 A listener is identified by **type, callback and `capture`**. Adding the same trio again is ignored, even with different `once` or `passive` values, and `removeEventListener()` looks only at those three. So a listener added with `capture: true` must be removed with `capture: true`.
 
-**Event handler properties** (`el.onclick = fn`) hold one handler per event type. Assigning replaces it, `null` removes it, and returning `false` cancels the event. The first non-null assignment adds a non-capture listener at that point in the list; later assignments keep that position.
+**Event handler properties** (`el.onclick = fn`) hold one handler per event type. Assigning replaces it, `null` removes it, and returning `false` cancels the event. The first non-null assignment adds a non-capture listener at that point in the list; later assignments keep that position until `null` removes the listener.
 
-Support: `once` arrived in Chrome 55, Firefox 50 and Safari 10; `signal` in Chrome 90, Firefox 86 and Safari 15. Default-passive touch listeners exist in Chrome 55, Firefox 61 and Safari 11.1; default-passive `wheel` listeners in Chrome 73 and Firefox 84, not Safari.
+Support: `once` arrived in Chrome 55, Firefox 50 and Safari 10; `signal` in Chrome 90, Firefox 86 and Safari 15. Default-passive touch listeners exist in Chrome 56, Firefox 61 and Safari 11.1; default-passive `wheel` listeners in Chrome 73, Firefox 84 and Safari 14.1.
 
 ## Example
 

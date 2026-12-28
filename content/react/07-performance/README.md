@@ -1,6 +1,6 @@
 # 07 — Performance and the React Compiler
 
-> **Status:** 🔴 planned · **Published:** 0/3 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 3/3 · **Last verified:** 2026-12
 
 Making React render less: when `memo`, `useMemo`, and `useCallback` help, what the React Compiler automates, and how to find out why something rendered.
 
@@ -25,9 +25,9 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [When do `memo`, `useMemo`, and `useCallback` actually help?](010-memoization.md) | medium | 🟡 draft |
-| 020 | [What does the React Compiler do, and what does it require of your code?](020-react-compiler.md) | medium | 🟡 draft |
-| 030 | [How do you find out why a component rendered?](030-profiling.md) | medium | 🟡 draft |
+| 010 | [When do `memo`, `useMemo`, and `useCallback` actually help?](010-memoization.md) | medium | 🟢 published |
+| 020 | [What does the React Compiler do, and what does it require of your code?](020-react-compiler.md) | medium | 🟢 published |
+| 030 | [How do you find out why a component rendered?](030-profiling.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

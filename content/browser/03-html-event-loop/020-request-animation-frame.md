@@ -1,6 +1,6 @@
 ---
 title: "How does `requestAnimationFrame` work, and when do its callbacks run?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/rendering-pipeline/forced-synchronous-layout
   - html-and-css/typography-colour-motion/keyframe-animations
   - javascript/async-and-the-event-loop/task-microtask-ordering
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome 156 ran no callbacks in a hidden page
   - Firefox 159 ran hidden-page callbacks about every 1–2 seconds

@@ -1,7 +1,7 @@
 # Browser runtime
 
 > **Track:** Frontend
-> **Status:** 🔴 planned · **Published:** 0/51 · **Last verified:** —
+> **Status:** 🟡 in progress · **Published:** 32/51 · **Last verified:** 2026-12
 
 What the browser adds around the language: the DOM, events, the rendering pipeline, the HTML event loop, and Web APIs.
 Frontend interviews test this layer constantly — "why is this click handler slow" is a browser question, not a framework one.
@@ -20,12 +20,12 @@ Frontend interviews test this layer constantly — "why is this click handler sl
 <!-- generated:chapters:start -->
 | # | Chapter | Status |
 |---|---|---|
-| 01 | [The DOM](01-the-dom/) | 🔴 |
-| 02 | [Events](02-events/) | 🔴 |
-| 03 | [The HTML event loop](03-html-event-loop/) | 🔴 |
-| 04 | [The rendering pipeline](04-rendering-pipeline/) | 🔴 |
-| 05 | [Network APIs](05-network-apis/) | 🔴 |
-| 06 | [Storage](06-storage/) | 🔴 |
+| 01 | [The DOM](01-the-dom/) | 🟢 |
+| 02 | [Events](02-events/) | 🟢 |
+| 03 | [The HTML event loop](03-html-event-loop/) | 🟢 |
+| 04 | [The rendering pipeline](04-rendering-pipeline/) | 🟢 |
+| 05 | [Network APIs](05-network-apis/) | 🟢 |
+| 06 | [Storage](06-storage/) | 🟢 |
 | 07 | [Workers](07-workers/) | 🔴 |
 | 08 | [Observers](08-observers/) | 🔴 |
 | 09 | [Navigation and page lifecycle](09-navigation/) | 🔴 |

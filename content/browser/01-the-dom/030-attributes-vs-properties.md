@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between an attribute and a property?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,13 +9,15 @@ related:
   - html-and-css/documents-and-semantics/global-attributes
   - browser/the-dom/dom-tree-and-node-types
   - browser/web-components/custom-elements
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#concept-attribute
   - https://dom.spec.whatwg.org/#dom-element-setattribute
   - https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes
+  - https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute
   - https://html.spec.whatwg.org/multipage/input.html#attr-input-value
   - https://html.spec.whatwg.org/multipage/input.html#dom-input-value-value
+  - https://html.spec.whatwg.org/multipage/input.html#dom-input-value-default-on
   - https://html.spec.whatwg.org/multipage/input.html#concept-input-checked-dirty-flag
   - https://html.spec.whatwg.org/multipage/links.html#dom-hyperlink-href
 tldr: >
@@ -27,19 +29,19 @@ tldr: >
 
 ## Answer
 
-The HTML Standard has two words for this. A **content attribute** is what you write in markup: a name and a string value stored on the element, read with `getAttribute()` and written with `setAttribute()`. An **IDL attribute** is a property defined on the element's interface, such as `input.maxLength`, implemented as a getter and setter.
+The HTML Standard has two terms. A **content attribute** is what you write in markup: a name and a string value stored on the element, read with `getAttribute()` and written with `setAttribute()`. An **IDL attribute** is a property defined on the element's interface, such as `input.maxLength`: a getter and setter.
 
 Most IDL attributes **reflect** a content attribute: the getter reads the attribute and converts it, the setter writes a string back. The conversion depends on the property's type:
 
-- **String**: returned as is; a missing attribute reads as `""`, not `null`.
+- **String**: returned as is; a missing attribute reads as `""`. Nullable ones, such as `ariaLabel`, read as `null`.
 - **URL** (`a.href`, `img.src`): parsed against the document's base URL and returned absolute.
-- **Boolean** (`disabled`, `hidden`): `true` when the attribute is present at all. Setting `true` writes `""`; `false` removes it.
+- **Boolean** (`disabled`, `required`): `true` when the attribute is present at all. Setting `true` writes `""`; `false` removes it.
 - **Number** (`maxLength`, `tabIndex`): parsed; an invalid or missing value returns a default (`-1` for `maxLength`).
 - **Enumerated, limited to known values** (`input.type`): an unknown keyword returns the default state's keyword.
 
-Some names differ because they clash with JavaScript: `class` is `className`, `for` is `htmlFor`. A made-up attribute such as `foo` gets no property at all.
+Some names differ because they clash with JavaScript: `class` is `className`, `for` is `htmlFor`. A made-up attribute such as `foo` gets no property.
 
-**Form controls break the mirror.** For `<input>`, the `value` attribute is only the *default value*, reflected by `defaultValue`. The `value` property is the *current value*. Once the user edits the field or a script sets `value`, the control's dirty value flag is set and later attribute changes no longer reach it. `checked` and `defaultChecked` work the same way with a dirty checkedness flag. That's why form reset (back to the attributes) is possible, and why `setAttribute('value', …)` often seems to do nothing.
+**Form controls break the mirror.** For a text-like `<input>`, the `value` attribute is only the *default value*, reflected by `defaultValue`. The `value` property is the *current value*. Once the user edits the field or a script sets `value`, the control's dirty value flag is set and later attribute changes no longer reach it. `checked` and `defaultChecked` work the same way with a dirty checkedness flag. (A checkbox's `value` just reflects its attribute, or reads `"on"` without one.) That's why form reset works, and why `setAttribute('value', …)` often seems to do nothing.
 
 Rule of thumb: use properties for state and typed values; use attributes for what's serialised, for CSS attribute selectors, and for names with no property.
 

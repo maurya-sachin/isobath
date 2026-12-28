@@ -1,6 +1,6 @@
 ---
 title: "What do `fetch()` options like `mode`, `credentials`, and `cache` control?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/network-apis/sending-data-on-exit
   - browser/storage/how-cookies-work
   - browser/workers/service-worker-caching
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://fetch.spec.whatwg.org/#requestinit
   - https://fetch.spec.whatwg.org/#concept-request-mode
@@ -22,6 +22,7 @@ sources:
   - https://fetch.spec.whatwg.org/#no-cors-safelisted-request-header
   - https://fetch.spec.whatwg.org/#concept-http-network-or-cache-fetch
   - https://w3c.github.io/webappsec-referrer-policy/#default-referrer-policy
+  - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
 tldr: >
   `mode` sets what a cross-origin request may do and what you get back: `'cors'` (default) needs the
   server's consent, `'no-cors'` returns an unreadable opaque response. `credentials` decides when
@@ -88,7 +89,7 @@ Chrome 156 and Firefox 159 printed the same, against a local Node server on two 
 ## Pitfalls
 
 - Using `mode: 'no-cors'` to "fix" a CORS error. The request goes out, but the response is opaque: no status, no headers, no body.
-- Expecting cookies on a cross-origin API call by default. `api.example.com` is another origin to `app.example.com`, so a session cookie scoped to `example.com` goes there only with `credentials: 'include'`.
+- Expecting cookies on a cross-origin API call by default. `api.example.com` is another origin to `app.example.com`, so a session cookie scoped to `example.com` goes there only with `credentials: 'include'`. Even then, `SameSite=Strict` or `Lax` cookies aren't sent cross-site.
 - Treating `'no-cache'` as "don't cache". It still uses the cache after revalidating; `'no-store'` is the one that skips it.
 - Passing `cache: 'only-if-cached'` without `mode: 'same-origin'`. The call throws a `TypeError` before any request.
 
@@ -98,7 +99,7 @@ Chrome 156 and Firefox 159 printed the same, against a local Node server on two 
 **A:** The spec's reason: a service worker can return the opaque-redirect response to a navigation, so the browser replays the redirect offline. To the page it is nearly indistinguishable from a network error, apart from `type` `"opaqueredirect"`.
 
 **Q:** Is `mode: 'no-cors'` a security hole?
-**A:** No. It only sends what a form or an `<img>` could already send: a safelisted method, safelisted headers, no readable response. It's the mode those elements use.
+**A:** No. It only sends what a form or an `<img>` could already send: a safelisted method, safelisted headers, no readable response. It's the mode requests such as `<img>` default to; a form submission is a navigation.
 
 **Q:** Which option keeps a request alive after the page unloads?
 **A:** `keepalive: true`, with a 64 KiB budget for in-flight bodies. It's the basis of sending data on exit.

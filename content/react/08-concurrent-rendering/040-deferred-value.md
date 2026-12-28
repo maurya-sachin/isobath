@@ -1,6 +1,6 @@
 ---
 title: "How is `useDeferredValue` different from debouncing?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -12,7 +12,7 @@ related:
   - react/performance/profiling
   - react/suspense/suspense-and-transitions
   - javascript/closures/debounce-throttle-once
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "`initialValue` parameter added in React 19"
   - "Deferred re-renders use transition lanes 11–14 in React 19.3.1"

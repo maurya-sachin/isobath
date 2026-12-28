@@ -1,6 +1,6 @@
 # 05 — Network APIs
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 The browser's request APIs: what `fetch()` resolves and rejects with, the options that change a request, streaming bodies, and sending data as a page goes away.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Why doesn't `fetch()` reject on a 404, and when does it reject?](010-fetch-resolves-on-errors.md) | easy | 🟡 draft |
-| 020 | [What do `fetch()` options like `mode`, `credentials`, and `cache` control?](020-fetch-request-options.md) | medium | 🟡 draft |
-| 030 | [How do you stream a response body and show download progress?](030-streaming-bodies.md) | medium | 🟡 draft |
-| 040 | [How do you send data reliably when the user leaves the page?](040-sending-data-on-exit.md) | medium | 🟡 draft |
+| 010 | [Why doesn't `fetch()` reject on a 404, and when does it reject?](010-fetch-resolves-on-errors.md) | easy | 🟢 published |
+| 020 | [What do `fetch()` options like `mode`, `credentials`, and `cache` control?](020-fetch-request-options.md) | medium | 🟢 published |
+| 030 | [How do you stream a response body and show download progress?](030-streaming-bodies.md) | medium | 🟢 published |
+| 040 | [How do you send data reliably when the user leaves the page?](040-sending-data-on-exit.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

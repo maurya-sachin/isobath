@@ -1,6 +1,6 @@
 # 04 — The rendering pipeline
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 How bytes become pixels: parsing, style, layout, paint and compositing, how scripts and style sheets block the parser or rendering, and which operations force layout.
 
@@ -28,11 +28,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does the browser turn HTML and CSS into pixels?](010-pixel-pipeline.md) | medium | 🟡 draft |
-| 020 | [How do `defer`, `async`, and module scripts change loading and execution order?](020-script-loading.md) | medium | 🟡 draft |
-| 030 | [What blocks the parser, and what blocks rendering?](030-parser-and-render-blocking.md) | medium | 🟡 draft |
-| 040 | [Which DOM reads force a synchronous layout, and why?](040-forced-synchronous-layout.md) | medium | 🟡 draft |
-| 050 | [What is compositing, and why do `transform` and `opacity` animate cheaply?](050-compositing.md) | medium | 🟡 draft |
+| 010 | [How does the browser turn HTML and CSS into pixels?](010-pixel-pipeline.md) | medium | 🟢 published |
+| 020 | [How do `defer`, `async`, and module scripts change loading and execution order?](020-script-loading.md) | medium | 🟢 published |
+| 030 | [What blocks the parser, and what blocks rendering?](030-parser-and-render-blocking.md) | medium | 🟢 published |
+| 040 | [Which DOM reads force a synchronous layout, and why?](040-forced-synchronous-layout.md) | medium | 🟢 published |
+| 050 | [What is compositing, and why do `transform` and `opacity` animate cheaply?](050-compositing.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

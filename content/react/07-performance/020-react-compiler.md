@@ -1,6 +1,6 @@
 ---
 title: "What does the React Compiler do, and what does it require of your code?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -16,7 +16,7 @@ related:
   - react/effects/effect-dependencies
   - react/context-and-composition/context-performance
   - react/context-and-composition/custom-hooks
-verified: 2026-10
+verified: 2026-12
 perishable:
   - babel-plugin-react-compiler 1.0.0 output shape and diagnostics
   - Which Rules of React violations compiler and lint detect
@@ -34,6 +34,7 @@ sources:
   - https://react.dev/reference/react-compiler/logger#event-types
   - https://react.dev/reference/react-compiler/target#valid-values
   - https://react.dev/reference/react/memo#react-compiler-memo
+  - https://oxc.rs/docs/guide/usage/transformer/react-compiler
   - https://react.dev/reference/rules#components-and-hooks-must-be-pure
   - https://react.dev/reference/eslint-plugin-react-hooks#recommended
   - https://react.dev/blog/2025/10/07/react-compiler-1#how-does-react-compiler-work
@@ -104,7 +105,7 @@ The destructuring is joined onto one line; the rest is verbatim. Mounted under a
 ## Pitfalls
 
 - Reading "compiled without errors" as "correct". The compiler skips only what it detects; `Date.now()` in JSX was compiled and frozen.
-- Code that relies on memoization for correctness, such as an effect that must not re-run. The docs list it as the main way the compiler breaks apps, and a compiler upgrade can change what is memoized: pin an exact version.
+- Code that relies on memoization for correctness, such as an effect that must not re-run. The docs list it as one of the main ways the compiler can break an app, and a compiler upgrade can change what is memoized: pin an exact version.
 - Deleting existing `useMemo` and `useCallback` on adoption. The docs advise leaving them or testing carefully, since removing them can change the output.
 - Expecting it to optimize helpers outside components and hooks, share results between components, or split a coarse context. It does none of these.
 
@@ -141,7 +142,7 @@ Existing `useMemo` calls are compiled into ordinary cache slots, after checking 
 
 ### Edge cases
 
-What babel-plugin-react-compiler 1.0.0 and eslint-plugin-react-hooks 7.1.1 (recommended preset, ESLint 10.13.0) did with each violation:
+What babel-plugin-react-compiler 1.0.0 and eslint-plugin-react-hooks 7.1.1 (recommended preset, ESLint 10.17.0) did with each violation:
 
 | In render | Compiler | Lint rule |
 |---|---|---|
@@ -168,7 +169,7 @@ Adopting it in an existing app:
 
 ### Trade-offs
 
-You get memoization that is consistent and finer-grained than people write by hand, without dependency arrays. You pay with a Babel step in the build, larger output, a cache per component, and compiled code that's harder to step through. Its cache isn't shared across components, and helpers outside components and hooks aren't compiled, so a truly expensive pure function may still need its own memoization. Above all it makes the Rules of React load-bearing: breaking them used to cost an extra render, and now it can freeze a value.
+You get memoization that is consistent and finer-grained than people write by hand, without dependency arrays. You pay with an extra build step (usually Babel; Oxc's transformer runs a Rust port), larger output, a cache per component, and compiled code that's harder to step through. Its cache isn't shared across components, and helpers outside components and hooks aren't compiled, so a truly expensive pure function may still need its own memoization. Above all it makes the Rules of React load-bearing: breaking them used to cost an extra render, and now it can freeze a value.
 
 ## Exercises
 

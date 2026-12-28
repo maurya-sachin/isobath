@@ -1,6 +1,6 @@
 ---
 title: "What can a Fragment ref do that a DOM ref can't?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -13,7 +13,7 @@ related:
   - browser/events/event-delegation
   - browser/observers/intersection-observer
   - browser/observers/resize-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Fragment refs stable since React 19.3"
   - "FragmentInstance.scrollIntoView accepts only the alignToTop boolean"
@@ -86,8 +86,8 @@ Development and production builds of React 19.3.1 in Chrome 156 and Firefox 159.
 
 ## Pitfalls
 
-- Listening for an event that doesn't bubble from deeper nodes. Listeners sit on first-level children only, so `focus` on a nested `<input>` never reached them in the test; `focusin` did.
-- Passing an options object to `scrollIntoView`. React 19.3.1 throws "FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions"; pass `true` or `false`.
+- Listening for an event that doesn't bubble from deeper nodes. Listeners sit on first-level children only, so a plain `focus` listener never saw a nested `<input>` get focus in the test; `focusin`, or `focus` with `capture: true`, did.
+- Passing an options object to `scrollIntoView`. React 19.3.1 throws (development message: "FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions"); pass `true` or `false`.
 - Treating the instance as a node: `instance instanceof Node` is `false`, and DOM APIs that take a node won't accept it.
 - Calling `observeUsing` on a Fragment that holds only text. Observers can't watch text nodes; development builds log an error saying so.
 
@@ -100,7 +100,7 @@ Development and production builds of React 19.3.1 in Chrome 156 and Firefox 159.
 **A:** The usual flags plus `DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC` (32). An empty Fragment before a `<span>` returned `36`: following (4) plus 32. A Fragment with children returned `2` for a node before it and `4` for one after.
 
 **Q:** How does `dispatchEvent` fire "on the Fragment" without a node?
-**A:** In React 19.3.1's source it temporarily appends an empty text node to the parent, adds the Fragment's listeners to it, dispatches there, then removes it. That's an implementation detail; the documented behaviour is that the Fragment's listeners run and the event may bubble to the parent.
+**A:** In React 19.3.1's source it temporarily appends an empty text node carrying the Fragment's listeners to the parent, dispatches there, then removes it. With no listeners, a bubbling event goes straight to the parent. The documented behaviour is only that listeners run and the event can bubble.
 
 **Q:** Does `{ once: true }` fire once per child?
 **A:** No. In 19.3.1 the first event on any child removed the listener from the whole group; clicking two buttons in turn called it once.

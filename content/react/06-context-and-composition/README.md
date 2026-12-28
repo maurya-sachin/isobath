@@ -1,6 +1,6 @@
 # 06 — Context and composition
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Sharing data and logic between components: how context propagates and what it costs, composition patterns that avoid prop drilling, and custom hooks.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does context reach consumers, and why do they all re-render?](010-context-propagation.md) | medium | 🟡 draft |
-| 020 | [How do you stop context changes from re-rendering too much?](020-context-performance.md) | hard | 🟡 draft |
-| 030 | [How do children, render props, compound components, and HOCs compare?](030-composition-patterns.md) | medium | 🟡 draft |
-| 040 | [What do custom hooks share between components, and what don't they?](040-custom-hooks.md) | medium | 🟡 draft |
+| 010 | [How does context reach consumers, and why do they all re-render?](010-context-propagation.md) | medium | 🟢 published |
+| 020 | [How do you stop context changes from re-rendering too much?](020-context-performance.md) | hard | 🟢 published |
+| 030 | [How do children, render props, compound components, and HOCs compare?](030-composition-patterns.md) | medium | 🟢 published |
+| 040 | [What do custom hooks share between components, and what don't they?](040-custom-hooks.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

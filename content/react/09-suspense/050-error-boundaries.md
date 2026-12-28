@@ -1,6 +1,6 @@
 ---
 title: "What do error boundaries catch, and what slips past them?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -15,7 +15,7 @@ related:
   - react/server-rendering/streaming-and-selective-hydration
   - javascript/errors-and-cleanup/async-error-boundaries
   - javascript/errors-and-cleanup/uncaught-errors
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "No function-component error boundary API in React 19.3.1"
   - "eslint-plugin-react-hooks 7.1.1 has the error-boundaries rule"
@@ -57,7 +57,7 @@ An **error boundary** is a class component that defines `static getDerivedStateF
 **Not caught:**
 
 - **Event handlers.** They run after rendering, outside React's work; use `try`/`catch`, or put the error in state and render it.
-- **Asynchronous code**: `setTimeout`, promise callbacks, code after `await`. The boundary has the same limit as `try`/`catch`: it only sees throws while React is calling your code.
+- **Asynchronous code**: `setTimeout`, promise callbacks, code after `await` (unless it's in a `useTransition` Action). The boundary has the same limit as `try`/`catch`: it only sees throws while React is calling your code.
 - **The boundary's own errors.** They go to the next boundary up.
 - **Server rendering.** There, a server error falls back to the nearest `<Suspense>` and the client retries.
 
@@ -111,13 +111,13 @@ Logged after clicking Handler, Timeout, then Render. Chrome 156 and Firefox 159,
 ## Follow-ups
 
 **Q:** Why two methods instead of one?
-**A:** `getDerivedStateFromError` runs in the render phase, so React can switch to the fallback before committing anything; it must stay pure. `componentDidCatch` runs after the commit, where side effects like logging are allowed.
+**A:** `getDerivedStateFromError` runs in the render phase, so React can switch to the fallback before committing anything; it must stay pure. `componentDidCatch` runs during the commit, once the fallback is in the DOM, where side effects like logging are allowed.
 
 **Q:** How do errors in Actions reach a boundary?
 **A:** Use the `startTransition` from `useTransition`. An error thrown in its callback, or a rejected async callback, is rethrown when the component renders. In the test, the boundary showed the error after a click.
 
 **Q:** What's `onRecoverableError` for?
-**A:** Errors React recovered from by itself, such as a concurrent render that threw once and succeeded when retried synchronously, or hydration mismatches. Development builds say "There was an error during concurrent rendering but React was able to recover…"; the original error is in `error.cause`.
+**A:** Errors React recovered from by itself, such as a concurrent render that threw once and succeeded when retried synchronously, or hydration mismatches. Development builds say "There was an error during concurrent rendering but React was able to recover…"; when React wraps a thrown error, `error.cause` holds the original.
 
 ## Deep dive
 
@@ -139,7 +139,7 @@ The default handlers, from `ReactFiberErrorLogger.js`, explain the console:
 | Uncaught | `reportError(error)`, plus `console.warn` "An error occurred in the <Buggy> component." with a suggestion to add a boundary | `reportError(error)` |
 | Recoverable | `reportError(error)` | `reportError(error)` |
 
-Passing an option replaces the default: with `onUncaughtError` set, the window `error` event no longer fired. Caught errors didn't reach the window `error` event in either build.
+Passing an option replaces the default: with `onUncaughtError` set, the window `error` event no longer fired. Caught errors didn't reach the window `error` event in either build, though the `Component` page still says they do in development.
 
 Legacy: before React 19, errors in render were caught and rethrown, so a caught error showed up as an uncaught exception, and development logged the same error up to three times.
 

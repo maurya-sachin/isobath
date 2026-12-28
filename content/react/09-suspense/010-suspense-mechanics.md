@@ -1,6 +1,6 @@
 ---
 title: "What happens when a component suspends?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -16,7 +16,7 @@ related:
   - react/effects/effect-cleanup
   - react/server-rendering/streaming-and-selective-hydration
   - javascript/promises/what-is-a-promise
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Siblings pre-rendered after the fallback commits, since React 19.0"
   - "Reveals throttled to 300 ms (FALLBACK_THROTTLE_MS, React 19.3.1)"
@@ -44,7 +44,7 @@ tldr: >
 
 ## Answer
 
-*Suspending* means a component can't finish rendering because something it needs isn't ready. The docs list what does it: reading a pending promise with `use` (directly or through a Suspense-enabled framework, which caches promises and calls `use` for you), rendering a `lazy` component whose code hasn't loaded, and a few resources React manages, such as a stylesheet rendered with `precedence`. Fetching in an Effect or event handler doesn't suspend anything; React never sees that promise.
+*Suspending* means a component can't finish rendering because something it needs isn't ready. The docs list what does it: reading a pending promise with `use` (directly or through a Suspense-enabled framework, which caches promises and calls `use` for you), rendering a `lazy` component whose code hasn't loaded, and some resources React manages: a stylesheet rendered with `precedence`, or new fonts and visible images when a `<ViewTransition>` animates the reveal. Fetching in an Effect or event handler doesn't suspend anything; React never sees that promise.
 
 When a component suspends, React:
 
@@ -53,7 +53,7 @@ When a component suspends, React:
 3. **Commits the fallback immediately** (since React 19.0), without rendering the remaining siblings first. It then renders those siblings in a separate pass, the *pre-render*, so their own `lazy` code and data requests start early.
 4. **Retries when the promise settles.** Components that never mounted keep no state: the render starts from scratch. If the promise rejects, the nearest error boundary takes over.
 
-Reveals are throttled: React reveals suspended content at most once every 300 ms, so boundaries that become ready close together appear at once instead of popping in one by one.
+Reveals are throttled: React reveals suspended content at most once every 300 ms, so boundaries that become ready within the same window appear at once instead of popping in one by one.
 
 Nested boundaries make a loading sequence: an outer fallback for the page shell, inner ones for slower panels. Place them where the design wants loading states, not around every component.
 
@@ -122,9 +122,9 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, o
 Implementation details of React 19.3.1:
 
 - **`use` throws.** When the promise is pending, `use` attaches handlers that write `status` and `value` (or `reason`) onto the promise itself, then throws a sentinel, `SuspenseException`. Its message, "Suspense Exception: This is not a real error!", is what you see if you catch it in a `try`/`catch`. `lazy` throws the same way while its module loads.
-- **The work loop unwinds.** `handleThrow` records why the render stopped. `throwException` finds the nearest boundary from the *suspense handler stack*, marks it to capture, and attaches a listener to the promise. Rendering resumes at that boundary, now rendering its fallback.
+- **The work loop unwinds.** `handleThrow` records why the render stopped. `throwException` finds the nearest boundary from the *suspense handler stack*, marks it to capture, and queues the promise on it. Rendering resumes at that boundary, now rendering its fallback.
 - **Siblings are skipped, then pre-rendered.** On a normal render React skips the suspended component's siblings and schedules a retry of the boundary straight away. That retry runs as a pre-render: it renders every sibling without committing, which is when `B` logged in the example.
-- **The retry commits.** When the promise settles, its listener schedules a render on a *retry lane*. The component calls `use` again; the promise's `status` is now `fulfilled`, so `use` returns `value` synchronously.
+- **The retry commits.** The commit that shows the fallback attaches a listener to the promise; when it settles, the listener schedules a render on a *retry lane*. The component calls `use` again; the promise's `status` is now `fulfilled`, so `use` returns `value` synchronously.
 - **Throttling.** `globalMostRecentFallbackTime` is set whenever a commit switches a boundary between fallback and content. A render made only of retries that finishes earlier than 300 ms after that is held back until 300 ms have passed:
 
 ```js
@@ -160,7 +160,7 @@ That's the container right after the update. The old DOM stayed, hidden, and its
 
 ### Real-world scenario
 
-A dashboard with a header, a sidebar and three charts. One boundary around the content area makes the whole area flash a spinner whenever any chart loads. One boundary per chart gives three independent skeletons, and the throttle merges charts that finish within 300 ms of each other into one reveal. Nest: a page-level fallback while the shell's data loads, then per-chart fallbacks. When the user switches dates, the charts would fall back to skeletons again; making that update a Transition keeps the old charts visible instead.
+A dashboard with a header, a sidebar and three charts. One boundary around the content area makes the whole area flash a spinner whenever any chart loads. One boundary per chart gives three independent skeletons, and the throttle groups their reveals: charts ready within the same 300 ms window appear together. Being close isn't enough: in a test, data at 270 ms and 330 ms appeared at about 300 ms and 600 ms. Nest: a page-level fallback while the shell's data loads, then per-chart fallbacks. When the user switches dates, the charts would fall back to skeletons again; making that update a Transition keeps the old charts visible instead.
 
 ### Trade-offs
 

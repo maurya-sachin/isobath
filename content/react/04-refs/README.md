@@ -1,6 +1,6 @@
 # 04 — Refs and the DOM
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Refs are React's escape hatch: a mutable box that survives renders without causing them, and the way to reach DOM nodes. This chapter covers `useRef`, ref callbacks, `ref` as a prop, imperative handles, and Fragment refs.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [When should you use a ref instead of state?](010-refs-vs-state.md) | medium | 🟡 draft |
-| 020 | [How do ref callbacks work, and what changed with `ref` as a prop?](020-ref-callbacks-and-ref-prop.md) | medium | 🟡 draft |
-| 030 | [How do you expose a limited imperative API with `useImperativeHandle`?](030-imperative-handle.md) | medium | 🟡 draft |
-| 040 | [What can a Fragment ref do that a DOM ref can't?](040-fragment-refs.md) | hard | 🟡 draft |
+| 010 | [When should you use a ref instead of state?](010-refs-vs-state.md) | medium | 🟢 published |
+| 020 | [How do ref callbacks work, and what changed with `ref` as a prop?](020-ref-callbacks-and-ref-prop.md) | medium | 🟢 published |
+| 030 | [How do you expose a limited imperative API with `useImperativeHandle`?](030-imperative-handle.md) | medium | 🟢 published |
+| 040 | [What can a Fragment ref do that a DOM ref can't?](040-fragment-refs.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

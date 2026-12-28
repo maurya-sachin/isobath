@@ -1,6 +1,6 @@
 ---
 title: "How does `<Activity>` hide UI without losing its state?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -14,9 +14,9 @@ related:
   - react/suspense/suspense-mechanics
   - react/server-rendering/ssr-and-hydration
   - html-and-css/box-model-and-formatting/display-outer-and-inner
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "Activity supports only visible and hidden modes (React 19.2)"
+  - "Activity supports only visible and hidden modes (React 19.3.1)"
   - "React 19.3.1 hides with display: none !important"
 sources:
   - https://react.dev/reference/react/Activity#activity
@@ -28,6 +28,7 @@ sources:
   - https://react.dev/reference/react/Activity#my-hidden-components-have-unwanted-side-effects
   - https://react.dev/reference/react/Activity#my-hidden-components-have-effects-that-arent-running
   - https://react.dev/blog/2025/10/01/react-19-2#activity
+  - https://html.spec.whatwg.org/multipage/interaction.html#focusable-area
   - https://react.dev/learn/preserving-and-resetting-state#preserving-state-for-removed-components
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberCommitHostEffects.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js
@@ -42,7 +43,7 @@ tldr: >
 
 `<Activity mode={isOpen ? 'visible' : 'hidden'}>` is an alternative to `{isOpen && <Sidebar />}`. Stable since React 19.2, it has two modes:
 
-- **`hidden`**: React keeps the subtree's fibers, so **state is preserved**, and keeps the DOM nodes, so typed text, scroll position and a `<video>`'s timecode survive. It hides the top-level DOM nodes with `display: none` (React 19.3.1 sets it as `!important` inline) and **cleans up the children's effects**, layout effects included, as if they had unmounted. Hidden children still re-render when their props change, but **at a lower priority**, after the visible content has committed.
+- **`hidden`**: React keeps the subtree's fibers, so **state is preserved**, and keeps the DOM nodes, so typed text and a `<video>`'s timecode survive. It hides the top-level DOM nodes with `display: none` (React 19.3.1 sets it as `!important` inline) and **cleans up the children's effects**, layout effects included, as if they had unmounted. Hidden children still re-render when their props change, but **at a lower priority**, after the visible content has committed.
 - **`visible`** (the default): the nodes are shown again, with their previous state, and the effects are re-created.
 
 Compare the alternatives:
@@ -101,13 +102,13 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 ## Follow-ups
 
 **Q:** Which effects does hiding clean up?
-**A:** All of them. In the test, hiding ran the layout effect cleanup during the commit and the `useEffect` cleanup after it; showing re-ran both setups. State, refs and DOM nodes were kept.
+**A:** Layout effects during the commit and `useEffect`s after it; showing re-runs both setups. `useInsertionEffect` isn't cleaned up. In the React 19.3.1 test, state, DOM nodes and `useRef` values were kept, but refs to DOM nodes were `null` while hidden.
 
 **Q:** What happens on the first render with `mode="hidden"`?
-**A:** The children render after the visible part commits, their DOM is inserted already hidden, and no effects run. In the test, `render hidden 0` came after the visible effects.
+**A:** The children render after the visible part commits, their DOM is inserted already hidden, and no layout effects or `useEffect`s run. In the test, `render hidden 0` came after the visible effects.
 
 **Q:** Why prefer it over lifting state up?
-**A:** Lifting up keeps data but not DOM: scroll position, uncontrolled inputs, media playback and focus are lost on remount. Activity keeps both, at the cost of memory.
+**A:** Lifting up keeps data but not DOM: uncontrolled input text and a video's timecode are lost on remount. Activity keeps both, at the cost of memory. Focus is lost either way, since an element with `display: none` can't hold it.
 
 ## Exercises
 

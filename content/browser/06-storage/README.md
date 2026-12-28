@@ -1,6 +1,6 @@
 # 06 — Storage
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 Where a page can keep data: cookies, Web Storage, IndexedDB and the Cache API, how each is scoped and shared, and how much the browser lets a site keep.
 
@@ -28,11 +28,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Cookies, `localStorage`, `sessionStorage`, or IndexedDB — how do you choose?](010-choosing-browser-storage.md) | easy | 🟡 draft |
-| 020 | [How do cookies work — which requests carry them, and for how long?](020-how-cookies-work.md) | medium | 🟡 draft |
-| 030 | [How do `localStorage` and `sessionStorage` behave across tabs?](030-web-storage-scope.md) | medium | 🟡 draft |
-| 040 | [How does IndexedDB work, and why do its transactions commit on their own?](040-indexeddb-transactions.md) | hard | 🟡 draft |
-| 050 | [How much can a site store, and when does the browser delete it?](050-quotas-and-eviction.md) | medium | 🟡 draft |
+| 010 | [Cookies, `localStorage`, `sessionStorage`, or IndexedDB — how do you choose?](010-choosing-browser-storage.md) | easy | 🟢 published |
+| 020 | [How do cookies work — which requests carry them, and for how long?](020-how-cookies-work.md) | medium | 🟢 published |
+| 030 | [How do `localStorage` and `sessionStorage` behave across tabs?](030-web-storage-scope.md) | medium | 🟢 published |
+| 040 | [How does IndexedDB work, and why do its transactions commit on their own?](040-indexeddb-transactions.md) | hard | 🟢 published |
+| 050 | [How much can a site store, and when does the browser delete it?](050-quotas-and-eviction.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

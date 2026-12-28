@@ -1,6 +1,6 @@
 ---
 title: "How does event dispatch work — capture, target, and bubble?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -11,7 +11,7 @@ related:
   - browser/events/listener-options
   - browser/events/dispatch-and-microtasks
   - browser/web-components/shadow-dom-encapsulation
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#concept-event-dispatch
   - https://dom.spec.whatwg.org/#concept-event-listener-invoke
@@ -84,7 +84,7 @@ Chrome 156 and Firefox 159 printed the same.
 
 - Confusing `target` with `currentTarget`. In a listener on a list, `target` may be a child `<span>`; `currentTarget` is the list.
 - Assuming `bubbles: false` hides the event from ancestors. Capture listeners on ancestors still run.
-- Reading `currentTarget` or `composedPath()` after an `await`. Dispatch has finished, so they are `null` and `[]`.
+- Reading `currentTarget` or `composedPath()` after an `await`. Once dispatch has finished they are `null` and `[]`.
 - Expecting registration order at the target. Capture listeners there run before non-capture ones.
 
 ## Follow-ups
@@ -93,7 +93,7 @@ Chrome 156 and Firefox 159 printed the same.
 **A:** Bubbling lets the most specific handler run first and ancestors react afterwards, which is what delegation needs. Capture is for seeing an event before the target's own handlers do.
 
 **Q:** Does `window` see every bubbling event?
-**A:** Not `load`. A `Document` returns no parent for `load` events, so an `<img>`'s `load` reaches `document` listeners but never `window` ones.
+**A:** Not `load`. A `Document` returns no parent for `load` events, so an `<img>`'s `load`, which doesn't bubble anyway, reaches capture listeners on `document` but no listener on `window`.
 
 **Q:** What does `this` refer to in a listener?
 **A:** `currentTarget` for a regular function. An arrow function keeps the surrounding `this`, so use `event.currentTarget` there.

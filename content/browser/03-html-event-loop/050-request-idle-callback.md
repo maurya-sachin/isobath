@@ -1,6 +1,6 @@
 ---
 title: "What does `requestIdleCallback` guarantee, and when does it never run?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -10,9 +10,9 @@ related:
   - browser/html-event-loop/task-priority-and-scheduler
   - browser/html-event-loop/timer-accuracy
   - browser/workers/web-workers
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Safari has it only in Technology Preview, behind a flag
+  - Safari has it only in Technology Preview
   - Hidden-page idle callbacks ran 20/s in Chrome 156, 1/s in Firefox
   - Firefox 159 idle deadlines stayed under 9 ms in headless tests
 sources:
@@ -23,6 +23,7 @@ sources:
   - https://www.w3.org/TR/requestidlecallback/#dfn-invoke-idle-callback-timeout-algorithm
   - https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model
   - https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback#browser_compatibility
+  - https://webkit.org/blog/14435/release-notes-for-safari-technology-preview-178/
 tldr: >
   It guarantees almost nothing: the callback runs in an idle period if one ever comes, with a deadline
   of at most 50 ms that `timeRemaining()` reports. A page that always has tasks queued never gets one,
@@ -50,7 +51,7 @@ Callbacks registered before the period started then run in order, each as its ow
 - **How often.** Browsers may throttle idle periods for hidden pages; the spec suggests one every 10 seconds.
 - **A long budget.** In three headless runs, Chrome 156 gave 50 ms on an idle page and about 16 ms with an animation running; Firefox 159 never gave more than 8.6 ms.
 
-Use it for work that can wait: analytics, prefetching, cache warming. Avoid DOM changes in it: their style and layout cost is hard to predict. Safari has `requestIdleCallback` only in Technology Preview behind a flag, so feature-detect and fall back to `setTimeout`.
+Use it for work that can wait: analytics, prefetching, cache warming. Avoid DOM changes in it: their style and layout cost is hard to predict. Safari has `requestIdleCallback` only in Technology Preview, so feature-detect and fall back to `setTimeout`.
 
 ## Example
 

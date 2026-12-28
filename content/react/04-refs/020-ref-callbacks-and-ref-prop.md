@@ -1,6 +1,6 @@
 ---
 title: "How do ref callbacks work, and what changed with `ref` as a prop?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -14,7 +14,7 @@ related:
   - react/effects/layout-effects
   - react/reconciliation/list-keys
   - browser/observers/resize-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Calling ref callbacks with null on detach is slated for removal"
   - "forwardRef works without a warning in React 19.3.1; deprecation planned"
@@ -27,34 +27,35 @@ sources:
   - https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop
   - https://react.dev/blog/2024/12/05/react-19#cleanup-functions-for-refs
   - https://react.dev/blog/2024/04/25/react-19-upgrade-guide#ref-cleanup-required
+  - https://react.dev/blog/2024/04/25/react-19-upgrade-guide#strict-mode-improvements
   - https://react.dev/reference/react/forwardRef
   - https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-ref-callbacks-in-development
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberCommitEffects.js
 tldr: >
-  A ref callback is a function passed as `ref`; React calls it with the DOM node in the commit,
-  before layout effects. In React 19 it may return a cleanup, called on detach instead of passing
-  `null`. A new function each render reattaches on every commit. Function components now take
+  A ref callback is a function passed as `ref`; React calls it with the DOM node in the
+  commit. In React 19 it may return a cleanup, called on detach instead of passing
+  `null`. An inline function reattaches on every re-render. Function components now take
   `ref` as a plain prop; `forwardRef` isn't needed.
 ---
 
 ## Answer
 
-**Ref callbacks.** Instead of a ref object you can pass a function: `<input ref={(node) => …} />`. React calls it during the commit, after the node is in the DOM and before layout effects run. Use it to act when a node appears: store it, observe it, measure it.
+**Ref callbacks.** Instead of a ref object you can pass a function: `<input ref={(node) => …} />`. React calls it during the commit, after the node is in the DOM and before that component's own layout effects. Use it to store, observe or measure a node as it appears.
 
-On detach (node removed, or callback changed):
+On detach (node removed or hidden, or callback changed):
 
 - If the callback returned a function (React 19+), React calls that cleanup.
 - Otherwise React calls the callback again with `null`. The docs say this fallback "will be removed in a future version".
 
-**Identity matters.** React compares the `ref` value between renders. An inline arrow is a new function every render, so every commit detaches the old one and attaches the new one, even for the same node. Returning a cleanup doesn't prevent that; it only replaces the `null` call. A stable function (defined outside the component, or wrapped in `useCallback`) runs only on mount and unmount.
+**Identity matters.** React compares the `ref` value between renders. An inline arrow is a new function every render, so every re-render detaches the old one and attaches the new one, even for the same node. Returning a cleanup doesn't prevent that; it only replaces the `null` call. A stable function (module-level, or from `useCallback`) skips re-renders: it runs on mount and unmount, and when Suspense or `<Activity>` hides and reveals the node.
 
 **Refs to lists.** Hooks can't run per item, so give each item a callback that stores its node in a `Map` keyed by id and deletes it in the cleanup.
 
-**`ref` as a prop (React 19).** A function component receives `ref` in its props like any other prop and passes it to the element it wants to expose: `function MyInput({ ref }) { return <input ref={ref} />; }`. The React 19 post says new components "will no longer need `forwardRef`" and "In future versions we will deprecate and remove `forwardRef`." It still works in 19.3.1, without a warning. A component that ignores `ref` leaves the parent's ref at `null`.
+**`ref` as a prop (React 19).** A function component receives `ref` like any other prop and passes it to the element it exposes: `function MyInput({ ref }) { return <input ref={ref} />; }`. The React 19 post says a future version will "deprecate and remove `forwardRef`"; it still works in 19.3.1, without a warning. A component that ignores `ref` leaves the parent's ref at `null`.
 
 Class components are unchanged: `ref` points to the instance and isn't in `this.props`.
 
-Strict Mode runs one extra setup and cleanup on mount in development. In TypeScript, implicit returns from ref callbacks are now type errors.
+Strict Mode runs one extra setup and cleanup on mount in development. In TypeScript, returning anything but a cleanup function is now a type error.
 
 ## Example
 
@@ -93,7 +94,7 @@ Production build of React 19.3.1, and development without Strict Mode, in Chrome
 - An inline callback with side effects, such as `ref={(node) => node?.focus()}`. It runs on every re-render: in the test, focus jumped back to that input after the user had moved to another one.
 - Keeping `if (node === null)` teardown code and also returning a cleanup. Once a function is returned, React never calls the callback with `null`.
 - Expecting `<MyInput ref={ref} />` to reach the inner `<input>` automatically. The component must pass `ref` on; otherwise `ref.current` stays `null`.
-- Reading `this.props.ref` in a class component or `element.ref` on an element. The first is `undefined`; the second warns in development, since `ref` lives in `element.props`.
+- Reading `this.props.ref` in a class component or `element.ref` on an element that has a ref. The first is `undefined`; the second warns in development, since `ref` lives in `element.props`.
 
 ## Follow-ups
 

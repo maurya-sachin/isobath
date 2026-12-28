@@ -1,6 +1,6 @@
 ---
 title: "How does IndexedDB work, and why do its transactions commit on their own?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/workers/structured-clone-and-transfer
   - javascript/objects-and-properties/shallow-vs-deep-copy
   - browser/storage/quotas-and-eviction
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "IDBTransaction.commit(): Chrome 76+, Firefox 74+, Safari 15+"
   - "Durability hint: Chrome 83+, Firefox 126+, Safari 15+"

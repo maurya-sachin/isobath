@@ -1,6 +1,6 @@
 ---
 title: "How do `localStorage` and `sessionStorage` behave across tabs?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - browser/storage/choosing-browser-storage
   - browser/workers/cross-tab-communication
   - browser/storage/quotas-and-eviction
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Web Storage cap: 5,242,880 UTF-16 units in Chrome 156, Firefox 159"
 sources:
@@ -22,7 +22,7 @@ sources:
   - https://html.spec.whatwg.org/multipage/links.html#get-an-element's-noopener
   - https://storage.spec.whatwg.org/#legacy-clone-a-traversable-storage-shed
   - https://storage.spec.whatwg.org/#storage-endpoints
-  - https://privacysandbox.google.com/cookies/storage-partitioning
+  - https://developer.chrome.com/docs/privacy-security/storage-partitioning
   - https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_Partitioning
 tldr: >
   `localStorage` is one string map per origin, shared by every tab and kept until cleared.

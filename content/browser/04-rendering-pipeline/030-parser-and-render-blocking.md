@@ -1,6 +1,6 @@
 ---
 title: "What blocks the parser, and what blocks rendering?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,9 +9,9 @@ related:
   - browser/rendering-pipeline/script-loading
   - browser/rendering-pipeline/pixel-pipeline
   - browser/html-event-loop/rendering-steps
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - blocking="render" support (Chrome 105, Safari 18.2, not Firefox)
+  - blocking="render" support (Chrome 105, Safari 18.2, Firefox 162)
   - Chrome stops parsing at in-body style sheets; Firefox doesn't
   - Firefox 159 preload scanner skipped a body image
 sources:
@@ -24,6 +24,8 @@ sources:
   - https://html.spec.whatwg.org/multipage/parsing.html#speculative-html-parsing
   - https://web.dev/articles/preload-scanner
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script#browser_compatibility
+  - https://developer.mozilla.org/en-US/Firefox/Releases/162
+  - https://webkit.org/blog/16301/webkit-features-in-safari-18-2/
 tldr: >
   Only a classic `<script>` without `async`, `defer` or `type="module"` stops the parser. Style
   sheets block scripts that come after them, not the parser, and with `<head>` scripts and
@@ -40,7 +42,7 @@ Two different things get blocked: building the DOM, and painting it.
 
 **Script-blocking style sheets.** A parser-created `<link rel="stylesheet">` or `<style>` whose `media` matches blocks *scripts*, not the parser. An inline or parser-blocking script after it waits until the sheet loads, so `getComputedStyle()` sees its rules; deferred scripts wait too. Since that script blocks the parser, "CSS then script" stalls parsing indirectly.
 
-**Render-blocking.** HTML treats a document as render-blocked, so it isn't painted, while `<body>` hasn't started or any render-blocking element is pending, up to an implementation-defined timeout. Render-blocking by default: parser-created style sheets with matching media and parser-blocking scripts in `<head>`. `blocking="render"` adds other elements, such as an `async` script, but only while the parser is still in `<head>`. Chrome 105+ and Safari 18.2+ support it; Firefox doesn't.
+**Render-blocking.** HTML treats a document as render-blocked, so it isn't painted, while `<body>` hasn't started or any render-blocking element is pending, up to an implementation-defined timeout. Render-blocking by default: parser-created style sheets with matching media and parser-blocking scripts in `<head>`. `blocking="render"` adds other elements, such as an `async` script, but only while the parser is still in `<head>`. Chrome 105+, Safari 18.2+ and Firefox 162+ support it.
 
 A style sheet whose `media` doesn't match (`media="print"` on screen) is neither script- nor render-blocking, though it still downloads.
 
@@ -78,7 +80,7 @@ The parser built `#mid` before the first sheet arrived, the script waited for th
 
 - Saying "CSS blocks the parser". It blocks later scripts and rendering; the parser carries on until it reaches such a script.
 - Placing an analytics or config `<script>` right after a large style sheet. It now waits for the CSS and holds up parsing, though it never reads styles.
-- Relying on `blocking="render"` to prevent a flash in every browser. Firefox ignores it and paints without waiting.
+- Relying on `blocking="render"` to prevent a flash in every browser. Firefox before 162 (December 2026) ignores it and paints without waiting.
 - Using `<script>` at the end of `<body>` as a substitute for `defer`. It still blocks the parser and waits for style sheets; it just has less left to block.
 
 ## Follow-ups
@@ -107,6 +109,7 @@ Times to first contentful paint, read from the Paint Timing API, with the blocki
 | `<script async blocking="render">` in `<head>` | 824–832 ms | 20 ms |
 | `<script async>` in `<head>` | 24–40 ms | 20 ms |
 
+- **`blocking="render"` in Firefox.** The 20 ms in the fifth row is Firefox 159, which ignored the attribute; support arrived in Firefox 162.
 - **In-body style sheets.** With a coloured block above an in-body `<link>` and another below it, a screenshot 600 ms into a 1,500 ms CSS delay showed both blocks in Firefox 159 and only the upper one in Chrome 156. Chrome's parser hadn't created the lower block yet, and `DOMContentLoaded` fired only after the sheet loaded. That's Chrome behaviour, not the spec's.
 - **The preload scanner differs too.** Behind a 1,000 ms parser-blocking script, Chrome 156 requested the later style sheet, script and `<img>` at once. Firefox 159 requested the style sheet and script at once but the `<img>` only after the blocking script ran (two loads each).
 - **Parser-blocking scripts in `<body>`.** They stop the parser but aren't render-blocking, so content above them paints while they load, as the fourth row shows.

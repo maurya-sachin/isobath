@@ -1,6 +1,6 @@
 ---
 title: "When does React keep a component's state, and when does it reset it?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -15,7 +15,7 @@ related:
   - react/effects/you-might-not-need-an-effect
   - react/effects/effect-cleanup
   - react/concurrent-rendering/fiber
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/preserving-and-resetting-state#state-is-tied-to-a-position-in-the-tree
   - https://react.dev/learn/preserving-and-resetting-state#same-component-at-the-same-position-preserves-state

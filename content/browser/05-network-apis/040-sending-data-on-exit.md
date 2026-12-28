@@ -1,6 +1,6 @@
 ---
 title: "How do you send data reliably when the user leaves the page?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/navigation/page-lifecycle-events
   - browser/navigation/back-forward-cache
   - browser/storage/how-cookies-work
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "fetchLater(): Chromium 135+, not in Firefox or Safari"
   - Firefox 159 applies no quota to sendBeacon()
@@ -29,6 +29,7 @@ sources:
   - https://developer.chrome.com/docs/web-platform/deprecating-unload
   - https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/API/Window/fetchLater#browser_compatibility
+  - https://developer.mozilla.org/en-US/docs/Web/API/fetchLater_API/fetchLater_quotas
   - https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch#browser_compatibility
 tldr: >
   Hand the request to the browser so it outlives the page: `navigator.sendBeacon()` or
@@ -113,4 +114,4 @@ Chrome delivering plain fetches here doesn't make them safe: the spec lets the b
 
 **The quota.** It's checked when a keepalive request with a body starts. Chrome 156 counted beacons and keepalive fetches together: a 40 KiB keepalive `fetch()` still in flight made a 40 KiB beacon return `false`, and the other way round the `fetch()` rejected. Firefox 159 limited keepalive fetches the same way, but sent a 16 MiB beacon.
 
-**`fetchLater()` in Chrome 156.** It has its own quota of 64 KiB per destination origin, counting the URL, referrer, headers and body: a 65,537-byte body threw `QuotaExceededError` ("got 65624 bytes"). A `ReadableStream` body threw a `TypeError` because its length is unknown, and a negative `activateAfter` a `RangeError`. Aborting its signal before it was sent cancelled it. A page that navigated away into the back/forward cache had already sent its pending `fetchLater()`, and on return `result.activated` was `true`.
+**`fetchLater()` in Chrome 156.** It has its own quota: in a top-level page 64 KiB per destination origin, counting the URL, referrer, headers and body, and by default 8 KiB in a cross-origin iframe. In the top-level page a 65,537-byte body threw `QuotaExceededError` ("got 65624 bytes"). A `ReadableStream` body threw a `TypeError` because its length is unknown, and a negative `activateAfter` a `RangeError`. Aborting its signal before it was sent cancelled it. A page that navigated away into the back/forward cache had already sent its pending `fetchLater()`, and on return `result.activated` was `true`.

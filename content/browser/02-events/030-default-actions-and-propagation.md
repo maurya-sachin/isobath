@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between `preventDefault()`, `stopPropagation()`, and `stopImmediatePropagation()`?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/events/listener-options
   - html-and-css/forms-dialog-popover/form-submission
   - html-and-css/forms-dialog-popover/button-types-and-form-owner
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#dom-event-preventdefault
   - https://dom.spec.whatwg.org/#set-the-canceled-flag
@@ -41,7 +41,7 @@ An event has two independent outcomes: which listeners hear it, and whether the 
 
 Neither stop method cancels the default action: a link whose click was stopped still navigates.
 
-Defaults that come from *activation behaviour* (links, buttons, checkboxes, form submission) run after dispatch finishes, so any listener on the path can cancel them, and so can a `click()` or `dispatchEvent()` from script. A checkbox is special: it toggles *before* listeners run, so the handler reads the new value, and a canceled click restores the old one.
+Defaults that come from *activation behaviour* (links, buttons, checkboxes, form submission) run after dispatch finishes, so any listener on the path can cancel them. A `click()` or a dispatched `click` `MouseEvent` from script triggers them too. A checkbox is special: it toggles *before* listeners run, so the handler reads the new value, and a canceled click restores the old one.
 
 Event handler properties have a shortcut: returning `false` from `onclick` cancels the event. Returning `false` from an `addEventListener()` callback does nothing.
 

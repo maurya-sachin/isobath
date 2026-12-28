@@ -1,6 +1,6 @@
 # 09 — Suspense, `use`, and error boundaries
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 Declarative loading and error states: what suspending means, how `use` reads promises and context, how Suspense interacts with transitions, code splitting with `lazy`, and what error boundaries catch.
 
@@ -29,11 +29,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What happens when a component suspends?](010-suspense-mechanics.md) | hard | 🟡 draft |
-| 020 | [How does `use` read a promise, and why must the promise be cached?](020-use-api.md) | medium | 🟡 draft |
-| 030 | [How do transitions stop Suspense from showing a fallback again?](030-suspense-and-transitions.md) | hard | 🟡 draft |
-| 040 | [How does `lazy` split code, and where should you declare it?](040-lazy.md) | medium | 🟡 draft |
-| 050 | [What do error boundaries catch, and what slips past them?](050-error-boundaries.md) | medium | 🟡 draft |
+| 010 | [What happens when a component suspends?](010-suspense-mechanics.md) | hard | 🟢 published |
+| 020 | [How does `use` read a promise, and why must the promise be cached?](020-use-api.md) | medium | 🟢 published |
+| 030 | [How do transitions stop Suspense from showing a fallback again?](030-suspense-and-transitions.md) | hard | 🟢 published |
+| 040 | [How does `lazy` split code, and where should you declare it?](040-lazy.md) | medium | 🟢 published |
+| 050 | [What do error boundaries catch, and what slips past them?](050-error-boundaries.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

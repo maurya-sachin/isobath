@@ -1,6 +1,6 @@
 ---
 title: "How do cookies work — which requests carry them, and for how long?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,11 +9,12 @@ related:
   - browser/storage/choosing-browser-storage
   - browser/network-apis/fetch-request-options
   - browser/storage/quotas-and-eviction
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome treats cookies without SameSite as Lax; Firefox 159 doesn't
   - "Partitioned attribute: Chrome 114+, Firefox 141+, Safari 26.2+"
   - Firefox 159 partitions all third-party cookies by default
+  - "cookieStore.get(): only Chrome-based browsers return more than name and value"
   - Chrome 156 by default sends unpartitioned third-party cookies
 sources:
   - https://httpwg.org/http-extensions/draft-ietf-httpbis-rfc6265bis.html#name-domain-matching
@@ -29,9 +30,12 @@ sources:
   - https://html.spec.whatwg.org/multipage/dom.html#dom-document-cookie
   - https://www.ietf.org/archive/id/draft-cutler-httpbis-partitioned-cookies-01.html#section-2.1
   - https://cookiestore.spec.whatwg.org/#CookieStore
+  - https://cookiestore.spec.whatwg.org/#query-cookies-algorithm
+  - https://developer.mozilla.org/en-US/docs/Web/API/CookieStore/get
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_Partitioning
-  - https://privacysandbox.google.com/cookies/chips
+  - https://web.dev/articles/partitioned-cookies
+  - https://webkit.org/blog/18325/webkit-features-for-safari-27-0/
 tldr: >
   The browser attaches every stored cookie whose domain, path, `Secure` and `SameSite` rules match
   the request. No `Domain` means this host only; `Domain` adds subdomains. `Path` matches by prefix.
@@ -47,8 +51,8 @@ A cookie is a `name=value` pair the browser stores and attaches to later request
 
 - **Domain.** Without `Domain` it's *host-only*: sent only to the exact host that set it. `Domain=example.com` sends it to `example.com` and every subdomain. A host may name itself or a parent, never another site or a public suffix like `co.uk`.
 - **Path.** `Path=/admin` matches `/admin` and `/admin/users`, not `/administrator`. The default is the directory of the URL that set it.
-- **`Secure`**: HTTPS only, though browsers also treat `http://localhost` as secure.
-- **`SameSite`**, for requests from another site: `Strict` never sends it; `Lax` sends it on top-level navigations with safe methods, like following a link; `None` (which requires `Secure`) always does. Chrome treats a missing `SameSite` as `Lax`; Firefox 159 doesn't.
+- **`Secure`**: HTTPS only, though browsers also accept `http://localhost` (Safari since 27).
+- **`SameSite`**, for requests from another site: `Strict` never sends it; `Lax` sends it on top-level navigations with safe methods, like following a link; `None` (which requires `Secure`) does, unless the browser blocks or partitions third-party cookies. Chrome treats a missing `SameSite` as `Lax`; Firefox 159 doesn't.
 - **Expiry**: it hasn't expired.
 
 Ports don't count, and several matches are listed longest path first. These attributes also defend against CSRF and cookie theft, which is web-security ground.
@@ -103,7 +107,7 @@ Run on `http://example.test/ex020.html` against a local server, with the same ou
 **A:** Firefox partitions every third-party cookie by top-level site by default. A `SameSite=None; Secure` cookie set in an iframe under one site was visible at the widget's own top-level site in Chrome 156, not in Firefox 159.
 
 **Q:** Is there an asynchronous cookie API?
-**A:** The Cookie Store API: `cookieStore.get()` returns attributes like `expires` and `path`, and it works in service workers. Chrome 87+, Firefox 140+, Safari 18.4+.
+**A:** The Cookie Store API: promise-based `cookieStore.get()`, `set()` and `change` events, in service workers too. The standard returns only `name` and `value`; Chrome adds non-standard `expires`, `path` and others. Chrome 87+, Firefox 140+, Safari 18.4+.
 
 ## Deep dive
 

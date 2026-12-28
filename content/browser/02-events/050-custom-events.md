@@ -1,6 +1,6 @@
 ---
 title: "How do you create and dispatch custom events, and what does `isTrusted` mean?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/events/default-actions-and-propagation
   - browser/events/dispatch-and-microtasks
   - browser/web-components/shadow-dom-encapsulation
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#interface-customevent
   - https://dom.spec.whatwg.org/#dictdef-eventinit
@@ -27,7 +27,7 @@ tldr: >
   Create `new CustomEvent(type, { detail, bubbles, cancelable, composed })` and call
   `target.dispatchEvent(event)`; it returns `false` if a listener canceled it. All three flags default
   to `false`. Any object can be a target by extending `EventTarget`. `isTrusted` is `true` only for
-  events the browser fires from real input; scripted events never grant user activation.
+  events the browser itself fires; scripted events never grant user activation.
 ---
 
 ## Answer
@@ -46,7 +46,7 @@ You can also subclass `Event` (`class AddEvent extends Event`) and put typed fie
 
 **`isTrusted`** is `true` when the browser dispatched the event because of real input or its own algorithms, and `false` for anything from `dispatchEvent()`, including `el.click()`. It matters because:
 
-- only trusted `keydown`, `mousedown`, `pointerdown`, `pointerup` and `touchend` events grant **user activation**, which activation-gated APIs such as `requestFullscreen()` require;
+- only trusted `keydown` (not Esc), `mousedown`, `pointerdown` (mouse), `pointerup` (touch or pen) and `touchend` events grant **user activation**, which activation-gated APIs such as `requestFullscreen()` require;
 - events notify; they don't cause actions. A synthetic `keydown` types nothing. The exception is activation behaviour: a `MouseEvent` named `click` follows a link or toggles a checkbox even when untrusted.
 
 Name custom events so they can't clash with built-in ones, for example with a prefix (`cart:add`).

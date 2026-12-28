@@ -1,6 +1,6 @@
 ---
 title: "When do `memo`, `useMemo`, and `useCallback` actually help?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -16,7 +16,7 @@ related:
   - react/performance/profiling
   - javascript/closures/memoization
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/reference/react/memo#memo
   - https://react.dev/reference/react/memo#should-you-add-memo-everywhere
@@ -118,7 +118,7 @@ Same logs in Chrome 156 and Firefox 159, development and production builds of Re
 
 Implementation details from React 19.3.1:
 
-- **`memo`.** When the parent re-renders, `updateMemoComponent` in `ReactFiberBeginWork.js` first checks whether the memoized component has its own pending update or a changed context. If not, it compares the previous and next props with `arePropsEqual`, or with `shallowEqual` by default, and checks the `ref` hasn't changed. Equal means bail out: React reuses the previous output without calling the component.
+- **`memo`.** When the parent re-renders, React (`ReactFiberBeginWork.js`) compares the previous and next props with `arePropsEqual`, or with `shallowEqual` by default, and checks the `ref` hasn't changed. Equal props are not enough on their own: a component with its own pending update or a changed context still renders. With neither, React bails out and reuses the previous output without calling the component.
 - **`shallowEqual`** (`packages/shared/shallowEqual.js`) returns `true` if the props objects are `Object.is`-equal, otherwise requires the same number of own keys and `Object.is` on every value. It never looks inside a value.
 - **`useMemo` and `useCallback`** store `[value, deps]` on the hook. On the next render `areHookInputsEqual` compares the new and old dependencies pairwise with `Object.is`. All equal: return the stored value. Otherwise `useMemo` calls the function and `useCallback` stores the new function. With no dependency array, the deps are `null` and the value is recomputed every render.
 

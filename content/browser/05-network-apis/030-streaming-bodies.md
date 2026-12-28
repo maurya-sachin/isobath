@@ -1,6 +1,6 @@
 ---
 title: "How do you stream a response body and show download progress?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,10 +10,10 @@ related:
   - browser/network-apis/fetch-request-options
   - browser/workers/structured-clone-and-transfer
   - javascript/async-and-the-event-loop/cancelling-async-work
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "ReadableStream async iteration: Chrome 124, Firefox 110, Safari 27"
-  - "Request body streams: Chrome 105+ only, Firefox and Safari none"
+  - "Request body streams: Chrome 105, Firefox 162, Safari 27.3 (December 2026)"
   - Chrome 156 rejects streaming uploads over HTTP/1.1
 sources:
   - https://fetch.spec.whatwg.org/#dom-body-body
@@ -27,7 +27,10 @@ sources:
   - https://encoding.spec.whatwg.org/#interface-textdecoderstream
   - https://encoding.spec.whatwg.org/#dom-textdecodeoptions-stream
   - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream#browser_compatibility
-  - https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch#browser_compatibility
+  - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+  - https://developer.mozilla.org/en-US/docs/Web/API/RequestInit
+  - https://developer.mozilla.org/en-US/Firefox/Releases/162
+  - https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes
 tldr: >
   `response.body` is a `ReadableStream` of `Uint8Array` chunks. Read it with `getReader()` and a
   `read()` loop, or `for await`. Decode text with `TextDecoderStream`, not per chunk. For progress, sum
@@ -48,7 +51,7 @@ Call `res.body.getReader()` and loop on `await reader.read()`, which resolves to
 - With chunked transfer encoding there is no `Content-Length`, so show indeterminate progress.
 - With `Content-Encoding: gzip` or `br`, the header is the compressed size while chunks arrive decompressed. A 100,000-byte body sent gzipped had a `Content-Length` of 132. Have the server send the uncompressed size in its own header, or show bytes rather than percent.
 
-**Uploads.** A `ReadableStream` request body needs `duplex: 'half'`, and only Chrome supports it (105 and later); in Chrome 156 it also needed HTTP/2. Upload progress is the one thing `XMLHttpRequest`'s `upload` events still give you that `fetch()` doesn't, portably.
+**Uploads.** A `ReadableStream` request body needs `duplex: 'half'` and an HTTP/2 or HTTP/3 connection. Chrome has supported it since 105; Firefox 162 and Safari 27.3 added it in December 2026. `fetch()` still has no upload progress events; `XMLHttpRequest` fires them on `upload`.
 
 ## Example
 
@@ -89,7 +92,7 @@ console.log(last, blob.size);
 - Calling `res.json()` after `getReader()`. The stream is locked, so it rejects with a `TypeError`; once you read the stream, you own the whole body.
 - Decoding each chunk with a fresh `TextDecoder`, which corrupts characters split between chunks.
 - Computing `received / total` when `Content-Length` is missing. `Number(null)` is `0`, so the bar shows `Infinity%`.
-- Sending a `ReadableStream` body without checking support. Firefox 159 doesn't throw: it sends the string `[object ReadableStream]` as `text/plain`.
+- Sending a `ReadableStream` body without checking support. A browser without it doesn't throw: Firefox 159 sent the string `[object ReadableStream]` as `text/plain`.
 
 ## Follow-ups
 
@@ -127,7 +130,7 @@ console.log(JSON.stringify(parts));
 
 `TextDecoderStream` holds the incomplete byte back and emits `é` with the next chunk.
 
-**Request streams.** The Fetch Standard requires `duplex: 'half'` for a stream body ("half" means the whole request is sent before the response is processed), forbids it in `no-cors` mode and with `keepalive`, and always preflights it cross-origin. In Chrome 156, a stream upload to `http://localhost` over HTTP/1.1 rejected with `TypeError: Failed to fetch` and the console showed `net::ERR_ALPN_NEGOTIATION_FAILED`; the same upload to an HTTP/2 server over TLS arrived in pieces, 300 ms apart, as the stream produced them. Firefox 159 sent `[object ReadableStream]`, 23 bytes. A feature test that works because unsupporting browsers ignore `duplex` and stringify the body:
+**Request streams.** The Fetch Standard requires `duplex: 'half'` for a stream body ("half" means the whole request is sent before the response is processed), forbids it in `no-cors` mode and with `keepalive`, and always preflights it cross-origin. In Chrome 156, a stream upload to `http://localhost` over HTTP/1.1 rejected with `TypeError: Failed to fetch` and the console showed `net::ERR_ALPN_NEGOTIATION_FAILED`; the same upload to an HTTP/2 server over TLS arrived in pieces, 300 ms apart, as the stream produced them. Firefox 159, which predates support, sent `[object ReadableStream]`, 23 bytes. A feature test that works because unsupporting browsers ignore `duplex` and stringify the body:
 
 ```js
 let duplexAccessed = false;
@@ -140,7 +143,7 @@ console.log(duplexAccessed && !hasContentType);
 // → true
 ```
 
-Chrome 156 printed `true`, Firefox 159 `false`.
+Chrome 156 printed `true`, Firefox 159 `false`. The test says nothing about the connection: a server that speaks only HTTP/1.x still makes the upload reject.
 
 ## Exercises
 

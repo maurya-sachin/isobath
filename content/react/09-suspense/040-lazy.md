@@ -1,6 +1,6 @@
 ---
 title: "How does `lazy` split code, and where should you declare it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -13,7 +13,7 @@ related:
   - react/reconciliation/activity
   - javascript/modules/dynamic-import
   - javascript/modules/es-module-loading
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 reconciles a re-declared lazy type by its resolved component"
 sources:

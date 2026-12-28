@@ -1,6 +1,6 @@
 ---
 title: "What's the difference between a live `HTMLCollection` and a static `NodeList`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - browser/the-dom/dom-tree-and-node-types
   - browser/the-dom/querying-and-traversal
   - browser/observers/mutation-observer
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#concept-collection
   - https://dom.spec.whatwg.org/#interface-nodelist
@@ -19,6 +19,7 @@ sources:
   - https://dom.spec.whatwg.org/#dom-element-getelementsbyclassname
   - https://html.spec.whatwg.org/multipage/dom.html#dom-document-getelementsbyname
   - https://webidl.spec.whatwg.org/#js-iterable
+  - https://dom.spec.whatwg.org/#interface-mutationrecord
 tldr: >
   A live collection is a view of the tree: every read reflects the current DOM. A static one is a
   snapshot taken when it was created. `HTMLCollection` (`children`, `getElementsByClassName()`) is
@@ -37,7 +38,7 @@ Which one you get depends on the method, not the type:
 | `children`, `getElementsByTagName()`, `getElementsByClassName()`, `document.forms`, `table.rows` | `HTMLCollection` | live |
 | `childNodes` | `NodeList` | live |
 | `document.getElementsByName()` | `NodeList` | live |
-| `querySelectorAll()` | `NodeList` | **static** |
+| `querySelectorAll()`, `MutationRecord.addedNodes` | `NodeList` | **static** |
 
 The interfaces differ too. `HTMLCollection` holds only elements and adds `namedItem()` (lookup by `id` or `name`); the standard calls it "a historical artifact". `NodeList` can hold any node and has `forEach()`, `keys()`, `values()` and `entries()`. Both have `length` and indexing, and Web IDL gives every interface with an indexed getter a `Symbol.iterator`, so `for…of`, spread and `Array.from()` work on both; only `NodeList` has `forEach()`.
 
@@ -72,7 +73,7 @@ Chrome 156 and Firefox 159 printed the same. `b` survives because removing `a` s
 
 ## Pitfalls
 
-- Assuming every `NodeList` is static. `childNodes` and `getElementsByName()` are live; only `querySelectorAll()` gives a snapshot.
+- Assuming every `NodeList` is static. `childNodes`, `getElementsByName()` and `input.labels` are live; `querySelectorAll()` is the query that gives a snapshot.
 - Mutating a live collection's members in a forward loop. Matches drop out and indexes shift, so items get skipped.
 - Calling `forEach()` or `map()` on an `HTMLCollection`. It has neither; spread it or use `Array.from()`.
 - Caching `querySelectorAll()` results and expecting new elements to appear. Query again, or keep a live collection when that's what you need.

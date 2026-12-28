@@ -1,6 +1,6 @@
 ---
 title: "How do `querySelector()`, `closest()`, `matches()`, and `TreeWalker` find nodes?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/the-dom/live-vs-static-collections
   - browser/events/event-delegation
   - browser/web-components/shadow-dom-encapsulation
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#dom-parentnode-queryselector
   - https://dom.spec.whatwg.org/#dom-parentnode-queryselectorall
@@ -49,7 +49,7 @@ Selectors stop at shadow roots: they match within one tree, so `document.querySe
 - `FILTER_SKIP`: skip the node but still visit its children.
 - `FILTER_REJECT`: skip the node *and its subtree*.
 
-You step with `nextNode()`, `parentNode()`, `firstChild()` and friends; `currentNode` is the position, and it starts at `root`, which `nextNode()` never returns. The walker follows the tree as it is when you step, so it handles mutations during the walk. Use it for things selectors can't express: collecting text nodes for highlighting, finding comments, or pruning whole subtrees. `NodeIterator` is the flat variant; for it, `FILTER_REJECT` acts like `FILTER_SKIP`.
+You step with `nextNode()`, `parentNode()`, `firstChild()` and friends; `currentNode` is the position, and it starts at `root`, which `nextNode()` never returns. Each step reads the tree as it is then, so nodes added ahead are visited. But remove `currentNode` and the walker is stranded in the detached subtree; step on first. Use it for things selectors can't express: collecting text nodes for highlighting, finding comments, or pruning whole subtrees. `NodeIterator` is the flat variant: it adjusts when its node is removed, and `FILTER_REJECT` acts like `FILTER_SKIP`.
 
 ## Example
 
@@ -92,7 +92,7 @@ Chrome 156 and Firefox 159 printed the same. The first query matches although `<
 ## Follow-ups
 
 **Q:** `getElementById()` or `querySelector('#id')`?
-**A:** Both return the first element with that ID in tree order. `getElementById()` takes the raw ID, so IDs such as `1a` need no escaping; `querySelector()` needs `#\31 a` (from `CSS.escape('1a')`). `getElementById()` exists only on `Document` and `DocumentFragment`.
+**A:** Both return the first element with that ID in tree order. `getElementById()` takes the raw ID, so IDs such as `1a` need no escaping; `querySelector()` needs `#\31 a` (from `CSS.escape('1a')`). HTML elements don't have `getElementById()`; `Document` and `DocumentFragment` do.
 
 **Q:** Can a selector match a pseudo-element?
 **A:** No. `panel.querySelector('p::before')` returns `null` in Chrome 156 and Firefox 159 rather than throwing: pseudo-elements aren't nodes.

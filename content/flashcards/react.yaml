@@ -1327,7 +1327,7 @@
   question: react/refs/refs-vs-state
 - id: ref-write-render-strict-mode
   front: "Why is writing a ref during render worse than reading it?"
-  back: "Strict Mode runs the body twice in development, and a render React discards still leaves its write behind."
+  back: "Strict Mode runs the body twice in development, and a re-render React discards still leaves its write behind."
   question: react/refs/refs-vs-state
 - id: react-hooks-refs-lint
   front: "Which lint reports reading or writing refs during render, and what is it built on?"
@@ -1363,7 +1363,7 @@
   question: react/refs/refs-vs-state
 - id: dom-ref-null-first-render
   front: "What does a DOM ref hold during the first render, and when does React set it?"
-  back: "`null`, because the node does not exist until the commit. React sets `current` in the commit, before layout effects run, and back to `null` when the node is removed. Read it in handlers and effects."
+  back: "`null`, because the node does not exist until the commit. React sets `current` in the commit, in the same children-first pass as layout effects, and back to `null` when the node is removed. A component's own effects see its nodes."
   question: react/refs/refs-vs-state
 - id: ref-per-instance-not-shared
   front: "Is a ref shared between instances of a component?"
@@ -1383,7 +1383,7 @@
   question: react/refs/refs-vs-state
 - id: ref-write-discarded-render
   front: "Besides Strict Mode, how can a render-time ref write persist from a render nobody saw?"
-  back: "Production can call a component without committing: a transition interrupted by a more urgent update, or a render that suspends. The write stays in the ref even though no user saw that render."
+  back: "Production can call a component without committing: a transition interrupted by a more urgent update, or a render that suspends. On an already mounted component the write stays in the ref; a discarded first render discards its ref too."
   question: react/refs/refs-vs-state
 - id: ref-holds-render-data-mutation
   front: "If a ref holds an object that state or props also use for rendering, is mutating it fine?"
@@ -1415,7 +1415,7 @@
   question: react/refs/refs-vs-state
 - id: callback-ref-what-and-when
   front: "What is a ref callback and when does React call it with the node?"
-  back: "A function passed as `ref`, such as `<input ref={(node) => …} />`. React calls it during the commit, after the node is in the DOM and before layout effects run."
+  back: "A function passed as `ref`, such as `<input ref={(node) => …} />`. React calls it during the commit, after the node is in the DOM, in the same children-first pass as layout effects."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-detach-cleanup
   front: "What does React do on detach if the ref callback returned a function (React 19+)?"
@@ -1427,15 +1427,15 @@
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-detach-triggers
   front: "When does a ref callback detach?"
-  back: "When the node is removed, or when the callback changes."
+  back: "When the node is removed, when Suspense or `<Activity>` hides it, or when the callback changes."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-inline-identity
-  front: "Why does an inline arrow ref callback detach and reattach on every commit?"
+  front: "Why does an inline arrow ref callback detach and reattach on every re-render?"
   back: "React compares the `ref` value between renders, and an inline arrow is a new function each render. It detaches the old one and attaches the new one even for the same node."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-cleanup-no-prevent
   front: "Does returning a cleanup stop an inline ref callback from reattaching every render?"
-  back: "No. It only replaces the `null` call. A stable function (outside the component, or wrapped in `useCallback`) runs only on mount and unmount."
+  back: "No. It only replaces the `null` call. A stable function (outside the component, or wrapped in `useCallback`) skips re-renders: it runs on mount and unmount, and when the node is hidden and revealed."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-detach-before-attach
   front: "In a commit with several ref callbacks changing, what order do detaches and attaches run in (React 19.3.1)?"
@@ -1466,7 +1466,7 @@
   back: "Class components are unchanged: `ref` points to the instance and is not in `this.props`. Reading `this.props.ref` gives `undefined`."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: element-ref-warns
-  front: "What happens when you read `element.ref` on a React 19 element?"
+  front: "What happens when you read `element.ref` on a React 19 element that has a ref?"
   back: "It warns in development, since `ref` lives in `element.props`."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-strict-mode-extra
@@ -1474,8 +1474,8 @@
   back: "One extra setup and cleanup on mount."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-typescript-implicit-return
-  front: "What does TypeScript do with implicit returns from ref callbacks in React 19?"
-  back: "They are type errors, which catches accidents like `ref={(el) => (saved = el)}`."
+  front: "What does TypeScript do when a ref callback returns something other than a cleanup function in React 19?"
+  back: "It reports a type error, which catches accidental implicit returns like `ref={(el) => (saved = el)}`."
   question: react/refs/ref-callbacks-and-ref-prop
 - id: callback-ref-side-effect-inline
   front: "What goes wrong with `ref={(node) => node?.focus()}` inline?"
@@ -1603,7 +1603,7 @@
   question: react/refs/fragment-refs
 - id: fragment-instance-dispatch-internals
   front: "How does React 19.3.1 implement `FragmentInstance.dispatchEvent` without a node?"
-  back: "It temporarily appends an empty text node to the parent, adds the Fragment's listeners to it, dispatches there, then removes it. This is an implementation detail; the documented behaviour is that the listeners run and the event may bubble."
+  back: "It temporarily appends an empty text node carrying the Fragment's listeners to the parent, dispatches there, then removes it. With no listeners, a bubbling event goes straight to the parent. This is an implementation detail."
   question: react/refs/fragment-refs
 - id: fragment-instance-focus
   front: "How do `focus()`, `focusLast()` and `blur()` work on a `FragmentInstance`?"
@@ -1623,11 +1623,11 @@
   question: react/refs/fragment-refs
 - id: fragment-listeners-first-level-only
   front: "Why did listening for `focus` on a Fragment ref not catch a nested `<input>`?"
-  back: "Listeners sit on first-level children only and `focus` does not bubble. In the test `focus` on a nested input never reached them; `focusin` did."
+  back: "Listeners sit on first-level children only and `focus` does not bubble. In the test `focus` on a nested input never reached them; `focusin`, or `focus` with `capture: true`, did."
   question: react/refs/fragment-refs
 - id: fragment-scroll-into-view-options
   front: "What happens if you pass an options object to `FragmentInstance.scrollIntoView`?"
-  back: "React 19.3.1 throws \"FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions\". Pass `true` or `false`."
+  back: "React 19.3.1 throws; the development message is \"FragmentInstance.scrollIntoView() does not support scrollIntoViewOptions\". Pass `true` or `false`."
   question: react/refs/fragment-refs
 - id: fragment-observe-text-only
   front: "What happens when `observeUsing` is called on a Fragment holding only text?"
@@ -1712,7 +1712,7 @@
   question: react/reconciliation/diffing-heuristics
 - id: heuristic-never-incorrect
   front: "Can the diffing heuristic be wrong?"
-  back: "It is never incorrect, only sometimes wasteful. Two component types with nearly identical output are rebuilt rather than patched, and a moved subtree is recreated. The legacy docs suggest one type if you alternate between similar ones."
+  back: "The output always matches your elements, but it can be wasteful: similar component types are rebuilt rather than patched, and a moved subtree is recreated. Wrong keys, such as an index in a reordered list, can also leave state on the wrong item."
   question: react/reconciliation/diffing-heuristics
 - id: reconcile-single-element
   front: "How does React 19.3.1's `reconcileSingleElement` decide to reuse a fiber?"
@@ -1776,7 +1776,7 @@
   question: react/reconciliation/list-keys
 - id: index-key-acceptable
   front: "When are index keys acceptable?"
-  back: "Only for lists that never reorder, filter or insert anywhere but the end, and whose items hold no state or uncontrolled inputs, such as a fixed list of labels."
+  back: "Only for lists that never reorder, filter, or insert or remove anywhere but the end, such as fixed labels or an append-only log. Item state is safe there, because every existing item keeps its index."
   question: react/reconciliation/list-keys
 - id: random-key-remount
   front: "What does `key={Math.random()}` do?"
@@ -1964,7 +1964,7 @@
   question: react/reconciliation/portals
 - id: portal-dialog-popover-alternative
   front: "What may replace a portal for modals?"
-  back: "`<dialog>` opened with `showModal()`, and the `popover` attribute. They put an element in the browser's top layer, above every stacking context, from wherever it sits in the DOM. The modal still needs focus and keyboard handling."
+  back: "`<dialog>` opened with `showModal()`, and the `popover` attribute. They put an element in the browser's top layer, above every stacking context, from wherever it sits in the DOM. `showModal()` also moves focus in, makes the rest of the page inert and closes on Escape; a portaled `<div>` modal needs you to build that."
   question: react/reconciliation/portals
 - id: portal-still-useful
   front: "When are portals still useful despite `<dialog>` and popover?"
@@ -1984,7 +1984,7 @@
   question: react/reconciliation/portals
 - id: portal-target-existence-ssr
   front: "What are the target-node pitfalls of `createPortal`?"
-  back: "Do not create the target during render or read `document` during server rendering. The node must exist before the portal mounts, and there is no `document` on the server."
+  back: "Do not create the target during render or read `document` during server rendering. The node must exist before the portal mounts. The server has no `document`, and `renderToString` throws on any portal, so render it only after mount."
   question: react/reconciliation/portals
 - id: portal-body-native-listener
   front: "Do native listeners on `document.body` see portal clicks?"
@@ -2000,7 +2000,7 @@
   question: react/reconciliation/portals
 - id: activity-hidden-keeps
   front: "What does `<Activity mode=\"hidden\">` keep and what does it do?"
-  back: "It keeps the subtree's fibers (state preserved) and DOM nodes (typed text, scroll position, a `<video>`'s timecode), hides the top-level DOM nodes with `display: none`, and cleans up the children's effects as if they had unmounted."
+  back: "It keeps the subtree's fibers (state preserved) and DOM nodes (typed text, a `<video>`'s timecode), hides the top-level DOM nodes with `display: none`, and cleans up the children's effects as if they had unmounted."
   question: react/reconciliation/activity
 - id: activity-hide-style
   front: "How does React 19.3.1 hide Activity content?"
@@ -2032,7 +2032,7 @@
   question: react/reconciliation/activity
 - id: activity-hidden-first-render-order
   front: "In the test, where did the hidden first render show up in the log?"
-  back: "`render hidden 0` came after the visible effects, the children's DOM was inserted already hidden, and no effects ran."
+  back: "`render hidden 0` came after the visible effects, the children's DOM was inserted already hidden, and no layout effects or `useEffect`s ran."
   question: react/reconciliation/activity
 - id: activity-dom-side-effects
   front: "What DOM side effects continue while Activity is hidden, and how do you stop them?"
@@ -2048,7 +2048,7 @@
   question: react/reconciliation/activity
 - id: activity-which-effects-cleaned
   front: "Which effects does hiding clean up?"
-  back: "All of them. Hiding ran the layout effect cleanup during the commit and the `useEffect` cleanup after it; showing re-ran both setups. State, refs and DOM nodes were kept."
+  back: "Layout effects during the commit, `useEffect`s after it; showing re-runs both setups. `useInsertionEffect` is not cleaned up. State, DOM nodes and `useRef` values are kept, but refs to DOM nodes are `null` while hidden (React 19.3.1)."
   question: react/reconciliation/activity
 - id: activity-effects-not-running-pitfall
   front: "What happens to a chat connection or polling interval inside a hidden Activity?"
@@ -2064,7 +2064,7 @@
   question: react/reconciliation/activity
 - id: activity-vs-lifting-state
   front: "Why prefer Activity over lifting state up?"
-  back: "Lifting up keeps data but not DOM: scroll position, uncontrolled inputs, media playback and focus are lost on remount. Activity keeps both, at the cost of memory."
+  back: "Lifting up keeps data but not DOM: uncontrolled input text and a video's timecode are lost on remount. Activity keeps both, at the cost of memory. Focus is lost either way."
   question: react/reconciliation/activity
 # 06 Context and composition
 - id: create-context-key
@@ -2285,7 +2285,7 @@
   question: react/context-and-composition/composition-patterns
 - id: hoc-prop-collision
   front: "Two HOCs inject the same prop name. Which wins?"
-  back: "The one closest to the component (the inner wrapper), without a warning. In the example `withTheme`'s `dark` overwrote `withUser`'s `user-pref`."
+  back: "It depends on where each sets it, and nothing warns. If both write it after `{...props}`, the inner wrapper wins: `withTheme`'s `dark` overwrote `withUser`'s `user-pref`. If both spread `props` last, the outer one wins."
   question: react/context-and-composition/composition-patterns
 - id: hoc-statics-not-copied
   front: "What happens to static properties like `Input.validate` through a HOC?"
@@ -2341,7 +2341,7 @@
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-name-rule
   front: "What do the docs say about hook names, and which tools rely on it?"
-  back: "\"Hook names must start with `use` followed by a capital letter.\" The `rules-of-hooks` lint rule allows hook calls only in components and `use` functions and checks they are called unconditionally; the React Compiler by default compiles functions named like components or hooks."
+  back: "\"Hook names must start with `use` followed by a capital letter.\" The `rules-of-hooks` lint rule allows hook calls only in components and `use` functions and checks they are called unconditionally; the React Compiler by default compiles functions so named that create JSX or call hooks."
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-no-use-without-hooks
   front: "Should a function that calls no hooks be named `use…`?"
@@ -2369,7 +2369,7 @@
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-use-mount
   front: "Why are \"lifecycle\" hooks like `useMount(fn)` discouraged?"
-  back: "The docs warn they hide dependencies from the `exhaustive-deps` rule, which checks only direct `useEffect` calls."
+  back: "The docs warn they hide dependencies from the `exhaustive-deps` rule, which by default checks only direct `useEffect` calls."
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-shared-value
   front: "How do you write a hook whose callers do share a value?"
@@ -2385,11 +2385,11 @@
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-no-runtime-concept
   front: "How does React 19.3.1 treat a custom hook at runtime?"
-  back: "It has no concept of one. Each built-in hook call appends a node to a list on the currently rendering component's fiber (`memoizedState`), and the next render matches calls by position. A custom hook just makes some of those calls. Implementation detail."
+  back: "It has no concept of one. Each call to a hook such as `useState` or `useEffect` (not `useContext` or `use`) appends a node to a list on the currently rendering component's fiber (`memoizedState`), and the next render matches calls by position. A custom hook just makes some of those calls. Implementation detail."
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-rules-transitive
   front: "Why do the Rules of Hooks apply transitively to custom hooks?"
-  back: "Calling a custom hook conditionally shifts the positions of every hook inside it. Its closures capture that render's props and state, like code written directly in the component."
+  back: "Skipping its call skips the nodes it owns, so every later hook that has a node is matched to the wrong one. Its closures capture that render's props and state, like code written directly in the component."
   question: react/context-and-composition/custom-hooks
 - id: custom-hook-use-online-status
   front: "What are the flaws of the docs' `useOnlineStatus` built on `useState` plus an effect, and the fix?"
@@ -2481,8 +2481,8 @@
   back: "Returns `true` if the objects are `Object.is`-equal. Otherwise it needs the same number of own keys and `Object.is` on every value. It never looks inside a value."
   question: react/performance/memoization
 - id: memo-impl-bailout
-  front: "In 19.3.1, what does `updateMemoComponent` check before bailing out of a `memo` component?"
-  back: "That the component has no pending update of its own and no changed context. Then it compares props with `arePropsEqual` or `shallowEqual`, and checks the `ref` is unchanged. Equal means React reuses the previous output."
+  front: "In React 19.3.1, what does React check before bailing out of a `memo` component?"
+  back: "That the props are equal by `arePropsEqual` or `shallowEqual`, that the `ref` is unchanged, and that the component has no pending update of its own and no changed context. Then React reuses the previous output."
   question: react/performance/memoization
 - id: memo-impl-hook-slot
   front: "In React 19.3.1, what do `useMemo` and `useCallback` store in the hook slot?"
@@ -2558,7 +2558,7 @@
   question: react/performance/react-compiler
 - id: compiler-memoization-for-correctness
   front: "Why can code that relies on memoization for correctness break under the compiler?"
-  back: "The docs list it as the main way the compiler breaks apps, and a compiler upgrade can change what is memoized. Pin an exact version."
+  back: "The docs list it as one of the main ways the compiler can break an app, and a compiler upgrade can change what is memoized. Pin an exact version."
   question: react/performance/react-compiler
 - id: compiler-keep-existing-memo
   front: "Should you delete existing `useMemo` and `useCallback` when adopting the compiler?"
@@ -2622,7 +2622,7 @@
   question: react/performance/react-compiler
 - id: compiler-tradeoffs
   front: "What does the compiler cost?"
-  back: "A Babel step in the build, larger output, a cache per component, and compiled code that's harder to step through. It makes the Rules of React load-bearing: breaking them can now freeze a value."
+  back: "An extra build step (usually Babel), larger output, a cache per component, and compiled code that's harder to step through. It makes the Rules of React load-bearing: breaking them can now freeze a value."
   question: react/performance/react-compiler
 - id: compiler-hook-not-cached-exercise
   front: "`useTotal(items)` calls no hooks and does a `reduce`. Does it run again when the parent re-renders with the same `items`, under the compiler?"
@@ -2646,7 +2646,7 @@
   question: react/performance/profiling
 - id: profiling-on-render-signature
   front: "What arguments does `<Profiler onRender>` receive?"
-  back: "`onRender(id, phase, actualDuration, baseDuration, startTime, commitTime)`, called after each commit. Use it for tests, dashboards and before/after comparisons."
+  back: "`onRender(id, phase, actualDuration, baseDuration, startTime, commitTime)`, called each time something in the wrapped subtree commits an update. Use it for tests, dashboards and before/after comparisons."
   question: react/performance/profiling
 - id: profiling-three-render-causes
   front: "What are the three causes of a component rendering, and what does a new object each render look like in the profiler?"
@@ -2670,7 +2670,7 @@
   question: react/performance/profiling
 - id: profiling-production-build
   front: "How do you profile a production build?"
-  back: "Import `createRoot` from `react-dom/profiling` instead of `react-dom/client`, or alias it in the bundler. Then `onRender` fires and the Scheduler track appears; the Components track lists only components inside a `<Profiler>`."
+  back: "Import `createRoot` from `react-dom/profiling` instead of `react-dom/client`, or alias it in the bundler. Then `onRender` fires and the Scheduler track appears; the Components track lists only components inside a `<Profiler>`, or all with the DevTools extension enabled."
   question: react/performance/profiling
 - id: profiling-nested-update
   front: "What does the `\"nested-update\"` phase of `onRender` mean?"
@@ -2722,7 +2722,7 @@
   question: react/performance/profiling
 - id: profiling-deep-equal-warning
   front: "What does the 19.3.1 source flag about deeply equal props?"
-  back: "Once per page load, a component without an update of its own whose props were all deeply equal and whose render took over 100 ms: \"This component received deeply equal props. It might benefit from useMemo or the React Compiler in its owner.\""
+  back: "A component without an update of its own whose changed props were all deeply equal and whose render took over 100 ms, not repeated for components inside it: \"This component received deeply equal props. It might benefit from useMemo or the React Compiler in its owner.\""
   question: react/performance/profiling
 - id: profiling-tool-tradeoffs
   front: "What are the trade-offs of the DevTools Profiler, Performance Tracks and `<Profiler>`?"
@@ -2835,7 +2835,7 @@
   question: react/concurrent-rendering/interruptible-rendering
 - id: concurrent-why-safe
   front: "Why is interrupting a render safe, and what is the price?"
-  back: "Rendering has no visible effects: React touches the DOM only in the commit, which is synchronous and uninterruptible. The price is that components must be pure, since a render may run several times or never commit."
+  back: "Rendering has no visible effects: React touches the DOM only in the commit, normally one synchronous, uninterruptible pass. The price is that components must be pure, since a render may run several times or never commit."
   question: react/concurrent-rendering/interruptible-rendering
 - id: concurrent-commit-uninterruptible
   front: "Why can't the commit be interrupted?"
@@ -2955,7 +2955,7 @@
   question: react/concurrent-rendering/transitions
 - id: transition-overlap
   front: "What happens when two Transitions overlap?"
-  back: "The docs say React currently batches ongoing Transitions together. In the example the Posts and Contact updates rendered as one, and only `contact` committed."
+  back: "Since React 19.3 they render independently, so a slow one doesn't hold up another. Two cases still commit together: updates to the same state, as in the example, and Transitions started while an async Action runs. The docs page still describes the old batching."
   question: react/concurrent-rendering/transitions
 - id: transition-demo-numbers
   front: "Click Posts then Contact 30 ms later: how long did the Contact click wait with and without a Transition?"
@@ -2971,11 +2971,11 @@
   question: react/concurrent-rendering/transitions
 - id: transition-is-pending-two-updates
   front: "Why does `isPending=true` commit immediately while `setTab` waits?"
-  back: "`isPending` is ordinary state updated twice. The `true` update has input priority and commits right away; the `false` update gets the Transition's lane and commits in the same render as your setter."
+  back: "`isPending` is ordinary state updated twice. The `true` update gets the sync lane and commits right away; the `false` update gets the Transition's lane and commits in the same render as your setter."
   question: react/concurrent-rendering/transitions
 - id: transition-entangled-lane
   front: "Why do updates inside an Action wait for the whole Action?"
-  back: "For an async callback the `false` value is a thenable that suspends the render until the Action ends. React reuses the same lane for every Transition started inside it (the entangled action lane)."
+  back: "For an async callback the `false` value is a thenable that suspends the render until the Action ends. React reuses the same lane for every Transition started while it runs, even an unrelated one (the entangled action lane)."
   question: react/concurrent-rendering/transitions
 - id: transition-controlled-input-restore
   front: "How did the test show React restoring a controlled input's value?"
@@ -3155,7 +3155,7 @@
   question: react/concurrent-rendering/scheduler
 - id: scheduler-force-frame-rate
   front: "What does `unstable_forceFrameRate(fps)` do?"
-  back: "Changes the 5 ms interval to `1000 / fps`. It is an unstable export, not something React calls."
+  back: "Changes the 5 ms interval to `1000 / fps`, rounded down. It is an unstable export, not something React calls."
   question: react/concurrent-rendering/scheduler
 - id: scheduler-tradeoff
   front: "What is the trade-off of a fixed 5 ms slice and a `MessageChannel` message?"
@@ -3183,11 +3183,11 @@
   question: react/concurrent-rendering/view-transition
 - id: viewtransition-share
   front: "How does a `share` transition work?"
-  back: "A boundary with a `name` is removed and another with the same `name` inserted in the same Transition; the browser morphs one into the other."
+  back: "A boundary with a `name` is removed and another with the same `name` inserted in the same Transition, both in the viewport; the browser morphs one into the other."
   question: react/concurrent-rendering/view-transition
 - id: viewtransition-names
   front: "How does React handle `view-transition-name`, and what should you do with `name`?"
-  back: "React sets generated unique names inline on the boundary's nearest DOM nodes only while setting up, then removes them. Give `name` only for shared elements, unique among mounted boundaries; a duplicate is an error."
+  back: "React sets generated unique names inline on the boundary's nearest DOM nodes only while setting up, then removes them. Give `name` only for shared elements, unique among mounted boundaries; a duplicate is an error, logged only in development."
   question: react/concurrent-rendering/view-transition
 - id: viewtransition-classes
   front: "What can the `enter`, `exit`, `update`, `share` and `default` props take?"
@@ -3260,7 +3260,7 @@
   question: react/suspense/suspense-mechanics
 - id: suspense-what-suspends
   front: "What suspends a component, per the docs?"
-  back: "Reading a pending promise with `use` (directly or via a Suspense-enabled framework), rendering a `lazy` component whose code hasn't loaded, and some resources React manages, such as a stylesheet rendered with `precedence`."
+  back: "Reading a pending promise with `use` (directly or via a Suspense-enabled framework), rendering a `lazy` component whose code hasn't loaded, and some resources React manages: a stylesheet with `precedence`, or new fonts and visible images when a `<ViewTransition>` animates the reveal."
   question: react/suspense/suspense-mechanics
 - id: suspense-effect-fetch-invisible
   front: "Does fetching in an Effect or event handler show the Suspense fallback?"
@@ -3280,7 +3280,7 @@
   question: react/suspense/suspense-mechanics
 - id: suspense-reveal-throttle
   front: "How are Suspense reveals throttled?"
-  back: "React reveals suspended content at most once every 300 ms, so boundaries that become ready close together appear at once instead of popping in one by one."
+  back: "React reveals suspended content at most once every 300 ms, so boundaries that become ready within the same window appear at once instead of popping in one by one."
   question: react/suspense/suspense-mechanics
 - id: suspense-nested-boundaries
   front: "Where should `<Suspense>` boundaries go?"
@@ -3328,11 +3328,11 @@
   question: react/suspense/suspense-mechanics
 - id: suspense-impl-unwind
   front: "How does the work loop find the boundary when something suspends?"
-  back: "`handleThrow` records why the render stopped; `throwException` finds the nearest boundary from the suspense handler stack, marks it to capture and attaches a listener to the promise. Rendering resumes at that boundary with its fallback."
+  back: "`handleThrow` records why the render stopped; `throwException` finds the nearest boundary from the suspense handler stack, marks it to capture and queues the promise on it. Rendering resumes at that boundary with its fallback."
   question: react/suspense/suspense-mechanics
 - id: suspense-impl-retry-lane
   front: "How does the retry commit after the promise settles?"
-  back: "The listener schedules a render on a retry lane. The component calls `use` again, the promise's `status` is `fulfilled`, and `use` returns `value` synchronously."
+  back: "A listener attached when the fallback commits schedules a render on a retry lane. The component calls `use` again, the promise's `status` is `fulfilled`, and `use` returns `value` synchronously."
   question: react/suspense/suspense-mechanics
 - id: suspense-impl-throttle
   front: "How does the 300 ms throttle work in 19.3.1?"
@@ -3348,7 +3348,7 @@
   question: react/suspense/suspense-mechanics
 - id: suspense-dashboard-scenario
   front: "How should you place boundaries for a dashboard with three charts?"
-  back: "One boundary per chart gives independent skeletons, and the throttle merges charts finishing within 300 ms into one reveal. Nest a page-level fallback outside. Make date changes a Transition so old charts stay visible."
+  back: "One boundary per chart gives independent skeletons, and the throttle reveals charts that become ready in the same 300 ms window together. Nest a page-level fallback outside. Make date changes a Transition so old charts stay visible."
   question: react/suspense/suspense-mechanics
 - id: suspense-tradeoff
   front: "What does Suspense cost in return for moving loading states out of components?"
@@ -3396,11 +3396,11 @@
   question: react/suspense/use-api
 - id: use-uncached-warning
   front: "When does \"A component was suspended by an uncached promise\" appear?"
-  back: "Only when the new promise was already resolved, as with `Promise.resolve(data)`. With pending ones nothing was logged, even in a Transition (the old content simply stayed). Don't trust the warning."
+  back: "In 19.3.1, only when each new promise settled almost at once, as with `Promise.resolve(data)` or a 0 ms timer. With slower ones nothing was logged, even in a Transition (the old content simply stayed). Don't trust the warning."
   question: react/suspense/use-api
 - id: use-demo-requests
   front: "In the cached versus uncached demo, what were the request counts and result after 1 s?"
-  back: "Cached: 1 request, `user 1` shown. Uncached: 13 requests and still `loading`. Chrome 156, Firefox 159, React 19.3.1, both builds, no warning."
+  back: "Cached: 1 request, `user 1` shown. Uncached: 13 requests (11 to 13 in repeat runs) and still `loading`. Chrome 156, Firefox 159, React 19.3.1, both builds, no warning."
   question: react/suspense/use-api
 - id: use-cache-never-forgets
   front: "What is the problem with a plain `Map` cache?"
@@ -3432,7 +3432,7 @@
   question: react/suspense/suspense-and-transitions
 - id: transitions-deferred-value
   front: "What if the `useDeferredValue` background re-render suspends?"
-  back: "It is a Transition too, so the user keeps seeing the stale value instead of a fallback."
+  back: "It is non-urgent too, so the user keeps seeing the stale value instead of a fallback."
   question: react/suspense/suspense-and-transitions
 - id: transitions-new-boundary
   front: "Does a Transition wait for a `<Suspense>` that appears for the first time in this update?"
@@ -3444,7 +3444,7 @@
   question: react/suspense/suspense-and-transitions
 - id: transitions-only-non-urgent
   front: "Does React ever delay an urgent render to avoid a fallback?"
-  back: "No. Only non-urgent updates get this treatment. That is why Suspense-enabled routers wrap navigations in Transitions by default."
+  back: "No. Only non-urgent updates get this treatment. That is why Suspense-enabled routers are expected to wrap navigations in Transitions by default."
   question: react/suspense/suspense-and-transitions
 - id: transitions-demo-log
   front: "In the Bob/Ann demo, how do the logs differ with and without `key={user}` on the boundary?"
@@ -3540,7 +3540,7 @@
   question: react/suspense/error-boundaries
 - id: errorboundary-two-methods
   front: "Why two methods instead of one?"
-  back: "`getDerivedStateFromError` runs in the render phase so React can switch to the fallback before committing; it must stay pure. `componentDidCatch` runs after the commit, where side effects like logging are allowed."
+  back: "`getDerivedStateFromError` runs in the render phase so React can switch to the fallback before committing; it must stay pure. `componentDidCatch` runs during the commit, where side effects like logging are allowed."
   question: react/suspense/error-boundaries
 - id: errorboundary-caught
   front: "Which errors does a boundary catch?"
@@ -3548,7 +3548,7 @@
   question: react/suspense/error-boundaries
 - id: errorboundary-not-caught
   front: "Which errors does a boundary not catch?"
-  back: "Event handlers, asynchronous code (`setTimeout`, promise callbacks, code after `await`), the boundary's own errors (they go to the next boundary up), and server rendering (falls back to the nearest `<Suspense>`)."
+  back: "Event handlers, asynchronous code (`setTimeout`, promise callbacks, code after `await` outside a `useTransition` Action), the boundary's own errors (they go to the next boundary up), and server rendering (falls back to the nearest `<Suspense>`)."
   question: react/suspense/error-boundaries
 - id: errorboundary-why-not-async
   front: "Why doesn't a boundary catch async errors?"
@@ -3584,7 +3584,7 @@
   question: react/suspense/error-boundaries
 - id: errorboundary-recoverable
   front: "What is `onRecoverableError` for?"
-  back: "Errors React recovered from itself, such as a concurrent render that threw once and succeeded on synchronous retry, or hydration mismatches. The original error is in `error.cause`."
+  back: "Errors React recovered from itself, such as a concurrent render that threw once and succeeded on synchronous retry, or hydration mismatches. When React wraps a thrown error, the original is in `error.cause`."
   question: react/suspense/error-boundaries
 - id: errorboundary-sync-retry
   front: "What does React do before showing a boundary's fallback?"

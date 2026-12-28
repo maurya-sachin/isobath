@@ -1,6 +1,6 @@
 ---
 title: "How does reconciliation decide what to update in the DOM?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -15,7 +15,7 @@ related:
   - react/performance/memoization
   - react/concurrent-rendering/fiber
   - browser/the-dom/inserting-and-moving-nodes
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://legacy.reactjs.org/docs/reconciliation.html#motivation
   - https://legacy.reactjs.org/docs/reconciliation.html#elements-of-different-types
@@ -100,7 +100,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 **A:** Not one level deep: `<Child />` → `<><Child /></>` kept state in React 19.3.1. Two levels, `<><><Child /></></>`, remounted it, as the Fragment docs' caveat says.
 
 **Q:** Is the heuristic ever wrong?
-**A:** It's never incorrect, only sometimes wasteful. Two component types with nearly identical output are rebuilt rather than patched, and a moved subtree is recreated. The legacy docs suggest using one type if you alternate between similar ones.
+**A:** The output always matches your elements, but it can be wasteful: similar component types are rebuilt rather than patched (the legacy docs suggest using one type), and a moved subtree is recreated. Wrong keys, such as an index in a reordered list, can also leave state on the wrong item.
 
 ## Deep dive
 

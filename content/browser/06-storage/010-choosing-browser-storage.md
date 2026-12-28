@@ -1,6 +1,6 @@
 ---
 title: "Cookies, `localStorage`, `sessionStorage`, or IndexedDB — how do you choose?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -11,7 +11,7 @@ related:
   - browser/storage/indexeddb-transactions
   - browser/storage/quotas-and-eviction
   - browser/workers/service-worker-caching
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "localStorage cap: 5,242,880 UTF-16 units in Chrome 156, Firefox 159"
   - "Cookie Store API: Chrome 87+, Firefox 140+, Safari 18.4+"
@@ -29,7 +29,7 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/getDirectory#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria#other_web_technologies
   - https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
-  - https://privacysandbox.google.com/cookies/storage-partitioning
+  - https://developer.chrome.com/docs/privacy-security/storage-partitioning
 tldr: >
   Choose by who needs the data and its shape. Cookies (4 KiB each) travel with every matching
   request, so keep them for state the server needs, like a session id. `localStorage` and

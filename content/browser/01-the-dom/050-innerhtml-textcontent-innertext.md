@@ -1,6 +1,6 @@
 ---
 title: "How do `innerHTML`, `textContent`, `innerText`, and `setHTML()` differ?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,9 +10,10 @@ related:
   - browser/rendering-pipeline/forced-synchronous-layout
   - browser/web-components/declarative-shadow-dom
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
-verified: 2026-10
+verified: 2026-12
 perishable:
   - setHTML() and Sanitizer shipped in Chrome 146 and Firefox 148; not Safari
+  - appendHTML(), streamHTML() family and runScripts shipped only in Chrome 157
 sources:
   - https://dom.spec.whatwg.org/#dom-node-textcontent
   - https://dom.spec.whatwg.org/#string-replace-all
@@ -25,6 +26,8 @@ sources:
   - https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute
   - https://html.spec.whatwg.org/multipage/dom.html#get-the-text-steps
   - https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTML#browser_compatibility
+  - https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe
+  - https://web.dev/blog/web-platform-11-2026
 tldr: >
   `innerHTML` serialises children to markup and parses markup on set; inserted `<script>`s don't
   run, but event-handler attributes do. `textContent` reads all descendant text, hidden or not,
@@ -34,16 +37,16 @@ tldr: >
 
 ## Answer
 
-**`innerHTML`.** The getter serialises the element's children as HTML. The setter runs the HTML fragment parser with the element as context and replaces all children with the result. Two consequences:
+**`innerHTML`.** The getter serialises the element's children as HTML. The setter runs the HTML fragment parser with the element as context and replaces all children with the result. So:
 
 - `<script>` elements it creates never execute: the fragment is parsed in an inert scripting mode.
 - Everything else is live markup. `<img src=x onerror=…>` runs its handler when the image fails, so assigning untrusted strings is an XSS hole.
 
-**`textContent`.** Defined by the DOM Standard on every node. On an element it returns the concatenated data of all descendant `Text` nodes in tree order: including text in `<script>`, `<style>`, and elements hidden by CSS or `hidden`. On `document` it's `null`. The setter replaces all children with one `Text` node (none for `""`), so markup is never parsed. It's the safe, cheap way to write text.
+**`textContent`.** Defined by the DOM Standard on every node. On an element it returns the concatenated data of all descendant `Text` nodes in tree order: including text in `<script>`, `<style>`, and elements hidden by CSS or `hidden`. On `document` it's `null`. The setter replaces all children with one `Text` node (none for `""`), so markup is never parsed: the safe way to write text.
 
-**`innerText`.** Defined by the HTML Standard on `HTMLElement`, it returns the text *as rendered*: elements with `display: none` or non-visible `visibility` are skipped, `text-transform` is applied, and block boundaries and `<br>` become line breaks. That needs up-to-date styles and layout, so reading it after DOM changes forces a synchronous layout. If the element itself isn't rendered, it falls back to `textContent`-style output. The setter turns `\n` into `<br>`.
+**`innerText`.** Defined by the HTML Standard on `HTMLElement`, it returns the text *as rendered*: elements with `display: none` or non-visible `visibility` are skipped, `text-transform` is applied, and block boundaries and `<br>` become line breaks. That needs up-to-date layout, so reading it after DOM changes forces a synchronous one. If the element itself isn't rendered, it falls back to `textContent`-style output. The setter turns `\n` into `<br>`.
 
-**`setHTML(html, { sanitizer })`.** Parses like `innerHTML`, then sanitises before inserting. With no sanitizer it uses the built-in safe default, which keeps only elements categorised Default (`<b>`, `<p>`… but not `<img>`), and drops comments, `data-*` attributes and `javascript:` URLs. With a custom config it still removes everything unsafe, such as `<script>` and `on*` handlers, whatever the config allows. `setHTMLUnsafe()` is the unsanitised counterpart that, unlike `innerHTML`, parses declarative shadow roots. The Sanitizer API moved from its WICG draft into the HTML Standard; `setHTML()` shipped in Chrome 146 and Firefox 148, not in Safari.
+**`setHTML(html, { sanitizer })`.** Parses like `innerHTML`, then sanitises before inserting. The built-in safe default keeps only elements categorised Default (`<b>`, `<p>`… but not `<img>`), and drops comments, `data-*` attributes and `javascript:` URLs. With a custom config it still removes everything unsafe, such as `<script>` and `on*` handlers. `setHTMLUnsafe()` is the unsanitised counterpart that, unlike `innerHTML`, parses declarative shadow roots; its scripts run only with `{ runScripts: true }` (Chrome 157+). The Sanitizer API is now in the HTML Standard; `setHTML()` shipped in Chrome 146 and Firefox 148, not in Safari. Chrome 157 added siblings such as `appendHTML()` and `streamHTML()`.
 
 ## Example
 

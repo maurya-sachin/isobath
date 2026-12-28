@@ -1,6 +1,6 @@
 ---
 title: "What is the DOM, and how do nodes, elements, and the document relate?"
-status: draft
+status: published
 difficulty: easy
 frequency: 4
 core: false
@@ -10,7 +10,9 @@ related:
   - browser/the-dom/querying-and-traversal
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
   - browser/web-components/shadow-dom-encapsulation
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Only Chrome 150+ parses HTML processing instructions as nodes
 sources:
   - https://dom.spec.whatwg.org/#trees
   - https://dom.spec.whatwg.org/#concept-node-tree
@@ -19,6 +21,8 @@ sources:
   - https://dom.spec.whatwg.org/#dom-node-parentelement
   - https://dom.spec.whatwg.org/#interface-element
   - https://html.spec.whatwg.org/multipage/dom.html#elements-in-the-dom
+  - https://developer.mozilla.org/en-US/docs/Web/API/ProcessingInstruction
+  - https://developer.chrome.com/blog/declarative-partial-updates
 tldr: >
   The DOM is the document as a tree of objects. Every object in it is a `Node`: the `Document` at
   the root, a doctype, elements, text, comments. `Element` is the node type for tags, and
@@ -30,16 +34,17 @@ tldr: >
 
 The DOM (Document Object Model) is the in-memory tree the browser builds from HTML, plus the API scripts use to read and change it. The WHATWG DOM Standard defines the tree and its generic interfaces; the HTML Standard defines the HTML element classes on top.
 
-**Node** is the base interface for everything in the tree. Every node has a primary type, reported by `nodeType`:
+**Node** is the base interface for everything in the tree. `nodeType` reports which kind a node is; these are the main ones:
 
 - `Document` (9): the root, exposed as `document`.
 - `DocumentType` (10): the `<!doctype html>`.
 - `Element` (1): a tag.
 - `Text` (3) and `Comment` (8), both `CharacterData`: leaves that hold a string.
+- `ProcessingInstruction` (7): `<?name …>`. Long an XML-only node, but Chrome 150+ also creates it from HTML; other browsers parse it as a comment.
 - `DocumentFragment` (11): a parentless container for building subtrees. A shadow root is one too.
 - `Attr` (2) is a `Node` for historical reasons, but it never has a parent: attributes hang off their element, not the tree.
 
-The standard constrains the shape. A document has at most one doctype and one element child, `<html>`, which is `document.documentElement`. Elements contain elements and character data.
+The standard constrains the shape. A document has at most one doctype and one element child (`<html>` in an HTML page), which is `document.documentElement`, and no text of its own. Elements contain elements and character data.
 
 **Element vs HTMLElement.** `Element` holds what every markup element shares: attributes, `id`, `classList`, selectors. `HTMLElement` adds HTML-only features such as `hidden`, `title` and `click()`, and each tag gets a subclass: `<p>` is `HTMLParagraphElement`. SVG elements are `Element`s but not `HTMLElement`s. An unrecognised name such as `<foo>` becomes `HTMLUnknownElement`; a valid custom element name such as `<x-foo>` gets plain `HTMLElement`, so a later upgrade only extends the chain.
 

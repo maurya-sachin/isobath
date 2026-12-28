@@ -1,6 +1,6 @@
 ---
 title: "How do children, render props, compound components, and HOCs compare?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -13,7 +13,7 @@ related:
   - react/reconciliation/preserving-and-resetting-state
   - react/performance/memoization
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children
   - https://react.dev/learn/passing-data-deeply-with-context#before-you-use-context
@@ -84,7 +84,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 ## Pitfalls
 
 - Applying a HOC inside a component body: `const Wrapped = withTheme(Counter)` makes a new component type each render, so React remounts it and its state resets.
-- Two HOCs injecting the same prop name. The one closest to the component wins without a warning.
+- Two HOCs injecting the same prop name. One silently overwrites the other: the inner HOC wins when both set the prop after `{...props}`, the outer one when both spread `props` last.
 - Building compound components with `Children.map` and `cloneElement`. Wrapping a `<Tab>` in a fragment or another component hides it from the parent; context doesn't care how deep a part sits.
 - Passing an inline render prop to a `memo` component. The new function each render defeats the comparison.
 
@@ -124,7 +124,7 @@ typeof Enhanced.validate;
 // <Enhanced ref={ref} /> logs "dark ada"; ref.current is the <input>
 ```
 
-`withUser`'s `theme` was overwritten by `withTheme`, the inner wrapper, without a warning. Statics stay on the original component unless the HOC copies them.
+`withUser`'s `theme` was overwritten without a warning by `withTheme`, the inner wrapper, because it sets `theme` after spreading `props`. With `theme` written before `{...props}` in both HOCs, the outer value won. Statics stay on the original component unless the HOC copies them.
 
 ### Trade-offs
 

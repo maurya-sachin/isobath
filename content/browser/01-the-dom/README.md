@@ -1,6 +1,6 @@
 # 01 — The DOM
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 The document as a tree of objects: node types, live and static collections, attributes versus properties, and inserting, moving, querying and serialising nodes.
 
@@ -29,12 +29,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What is the DOM, and how do nodes, elements, and the document relate?](010-dom-tree-and-node-types.md) | easy | 🟡 draft |
-| 020 | [What's the difference between a live `HTMLCollection` and a static `NodeList`?](020-live-vs-static-collections.md) | medium | 🟡 draft |
-| 030 | [What's the difference between an attribute and a property?](030-attributes-vs-properties.md) | medium | 🟡 draft |
-| 040 | [How do you insert, move, and remove nodes efficiently?](040-inserting-and-moving-nodes.md) | medium | 🟡 draft |
-| 050 | [How do `innerHTML`, `textContent`, `innerText`, and `setHTML()` differ?](050-innerhtml-textcontent-innertext.md) | medium | 🟡 draft |
-| 060 | [How do `querySelector()`, `closest()`, `matches()`, and `TreeWalker` find nodes?](060-querying-and-traversal.md) | easy | 🟡 draft |
+| 010 | [What is the DOM, and how do nodes, elements, and the document relate?](010-dom-tree-and-node-types.md) | easy | 🟢 published |
+| 020 | [What's the difference between a live `HTMLCollection` and a static `NodeList`?](020-live-vs-static-collections.md) | medium | 🟢 published |
+| 030 | [What's the difference between an attribute and a property?](030-attributes-vs-properties.md) | medium | 🟢 published |
+| 040 | [How do you insert, move, and remove nodes efficiently?](040-inserting-and-moving-nodes.md) | medium | 🟢 published |
+| 050 | [How do `innerHTML`, `textContent`, `innerText`, and `setHTML()` differ?](050-innerhtml-textcontent-innertext.md) | medium | 🟢 published |
+| 060 | [How do `querySelector()`, `closest()`, `matches()`, and `TreeWalker` find nodes?](060-querying-and-traversal.md) | easy | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 ---
 title: "Is `dispatchEvent()` synchronous, and why do microtasks run differently for a real click?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/html-event-loop/rendering-steps
   - browser/events/custom-events
   - browser/events/default-actions-and-propagation
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#dom-eventtarget-dispatchevent
   - https://dom.spec.whatwg.org/#concept-event-listener-inner-invoke
@@ -40,7 +40,7 @@ So the difference is who is on the stack:
 
 This is about the stack, not about `isTrusted`. A trusted `focus` event fired synchronously by `el.focus()` behaves like the scripted case.
 
-It matters when a listener awaits and then touches the event. After an `await` in a real-click listener, dispatch is still in progress: `currentTarget` is set and `preventDefault()` still cancels the default action. With `el.click()`, the same code runs after dispatch ended: `currentTarget` is `null` and canceling is too late. Tests that use `el.click()` or `dispatchEvent()` can therefore pass while real users see different behaviour.
+It matters when a listener awaits and then touches the event. After awaiting an already settled promise in a real-click listener, dispatch is still in progress: `currentTarget` is set and `preventDefault()` still cancels the default action. With `el.click()`, the same code runs after dispatch ended: `currentTarget` is `null` and canceling is too late. Awaiting real work, such as a `fetch()` or a timer, is too late in both cases. Tests that use `el.click()` or `dispatchEvent()` can therefore pass while real users see different behaviour.
 
 ## Example
 
@@ -68,7 +68,7 @@ setTimeout(() => console.log(log.join(', ')));
 ## Pitfalls
 
 - Assuming `dispatchEvent()` is asynchronous like a posted message. Every listener has run before it returns.
-- Calling `preventDefault()` after an `await` in a listener. It works for a real click and silently does nothing for `el.click()`; call it before the first `await`.
+- Calling `preventDefault()` after an `await` in a listener. At best it works for a real click when the promise was already settled; for `el.click()` it silently does nothing. So call it before the first `await`.
 - Trusting a unit test that drives UI with `el.click()` to reproduce microtask ordering. Use real input (WebDriver, Puppeteer, Playwright) when ordering matters.
 - Reading `event.currentTarget` after an `await`. It is `null` once dispatch ends; save it before awaiting.
 

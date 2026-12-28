@@ -1,6 +1,6 @@
 ---
 title: "How do you expose a limited imperative API with `useImperativeHandle`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -12,7 +12,7 @@ related:
   - react/effects/layout-effects
   - react/context-and-composition/composition-patterns
   - react/forms-and-actions/controlled-vs-uncontrolled
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/reference/react/useImperativeHandle#parameters
   - https://react.dev/reference/react/useImperativeHandle#exposing-a-custom-ref-handle-to-the-parent-component

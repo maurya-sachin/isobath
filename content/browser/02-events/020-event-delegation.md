@@ -1,6 +1,6 @@
 ---
 title: "What is event delegation, and when does it break?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - browser/events/default-actions-and-propagation
   - browser/the-dom/querying-and-traversal
   - browser/web-components/shadow-dom-encapsulation
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://dom.spec.whatwg.org/#concept-event-dispatch
   - https://dom.spec.whatwg.org/#dom-element-closest

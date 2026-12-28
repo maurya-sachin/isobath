@@ -5,7 +5,7 @@
   question: browser/the-dom/dom-tree-and-node-types
 - id: dom-node-types-and-numbers
   front: "Which `nodeType` numbers do `Element`, `Text`, `Comment`, `Document`, `DocumentType` and `DocumentFragment` report?"
-  back: "`Element` is 1, `Text` 3, `Comment` 8, `Document` 9, `DocumentType` 10 and `DocumentFragment` 11. `Attr` is 2."
+  back: "`Element` is 1, `Text` 3, `Comment` 8, `Document` 9, `DocumentType` 10 and `DocumentFragment` 11. `Attr` is 2 and `ProcessingInstruction` 7."
   question: browser/the-dom/dom-tree-and-node-types
 - id: dom-attr-is-node-not-child
   front: "`Attr` is a `Node`. Does it ever appear in `childNodes`?"
@@ -13,7 +13,7 @@
   question: browser/the-dom/dom-tree-and-node-types
 - id: dom-document-shape
   front: "What shape does the standard constrain a `Document` to?"
-  back: "At most one doctype and one element child, `<html>`, which is `document.documentElement`. Elements contain elements and character data."
+  back: "At most one doctype and one element child (`<html>` in an HTML page), which is `document.documentElement`, and no text of its own. Elements contain elements and character data."
   question: browser/the-dom/dom-tree-and-node-types
 - id: dom-characterdata-leaves
   front: "Which node types are `CharacterData`, and what do they hold?"
@@ -125,7 +125,7 @@
   question: browser/the-dom/attributes-vs-properties
 - id: attrs-string-missing
   front: "What does a reflected string property return when the attribute is missing?"
-  back: "`\"\"`, not `null`."
+  back: "`\"\"`, not `null`. Nullable ones, such as `ariaLabel`, are the exception: they return `null`."
   question: browser/the-dom/attributes-vs-properties
 - id: attrs-url-reflection
   front: "What do `a.href` and `img.src` return versus `getAttribute('href')`?"
@@ -156,7 +156,7 @@
   back: "No to both. A made-up attribute gets no property, and expando properties never reach the markup. Use `setAttribute()` or `dataset`."
   question: browser/the-dom/attributes-vs-properties
 - id: attrs-input-value-default
-  front: "For `<input>`, what is the `value` attribute versus the `value` property?"
+  front: "For a text-like `<input>`, what is the `value` attribute versus the `value` property?"
   back: "The attribute is only the default value, reflected by `defaultValue`. The `value` property is the current value, and `getAttribute('value')` does not return what the user typed."
   question: browser/the-dom/attributes-vs-properties
 - id: attrs-dirty-value-flag
@@ -225,7 +225,7 @@
   question: browser/the-dom/inserting-and-moving-nodes
 - id: insert-movebefore-throws
   front: "When does `moveBefore()` throw `HierarchyRequestError`?"
-  back: "When the node and the new parent don't share a root (for example a node not yet in the document) or the node isn't an element or character data. Fall back to `insertBefore()` there."
+  back: "When the node and the new parent don't share a shadow-including root (for example, only one is in the document) or the node isn't an element or character data. Fall back to `insertBefore()` there."
   question: browser/the-dom/inserting-and-moving-nodes
 - id: insert-movebefore-support
   front: "Which browsers shipped `moveBefore()`, and how should you call it?"
@@ -281,7 +281,7 @@
   question: browser/the-dom/innerhtml-textcontent-innertext
 - id: html-sethtmlunsafe
   front: "How does `setHTMLUnsafe()` differ from `innerHTML`?"
-  back: "It is the unsanitised counterpart of `setHTML()` and, unlike `innerHTML`, it parses declarative shadow roots."
+  back: "It is the unsanitised counterpart of `setHTML()` and, unlike `innerHTML`, it parses declarative shadow roots. In Chrome 157+ its scripts run if you pass `{ runScripts: true }`."
   question: browser/the-dom/innerhtml-textcontent-innertext
 - id: html-sethtml-support
   front: "Which browsers shipped `setHTML()` and the Sanitizer, and where is it specified?"
@@ -325,7 +325,7 @@
   question: browser/the-dom/querying-and-traversal
 - id: query-getelementbyid-vs-qs
   front: "`getElementById()` or `querySelector('#id')`, for an ID such as `1a`?"
-  back: "Both return the first element with that ID in tree order. `getElementById()` takes the raw ID; `querySelector()` needs `#\\31 a` (from `CSS.escape('1a')`). `getElementById()` exists only on `Document` and `DocumentFragment`."
+  back: "Both return the first element with that ID in tree order. `getElementById()` takes the raw ID; `querySelector()` needs `#\\31 a` (from `CSS.escape('1a')`). HTML elements don't have `getElementById()`; `Document` and `DocumentFragment` do."
   question: browser/the-dom/querying-and-traversal
 - id: query-pseudo-elements
   front: "Can `querySelector()` match a pseudo-element like `p::before`?"
@@ -345,7 +345,7 @@
   question: browser/the-dom/querying-and-traversal
 - id: query-treewalker-mutation
   front: "How does a `TreeWalker` behave when the tree changes during the walk?"
-  back: "It follows the tree as it is when you step, so it handles mutations during the walk."
+  back: "Each step reads the tree as it is then, so nodes added ahead are visited. But if you remove `currentNode`, the walker is stranded in the detached subtree; step on before removing. A `NodeIterator` adjusts itself."
   question: browser/the-dom/querying-and-traversal
 - id: query-nodeiterator-reject
   front: "How does `FILTER_REJECT` differ between `NodeIterator` and `TreeWalker`?"
@@ -394,7 +394,7 @@
   question: browser/events/event-dispatch-phases
 - id: dispatch-load-not-window
   front: "Does `window` see every bubbling event, e.g. an `<img>`'s `load`?"
-  back: "No. A `Document` returns no parent for `load` events, so an `<img>`'s `load` reaches `document` listeners but never `window` ones."
+  back: "No. A `Document` returns no parent for `load` events, so an `<img>`'s `load`, which doesn't bubble anyway, reaches capture listeners on `document` but no listener on `window`."
   question: browser/events/event-dispatch-phases
 - id: dispatch-this-in-listener
   front: "What does `this` refer to in a listener?"
@@ -522,7 +522,7 @@
   question: browser/events/default-actions-and-propagation
 - id: propagation-activation-behaviour
   front: "When do defaults like links, buttons, checkboxes and form submission run, and who can cancel them?"
-  back: "Activation behaviour runs after dispatch finishes, so any listener on the path can cancel it, and so can a `click()` or `dispatchEvent()` from script."
+  back: "Activation behaviour runs after dispatch finishes, so any listener on the path can cancel it. A `click()` or a dispatched `click` `MouseEvent` from script triggers it too."
   question: browser/events/default-actions-and-propagation
 - id: propagation-checkbox-toggle
   front: "Why does a click handler on a checkbox already see the new `checked` value?"
@@ -602,7 +602,7 @@
   question: browser/events/listener-options
 - id: options-handler-properties
   front: "How do event handler properties like `el.onclick` behave?"
-  back: "One handler per event type: assigning replaces it, `null` removes it, and returning `false` cancels the event. The first non-null assignment adds a non-capture listener at that point in the list; later assignments keep that position."
+  back: "One handler per event type: assigning replaces it, `null` removes it, and returning `false` cancels the event. The first non-null assignment adds a non-capture listener at that point in the list; later assignments keep that position until `null` removes the listener."
   question: browser/events/listener-options
 - id: options-support-versions
   front: "In which browser versions did `once` and `signal` arrive?"
@@ -610,7 +610,7 @@
   question: browser/events/listener-options
 - id: options-passive-default-support
   front: "In which browsers are touch and `wheel` listeners passive by default?"
-  back: "Touch listeners in Chrome 55, Firefox 61 and Safari 11.1; `wheel` listeners in Chrome 73 and Firefox 84, not Safari."
+  back: "Touch listeners since Chrome 56, Firefox 61 and Safari 11.1; `wheel` listeners since Chrome 73, Firefox 84 and Safari 14.1."
   question: browser/events/listener-options
 - id: options-wheel-uncancelable
   front: "What happens to `cancelable` when every `wheel` listener is passive?"
@@ -654,7 +654,7 @@
   question: browser/events/custom-events
 - id: custom-user-activation
   front: "Which events grant user activation, and does a dispatched one?"
-  back: "Only trusted `keydown`, `mousedown`, `pointerdown`, `pointerup` and `touchend` events. Untrusted events grant none, so they can't unlock activation-gated APIs like `requestFullscreen()`."
+  back: "Only trusted `keydown` (not Esc), `mousedown`, `pointerdown` (mouse), `pointerup` (touch or pen) and `touchend` events. Untrusted events grant none, so they can't unlock activation-gated APIs like `requestFullscreen()`."
   question: browser/events/custom-events
 - id: custom-events-notify
   front: "Does a synthetic event cause the action it names, e.g. a `keydown` typing a character?"
@@ -706,7 +706,7 @@
   question: browser/events/dispatch-and-microtasks
 - id: microtask-await-preventdefault
   front: "Does `preventDefault()` after an `await` in a click listener work?"
-  back: "For a real click, yes: dispatch is still in progress and `currentTarget` is set. For `el.click()` the code runs after dispatch ended, `currentTarget` is `null` and canceling is too late. Call it before the first `await`."
+  back: "For a real click, only if the promise was already settled: dispatch is still in progress and `currentTarget` is set. After a `fetch()` or timer, or for `el.click()`, dispatch has ended and canceling is too late. Call it before the first `await`."
   question: browser/events/dispatch-and-microtasks
 - id: microtask-test-pitfall
   front: "Why can tests using `el.click()` pass while real users see different behaviour?"
@@ -734,7 +734,7 @@
   question: browser/events/input-events
 - id: input-pointer-capture
   front: "What does `el.setPointerCapture(event.pointerId)` do?"
-  back: "It sends that pointer's later events to `el` even after the pointer leaves it, until `pointerup`. Without it a drag stops updating when the pointer leaves the element."
+  back: "It sends that pointer's later events to `el` even after the pointer leaves it, until `pointerup`. Without it a mouse drag stops updating when the pointer leaves the element; touch is captured implicitly."
   question: browser/events/input-events
 - id: input-touch-action
   front: "Why set CSS `touch-action: none` on a touch drag?"
@@ -823,7 +823,7 @@
   question: browser/html-event-loop/rendering-steps
 - id: loop-loading-message
   front: "Why doesn't a \"Loading…\" message set before a long synchronous job appear?"
-  back: "No rendering task can run until the current task ends, so it is never painted. Yield to the event loop first. In the exercise the frame showed `Saved`, never `Saving…`."
+  back: "No rendering task can run until the current task ends, so it is never painted. End the task and let a frame happen first. In the exercise the frame showed `Saved`, never `Saving…`."
   question: browser/html-event-loop/rendering-steps
 - id: loop-timeout-vs-raf-order
   front: "Does `setTimeout(fn, 0)` run before or after the next `requestAnimationFrame` callback?"
@@ -867,7 +867,7 @@
   question: browser/html-event-loop/rendering-steps
 - id: loop-spinner-fix
   front: "How do you make feedback appear before a slow synchronous click job?"
-  back: "End the task after the feedback: run the slow part after `await scheduler.yield()`, or in a `setTimeout` queued from a `requestAnimationFrame` callback. Better still, move the parsing to a worker."
+  back: "End the task and let a frame happen: run the slow part in a `setTimeout` queued from a `requestAnimationFrame` callback. `scheduler.yield()` ends the task but doesn't promise a frame first. Better still, move the work to a worker."
   question: browser/html-event-loop/rendering-steps
 - id: loop-batching-tradeoff
   front: "What does batching visual work into one step per frame cost?"
@@ -982,8 +982,8 @@
   back: "Neither follows it exactly: a 50 ms callback on a 100 ms interval still started every 100 ms in both."
   question: browser/html-event-loop/timer-accuracy
 - id: timer-interval-after-block
-  front: "After a 100 ms interval is blocked for 1,050 ms, when is the next run in Chrome 156 versus Firefox 159?"
-  back: "It runs once about 1,050 ms in. Chrome 156 then went back to its original 100 ms grid (next run at 1,201 ms); Firefox 159 re-based on the late run (1,250 ms). Neither replayed the missed runs."
+  front: "After a 100 ms interval is blocked for 1,050 ms, when is the next run in Chrome 159 versus Firefox 159?"
+  back: "It runs once about 1,050 ms in. Chrome 159 then went back to its original 100 ms grid (next run at 1,100 ms); Firefox 159 re-based on the late run (1,250 ms). Neither replayed the missed runs."
   question: browser/html-event-loop/timer-accuracy
 - id: timer-use-for
   front: "Are timers for \"not before\" or \"exactly at\", and what should you use instead for visuals and yielding?"
@@ -1031,7 +1031,7 @@
   question: browser/html-event-loop/task-priority-and-scheduler
 - id: sched-yield
   front: "What does `await scheduler.yield()` do?"
-  back: "It splits a long task: the rest of the function becomes a continuation task, so input handling and rendering get a turn first."
+  back: "It splits a long task: the rest of the function becomes a continuation task, so input handling and rendering can run first, though a frame isn't guaranteed."
   question: browser/html-event-loop/task-priority-and-scheduler
 - id: sched-yield-vs-timeout
   front: "How is the `scheduler.yield()` continuation better than `setTimeout(fn, 0)`?"
@@ -1127,7 +1127,7 @@
   question: browser/html-event-loop/request-idle-callback
 - id: idle-safari
   front: "Is `requestIdleCallback` available in Safari?"
-  back: "Only in Technology Preview, behind a flag. Feature-detect and fall back to `setTimeout`."
+  back: "Only in Technology Preview. Feature-detect and fall back to `setTimeout`."
   question: browser/html-event-loop/request-idle-callback
 - id: idle-must-happen-work
   front: "Why not use idle callbacks for work that must happen, like saving before the user leaves?"
@@ -1212,7 +1212,7 @@
   question: browser/rendering-pipeline/pixel-pipeline
 - id: pixel-paint-holding
   front: "What is paint holding?"
-  back: "A Chrome behaviour, not a spec rule: on same-origin navigations Chrome keeps showing the old page and defers compositor commits for the new one until first contentful paint or a timeout, to avoid a white flash."
+  back: "A Chrome behaviour, not a spec rule: Chrome keeps showing the old page and defers the new one's first compositor commit until first contentful paint or a timeout, avoiding a white flash. It covers same-origin navigations, and cross-origin ones after user activation."
   question: browser/rendering-pipeline/pixel-pipeline
 - id: pixel-content-visibility-hidden-geometry
   front: "What happens if you read geometry inside `content-visibility: hidden` content?"
@@ -1252,7 +1252,7 @@
   question: browser/rendering-pipeline/script-loading
 - id: script-document-write
   front: "When is `document.write()` ignored, and what does it do after load?"
-  back: "While parsing it only inserts markup from a parser-blocking classic script. From an external `async` or `defer` script, or any module, it is ignored (Chrome logs a warning, Firefox stays silent). After the document has loaded, it opens a new document and wipes the page."
+  back: "While parsing it only inserts markup from a classic script the parser is running, inline or parser-blocking. From an external `async` or `defer` script, or any module, it is ignored (Chrome logs a warning, Firefox stays silent). After the document has loaded, it opens a new document and wipes the page."
   question: browser/rendering-pipeline/script-loading
 - id: script-order-example
   front: "Which scripts ran before `DOMContentLoaded` in the example mixing `defer`, `async`, modules and classic scripts?"
@@ -1308,7 +1308,7 @@
   question: browser/rendering-pipeline/parser-and-render-blocking
 - id: prb-blocking-render-attribute
   front: "What does `blocking=\"render\"` do, and which browsers support it?"
-  back: "It makes other elements, such as an `async` script, render-blocking, but only while the parser is still in `<head>`. Chrome 105+ and Safari 18.2+ support it; Firefox doesn't, and paints without waiting."
+  back: "It makes other elements, such as an `async` script, render-blocking, but only while the parser is still in `<head>`. Chrome 105+, Safari 18.2+ and Firefox 162+ support it; older Firefox paints without waiting."
   question: browser/rendering-pipeline/parser-and-render-blocking
 - id: prb-media-print
   front: "Does a stylesheet with a non-matching `media`, like `media=\"print\"` on screen, block anything?"
@@ -1348,7 +1348,7 @@
   question: browser/rendering-pipeline/parser-and-render-blocking
 - id: prb-async-blocking-render-timing
   front: "How did `<script async blocking=\"render\">` in `<head>` compare to plain `<script async>` for first contentful paint at an 800 ms delay?"
-  back: "Chrome 156: 824–832 ms with `blocking=\"render\"`, 24–40 ms without. Firefox 159: 20 ms for both, since it ignores `blocking=\"render\"`."
+  back: "Chrome 156: 824–832 ms with `blocking=\"render\"`, 24–40 ms without. Firefox 159: 20 ms for both, since it ignored `blocking=\"render\"`; support came in Firefox 162."
   question: browser/rendering-pipeline/parser-and-render-blocking
 - id: prb-chrome-in-body-sheet
   front: "In the in-body stylesheet test, what did Chrome 156 and Firefox 159 show 600 ms into a 1,500 ms CSS delay?"
@@ -1641,10 +1641,10 @@
   question: browser/network-apis/streaming-bodies
 - id: stream-upload-duplex
   front: "What does a `ReadableStream` request body need, and who supports it?"
-  back: "`duplex: 'half'`. Only Chrome supports it (105 and later); in Chrome 156 it also needed HTTP/2. Firefox and Safari have none."
+  back: "`duplex: 'half'` and an HTTP/2 or HTTP/3 connection. Chrome supports it since 105; Firefox 162 and Safari 27.3 added it in December 2026."
   question: browser/network-apis/streaming-bodies
 - id: stream-upload-firefox
-  front: "What did Firefox 159 do when given a `ReadableStream` request body?"
+  front: "What did Firefox 159, before stream uploads were supported, do with a `ReadableStream` request body?"
   back: "It doesn't throw: it sent the string `[object ReadableStream]` (23 bytes) as `text/plain`."
   question: browser/network-apis/streaming-bodies
 - id: stream-chrome-http1-upload
@@ -1725,7 +1725,7 @@
   question: browser/network-apis/sending-data-on-exit
 - id: exit-fetchlater-limits
   front: "What limits did `fetchLater()` hit in Chrome 156?"
-  back: "Its own quota of 64 KiB per destination origin, counting URL, referrer, headers and body: a 65,537-byte body threw `QuotaExceededError`. A `ReadableStream` body threw a `TypeError`, and a negative `activateAfter` a `RangeError`."
+  back: "In a top-level page, its own quota of 64 KiB per destination origin, counting URL, referrer, headers and body: a 65,537-byte body threw `QuotaExceededError`. A `ReadableStream` body threw a `TypeError`, and a negative `activateAfter` a `RangeError`."
   question: browser/network-apis/sending-data-on-exit
 - id: exit-fetchlater-bfcache
   front: "What happened to a pending `fetchLater()` when the page navigated into the back/forward cache in Chrome 156?"
@@ -1810,11 +1810,11 @@
   question: browser/storage/how-cookies-work
 - id: cookie-secure
   front: "What does the `Secure` attribute restrict?"
-  back: "The cookie is sent over HTTPS only, though browsers also treat `http://localhost` as secure."
+  back: "The cookie is sent over HTTPS only, though browsers also accept `http://localhost` (Safari since 27)."
   question: browser/storage/how-cookies-work
 - id: cookie-samesite
   front: "What do `SameSite` `Strict`, `Lax` and `None` do on cross-site requests?"
-  back: "`Strict` never sends the cookie. `Lax` sends it on top-level navigations with safe methods, like following a link. `None` (which requires `Secure`) always does. Chrome treats a missing `SameSite` as `Lax`; Firefox 159 doesn't."
+  back: "`Strict` never sends the cookie. `Lax` sends it on top-level navigations with safe methods, like following a link. `None` (which requires `Secure`) does, unless the browser blocks or partitions third-party cookies. Chrome treats a missing `SameSite` as `Lax`; Firefox 159 doesn't."
   question: browser/storage/how-cookies-work
 - id: cookie-lifetime
   front: "How long does a cookie live without, and with, `Expires` and `Max-Age`?"
@@ -1854,7 +1854,7 @@
   question: browser/storage/how-cookies-work
 - id: cookie-store-api
   front: "What does the Cookie Store API offer?"
-  back: "An asynchronous cookie API: `cookieStore.get()` returns attributes like `expires` and `path`, and it works in service workers. Chrome 87+, Firefox 140+, Safari 18.4+."
+  back: "An asynchronous cookie API that also works in service workers. By the standard `cookieStore.get()` returns only `name` and `value`; Chrome adds non-standard attributes like `expires` and `path`. Chrome 87+, Firefox 140+, Safari 18.4+."
   question: browser/storage/how-cookies-work
 - id: cookie-cross-site-matrix
   front: "From a page on `other.test`, which cookies reached `example.test` on a link click versus `fetch` with `credentials: 'include'`?"
@@ -1986,15 +1986,15 @@
   question: browser/storage/quotas-and-eviction
 - id: quota-firefox-safari-policy
   front: "What are Firefox's and Safari 17+'s quota policies?"
-  back: "Firefox: best-effort data gets the smaller of 10% of the disk or 10 GiB per site (all origins under one registrable domain); persistent data up to 50% of the disk. Safari 17+: about 60% of the disk per origin in Safari, 15% in other apps embedding web views."
+  back: "Firefox: best-effort data gets the smaller of 10% of the disk or 10 GiB per site (all origins under one registrable domain); persistent data up to 50% of the disk, at most 8 TiB. Safari 17+: about 60% of the disk per origin in Safari, 15% in other apps embedding web views."
   question: browser/storage/quotas-and-eviction
 - id: quota-estimate
   front: "What does `navigator.storage.estimate()` return, and how reliable is it?"
   back: "`{ usage, quota }`, both deliberately approximate: browsers compress, deduplicate and pad. Writing past the quota rejects with `QuotaExceededError`."
   question: browser/storage/quotas-and-eviction
 - id: quota-chrome-133
-  front: "How does Chrome 133+ report `quota` from `estimate()`?"
-  back: "As usage + 10 GiB rather than the real limit, to resist fingerprinting. On a 460 GiB disk both Chrome 156 and Firefox 159 reported 10,737,418,240 bytes (Firefox's per-site cap)."
+  front: "How does Chrome 144+ report `quota` from `estimate()`?"
+  back: "As usage + 10 GiB (less on a smaller disk) rather than the real limit, to resist fingerprinting. On a 460 GiB disk both Chrome 156 and Firefox 159 reported 10,737,418,240 bytes (Firefox's per-site cap)."
   question: browser/storage/quotas-and-eviction
 - id: quota-opaque
   front: "How are opaque responses counted in the Cache API?"
@@ -2006,19 +2006,19 @@
   question: browser/storage/quotas-and-eviction
 - id: quota-persist
   front: "What does `navigator.storage.persist()` do, and how do browsers decide?"
-  back: "It asks to make the bucket persistent, which only the user can then clear. Chrome grants or denies silently based on engagement, installation, bookmarks and notification permission; Firefox asks the user; Safari uses heuristics such as being a Home Screen web app."
+  back: "It asks to make the bucket persistent, which the browser then won't evict on its own. Chrome grants or denies silently based on engagement, installation, bookmarks and notification permission; Firefox asks the user; Safari uses heuristics such as being a Home Screen web app."
   question: browser/storage/quotas-and-eviction
 - id: quota-safari-7-days
   front: "What does Safari do to a site's script-written storage?"
-  back: "Safari deletes it after seven days of Safari use without user interaction, except for Home Screen web apps."
+  back: "With cross-site tracking prevention on, Safari deletes it after seven days of Safari use without user interaction, except for Home Screen web apps."
   question: browser/storage/quotas-and-eviction
 - id: quota-partitioning
   front: "How is third-party iframe storage keyed, and which browsers do it?"
-  back: "Chrome 115+ and Firefox 103+ key storage by top-level site as well as origin, so an embed gets separate data and quota on every site. The key is the site, so a same-site subdomain shares the partition. Browser policy: the Storage Standard still keys by origin alone."
+  back: "Chrome 115+ and Firefox 103+ key storage by top-level site as well as origin, so an embed gets separate data and quota on every site. The key is the site, so a same-site subdomain shares the partition. Safari partitions too. Browser policy: the Storage Standard still keys by origin alone."
   question: browser/storage/quotas-and-eviction
 - id: quota-safari-frames
   front: "How does Safari give cross-origin frames quota?"
-  back: "MDN reports a separate quota of roughly a tenth of their parent's."
+  back: "They get a separate partition whose quota is 10% of the main frame's."
   question: browser/storage/quotas-and-eviction
 - id: quota-free-space-pitfall
   front: "Why isn't `quota - usage` free space?"

@@ -1,6 +1,6 @@
 ---
 title: "Which input events should you listen to — pointer, mouse, touch, keyboard, or `input`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/events/default-actions-and-propagation
   - browser/events/listener-options
   - browser/html-event-loop/rendering-steps
-verified: 2026-10
+verified: 2026-12
 perishable:
   - IME event order checked only in Chrome 156, via CDP emulation
 sources:
@@ -19,6 +19,7 @@ sources:
   - https://www.w3.org/TR/pointerevents/#compatibility-mapping-with-mouse-events
   - https://www.w3.org/TR/pointerevents/#setting-pointer-capture
   - https://www.w3.org/TR/pointerevents/#the-touch-action-css-property
+  - https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events
   - https://w3c.github.io/uievents/#dom-keyboardevent-key
   - https://w3c.github.io/uievents/#dom-keyboardevent-code
   - https://w3c.github.io/uievents/#code-examples
@@ -91,7 +92,7 @@ Keys were sent with Puppeteer's `page.keyboard` (trusted input). Chrome 156 and 
 ## Follow-ups
 
 **Q:** Why does a drag stop updating when the pointer leaves the element?
-**A:** Pointer events go to the element under the pointer. Call `setPointerCapture(event.pointerId)` in `pointerdown`; later events then target the capturing element until `pointerup` releases it and `lostpointercapture` fires.
+**A:** Mouse pointer events go to the element under the pointer (touch is captured implicitly on `pointerdown`). Call `setPointerCapture(event.pointerId)` in `pointerdown`; later events then target the capturing element until `pointerup` releases it and `lostpointercapture` fires.
 
 **Q:** Can `beforeinput` be canceled for every edit?
 **A:** Input Events Level 2 makes every `beforeinput` cancelable except those inside an IME composition. In Chrome 156, an emulated composition's `insertCompositionText` events had `cancelable: false`, and canceling them changed nothing.

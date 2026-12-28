@@ -1,6 +1,6 @@
 ---
 title: "How do you stop context changes from re-rendering too much?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -14,12 +14,12 @@ related:
   - react/performance/memoization
   - react/performance/react-compiler
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/reference/react/useContext#caveats
   - https://react.dev/reference/react/useContext#optimizing-re-renders-when-passing-objects-and-functions
   - https://react.dev/reference/react/memo#updating-a-memoized-component-using-a-context
-  - https://react.dev/reference/react/useReducer#dispatch
+  - https://react.dev/reference/react/useReducer#usereducer
   - https://react.dev/learn/scaling-up-with-reducer-and-context#step-1-create-the-context
   - https://react.dev/learn/scaling-up-with-reducer-and-context#moving-all-wiring-into-a-single-file
   - https://react.dev/learn/react-compiler/introduction#what-kind-of-memoization-does-react-compiler-add
@@ -97,6 +97,9 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 
 **Q:** Is a reducer plus context a replacement for a state library?
 **A:** For app-level state read in a few places, often yes; React's docs scale it with many context-reducer pairs. It still re-renders every reader of a context on each change, which is where libraries with selectors differ.
+
+**Q:** You can't split the context. Can `memo` still help?
+**A:** Yes, below the reader. React's docs suggest splitting the component in two: the outer one reads the context and passes the field it needs as a prop to a memoized child. The outer one still re-renders; the child is skipped while its props are unchanged.
 
 ## Deep dive
 

@@ -1,6 +1,6 @@
 ---
 title: "What is Fiber, and why did React rewrite its reconciler?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -13,7 +13,7 @@ related:
   - react/concurrent-rendering/interruptible-rendering
   - react/concurrent-rendering/scheduler
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Fiber field names and lane bits as of React 19.3.1"
 sources:
@@ -135,7 +135,7 @@ Because the state of the walk is one variable, `workInProgress`, yielding is jus
 
 - **Text-only children.** `<li>{label}</li>` has no child fiber for the string: in the test, `fiber.child` was `null`. React sets a lone string as the element's text directly.
 - **The hook list lives on the fiber.** For a function component, `memoizedState` is the first hook, and each hook links to the next. A component calling `useState(7)` then `useRef('r')` had `memoizedState.memoizedState === 7` and `memoizedState.next.memoizedState.current === 'r'`. That list is matched by call order, which is why hooks can't be called conditionally.
-- **Production keeps the structure.** The production fiber had 22 fields; development adds profiler timings and `_debug*` fields. The `__reactFiber$` key was present in both.
+- **Production keeps the structure.** The production fiber had 23 fields; development adds profiler timings and `_debug*` fields. The `__reactFiber$` key was present in both.
 
 ### Real-world scenario
 

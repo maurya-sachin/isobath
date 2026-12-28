@@ -1,6 +1,6 @@
 ---
 title: "What is compositing, and why do `transform` and `opacity` animate cheaply?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - html-and-css/positioning-and-stacking/stacking-contexts
   - html-and-css/typography-colour-motion/keyframe-animations
   - html-and-css/typography-colour-motion/transitions-and-discrete-properties
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome 156 layer promotion reasons and trace counts
   - Compositor animation demo checked in Chrome 156 only
@@ -19,9 +19,9 @@ sources:
   - https://developer.chrome.com/docs/chromium/renderingng-architecture#pipeline
   - https://developer.chrome.com/blog/inside-browser-part3#compositing
   - https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count#manage_layers_and_avoid_layer_explosions
-  - https://firefox-source-docs.mozilla.org/gfx/RenderingOverview.html#webrender
-  - https://firefox-source-docs.mozilla.org/gfx/RenderingOverview.html#asynchronous-panning-and-zooming
-  - https://firefox-source-docs.mozilla.org/devtools-user/page_inspector/how_to/work_with_animations/index.html#further-information-about-animation-compositing
+  - https://source.firefox.dev/docs/gfx/RenderingOverview.html#webrender
+  - https://source.firefox.dev/docs/gfx/RenderingOverview.html#asynchronous-panning-and-zooming
+  - https://source.firefox.dev/docs/devtools-user/page_inspector/how_to/work_with_animations/index.html#further-information-about-animation-compositing
   - https://drafts.csswg.org/css-will-change/#will-change
   - https://chromedevtools.github.io/devtools-protocol/tot/LayerTree/
 tldr: >

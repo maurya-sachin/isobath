@@ -1,6 +1,6 @@
 ---
 title: "How does `use` read a promise, and why must the promise be cached?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -15,10 +15,10 @@ related:
   - react/server-components/rsc-serialization
   - javascript/promises/what-is-a-promise
   - javascript/promises/promise-error-handling
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Conditional-use warning added in React 19.3"
-  - "No uncached-promise warning while the new promise is pending (19.3.1)"
+  - "No uncached-promise warning when promises take 5 ms or more (19.3.1)"
 sources:
   - https://react.dev/reference/react/use#use-promise
   - https://react.dev/reference/react/use#promise-caveats
@@ -34,6 +34,7 @@ sources:
   - https://react.dev/reference/react/use#uncached-promise-error
   - https://react.dev/blog/2024/12/05/react-19#new-feature-use
   - https://react.dev/blog/2026/09/09/react-19-3#changelog
+  - https://react.dev/reference/eslint-plugin-react-hooks/lints/error-boundaries
   - https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks#use-hook
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberThenable.js
 tldr: >
@@ -62,7 +63,7 @@ So create the promise outside render and reuse it:
 
 **Not quite a Hook.** `use` must be called during render of a component or Hook, but it may sit inside `if` blocks and loops. It may not sit inside `try`/`catch`: it suspends by throwing, so handle rejections with an error boundary, or give `use` a cached `promise.catch(…)` that resolves to a fallback value. Always call `use` for the promise itself rather than reading `promise.status` to skip it; React 19.3 warns about that.
 
-`use(Context)` reads context like `useContext`, also conditionally.
+`use(Context)` reads context like `useContext`, also conditionally. Since React 19.3, `use(browser())` skips a component during server rendering.
 
 ## Example
 
@@ -97,12 +98,12 @@ setTimeout(() => {
 }, 1000);
 ```
 
-Chrome 156 and Firefox 159, development and production builds of React 19.3.1. The uncached component re-rendered each time its latest promise settled, requesting again every time, and never left the fallback. Neither build logged a warning.
+Chrome 156 and Firefox 159, development and production builds of React 19.3.1. The uncached component re-rendered each time its latest promise settled, requesting again every time, and never left the fallback. The exact count depends on timing: repeat runs gave 11 to 13. Neither build logged a warning.
 
 ## Pitfalls
 
-- Trusting the dev warning to catch uncached promises. "A component was suspended by an uncached promise" appeared only when the new promise was already resolved, as with `Promise.resolve(data)`; with pending ones the component never finished and nothing was logged, in a Transition too (the old content simply stayed).
-- Wrapping `use` in `try`/`catch`. The `catch` receives React's internal "Suspense Exception: This is not a real error!" instead, so the error branch renders while the data is merely loading.
+- Trusting the dev warning to catch uncached promises. "A component was suspended by an uncached promise" appeared only when each new promise settled almost at once, as with `Promise.resolve(data)` or a 0 ms timer, and then the content did show. With promises taking 5 ms or more, the component never finished and nothing was logged; at 100 ms the same held in a Transition (the old content simply stayed).
+- Wrapping `use` in `try`/`catch`. The `catch` receives React's internal "Suspense Exception: This is not a real error!" instead, so the error branch renders while the data is merely loading. (The lint rule's page calls that branch unreachable; in 19.3.1 it runs.)
 - Skipping `use` once `promise.status === 'fulfilled'`. React 19.3.1 logged "This library called use() to suspend in a previous render but did not call use() when it finished."
 - A cache that never forgets. A plain `Map` keeps stale data and grows; real apps need invalidation, which data-fetching libraries provide.
 

@@ -1,6 +1,6 @@
 ---
 title: "What do custom hooks share between components, and what don't they?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -15,7 +15,7 @@ related:
   - react/performance/memoization
   - react/performance/react-compiler
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 perishable:
   - React Compiler 1.0.0 caching a non-use function call that calls hooks
 sources:
@@ -30,6 +30,7 @@ sources:
   - https://react.dev/reference/rules/rules-of-hooks#only-call-hooks-at-the-top-level
   - https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks
   - https://react.dev/reference/eslint-plugin-react-hooks/lints/static-components
+  - https://react.dev/reference/eslint-plugin-react-hooks/lints/exhaustive-deps
   - https://react.dev/reference/react-compiler/compilationMode#options
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
 tldr: >
@@ -52,7 +53,7 @@ Because the body runs on every render, a custom hook is part of the component: i
 The name matters. The docs: "Hook names must start with `use` followed by a capital letter." Tools rely on it:
 
 - The `rules-of-hooks` lint rule allows hook calls only in components and `use` functions, and checks that `use` functions are called unconditionally.
-- The React Compiler, by default, compiles functions named like components or hooks.
+- The React Compiler, by default, compiles functions named like components or hooks that create JSX or call hooks.
 
 A function that calls no hooks should not be named `use…`: it could then be called in a condition, and the name would mislead.
 
@@ -89,7 +90,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 - Expecting a custom hook to act as a shared store. Each caller gets its own state; sharing needs lifted state, context or an external store.
 - Naming a hook `getSomething`. The linter reports a hook called in a function that's neither a component nor a hook, and conditional calls to it go unchecked.
 - Declaring a component inside a hook and returning `<Inner />`. Each render creates a new component type, so its state resets; the `static-components` lint rule reports "Cannot create components during render".
-- Writing "lifecycle" hooks like `useMount(fn)`. The docs warn they hide dependencies from the `exhaustive-deps` rule, which checks only direct `useEffect` calls.
+- Writing "lifecycle" hooks like `useMount(fn)`. The docs warn they hide dependencies from the `exhaustive-deps` rule, which by default checks only direct `useEffect` calls.
 
 ## Follow-ups
 
@@ -106,17 +107,17 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 
 ### How it works
 
-React has no runtime concept of a custom hook. In React 19.3.1, each built-in hook call appends a node to a list on the *currently rendering component's* fiber (`memoizedState` in `ReactFiberHooks.js`), and the next render matches calls by position. A custom hook is just a function that makes some of those calls, so its state lands in the caller's list:
+React has no runtime concept of a custom hook. In React 19.3.1, each call to a built-in hook such as `useState` or `useEffect` appends a node to a list on the *currently rendering component's* fiber (`memoizedState` in `ReactFiberHooks.js`), and the next render matches calls by position. (`useContext` and `use` add no node.) A custom hook is just a function that makes some of those calls, so its state lands in the caller's list:
 
 - `Likes` calls `useCounter` → `Likes`'s fiber gets one `useState` node.
 - `Stars` calls it → a separate node on `Stars`'s fiber.
 - A component calling it twice gets two nodes, in call order.
 
-That's why the Rules of Hooks apply transitively: calling a custom hook conditionally shifts the positions of every hook inside it. And it's why every value in the hook is the current render's: its closures capture that render's props and state, exactly like code written directly in the component.
+That's why the Rules of Hooks apply transitively: skipping a custom hook's call skips the nodes it owns, so every later hook that has a node is matched to the wrong one. And it's why every value in the hook is the current render's: its closures capture that render's props and state, exactly like code written directly in the component.
 
 ### Edge cases
 
-What the `use` prefix buys, checked with `eslint-plugin-react-hooks` 7.1.1 (ESLint 10.13.0) and `babel-plugin-react-compiler` 1.0.0:
+What the `use` prefix buys, checked with `eslint-plugin-react-hooks` 7.1.1 (ESLint 10.17.0) and `babel-plugin-react-compiler` 1.0.0:
 
 ```jsx
 function getCounter() {

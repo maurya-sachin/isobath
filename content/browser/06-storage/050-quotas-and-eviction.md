@@ -1,6 +1,6 @@
 ---
 title: "How much can a site store, and when does the browser delete it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,10 +10,10 @@ related:
   - browser/storage/indexeddb-transactions
   - browser/workers/service-worker-caching
   - browser/storage/how-cookies-work
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Chrome: an origin may use 60% of the disk"
-  - "Chrome 133+: estimate() reports quota as usage + 10 GiB"
+  - "Chrome 144+: estimate() quota is usage + min(10 GiB, disk size)"
   - "Firefox best-effort: min(10% of disk, 10 GiB per site)"
   - "Safari 17+: about 60% of disk per origin in browser apps"
   - Safari deletes script-written storage after 7 days without interaction
@@ -33,7 +33,7 @@ sources:
   - https://developer.chrome.com/docs/workbox/understanding-storage-quota#beware_of_opaque_responses
   - https://webkit.org/blog/14403/updates-to-storage-policy/
   - https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
-  - https://privacysandbox.google.com/cookies/storage-partitioning
+  - https://developer.chrome.com/docs/privacy-security/storage-partitioning
   - https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_Partitioning
   - https://wicg.github.io/storage-buckets/#dom-storagebucketmanager-open
   - https://github.com/mdn/browser-compat-data/blob/main/api/StorageBucketManager.json
@@ -46,21 +46,21 @@ tldr: >
 
 ## Answer
 
-Each origin's IndexedDB, Cache API, Origin Private File System and service worker registrations sit in one storage bucket with one quota. The Storage Standard leaves the size to the browser, and each sets its own policy:
+Each origin's IndexedDB, Cache API, Origin Private File System and service worker registrations sit in one storage bucket with one quota. The Storage Standard leaves the size to the browser:
 
 - **Chrome:** an origin may use up to 60% of the disk, all origins 80%.
-- **Firefox:** best-effort data gets the smaller of 10% of the disk or 10 GiB per site (all origins under one registrable domain); persistent data up to 50% of the disk.
+- **Firefox:** best-effort data gets the smaller of 10% of the disk or 10 GiB per site (all origins under one registrable domain); persistent data up to 50% of the disk, at most 8 TiB.
 - **Safari 17+:** about 60% of the disk per origin in Safari, 15% in other apps that embed web views.
 
 `localStorage` and `sessionStorage` have their own 5 MiB limit, and cookies theirs.
 
-**Measuring.** `navigator.storage.estimate()` resolves to `{ usage, quota }`, both deliberately approximate: browsers compress, deduplicate and pad. Since Chrome 133 it reports `quota` as usage + 10 GiB rather than the real limit, to resist fingerprinting. Cross-origin responses cached without CORS (opaque responses) are counted at far more than their size. Writing past the quota rejects with `QuotaExceededError`.
+**Measuring.** `navigator.storage.estimate()` resolves to `{ usage, quota }`, both deliberately approximate: browsers compress, deduplicate and pad. Since Chrome 144 it reports `quota` as usage + 10 GiB (less on a smaller disk) rather than the real limit, to resist fingerprinting. Opaque (cross-origin, non-CORS) cached responses are counted at far more than their size. Writing past the quota rejects with `QuotaExceededError`.
 
-**Eviction.** Storage is *best-effort* by default. When the disk runs low or the browser's total limit is hit, it deletes data one whole origin at a time, least recently used first. `navigator.storage.persist()` asks to make the bucket *persistent*, which only the user can then clear. Chrome grants or denies silently based on engagement, installation, bookmarks and notification permission; Firefox asks the user; Safari uses heuristics such as being a Home Screen web app.
+**Eviction.** Storage is *best-effort* by default. When disk runs low or the browser's total limit is hit, it deletes whole origins, least recently used first. `navigator.storage.persist()` asks to make the bucket *persistent*, which the browser then won't evict on its own. Chrome grants or denies silently based on engagement, installation, bookmarks and notification permission; Firefox asks the user; Safari uses heuristics such as being a Home Screen web app.
 
-Safari also deletes a site's script-written storage after seven days of Safari use without user interaction, except for Home Screen web apps.
+Safari, with cross-site tracking prevention on, also deletes script-written storage after seven days of Safari use without user interaction, except for Home Screen web apps.
 
-**Partitioning.** In a third-party iframe, Chrome 115+ and Firefox 103+ key storage by top-level site as well as origin, so an embed gets separate data, and quota, on every site.
+**Partitioning.** In a third-party iframe, Chrome 115+ and Firefox 103+ key storage by top-level site as well as origin, so an embed gets separate data and quota per site; Safari partitions too.
 
 ## Example
 
@@ -119,4 +119,4 @@ Storage partitioning, checked over HTTPS with an iframe from `other.test` that w
 | iframe in `app.example.test` (same site) | sees the value | sees the value |
 | top-level `other.test` | `null` | `null` |
 
-The partition key is the top-level *site*, not origin, so a subdomain of the embedding site shares the partition. The Storage Standard still keys storage by origin alone and points to the partitioning work in progress; the double keying comes from browser policy. Safari takes another route: MDN reports that cross-origin frames get a separate quota of roughly a tenth of their parent's.
+The partition key is the top-level *site*, not origin, so a subdomain of the embedding site shares the partition. The Storage Standard still keys storage by origin alone and points to the partitioning work in progress; the double keying comes from browser policy. Safari also gives cross-origin frames a separate partition; WebKit sets its quota at 10% of the main frame's.

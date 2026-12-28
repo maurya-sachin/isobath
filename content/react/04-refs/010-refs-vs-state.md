@@ -1,6 +1,6 @@
 ---
 title: "When should you use a ref instead of state?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -14,7 +14,7 @@ related:
   - react/effects/effect-cleanup
   - react/performance/react-compiler
   - react/forms-and-actions/controlled-vs-uncontrolled
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1: both Strict Mode calls get the same ref object"
   - "eslint-plugin-react-hooks 7.1.1 reports 'Cannot access refs during render'"
@@ -50,7 +50,7 @@ The rule: **if the value affects the rendered output, it's state; if only event 
 - instances React doesn't manage: a map widget, a `WebSocket`, an `AbortController`;
 - flags a callback checks later without needing a re-render.
 
-**Why reading a ref during render is a bug.** A component must be a pure function of props, state and context. `ref.current` is none of those. React doesn't re-render when it changes, so JSX built from it shows whatever it held the last time something else caused a render. Writing it during render is worse: Strict Mode runs the body twice in development, and a render React discards still leaves its write behind. The `react-hooks/refs` lint, built on the React Compiler, reports both.
+**Why reading a ref during render is a bug.** A component must be a pure function of props, state and context. `ref.current` is none of those. React doesn't re-render when it changes, so JSX built from it shows whatever it held the last time something else caused a render. Writing it during render is worse: Strict Mode runs the body twice in development, and a re-render React discards still leaves its write behind. The `react-hooks/refs` lint, built on the React Compiler, reports both.
 
 The one documented exception is lazy initialisation: `if (ref.current === null) ref.current = new Player()`. It runs once per instance and always produces the same result, so render stays predictable.
 
@@ -102,7 +102,7 @@ Development build without Strict Mode and production build of React 19.3.1, in C
 **A:** Conceptually, yes: the React docs describe it as `useState({ current: initialValue })` with the setter unused. React 19.3.1 implements it as its own hook that stores the object on mount and returns that stored object on every update.
 
 **Q:** What does a DOM ref hold during the first render?
-**A:** `null`. The node doesn't exist until the commit. React sets `current` there, before layout effects run, and back to `null` when the node is removed. Read it in handlers and effects.
+**A:** `null`. The node doesn't exist until the commit. React sets `current` there, and back to `null` when the node is removed. Refs attach in the same children-first pass as layout effects, so a component's own effects see its nodes; a child's layout effect can still find a parent's ref `null`.
 
 **Q:** Is a ref shared between instances of a component?
 **A:** No. Each mounted instance gets its own object, and a remount (for example a new `key`) creates a new one. A module-level variable is the shared one, and it survives unmounts too.
@@ -113,7 +113,7 @@ Development build without Strict Mode and production build of React 19.3.1, in C
 
 On mount, React 19.3.1's `useRef` creates `{ current: initialValue }`, stores it in the component's list of hooks, and returns it. On every update it returns the stored object and ignores its argument. That's an implementation detail of `ReactFiberHooks.js`, but it explains the behaviour: every closure from every render holds the same object, so all of them see the latest `current`. There is no per-render snapshot, which is what makes a ref useful in a timeout callback and unreliable as render input.
 
-React itself never reads `current`. It writes it in one case: when the ref is passed as `ref` to an element, React stores the DOM node during the commit and resets it to `null` when the node goes away. How and when that happens, and what ref callbacks change, is the next question.
+React writes `current` only when you hand it the ref: passed as `ref` to an element, it receives the DOM node (or class instance) during the commit and `null` when that goes away; passed to `useImperativeHandle`, it receives the handle. How and when that happens, and what ref callbacks change, is the next question.
 
 Because the argument is ignored after mount, `useRef(new Player())` still constructs a `Player` on every render and throws it away. Lazy initialisation avoids that, and it's the one render-time access the docs allow:
 
@@ -141,7 +141,7 @@ function Renders() {
 }
 ```
 
-After mounting inside `<StrictMode>`, a development build showed `2`, and each update added 2; a production build showed `1` and added 1 (React 19.3.1, Chrome 156 and Firefox 159). In 19.3.1 both Strict Mode calls received the same ref object; the `useRef` reference still says each ref is created twice and one discarded. Either way the write ran twice. Production can also call a component without committing: a transition interrupted by a more urgent update, or a render that suspends. A write made in such a render stays in the ref even though no user ever saw that render.
+After mounting inside `<StrictMode>`, a development build showed `2`, and each update added 2; a production build showed `1` and added 1 (React 19.3.1, Chrome 156 and Firefox 159). In 19.3.1 both Strict Mode calls received the same ref object; the `useRef` reference still says each ref is created twice and one discarded. Either way the write ran twice. Production can also call a component without committing: a transition interrupted by a more urgent update, or a render that suspends. On an already mounted component, a write made in such a render stays in the ref even though no user ever saw that render. (If the first render is discarded, its ref is discarded too.)
 
 **Objects in a ref that also feed rendering.** You may mutate `current` freely, but if it holds an object that state or props also use for rendering, mutating that object is still mutating render data. Copy it, or keep it in state.
 

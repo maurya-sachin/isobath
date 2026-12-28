@@ -1,6 +1,6 @@
 ---
 title: "How does `<ViewTransition>` animate React updates?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -15,7 +15,7 @@ related:
   - react/suspense/suspense-mechanics
   - react/suspense/suspense-and-transitions
   - react/effects/effect-timing
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "`<ViewTransition>` and `addTransitionType` stable since React 19.3"
   - "Needs startViewTransition({ update, types }): Chrome 125, Firefox 147, Safari 18.2"
@@ -57,13 +57,13 @@ tldr: >
 - **enter**: the boundary is inserted. It must come before any DOM node in the inserted subtree; one nested inside a new `<div>` doesn't count.
 - **exit**: the boundary is removed, with the same rule.
 - **update**: React mutates DOM inside it, or it moves or resizes because of a sibling. A nested boundary takes the update instead of its parent.
-- **share**: a boundary with a `name` is removed and another with the same `name` inserted in the same Transition; the browser morphs one into the other.
+- **share**: a boundary with a `name` is removed and another with the same `name` inserted in the same Transition, both in the viewport; the browser morphs between them.
 
 **Names.** React puts `view-transition-name` inline on the boundary's nearest DOM nodes only while the transition is being set up, generating unique names, then removes them. Give `name` only for shared elements, and keep it unique among mounted boundaries.
 
-**Styling.** Each trigger prop (`enter`, `exit`, `update`, `share`, `default`) takes `"auto"`, `"none"` or a class name, which React sets as `view-transition-class`, so CSS can target `::view-transition-new(.slide-in)`. A prop can also be an object keyed by Transition type: call `addTransitionType('navigation-back')` inside `startTransition` to record the cause, and React picks the matching class and passes the types to the browser. Event props (`onEnter`, `onExit`, `onUpdate`, `onShare`) hand you the pseudo-elements for Web Animations instead.
+**Styling.** Each trigger prop (`enter`, `exit`, `update`, `share`, `default`) takes `"auto"`, `"none"` or a class name, which React sets as `view-transition-class`, so CSS can target `::view-transition-new(.slide-in)`. A prop can also be an object keyed by Transition type: call `addTransitionType('navigation-back')` inside `startTransition` to record the cause, and React picks the matching class and passes the types to the browser. Event props (`onEnter`, `onExit`, `onUpdate`, `onShare`) hand you the pseudo-elements for Web Animations.
 
-Without browser support, React commits normally, without animating.
+Without browser support, React commits without animating.
 
 ## Example
 
@@ -107,7 +107,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1. T
 - Expecting a plain `setState` to animate. Only Transitions, deferred values and Suspense reveals do; the Plain clicks never reached `startViewTransition`.
 - Putting the boundary inside the element being inserted. With `<div><ViewTransition>…` mounted in a Transition, React didn't call `startViewTransition` at all.
 - Starting your own view transitions alongside React's. The docs say React interrupts any other running view transition; let React coordinate them.
-- Reusing a `name`. Two mounted boundaries with the same `name` is an error; names exist only to pair an exit with an enter.
+- Reusing a `name`. Two mounted boundaries with the same `name` is an error, logged only in development; names exist only to pair an exit with an enter.
 
 ## Follow-ups
 

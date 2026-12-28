@@ -1,6 +1,6 @@
 ---
 title: "How do you insert, move, and remove nodes efficiently?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/the-dom/innerhtml-textcontent-innertext
   - browser/rendering-pipeline/forced-synchronous-layout
   - browser/observers/mutation-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - moveBefore() shipped in Chrome 133 and Firefox 144; not in Safari
 sources:
@@ -44,7 +44,7 @@ tldr: >
 
 **Why batching matters.** Each insertion runs the insertion steps: mutation records, custom element callbacks, and side effects such as scripts running or iframes loading. Layout is computed lazily, so a loop of insertions isn't re-laid out per node unless you read geometry (`offsetHeight`) between writes, which forces synchronous layout. Build first, insert once, read afterwards.
 
-**`moveBefore(node, child)`** is an atomic move. `insertBefore()` on a connected node is a remove plus an insert, so an iframe reloads, a focused element loses focus, and running CSS animations restart. `moveBefore()` runs separate *moving steps* that keep that state. It throws `HierarchyRequestError` when the node and the new parent don't share a root (for example, a node not yet in the document) or the node isn't an element or character data, so fall back to `insertBefore()` there. It shipped in Chrome 133 and Firefox 144; Safari doesn't have it.
+**`moveBefore(node, child)`** is an atomic move. `insertBefore()` on a connected node is a remove plus an insert, so an iframe reloads, a focused element loses focus, and running CSS animations restart. `moveBefore()` runs separate *moving steps* that keep that state. It throws `HierarchyRequestError` when the node and the new parent don't share a shadow-including root (for example, only one of them is in the document) or the node isn't an element or character data, so fall back to `insertBefore()` there. It shipped in Chrome 133 and Firefox 144; Safari doesn't have it.
 
 ## Example
 
@@ -86,7 +86,7 @@ Chrome 156 and Firefox 159 printed the same.
 - Expecting `append(existingNode)` to copy it. It moves; clone first if you need two.
 - Passing an HTML string to `append()`. It inserts literal text; markup needs a parser API.
 - Interleaving inserts with layout reads in a loop. Each read after a write forces layout; batch writes, then read.
-- Calling `moveBefore()` unconditionally. It throws for nodes from another root or a detached tree, and doesn't exist in Safari; feature-detect and fall back to `insertBefore()`.
+- Calling `moveBefore()` unconditionally. It throws when only one side is in the document or the documents differ, and doesn't exist in Safari; feature-detect and fall back to `insertBefore()`.
 
 ## Follow-ups
 

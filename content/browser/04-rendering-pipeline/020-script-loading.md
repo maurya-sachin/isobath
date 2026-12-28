@@ -1,6 +1,6 @@
 ---
 title: "How do `defer`, `async`, and module scripts change loading and execution order?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/modules/es-module-loading
   - browser/rendering-pipeline/parser-and-render-blocking
   - browser/rendering-pipeline/pixel-pipeline
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
   - https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element
@@ -36,7 +36,7 @@ A classic `<script src>` with no attributes is *parser-blocking*: the parser sto
 - **Inline classic scripts** ignore both attributes and run when the parser reaches them.
 - **Script-inserted scripts** (`document.createElement('script')`) never block the parser and are async by default: `script.async` reads `true`. Set it to `false` to run several in insertion order.
 
-`document.write()` only inserts markup from a parser-blocking classic script while the page is parsing. Called from an external `async` or `defer` script, or from any module, it is ignored; Chrome logs a warning and Firefox stays silent. Called after the document has finished loading, it implicitly opens a new document and wipes the page.
+While the page is parsing, `document.write()` only inserts markup from a classic script the parser is running, inline or parser-blocking. Called from an external `async` or `defer` script, or from any module, it is ignored; Chrome logs a warning and Firefox stays silent. Called after the document has finished loading, it implicitly opens a new document and wipes the page.
 
 In practice: `defer` or modules for application code that needs the DOM and a fixed order; `async` for independent scripts such as analytics; parser-blocking scripts only when something must run before the rest of the document is parsed.
 

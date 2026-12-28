@@ -1,6 +1,6 @@
 ---
 title: "Which DOM reads force a synchronous layout, and why?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/html-event-loop/request-animation-frame
   - browser/the-dom/innerhtml-textcontent-innertext
   - browser/observers/resize-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Layout and style counts measured in Chrome 156
   - forcedStyleAndLayoutDuration is Chrome-only (123+)

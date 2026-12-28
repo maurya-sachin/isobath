@@ -1,6 +1,6 @@
 ---
 title: "What does `useTransition` change for the user?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -15,10 +15,10 @@ related:
   - react/forms-and-actions/actions
   - react/forms-and-actions/use-optimistic
   - react/forms-and-actions/controlled-vs-uncontrolled
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Setters after `await` need their own `startTransition` (React 19.3.1)"
-  - "React currently batches all ongoing Transitions together"
+  - "Transitions render independently since React 19.3; react.dev still says batched"
 sources:
   - https://react.dev/reference/react/useTransition#usetransition
   - https://react.dev/reference/react/useTransition#returns
@@ -34,6 +34,7 @@ sources:
   - https://react.dev/reference/react/startTransition#caveats
   - https://react.dev/blog/2022/03/29/react-v18#new-feature-transitions
   - https://react.dev/blog/2024/12/05/react-19#actions
+  - https://react.dev/blog/2026/09/09/react-19-3
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberRootScheduler.js
@@ -105,7 +106,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, t
 **A:** Both mark updates the same way. The Hook adds `isPending`, and an error thrown by its Action reaches the component's error boundary. The import works anywhere, with neither.
 
 **Q:** What happens when two Transitions overlap?
-**A:** The docs say React currently batches ongoing Transitions together. In the example, the Posts and Contact updates rendered as one, and only `contact` was ever committed.
+**A:** Since React 19.3 they render independently, so a slow one doesn't hold up another (the `useTransition` page still says all are batched). Two cases still commit together: updates to the same state, as in the example, and Transitions started while an async Action runs.
 
 **Q:** When would you use `useDeferredValue` instead?
 **A:** When you don't control the setter, for example a value arriving as a prop, or when one state value feeds both the urgent input and the slow list.
@@ -118,7 +119,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, t
 
 ```js
 function startTransition(callback) {
-  setIsPending(true);                  // urgent: at least continuous-input priority
+  setIsPending(true);                  // urgent: always the sync lane
   ReactSharedInternals.T = {};         // "a Transition is running"
   try {
     const result = callback();         // your setters run now
@@ -129,14 +130,14 @@ function startTransition(callback) {
 }
 
 function requestUpdateLane(fiber) {
-  if (ReactSharedInternals.T !== null) return requestTransitionLane(); // one of 14 bits
+  if (ReactSharedInternals.T !== null) return requestTransitionLane(); // one of 10 bits
   return eventPriorityToLane(resolveUpdatePriority());                 // click → sync lane
 }
 ```
 
-So `isPending` is ordinary state updated twice. The `true` update has input priority and commits right away: that's the first log line. The `false` update gets the Transition's lane, so it commits in the same render as your `setTab`. All Transition updates in one event share a lane, and the concurrent rendering question covers how Transition lanes render in time slices and get interrupted.
+So `isPending` is ordinary state updated twice. The `true` update gets the sync lane and commits right away: that's the first log line. The `false` update gets the Transition's lane, so it commits in the same render as your `setTab`. All Transition updates in one event share a lane, and the concurrent rendering question covers how Transition lanes render in time slices and get interrupted.
 
-For an async callback, the `false` value is a thenable that resolves when the Action finishes; reading it suspends the render until then. React also reuses the same lane for every Transition started inside the running Action (its *entangled action lane*). That's why updates inside an Action wait for the whole Action.
+For an async callback, the `false` value is a thenable that resolves when the Action finishes; reading it suspends the render until then. React also reuses the same lane for every Transition started while the Action runs (its *entangled action lane*). That's why updates inside an Action wait for the whole Action, and so does an unrelated Transition: one started 50 ms into a 200 ms Action committed at 200 ms.
 
 ### Edge cases
 

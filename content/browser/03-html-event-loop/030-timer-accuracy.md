@@ -1,6 +1,6 @@
 ---
 title: "Why doesn't `setTimeout(fn, 0)` run after 0 ms?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -12,11 +12,11 @@ related:
   - browser/html-event-loop/rendering-steps
   - browser/html-event-loop/request-animation-frame
   - browser/html-event-loop/task-priority-and-scheduler
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome's intensive throttling of chained timers in hidden pages
   - Hidden-page timers ran once per second in Chrome 156, Firefox 159
-  - setInterval catch-up differs between Chrome 156 and Firefox 159
+  - setInterval catch-up differs between Chrome 159 and Firefox 159
 sources:
   - https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers
   - https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timer-initialisation-steps
@@ -27,8 +27,8 @@ sources:
 tldr: >
   The delay is a minimum, not a schedule. When it expires the timer only queues a task, which waits
   for the running task, its microtasks, other tasks and rendering. Nested timers are clamped to 4 ms,
-  hidden pages are throttled to about once per second, and delays above 2³¹−1 ms wrap around and
-  fire at once.
+  hidden pages are throttled to about once per second, and delays above 2³¹−1 ms wrap around, usually
+  firing at once.
 ---
 
 ## Answer
@@ -73,7 +73,7 @@ The 30-day delay wraps to a negative number and fires first; the 10 ms timer wai
 ## Follow-ups
 
 **Q:** What happens to a 100 ms interval blocked for 1,050 ms?
-**A:** It runs once, about 1,050 ms in. Chrome 156 then went back to its original 100 ms grid (next run at 1,201 ms); Firefox 159 re-based on the late run (1,250 ms). Neither replayed the missed runs.
+**A:** It runs once, about 1,050 ms in. Chrome 159 then went back to its original 100 ms grid (next run at 1,100 ms); Firefox 159 re-based on the late run (1,250 ms). Neither replayed the missed runs.
 
 **Q:** Do timers count time while a page is in the back/forward cache?
 **A:** No. On a `Window`, the spec waits until the document has been fully active for the delay, so time spent in the bfcache doesn't count.
