@@ -1,6 +1,6 @@
 ---
 title: "What is Temporal, and which type do you use when?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: true
@@ -9,18 +9,20 @@ related:
   - javascript/dates-temporal-intl/date-pitfalls
   - javascript/dates-temporal-intl/time-zones
   - javascript/dates-temporal-intl/intl-formatting
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Temporal shipping list; Safari preview only; Node 22/24 flag-only
+  - Temporal shipping list (Safari since 27.3); Node 22/24 flag-only
 sources:
   - https://github.com/tc39/proposals/blob/main/finished-proposals.md
   - https://github.com/tc39/notes/blob/HEAD/meetings/2026-03/march-11.md#temporal-for-stage-4
   - https://tc39.es/proposal-temporal/docs/
+  - https://tc39.es/proposal-temporal/docs/instant.html
   - https://tc39.es/proposal-temporal/docs/zoneddatetime.html
   - https://tc39.es/proposal-temporal/docs/duration.html
   - https://tc39.es/proposal-temporal/#sec-temporal-handledatetimevalue
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal
   - https://github.com/mdn/browser-compat-data/blob/main/javascript/builtins/Temporal.json
+  - https://webkit.org/blog/18661/webkit-features-for-safari-27-3/
   - https://nodejs.org/en/blog/release/v26.0.0
   - https://github.com/nodejs/node/blob/main/BUILDING.md#building-nodejs-with-temporal-support
   - https://www.rfc-editor.org/rfc/rfc9557
@@ -33,7 +35,7 @@ tldr: >
 
 ## Answer
 
-Temporal is a global namespace of immutable types that fix `Date`'s problems: nanosecond precision, explicit time zones and calendars, no mutation, strict ISO 8601 / RFC 9557 parsing, and real date arithmetic. It reached **stage 4 in March 2026** (the spec edition targeted is ES2027). Shipping: Firefox 139, Chrome and Edge 144, Node.js 26, Deno 2.7, Bun 1.4; Safari is still in preview. Elsewhere use `@js-temporal/polyfill` and feature-detect `globalThis.Temporal`.
+Temporal is a global namespace of immutable types that fix `Date`'s problems: nanosecond precision, explicit time zones and calendars, no mutation, strict ISO 8601 / RFC 9557 parsing, and real date arithmetic. It reached **stage 4 in March 2026** (the spec edition targeted is ES2027). Shipping: Firefox 139, Chrome and Edge 144, Node.js 26, Deno 2.7, Bun 1.4, and Safari 27.3 (December 2026). Elsewhere use `@js-temporal/polyfill` and feature-detect `globalThis.Temporal`.
 
 Choose the type by what information you have:
 
@@ -51,6 +53,7 @@ Rules that make the API safe:
 
 - Every object is **immutable**: `add`, `with`, `round` return new objects.
 - **Calendar days and exact time are different units.** On a `ZonedDateTime`, `add({ days: 1 })` keeps the clock time across a DST change; `add({ hours: 24 })` adds elapsed time.
+- `Temporal.Now` reads the clock: `Temporal.Now.instant()`, `Temporal.Now.zonedDateTimeISO()`.
 - Month-end overflow is a choice: `overflow: 'constrain'` (default) clamps, `'reject'` throws.
 - Parsing is strict. `Instant.from` needs an offset or `Z`; `ZonedDateTime.from` needs a `[Zone]` annotation.
 - Compare with `compare()` / `equals()`; `<` and `+` throw instead of coercing.
@@ -91,7 +94,7 @@ console.log(span.toString(), jan31.with({ day: 1 }).toString(), jan31.toString()
 
 - Using `PlainDateTime` for something that happened at a moment. It has no offset, so two systems can read it as different instants. Store an `Instant`, or a `ZonedDateTime` when the zone matters.
 - Adding `{ hours: 24 }` when you mean "tomorrow at the same time", or the reverse. They differ on the two DST days of the year.
-- Assuming Temporal exists. Node 22 and 24 have no `Temporal` global by default (their `--harmony-temporal` flag exposes an older, incomplete V8 implementation), and Safari has not shipped it. A polyfill adds bundle size, so feature-detect before loading it.
+- Assuming Temporal exists. Safari has it only since 27.3, and Node 22 and 24 have no `Temporal` global by default (their `--harmony-temporal` flag exposes an older, incomplete V8 implementation). A polyfill adds bundle size, so feature-detect before loading it.
 - Calling `Duration.total()` or `round()` in months or years without `relativeTo`. A month has no fixed length, so it throws.
 
 ## Follow-ups
@@ -132,7 +135,7 @@ Output above matches natively in Node 26.11.1 and Chrome 155, and with the polyf
 - `Instant` rejects calendar units: `instant.add({ days: 1 })` throws a `RangeError`, because a day is not a fixed length. Use hours, or convert to `ZonedDateTime`.
 - `PlainDate.from('2026-03-08T12:00:00Z')` throws: a `Z` designator means an exact moment, which a plain value must not silently discard.
 - Formatting goes through `toLocaleString()`. `new Intl.DateTimeFormat().format(zonedDateTime)` throws a `TypeError` (the polyfill's message says to call `toLocaleString()`), and options that do not apply to the type are rejected (a `timeStyle` on a `PlainDate`). Both throw natively in Node 26.11.1, Chrome 155 and the polyfill, as the Intl part of Temporal's spec requires (`HandleDateTimeValue` throws for a `ZonedDateTime`; a `PlainDate` format with only time fields is null, which throws).
-- `toString()` for `Instant` is always UTC (`…Z`); to show a zone, convert first.
+- `Instant`'s `toString()` prints UTC (`…Z`) by default. With `{ timeZone }` it prints that zone's offset but no `[Zone]` annotation; convert to `ZonedDateTime` to keep the zone.
 - `Date.prototype.toTemporalInstant` exists only where Temporal does; the polyfill exports it as a standalone function instead.
 
 ### Real-world scenario

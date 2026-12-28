@@ -1,6 +1,6 @@
 ---
 title: "How do you format dates, numbers, and plurals per locale with `Intl`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,13 +9,13 @@ related:
   - javascript/dates-temporal-intl/time-zones
   - javascript/dates-temporal-intl/temporal-types
   - javascript/strings-and-unicode/locale-comparison-normalization
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Formatted strings depend on ICU 78.3 / CLDR 48.0
   - Intl.DurationFormat availability and Baseline status
 sources:
   - https://tc39.es/ecma402/
-  - https://github.com/tc39/ecma402/blob/main/spec/datetimeformat.html
+  - https://tc39.es/ecma402/#sec-createdatetimeformat
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
@@ -33,7 +33,7 @@ tldr: >
 
 ## Answer
 
-`Intl` is the built-in internationalization API (ECMA-402). Each constructor takes `(locales, options)` and returns a formatter with `format()` (and often `formatToParts()`); `toLocaleString()` and friends are shortcuts that build one internally.
+`Intl` is the built-in internationalization API (ECMA-402). Each constructor takes `(locales, options)` and returns a reusable object with `format()` and often `formatToParts()` (`PluralRules` has `select()` instead); `toLocaleString()` and friends are shortcuts that build one internally.
 
 | API | Job | Key options |
 |---|---|---|

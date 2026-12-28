@@ -1,6 +1,6 @@
 ---
 title: "What does JavaScript's memory model guarantee when threads race on shared memory?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -8,7 +8,7 @@ tags: [memory-model, sharedarraybuffer, atomics, data-races, concurrency, worker
 related:
   - javascript/json-and-binary-data/sharedarraybuffer-atomics
   - javascript/json-and-binary-data/arraybuffer-typed-arrays
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-memory-model
   - https://tc39.es/ecma262/#sec-memory-model-fundamentals
@@ -18,6 +18,7 @@ sources:
   - https://tc39.es/ecma262/#sec-data-races
   - https://tc39.es/ecma262/#sec-data-race-freedom
   - https://tc39.es/ecma262/#sec-tear-free-aligned-reads
+  - https://tc39.es/ecma262/#sec-isnotearconfiguration
   - https://tc39.es/ecma262/#sec-memory-order
   - https://tc39.es/ecma262/#sec-shared-memory-guidelines
   - https://github.com/tc39/proposal-ecmascript-sharedmem
@@ -31,14 +32,14 @@ tldr: >
 
 ## Answer
 
-ECMAScript's memory model (ES2017, with `SharedArrayBuffer` and `Atomics`) defines what shared-memory reads may return when several agents (workers, the main thread) run at once. It's axiomatic: constraints on event orderings, not an algorithm.
+ECMAScript's memory model (ES2017, with `SharedArrayBuffer` and `Atomics`) defines what shared-memory reads may return when several agents (workers, the main thread) run at once. It's ordering constraints, not an algorithm.
 
 Two kinds of access exist:
 
 - **Atomic** (`Atomics.load`, `store`, `add`, `compareExchange`, …): sequentially consistent (SeqCst). All agents agree on one total order of them. There's nothing weaker such as acquire/release.
 - **Data** (plain `view[i]` reads and writes): unordered between agents.
 
-Ordering comes from **happens-before**: program order within an agent (*agent-order*), plus **synchronizes-with** edges. A SeqCst write synchronizes-with a SeqCst read of the same range that reads its value; hosts add their own edges, such as sending a buffer with `postMessage` or starting and stopping a worker.
+Ordering comes from **happens-before**: program order within an agent, plus **synchronizes-with** edges. A SeqCst write synchronizes-with a SeqCst read of the same range that reads its value; hosts add their own edges, such as sending a buffer with `postMessage` or starting and stopping a worker.
 
 Two accesses **race** when neither happens-before the other and they are either two writes to overlapping bytes, or a read and the write it reads from. The race is a **data race** unless both are atomic with identical ranges.
 
@@ -46,7 +47,7 @@ The guarantees:
 
 - **Data-race-free programs are sequentially consistent.** Every execution looks like some interleaving of each agent's steps. That's the model to program to.
 - **Racy programs still have no undefined behaviour.** Unlike in C++, a racing read can't return arbitrary garbage or break the engine. It returns bytes that some write to that location produced (or the initial zeros), though not necessarily the latest, and different agents may disagree on order.
-- **Aligned integer accesses don't tear.** A racing read through an integer typed array gets all its bytes from one of the equal-sized writes; float arrays and `DataView` may mix bytes.
+- **Aligned integer accesses don't tear.** A racing read through an 8- to 32-bit integer typed array gets all bytes from one of the equal-sized writes. Plain float array, BigInt array and `DataView` accesses may mix bytes.
 
 So `x++` on shared memory loses updates (read, add, write can interleave), and a plain flag can't safely publish other data. Use `Atomics` for the flag or counter; that's what creates the happens-before edge.
 
@@ -97,9 +98,9 @@ console.log(counters[0]); // varies run to run, usually below 2000000
 
 ### How it works
 
-The spec models a run as a *candidate execution*: every shared-memory read and write becomes an event, and relations order them. *agent-order* is each agent's program order. *reads-from* says which write(s) each read's bytes came from. *synchronizes-with* links a SeqCst write to a SeqCst read of the same range that reads from it, plus host-provided pairs (sending a `SharedArrayBuffer`, starting or stopping an agent) and the Synchronize events of `Atomics.wait`/`notify`. *happens-before* is the transitive closure of agent-order and synchronizes-with.
+The spec models a run as a *candidate execution*: every shared-memory read and write becomes an event, and relations order them. *is-agent-order-before* is each agent's program order ("agent-order" below). *reads-from* says which write(s) each read's bytes came from. *synchronizes-with* links a SeqCst write to a SeqCst read of the same range that reads from it, plus host-provided pairs (sending a `SharedArrayBuffer`, starting or stopping an agent) and the Synchronize events of `Atomics.wait`/`notify`. *happens-before* is the transitive closure of agent-order and synchronizes-with, plus a rule that puts the initial zeros before every other access.
 
-A candidate is a *valid execution* only if reads are coherent (a read can't see a write that happens after it, or one already overwritten by a write that happens-before the read), aligned integer reads don't tear, and there's a total *memory order* consistent with happens-before for all SeqCst events. The spec also guarantees SeqCst writes become visible to SeqCst reads of the same range in finite time.
+A candidate is a *valid execution* only if reads are coherent (a read can't see a write that happens after it, or one already overwritten by a write that happens-before the read), aligned integer reads don't tear, and there's a total *memory order* of all events, consistent with happens-before, that also constrains what SeqCst accesses can see. The spec also guarantees SeqCst writes become visible to SeqCst reads of the same range in finite time.
 
 That's why the publish pattern is correct. The plain payload write is agent-order-before the `Atomics.store`; the store synchronizes-with the `Atomics.load` that reads 1; that load is agent-order-before the plain payload read. By transitivity, the payload write happens-before the payload read, so they don't race:
 
@@ -128,7 +129,7 @@ In the earlier counter example, reading `counters[0]` after the workers exit is 
 ### Edge cases
 
 - **Hoisted reads.** The guidelines list "hoisting non-atomic reads out of loops even if that affects termination" as a valid compiler transformation, so a plain spin loop may never see the flag change. In a Node.js 24 test the loop did exit, but that's an engine choice, not a guarantee.
-- **Tearing.** Integer typed array accesses are tear-free when they're aligned and racing writes have equal ranges. `Float64Array` and `DataView` accesses carry no such promise, and overlapping writes of different sizes can always mix bytes.
+- **Tearing.** Accesses through 8-, 16- and 32-bit integer typed arrays are tear-free when racing writes have equal ranges. `BigInt64Array` gets that promise only through `Atomics`. Plain `Float64Array` and `DataView` accesses never do, and overlapping writes of different sizes can always mix bytes.
 - **"Reads must be stable."** Compilers may not turn one read in the source into several reads that observe different values (rematerialization), nor invent writes the program couldn't make. Racy code is unpredictable in timing, not in which values exist.
 - **Atomics on non-shared buffers.** They work on ordinary `ArrayBuffer`s too, with no other agent to race; `Atomics.wait` requires an `Int32Array` or `BigInt64Array` on shared memory.
 

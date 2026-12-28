@@ -1,6 +1,6 @@
 ---
 title: "What are hidden classes and inline caches?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/inside-the-engine/v8-pipeline
   - javascript/inside-the-engine/deoptimization
   - javascript/inside-the-engine/elements-kinds
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Map, IC state and delete behaviour observed on V8 13.6
 sources:
@@ -30,7 +30,7 @@ tldr: >
 
 Everything here is **V8 behaviour**, not part of the language. Other engines have the same idea under other names ("shapes", "structures"). Observed on Node 24.19 (V8 `13.6.233.17-node.51`).
 
-**Hidden class (Map).** Per V8's blog, objects with the same structure, meaning the same properties in the same order, have the same hidden class. The Map records property names and where each lives, so the object itself stores only values. Every named property you add moves the object to another Map, and V8 links these Maps in a **transition tree**. Two objects built through the same sequence of additions end up sharing a Map.
+**Hidden class (Map).** Per V8's blog, objects with the same structure, meaning the same properties in the same order, have the same hidden class. The Map records property names and where each lives, so the object itself stores only values. Adding a named property to a fast-mode object moves it to another Map, and V8 links these Maps in a **transition tree**. Two objects built through the same sequence of additions end up sharing a Map.
 
 **Property storage.** Properties live either **in-object** (the fastest), in a separate properties array indexed through the Map's descriptor array, or in a dictionary ("slow" mode). Inline caches do not work with dictionary properties. Indexed properties are stored apart, in the elements store ([elements kinds](040-elements-kinds.md)).
 
@@ -109,7 +109,7 @@ Trimmed output on Node 24.19:
  - instance descriptors (own) #2: 0x… <DescriptorArray[2]>
 ```
 
-Read it as the blog describes: the Map has a **back pointer** to the Map before the last transition, which is how the transition chain `{}` to `{x}` to `{x, y}` is linked. Its descriptor array holds two entries, `x` and `y`. `[FastProperties]` means not dictionary mode. The object has room for four in-object properties and uses two (`unused property fields: 2`). The slack-tracking post explains the spare room: V8 cannot see in advance how many properties an object will get.
+Read it as V8's hidden-classes page describes: the Map has a **back pointer** to the Map before the last transition, which is how the transition chain `{}` to `{x}` to `{x, y}` is linked. Its descriptor array holds two entries, `x` and `y`. `[FastProperties]` means not dictionary mode. The object has room for four in-object properties and uses two (`unused property fields: 2`). The slack-tracking post explains the spare room: V8 cannot see in advance how many properties an object will get.
 
 Two takeaways. The Map, not the object, holds the names. And a different route to the same keys can land on a different Map.
 
@@ -166,7 +166,7 @@ How many Maps tip an IC over? With `--no-lazy-feedback-allocation` I called `fun
 5        → LoadProperty MEGAMORPHIC
 ```
 
-That matches the "up to four" wording in the Wasm post, but for property loads it is my observation on this V8 only.
+That matches the "up to four" wording in the Wasm post and the flag `--max-valid-polymorphic-map-count`, whose default is 4 in this build's `node --v8-options`. It is tuning, so other versions may differ.
 
 ### Trade-offs
 

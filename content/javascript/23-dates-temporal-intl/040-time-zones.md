@@ -1,6 +1,6 @@
 ---
 title: "How do you handle time zones correctly?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,13 +9,13 @@ related:
   - javascript/dates-temporal-intl/date-pitfalls
   - javascript/dates-temporal-intl/temporal-types
   - javascript/dates-temporal-intl/intl-formatting
-verified: 2026-10
+verified: 2026-12
 perishable:
   - tz database versions bundled with each Node.js release
 sources:
   - https://data.iana.org/time-zones/tzdb/theory.html
   - https://tc39.es/ecma262/#sec-utc-t
-  - https://tc39.es/ecma262/#sec-local-time-zone-adjustment
+  - https://tc39.es/ecma262/#sec-systemtimezoneidentifier
   - https://tc39.es/proposal-temporal/docs/zoneddatetime.html
   - https://tc39.es/proposal-temporal/docs/timezone.html
   - https://www.rfc-editor.org/rfc/rfc9557
@@ -81,7 +81,7 @@ Temporal output above matches natively in Node 26.11.1 and Chrome 155, and with 
 - Storing only an offset (`-05:00`) and treating it as a zone. The offset is correct for one date; a month later the zone may be at `-04:00`.
 - Storing a future event as a UTC instant only. If the zone's rules change, the stored instant stays fixed while the wall time people expect moves. Mexico stopped DST in October 2022: in Node 24's data, noon UTC on 1 July showed `07:00 GMT-05:00` in 2022 and `06:00 GMT-06:00` in 2023 for `America/Mexico_City`.
 - Parsing or formatting without a zone on a server. Results change with the host `TZ`; always pass a `timeZone` or use UTC.
-- Using abbreviations (`EST`, `IST`) as identifiers. They are ambiguous, and engines format them only for some locale and zone combinations (`'en-US'` printed `EDT`, while `'en-GB'` printed `GMT-4` for the same zone).
+- Using abbreviations (`EST`, `IST`) as identifiers. They are ambiguous, yet Node 24 accepts both, silently taking `IST` as India and `EST` as Panama (no DST). Engines also format them only for some locale and zone combinations (`'en-US'` printed `EDT`, while `'en-GB'` printed `GMT-4` for the same zone).
 
 ## Follow-ups
 
@@ -89,13 +89,13 @@ Temporal output above matches natively in Node 26.11.1 and Chrome 155, and with 
 **A:** `Intl.DateTimeFormat().resolvedOptions().timeZone` returns the IANA id the runtime is using. Send it with the request if the server must render local times.
 
 **Q:** Why can a day have 23 or 25 hours?
-**A:** DST transitions shift the offset by an hour mid-day. In `America/New_York`, 2026-03-08 has 23 hours and 2026-11-01 has 25. `ZonedDateTime.hoursInDay` returns it. Never add `24 * 3600 * 1000` to mean "tomorrow".
+**A:** DST transitions shift the offset mid-day, usually by an hour (30 minutes on Lord Howe Island). In `America/New_York`, 2026-03-08 has 23 hours and 2026-11-01 has 25. `ZonedDateTime.hoursInDay` returns it. Never add `24 * 3600 * 1000` to mean "tomorrow".
 
 **Q:** When do I use `disambiguation: 'reject'`?
 **A:** For user-entered local times that must be valid, such as booking forms. It throws a `RangeError` on a gap or overlap so you can ask the user instead of guessing.
 
 **Q:** Do zone rules ever change after release?
-**A:** Yes. IANA publishes tz database updates, and runtimes ship them with their ICU/tz data. Node 24.19.0 reported tz 2026b, 22.23.2 and 26.7.0 reported 2026a, so an old runtime can disagree with a new one about future offsets.
+**A:** Yes. IANA publishes tz database updates, and runtimes ship them with their ICU/tz data. Node 24.19.0 reported tz 2026b and 24.24.0 reports 2026e, so an old runtime can disagree with a new one about future offsets.
 
 ## Exercises
 

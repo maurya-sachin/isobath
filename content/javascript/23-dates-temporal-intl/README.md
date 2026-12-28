@@ -1,6 +1,6 @@
 # 23 — Dates, Temporal, and Intl
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Why `Date` is error-prone, how Temporal replaces it, and locale-aware formatting with `Intl`.
 
@@ -29,10 +29,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Why is `Date` hard to use correctly?](010-date-pitfalls.md) | easy | 🟡 draft |
-| 020 | [What is Temporal, and which type do you use when?](020-temporal-types.md) | medium | 🟡 draft |
-| 030 | [How do you format dates, numbers, and plurals per locale with `Intl`?](030-intl-formatting.md) | medium | 🟡 draft |
-| 040 | [How do you handle time zones correctly?](040-time-zones.md) | medium | 🟡 draft |
+| 010 | [Why is `Date` hard to use correctly?](010-date-pitfalls.md) | easy | 🟢 published |
+| 020 | [What is Temporal, and which type do you use when?](020-temporal-types.md) | medium | 🟢 published |
+| 030 | [How do you format dates, numbers, and plurals per locale with `Intl`?](030-intl-formatting.md) | medium | 🟢 published |
+| 040 | [How do you handle time zones correctly?](040-time-zones.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources
@@ -42,4 +42,4 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 
 ## Open questions
 
-- [ ] Re-check Temporal once Safari ships it outside preview (outputs re-run natively on Node 26.11, 2026-10)
+- [ ] Re-run the Temporal outputs in Safari 27.3, which shipped it in December 2026 (last run natively on Node 26.15, 2026-12)

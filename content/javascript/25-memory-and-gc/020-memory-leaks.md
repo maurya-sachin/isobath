@@ -1,6 +1,6 @@
 ---
 title: "What causes memory leaks, and how do you find them?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/memory-and-gc/garbage-collection
   - javascript/closures/closure-memory
   - javascript/keyed-collections/weakmap-weakset
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Example heap MB figures measured on Node 24.19 / V8 13.6
   - heap_size_limit and default semi-space size in Node 24.19
@@ -38,7 +38,7 @@ A garbage-collected language cannot leak memory that is unreachable. A **leak** 
 - **Timers.** A live `setInterval` callback keeps its closure reachable until `clearInterval`.
 - **Closures** that capture more than they use (see the closure-memory question).
 - **Detached DOM nodes.** An element removed from the page but still referenced from JavaScript, along with its subtree (Chrome's definition).
-- **Accidental globals** and module-level state that lives for the whole process.
+- **Accidental globals** (sloppy mode) and module-level state that lives for the whole process.
 
 **Finding one.**
 
@@ -47,7 +47,7 @@ A garbage-collected language cannot leak memory that is unreachable. A **leak** 
 3. Node: `v8.writeHeapSnapshot()`, `--heapsnapshot-signal=SIGUSR2`, or `--heapsnapshot-near-heap-limit=N`, then load the `.heapsnapshot` file in DevTools.
 4. Fix the retainer (remove the listener, clear the timer, bound the cache) and re-measure.
 
-**Heap limit.** V8's old generation has a cap. Hitting it aborts the process with `FATAL ERROR: Reached heap limit … JavaScript heap out of memory`. `--max-old-space-size=<MiB>` changes it; that buys time, not a fix.
+**Heap limit.** V8's old generation has a cap. Hitting it aborts with `FATAL ERROR: … JavaScript heap out of memory`. `--max-old-space-size=<MiB>` changes it; that buys time, not a fix.
 
 ## Example
 

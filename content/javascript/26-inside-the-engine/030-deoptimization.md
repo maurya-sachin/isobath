@@ -1,6 +1,6 @@
 ---
 title: "What causes deoptimization?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/inside-the-engine/v8-pipeline
   - javascript/inside-the-engine/hidden-classes-inline-caches
   - javascript/inside-the-engine/smi-and-heap-numbers
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Deopt reason strings and trace format of V8 13.6
 sources:

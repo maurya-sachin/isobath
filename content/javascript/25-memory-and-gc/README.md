@@ -1,6 +1,6 @@
 # 25 — Memory and garbage collection
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Reachability-based garbage collection, how leaks happen and how to find them, and how V8's collector works.
 
@@ -29,10 +29,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does garbage collection work in JavaScript?](010-garbage-collection.md) | medium | 🟡 draft |
-| 020 | [What causes memory leaks, and how do you find them?](020-memory-leaks.md) | medium | 🟡 draft |
-| 030 | [What are `WeakRef` and `FinalizationRegistry`, and why use them rarely?](030-weakref-finalizationregistry.md) | hard | 🟡 draft |
-| 040 | [How does V8's generational GC work?](040-v8-generational-gc.md) | hard | 🟡 draft |
+| 010 | [How does garbage collection work in JavaScript?](010-garbage-collection.md) | medium | 🟢 published |
+| 020 | [What causes memory leaks, and how do you find them?](020-memory-leaks.md) | medium | 🟢 published |
+| 030 | [What are `WeakRef` and `FinalizationRegistry`, and why use them rarely?](030-weakref-finalizationregistry.md) | hard | 🟢 published |
+| 040 | [How does V8's generational GC work?](040-v8-generational-gc.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

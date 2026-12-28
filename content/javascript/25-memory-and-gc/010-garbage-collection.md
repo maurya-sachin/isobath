@@ -1,6 +1,6 @@
 ---
 title: "How does garbage collection work in JavaScript?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - javascript/keyed-collections/weakmap-weakset
   - javascript/memory-and-gc/memory-leaks
   - javascript/memory-and-gc/v8-generational-gc
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Example heap MB figures measured on Node 24.19 / V8 13.6
   - Early collection of an unused variable observed in V8 13.6
@@ -19,6 +19,7 @@ sources:
   - https://tc39.es/ecma262/#sec-liveness
   - https://tc39.es/ecma262/#sec-weakref-execution
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap
   - https://v8.dev/blog/trash-talk
   - https://v8.dev/blog/concurrent-marking
   - https://nodejs.org/docs/latest/api/cli.html
@@ -45,7 +46,7 @@ The alternative, **reference counting** ("free when nothing points to it"), fail
 Three things interviewers want to hear:
 
 - **Reachability, not usefulness.** The collector cannot know that you will never read an object again, only that you *cannot*. A forgotten reference in a cache, listener or closure is still a reference. That is every JavaScript memory leak.
-- **No guarantees.** The spec (in the WeakRef section) says it "does not make any guarantees that any object or symbol will be garbage collected." Objects may be released "after long periods of time, or never at all." Timing is invisible to your code by design.
+- **No guarantees.** The spec (in the WeakRef section) says it "does not make any guarantees that any object or symbol will be garbage collected." Objects may be released "after long periods of time, or never at all." Only `WeakRef` and `FinalizationRegistry` let code notice a collection.
 - **You cannot trigger it.** There is no standard `gc()`. V8 exposes one only behind `--expose-gc`, which is for experiments and tests.
 
 ## Example
@@ -89,7 +90,7 @@ The MB figures are one machine, Node 24.19 (V8 `13.6.233.17-node.51`), macOS, ru
 **A:** The V8 blog describes the root set as known object pointers including the execution stack and the global object. Engines also hold internal handles as roots.
 
 **Q:** Why can't I observe when an object is collected?
-**A:** The spec leaves collection unobservable so engines can optimise freely. `WeakMap` and `WeakSet` have no `size` or iteration for this reason, and `WeakRef` deliberately makes `deref()` stable within one synchronous job.
+**A:** You mostly can't by design: only `WeakRef` and `FinalizationRegistry` expose it. `WeakMap` and `WeakSet` have no `size` or iteration, because the result would depend on garbage collection (MDN). `deref()` stays stable within one synchronous run.
 
 **Q:** Does mark-and-sweep stop my code?
 **A:** Naively yes. V8 splits the work: parts run in parallel on helper threads, parts incrementally in small slices, and marking largely concurrently with JavaScript. Only short pauses remain.
@@ -100,11 +101,11 @@ The MB figures are one machine, Node 24.19 (V8 `13.6.233.17-node.51`), macOS, ru
 
 The spec never says "mark-and-sweep". It defines a weaker idea, **liveness**: a value is live if its identity can still be observed by the program, or it is held in the agent's kept-alive list (see the `WeakRef` question). Note 6 of the spec adds: "Liveness as defined here is undecidable. In practice, engines use conservative approximations such as reachability."
 
-That is the real contract. Reachability is a *safe approximation*: anything reachable might be used, so it must stay. Anything unreachable can never be observed again, so freeing it cannot change the program's behaviour. The cost is that a reachable-but-never-used object (the leak case) is kept.
+That is the real contract. Reachability is a *safe approximation*: anything reachable might be used, so it must stay. Anything unreachable can never be observed again (except through a `WeakRef`, whose rules allow for that), so freeing it cannot change the program's behaviour. The cost is that a reachable-but-never-used object (the leak case) is kept.
 
-V8 uses **tri-colour marking** for the mark phase. The concurrent-marking post describes it as two mark bits per object encoding three colours: white (not yet discovered), grey (discovered, children not yet processed) and black (fully processed). Marking ends when no grey objects remain; "all the remaining white objects are unreachable and can be safely reclaimed." Because JavaScript keeps running while helper threads mark, V8 needs a **write barrier**: when your code stores a pointer during marking, the barrier turns a still-white target grey so the collector does not miss it. Both details are V8-specific; other engines differ but all trace from roots.
+V8 uses **tri-colour marking** for the mark phase. The 2018 concurrent-marking post describes it as two mark bits per object encoding three colours: white (not yet discovered), grey (discovered, children not yet processed) and black (fully processed). Marking ends when no grey objects remain; "all the remaining white objects are unreachable and can be safely reclaimed." Because JavaScript keeps running while helper threads mark, V8 needs a **write barrier**: when your code stores a pointer during marking, the barrier turns a still-white target grey so the collector does not miss it. Both details are V8-specific; other engines differ but all trace from roots.
 
-After marking, V8 **sweeps** (puts the freed gaps on a free-list so later allocations can reuse them) and may **compact** (copy survivors into fresh pages to fight fragmentation). The full pipeline is covered in the V8 generational GC question.
+After marking, V8 **sweeps** (puts the freed gaps on a free-list so later allocations can reuse them) and may **compact** (copy survivors into other pages to fight fragmentation). The full pipeline is covered in the V8 generational GC question.
 
 ### Edge cases
 
@@ -112,7 +113,7 @@ After marking, V8 **sweeps** (puts the freed gaps on a free-list so later alloca
 
 **A cycle is garbage only if no root reaches it.** An unreachable cycle is collected. A cycle with a single path from a root is live, however large it is.
 
-**Weak edges are not paths.** An entry in a `WeakMap`, a `WeakRef` and a `FinalizationRegistry` registration are not followed when deciding liveness. That is what the weak collections are for.
+**Weak edges are not paths.** A `WeakMap` key, a `WeakRef` target and a `FinalizationRegistry` target are not kept alive by that link. The other side can be strong: a `WeakMap` value lives while its key and map do, and a registry holds its held value strongly. That is what the weak collections are for.
 
 **Memory outside the JS heap.** `process.memoryUsage()` reports `heapUsed` (live JS objects plus not-yet-collected garbage), but also `external` (C++ objects bound to JS objects) and `arrayBuffers`. A growing `rss` with a flat `heapUsed` suggests the growth is outside ordinary JS objects.
 

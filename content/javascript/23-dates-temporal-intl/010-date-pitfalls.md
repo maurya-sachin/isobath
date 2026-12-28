@@ -1,6 +1,6 @@
 ---
 title: "Why is `Date` hard to use correctly?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/dates-temporal-intl/temporal-types
   - javascript/dates-temporal-intl/time-zones
   - javascript/numbers-and-bigint/parsing-numbers
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-time-values-and-time-range
   - https://tc39.es/ecma262/#sec-date-time-string-format
@@ -31,10 +31,10 @@ tldr: >
 A `Date` wraps a single **time value**: an integer number of milliseconds since 1970-01-01T00:00:00Z, within ±8.64 × 10^15 (about ±273,790 years), or `NaN` for an invalid date. It stores an instant, not a calendar date, and not a time zone. Almost every pitfall comes from the API mixing that instant with the *host's* local zone and with calendar fields.
 
 - **Hidden local time.** `getHours()`, `toString()` and `new Date(y, m, d)` use the host's time zone; `getUTCHours()`, `toISOString()` and `Date.UTC` do not. The same code gives different results on a laptop and on a UTC server.
-- **Inconsistent parsing.** The ES format `YYYY-MM-DDTHH:mm:ss.sssZ` is the only one the spec defines. With no offset, a *date-only* string (`'2026-03-08'`) is read as UTC and a *date-time* string (`'2026-03-08T00:00'`) as local time. Any other string (`'March 8, 2026'`, `'2026/03/08'`, `'2026-03-08 10:00'`) is **implementation-defined**.
+- **Inconsistent parsing.** The ES format `YYYY-MM-DDTHH:mm:ss.sssZ` is the only input format the spec defines in full (engines should also read back their own `toString()` and `toUTCString()` output). With no offset, a *date-only* string (`'2026-03-08'`) is read as UTC and a *date-time* string (`'2026-03-08T00:00'`) as local time. Other strings (`'March 8, 2026'`, `'2026/03/08'`, `'2026-03-08 10:00'`) are **implementation-defined**.
 - **0-based months, 1-based days.** `new Date(2026, 1, 31)` is not an error. Out-of-range fields roll over into the next month. Two-digit years `0`–`99` map to 1900–1999.
 - **Mutable.** Setters change the object in place, so `const end = start; end.setMonth(…)` also changes `start`. Date arithmetic means copying with `new Date(date)` and then mutating.
-- **Silent invalidity.** Bad input gives an "Invalid Date" with time value `NaN`. Only `toISOString()` throws a `RangeError`; comparisons and getters return `NaN` or `false`. Check `Number.isNaN(d.getTime())`.
+- **Silent invalidity.** Bad input gives an "Invalid Date" with time value `NaN`. Getters return `NaN`, `<` and `>` return `false`, and nothing throws until a call such as `toISOString()` or `Intl.DateTimeFormat`'s `format()` (a `RangeError`). Check `Number.isNaN(d.getTime())`.
 - **No zones, no calendars, no durations.** There is no way to hold "9:00 in Tokyo" or "March 8, no time". The only calendar is the proleptic Gregorian one, and "add one month" is hand-written arithmetic.
 
 Use `Date` for instants and `Date.now()`. For wall-clock or calendar values, use Temporal ([`temporal-types`](020-temporal-types.md)).
@@ -63,7 +63,7 @@ end.setUTCMonth(1);
 console.log(start.toISOString());
 // → 2026-03-03T00:00:00.000Z
 
-// 4. Invalid dates do not throw until you serialize them
+// 4. Creating or printing an invalid date does not throw; toISOString() does
 const invalid = new Date('2026-13-01');
 console.log(invalid.getTime(), String(invalid));
 // → NaN Invalid Date

@@ -1,6 +1,6 @@
 ---
 title: "How do code caching and startup snapshots make JavaScript start faster?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -8,9 +8,9 @@ tags: [v8, code-cache, startup-snapshot, nodejs, performance, startup]
 related:
   - javascript/inside-the-engine/v8-pipeline
   - javascript/inside-the-engine/deoptimization
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Chrome caches only after the third run, scripts ≥ 1 KiB
+  - Chrome caches on the second load, scripts ≥ 1 KiB
   - V8 13.6 code cache checks source length, not content
   - Node 24 --snapshot-blob still marked experimental
   - Node single executable applications are Stability 1.1
@@ -20,6 +20,7 @@ sources:
   - https://v8.dev/blog/improved-code-caching
   - https://v8.dev/blog/custom-startup-snapshots
   - https://chromium.googlesource.com/v8/v8.git/+/main/src/snapshot/code-serializer.cc
+  - https://chromium.googlesource.com/v8/v8.git/+/13.6.233.17/src/snapshot/code-serializer.cc
   - https://nodejs.org/docs/latest-v24.x/api/vm.html#scriptcreatecacheddata
   - https://nodejs.org/docs/latest-v24.x/api/module.html#module-compile-cache
   - https://nodejs.org/docs/latest-v24.x/api/cli.html#--build-snapshot
@@ -36,9 +37,9 @@ tldr: >
 
 Neither is in ECMAScript; both are V8 and embedder (Chrome, Node.js) optimizations that skip repeated startup work.
 
-**Code caching** skips *compiling*. After V8 compiles a script to bytecode, it can serialize the compiled functions into a blob. On a later load of the same script, V8 deserializes that blob instead of parsing and compiling again. The cache is checked first: a different V8 version, different flags or a source mismatch makes V8 reject it and compile normally.
+**Code caching** skips *compiling*. After V8 compiles a script to bytecode, it can serialize the compiled functions into a blob. On a later load, V8 deserializes that blob instead. The cache is checked first: a different V8 version, different flags or a source mismatch makes V8 reject it and compile normally.
 
-In **Chrome**, per the V8 team's guidance: the first load just compiles (cold run); the second compiles again and stores a cache alongside the HTTP cache entry (warm); the third and later loads use it (hot). Since Chrome 66, the cache is created after the script's top-level code runs, so it includes every function compiled by then. Scripts under 1 KiB and inline scripts aren't cached, and the cache is keyed by URL, so changing a query string starts over. Scripts a service worker caches during its install event get a full cache immediately.
+In **Chrome**, per the V8 team's guidance: the first load just compiles (cold run); the second compiles again and stores a cache alongside the HTTP cache entry (warm); the third and later loads use it (hot). Since Chrome 66, the cache is created after the script's top-level code runs, so it includes every function compiled by then. Scripts under 1 KiB aren't cached. The cache is keyed by URL, so changing a query string starts over; an inline script's cache depends on its whole HTML document staying unchanged. Scripts a service worker caches during its install event get a full cache immediately.
 
 **Startup snapshots** skip *executing*. V8 builds each new context from a snapshot of a heap where built-ins and the global object are already set up, instead of running all that initialization. A custom snapshot goes further: run your app's setup once, serialize the resulting heap, and start later processes from it. The V8 team's 2015 post measured context creation dropping from 40 ms to under 2 ms on desktop.
 
@@ -98,7 +99,7 @@ Custom snapshots have limits. The V8 team's 2015 post said they couldn't contain
 
 ### Real-world scenario
 
-A CLI that loads a large dependency graph on every invocation pays parse, compile and initialization cost each time. Two cheap steps, in order of effort: call `module.enableCompileCache()` at the entry point (later runs reuse on-disk code caches; the first run is slightly slower), then, if initialization dominates, bundle the app and build a snapshot with `node --snapshot-blob app.blob --build-snapshot bundle.js`, using `v8.startupSnapshot.setDeserializeMainFunction()` as the new entry. The snapshot is tied to one Node.js binary, so build it in CI per platform and version.
+A CLI that loads a large dependency graph on every invocation pays parse, compile and initialization cost each time. Two cheap steps, in order of effort: call `module.enableCompileCache()` at the entry point (later runs reuse on-disk code caches; the first run may be slower), then, if initialization dominates, bundle the app and build a snapshot with `node --snapshot-blob app.blob --build-snapshot bundle.js`, using `v8.startupSnapshot.setDeserializeMainFunction()` as the new entry. The snapshot is tied to one Node.js binary, so build it in CI per platform and version.
 
 ## Exercises
 

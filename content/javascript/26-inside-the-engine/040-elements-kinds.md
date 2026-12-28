@@ -1,6 +1,6 @@
 ---
 title: "How does V8 store arrays?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -8,7 +8,7 @@ tags: [v8, elements-kinds, arrays, packed, holey, smi, performance]
 related:
   - javascript/inside-the-engine/hidden-classes-inline-caches
   - javascript/inside-the-engine/smi-and-heap-numbers
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Elements-kind names and the fill exception, as of V8 13.6
 sources:

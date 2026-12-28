@@ -1,6 +1,6 @@
 # 24 — JSON and binary data
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 JSON serialization edge cases, and raw memory: `ArrayBuffer`, typed arrays, and shared memory.
 
@@ -31,12 +31,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What does `JSON.stringify` drop or change?](010-json-stringify-edge-cases.md) | medium | 🟡 draft |
-| 020 | [How do `JSON.parse` revivers work, and what does source text access add?](020-json-parse-reviver.md) | medium | 🟡 draft |
-| 030 | [What are `ArrayBuffer`, typed arrays, and `DataView`?](030-arraybuffer-typed-arrays.md) | medium | 🟡 draft |
-| 040 | [What's new in binary data?](040-modern-binary-data.md) | medium | 🟡 draft |
-| 050 | [What are `SharedArrayBuffer` and `Atomics` for?](050-sharedarraybuffer-atomics.md) | hard | 🟡 draft |
-| 060 | [What does JavaScript's memory model guarantee when threads race on shared memory?](060-memory-model-data-races.md) | hard | 🟡 draft |
+| 010 | [What does `JSON.stringify` drop or change?](010-json-stringify-edge-cases.md) | medium | 🟢 published |
+| 020 | [How do `JSON.parse` revivers work, and what does source text access add?](020-json-parse-reviver.md) | medium | 🟢 published |
+| 030 | [What are `ArrayBuffer`, typed arrays, and `DataView`?](030-arraybuffer-typed-arrays.md) | medium | 🟢 published |
+| 040 | [What's new in binary data?](040-modern-binary-data.md) | medium | 🟢 published |
+| 050 | [What are `SharedArrayBuffer` and `Atomics` for?](050-sharedarraybuffer-atomics.md) | hard | 🟢 published |
+| 060 | [What does JavaScript's memory model guarantee when threads race on shared memory?](060-memory-model-data-races.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

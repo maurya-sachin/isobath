@@ -1,6 +1,6 @@
 ---
 title: "How do SpiderMonkey's and JavaScriptCore's tiers compare with V8's?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/inside-the-engine/v8-pipeline
   - javascript/inside-the-engine/deoptimization
   - javascript/inside-the-engine/hidden-classes-inline-caches
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Tier lists for V8, SpiderMonkey and JavaScriptCore
   - SpiderMonkey default warmup thresholds 10, 100, 1500

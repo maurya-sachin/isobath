@@ -4,8 +4,8 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`; `main` is production. Whyfloor was released on 2026-12-27; repo `maurya-sachin/whyfloor`.
-- Doing: stage 2 (see **Resume**). Published: JavaScript 01–22 (155 questions). 307 drafts left.
-- Next: JavaScript `23-dates-temporal-intl`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
+- Doing: stage 2 (see **Resume**). Published: JavaScript 01–26 (176 questions). 286 drafts left.
+- Next: JavaScript `27-functional-programming`, the rest of JavaScript, then TypeScript, React, browser, HTML and CSS, Next.js.
 - Open for the maintainer: **Waiting on the maintainer**.
 
 ## Resume (stage 2)

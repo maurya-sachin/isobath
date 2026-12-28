@@ -1,6 +1,6 @@
 ---
 title: "What are `ArrayBuffer`, typed arrays, and `DataView`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -8,7 +8,7 @@ tags: [arraybuffer, typed-arrays, dataview, endianness, binary, views]
 related:
   - javascript/json-and-binary-data/modern-binary-data
   - javascript/json-and-binary-data/sharedarraybuffer-atomics
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-arraybuffer-objects
   - https://tc39.es/ecma262/#sec-typedarray-objects
@@ -17,6 +17,7 @@ sources:
   - https://tc39.es/ecma262/#sec-getvaluefrombuffer
   - https://encoding.spec.whatwg.org/#interface-textencoder
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView
 tldr: >
@@ -37,10 +38,10 @@ Behaviours interviewers probe:
 
 - **Views alias.** Writing through one view is visible through all others on the same buffer. `subarray()` returns a new view on the same buffer; `slice()` copies.
 - **Endianness.** A typed array stores multi-byte elements in the host's byte order (implementation-defined in the spec; most current hardware is little-endian). `DataView` defaults to **big-endian** (network order) unless `littleEndian` is `true`. Use `DataView` for file and network formats.
-- **Alignment.** A typed array's `byteOffset` must be a multiple of its element size, and the buffer length must be a multiple of the element size if you don't pass a length, or it throws `RangeError`. `DataView` has no such limit.
-- **Element conversion.** Writing wraps modulo 2ⁿ for integers (`Uint8Array` `255 + 1` is `0`), saturates for `Uint8ClampedArray`, and rounds to nearest `Float32` for floats. Out-of-range writes never throw: an index outside `length` is silently ignored, and reads give `undefined`.
-- **BigInt arrays** only accept BigInt values.
-- **Typed arrays aren't `Array`s.** `Array.isArray` is `false`, they have fixed length, and they lack `push` and `pop`, but they share most iteration methods. Their `sort()` is numeric by default, unlike `Array.prototype.sort`.
+- **Alignment.** A typed array's `byteOffset` must be a multiple of its element size, and a fixed-length buffer's size must be a multiple of the element size if you don't pass a length, or it throws `RangeError`. `DataView` has no such limit.
+- **Element conversion.** Writing wraps modulo 2ⁿ for integers (`Uint8Array` `255 + 1` is `0`), saturates for `Uint8ClampedArray`, and rounds to the nearest representable value for floats. An out-of-range index doesn't throw: writes are ignored, reads give `undefined`.
+- **BigInt arrays** hold BigInts; writing a Number throws `TypeError`.
+- **Typed arrays aren't `Array`s.** `Array.isArray` is `false`, and they lack `push` and `pop`, but they share most iteration methods. Their `sort()` is numeric by default, unlike `Array.prototype.sort`.
 
 ## Example
 

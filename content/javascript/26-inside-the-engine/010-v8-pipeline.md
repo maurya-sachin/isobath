@@ -1,6 +1,6 @@
 ---
 title: "What happens between source code and execution in V8?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: true
@@ -9,7 +9,7 @@ related:
   - javascript/how-javascript-runs/compiled-or-interpreted
   - javascript/inside-the-engine/deoptimization
   - javascript/inside-the-engine/hidden-classes-inline-caches
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Tiers, flags and trace output checked on Node 24.19 (V8 13.6)
   - TurboFan's move from Sea of Nodes to Turboshaft is ongoing
@@ -24,9 +24,9 @@ sources:
   - https://v8.dev/blog/v8-lite
   - https://nodejs.org/docs/latest/api/cli.html
 tldr: >
-  V8-specific, not ECMAScript. V8 preparses inner functions and compiles each to Ignition bytecode on
+  V8-specific, not ECMAScript. V8 preparses most functions and compiles each to Ignition bytecode on
   its first call. Ignition runs it and records type feedback in a feedback vector. Hot functions tier up
-  to Sparkplug (baseline), Maglev (mid-tier) and TurboFan (top tier), which compile using that
+  to Sparkplug (baseline), then Maglev (mid-tier) and TurboFan (top tier), which optimize using that
   feedback. Unused bytecode is flushed.
 ---
 
@@ -34,9 +34,9 @@ tldr: >
 
 Everything here is **V8 behaviour** (Chrome, Node, Deno), taken from V8's own blog and docs and checked on Node 24.19 (V8 `13.6.233.17-node.51`). Tier names, thresholds and flags change between versions. The first-pass overview (parse, bytecode, JIT, deopt) is in [Is JavaScript compiled or interpreted?](../01-how-javascript-runs/030-compiled-or-interpreted.md); this question is about the mechanism.
 
-1. **Lazy parse and compile.** The top-level code is parsed fully. For inner functions the **preparser** does "the bare minimum needed to be able to otherwise skip over" them, and V8 compiles a function only when it is first called. Parenthesised function expressions, which are probably invoked straight away, are compiled eagerly.
+1. **Lazy parse and compile.** The top-level code is parsed fully. For most functions it meets, the **preparser** does "the bare minimum needed to be able to otherwise skip over" them, and V8 compiles a function only when it is first called. Parenthesised function expressions, which are probably invoked straight away, are compiled eagerly.
 2. **Ignition.** On first call, the function is compiled to **bytecode** for a register machine with an accumulator, and Ignition interprets it. Compared with the older Full-codegen, V8's blog reports a ninefold smaller baseline-code footprint on ARM64 Android.
-3. **Feedback.** While interpreting, V8 records what it sees at each operation (number kinds, object shapes, call targets) in a **feedback vector**. Every later tier reads it.
+3. **Feedback.** While interpreting, V8 records what it sees at each operation (number kinds, object shapes, call targets) in a **feedback vector**. Maglev and TurboFan optimize from it.
 4. **Tiers.** Hot functions are recompiled from bytecode: **Sparkplug** (one linear pass, no intermediate representation), **Maglev** (a fast optimizing compiler, an SSA control-flow graph) and **TurboFan** (the top tier, slowest to compile, fastest code).
 5. **Deoptimization.** Optimized code assumes the feedback still holds. When it does not, V8 falls back to bytecode ([deoptimization](030-deoptimization.md)).
 6. **Memory.** Bytecode that has not run recently is flushed during major GCs and recompiled on demand.
@@ -65,8 +65,8 @@ The `+` in `add` has one feedback slot. It widens as the operands do (small inte
 ## Pitfalls
 
 - Presenting tier names and thresholds as JavaScript semantics. They are V8 implementation details that change between versions, and other engines use different tiers.
-- Believing every function is optimized. Most run only in Ignition. Tier-up needs the function to be hot, and V8's trace calls the reason "hot and stable".
-- Assuming a function is compiled when the file is loaded. V8 compiles inner functions lazily on first call, and flushes unused bytecode later, so a cold call can pay compile time again.
+- Believing every function is optimized. Many run too rarely to leave Ignition. Tier-up needs the function to be hot, and V8's trace calls the reason "hot and stable".
+- Assuming a function is compiled when the file is loaded. V8 compiles most functions lazily on first call, and flushes unused bytecode later, so a cold call can pay compile time again.
 - Treating `--print-bytecode`, `--trace-opt` and `%`-natives as stable interfaces. Their output wording is not a contract.
 
 ## Follow-ups

@@ -1,6 +1,6 @@
 # 26 — Inside the engine
 
-> **Status:** 🔴 planned · **Published:** 0/7 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 7/7 · **Last verified:** 2026-12
 
 How V8 turns source into fast machine code — tiers, hidden classes, inline caches — and what makes it slow down.
 
@@ -32,13 +32,13 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What happens between source code and execution in V8?](010-v8-pipeline.md) | hard | 🟡 draft |
-| 020 | [What are hidden classes and inline caches?](020-hidden-classes-inline-caches.md) | hard | 🟡 draft |
-| 030 | [What causes deoptimization?](030-deoptimization.md) | hard | 🟡 draft |
-| 040 | [How does V8 store arrays?](040-elements-kinds.md) | hard | 🟡 draft |
-| 050 | [How does V8 represent numbers?](050-smi-and-heap-numbers.md) | hard | 🟡 draft |
-| 060 | [How do code caching and startup snapshots make JavaScript start faster?](060-code-caching-and-snapshots.md) | hard | 🟡 draft |
-| 070 | [How do SpiderMonkey's and JavaScriptCore's tiers compare with V8's?](070-other-engine-tiers.md) | hard | 🟡 draft |
+| 010 | [What happens between source code and execution in V8?](010-v8-pipeline.md) | hard | 🟢 published |
+| 020 | [What are hidden classes and inline caches?](020-hidden-classes-inline-caches.md) | hard | 🟢 published |
+| 030 | [What causes deoptimization?](030-deoptimization.md) | hard | 🟢 published |
+| 040 | [How does V8 store arrays?](040-elements-kinds.md) | hard | 🟢 published |
+| 050 | [How does V8 represent numbers?](050-smi-and-heap-numbers.md) | hard | 🟢 published |
+| 060 | [How do code caching and startup snapshots make JavaScript start faster?](060-code-caching-and-snapshots.md) | hard | 🟢 published |
+| 070 | [How do SpiderMonkey's and JavaScriptCore's tiers compare with V8's?](070-other-engine-tiers.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

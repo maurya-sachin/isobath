@@ -1,6 +1,6 @@
 ---
 title: "What does `JSON.stringify` drop or change?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,7 +8,7 @@ tags: [json, stringify, tojson, replacer, bigint, cycles, serialization]
 related:
   - javascript/json-and-binary-data/json-parse-reviver
   - javascript/dates-temporal-intl/date-pitfalls
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-json.stringify
   - https://tc39.es/ecma262/#sec-serializejsonproperty
@@ -44,7 +44,7 @@ What survives step 4:
 
 Only an object's **own enumerable string-keyed** properties are written (integer keys first, then insertion order). Symbol keys, inherited properties, non-enumerable properties, and `#private` fields are skipped. `Map`, `Set`, `RegExp`, and `Error` have no such properties, so they come out as `{}`. Prototype getters are not written.
 
-The **replacer** can be a function (called for every key, root first with key `""`) or an array of strings and numbers that acts as an allow-list for object keys. An array replacer does not filter array elements, and applies at every depth. Returning `undefined` from the function drops the property.
+The **replacer** can be a function (called for every key, root first with key `""`) or an array of strings and numbers that acts as an allow-list for object keys and sets their output order. An array replacer does not filter array elements, and applies at every depth. Returning `undefined` from the function drops the property.
 
 **`space`** (a number, capped at 10, or a string truncated to its first 10 characters) turns on indentation.
 

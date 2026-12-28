@@ -1,6 +1,6 @@
 ---
 title: "How does V8 represent numbers?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -9,13 +9,14 @@ related:
   - javascript/inside-the-engine/elements-kinds
   - javascript/inside-the-engine/deoptimization
   - javascript/memory-and-gc/v8-generational-gc
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Node 24.19 build has pointer compression off (32-bit Smis)
   - Chrome ships pointer compression on (31-bit Smis)
 sources:
   - https://v8.dev/blog/pointer-compression
   - https://v8.dev/blog/v8-release-80
+  - https://v8.dev/blog/oilpan-pointer-compression
   - https://v8.dev/blog/elements-kinds
   - https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type
   - https://nodejs.org/docs/latest/api/process.html#processconfig
@@ -32,9 +33,9 @@ The language has one Number type: the spec defines it as an IEEE 754 double-prec
 
 **Tagging.** V8 values are tagged words. Per the pointer-compression post, the least significant bit(s) distinguish a heap-object pointer from a **small integer (Smi)**. A Smi carries its value in the word itself, so it needs no heap allocation and no pointer to follow.
 
-**Range.** The post says a Smi has a 32-bit payload on 64-bit builds and 31 bits when pointer compression is on, because compression makes the tagged word 32 bits wide. On this Node, `process.config.variables.v8_enable_pointer_compression` is `0`, and `%IsSmi` was `true` for `2**31 - 1` and `-(2**31)` and `false` one step beyond either. So the range here is the 32-bit one. Chrome has shipped with compression on since V8 8.0 (Chrome 80), per V8's release post, so expect the 31-bit range there (not tested here).
+**Range.** The post says a Smi has a 32-bit payload on 64-bit builds and 31 bits when pointer compression is on, because compression makes the tagged word 32 bits wide. On this Node, `process.config.variables.v8_enable_pointer_compression` is `0`, and `%IsSmi` was `true` for `2**31 - 1` and `-(2**31)` and `false` one step beyond either. So the range here is the 32-bit one. V8 launched compression in 2020 and introduced it in the V8 8.0 (Chrome 80) release post, so in 64-bit Chrome expect the 31-bit range (not tested here).
 
-**HeapNumber.** Any number that does not fit a Smi is a heap object holding a boxed double: fractions, `-0`, `NaN`, `Infinity`, and integers outside the Smi range. In `%DebugPrint`, `1.5` is a `[HeapNumber]` with `instance size: 16` here.
+**HeapNumber.** As a tagged value, any number that does not fit a Smi is a heap object holding a boxed double: fractions, `-0`, `NaN`, `Infinity`, and integers outside the Smi range. In `%DebugPrint`, `1.5` is a `[HeapNumber]` with `instance size: 16` here.
 
 **Consequences.**
 
@@ -72,7 +73,7 @@ console.log(%IsSmi(10 / 2), %IsSmi(7 / 2)); // → true false
 **A:** Not to this build: `process.config.variables.v8_enable_pointer_compression` is `0`. The V8 post says compression reduced V8 heap size by up to 43% and caps the heap at a 4 GB range.
 
 **Q:** Is a Smi overflow an error?
-**A:** No. The result simply becomes a HeapNumber. Optimized code that assumed Smis deoptimizes, as the `overflow` and `not a Smi` bailouts in the previous question show.
+**A:** No. The result simply becomes a HeapNumber. Optimized code that assumed Smis deoptimizes, as the `overflow` and `not a Smi` bailouts in [deoptimization](030-deoptimization.md) show.
 
 ## Exercises
 

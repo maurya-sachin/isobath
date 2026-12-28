@@ -3391,15 +3391,15 @@
   question: javascript/dates-temporal-intl/date-pitfalls
 - id: date-non-iso-parse
   front: "What does the spec guarantee about parsing non-ISO date strings like `'March 8, 2026'`?"
-  back: "Nothing. Only the `YYYY-MM-DDTHH:mm:ss.sssZ` format is specified; other strings are implementation-defined and can differ between engines."
+  back: "Nothing. Only the `YYYY-MM-DDTHH:mm:ss.sssZ` format is fully specified; strings like this are implementation-defined and can differ between engines."
   question: javascript/dates-temporal-intl/date-pitfalls
 - id: date-month-rollover
   front: "How do `Date` constructor months, days and out-of-range fields behave?"
   back: "Months are 0-based, days 1-based. Out-of-range fields roll over, so `new Date(2026, 1, 31)` is March 3. Two-digit years 0-99 map to 1900-1999."
   question: javascript/dates-temporal-intl/date-pitfalls
 - id: date-invalid-handling
-  front: "What does an invalid `Date` do, and which method throws on it?"
-  back: "Its time value is `NaN` and it prints `Invalid Date`. Only `toISOString()` throws a `RangeError`; getters return `NaN`. Check with `Number.isNaN(d.getTime())`."
+  front: "How does an invalid `Date` behave, and when does it throw?"
+  back: "Its time value is `NaN` and it prints `Invalid Date`. Getters return `NaN` without throwing; `toISOString()` throws a `RangeError`. Check with `Number.isNaN(d.getTime())`."
   question: javascript/dates-temporal-intl/date-pitfalls
 - id: date-timezone-offset-sign
   front: "What sign does `getTimezoneOffset()` use, and does it identify a zone?"
@@ -3544,7 +3544,7 @@
   question: javascript/json-and-binary-data/json-stringify-edge-cases
 - id: json-array-replacer
   front: "How does an array replacer in `JSON.stringify` behave?"
-  back: "It is an allow-list of object keys applied at every depth. It does not filter array elements."
+  back: "It is an allow-list of object keys applied at every depth, and it sets their output order. It does not filter array elements."
   question: javascript/json-and-binary-data/json-stringify-edge-cases
 - id: json-cycle-vs-shared
   front: "Why does `JSON.stringify` throw on a cycle but not on a shared reference?"
@@ -3604,7 +3604,7 @@
   question: javascript/json-and-binary-data/arraybuffer-typed-arrays
 - id: typedarray-write-conversion
   front: "What happens on typed array writes that overflow or go out of range?"
-  back: "Integers wrap modulo 2^n; `Uint8ClampedArray` saturates. Writes never throw: an out-of-range index is ignored and reads give `undefined`."
+  back: "Integers wrap modulo 2^n; `Uint8ClampedArray` saturates. Neither overflow nor an out-of-range index throws: the out-of-range write is ignored and a read gives `undefined`."
   question: javascript/json-and-binary-data/arraybuffer-typed-arrays
 - id: dataview-range-error
   front: "What does a `DataView` getter do when the read would exceed the view?"
@@ -3632,7 +3632,7 @@
   question: javascript/json-and-binary-data/modern-binary-data
 - id: base64-uint8array-guard
   front: "What is the status of `Uint8Array` base64 and hex methods, and how should you guard them?"
-  back: "Stage 4 (July 2025, ES2026), but only in Node 26+ among the Node versions measured. Check `typeof Uint8Array.fromBase64 === 'function'` and keep a `btoa` or `Buffer` fallback."
+  back: "ES2026, but missing from Node 22 and 24; Node 26 has them. Check `typeof Uint8Array.fromBase64 === 'function'` and keep a `btoa` or `Buffer` fallback."
   question: javascript/json-and-binary-data/modern-binary-data
 - id: sab-purpose
   front: "How does `postMessage` of a `SharedArrayBuffer` differ from a normal `ArrayBuffer`?"
@@ -3684,7 +3684,7 @@
   question: javascript/json-and-binary-data/memory-model-data-races
 - id: aligned-integer-no-tearing
   front: "Which racing accesses are tear-free, and which can mix bytes?"
-  back: "A racing read through an integer typed array gets all its bytes from one of the equal-sized writes when aligned. `Float64Array` and `DataView` carry no such promise, and overlapping writes of different sizes can always mix bytes."
+  back: "A racing read through an 8-, 16- or 32-bit integer typed array gets all its bytes from one of the equal-sized writes. Plain BigInt array, float array and `DataView` accesses carry no such promise, and overlapping writes of different sizes can always mix bytes."
   question: javascript/json-and-binary-data/memory-model-data-races
 - id: plain-flag-publish-race
   front: "Why can't a plain flag safely publish data (`data = 42; ready = 1`) to another agent?"
@@ -3712,7 +3712,7 @@
   question: javascript/json-and-binary-data/memory-model-data-races
 - id: valid-execution-conditions
   front: "What makes a candidate execution valid in the memory model?"
-  back: "Reads are coherent (a read can't see a write that happens after it, or one already overwritten by a write that happens-before the read), aligned integer reads don't tear, and a total memory order consistent with happens-before exists for all SeqCst events. SeqCst writes also become visible in finite time."
+  back: "Reads are coherent (a read can't see a write that happens after it, or one already overwritten by a write that happens-before the read), aligned integer reads don't tear, and a total memory order of all events, consistent with happens-before, exists. SeqCst writes also become visible in finite time."
   question: javascript/json-and-binary-data/memory-model-data-races
 - id: reads-must-be-stable
   front: "What may compilers not do to shared-memory accesses?"
@@ -3745,7 +3745,7 @@
   question: javascript/memory-and-gc/garbage-collection
 - id: gc-weak-edges
   front: "Are `WeakMap` entries, `WeakRef`s and `FinalizationRegistry` registrations followed when deciding liveness?"
-  back: "No. Weak edges are not paths to the target, which is what the weak collections are for."
+  back: "Not towards the weak target (the `WeakMap` key, `WeakRef` target or registered target). A registry does hold its held value strongly, and a `WeakMap` value lives while its key and map do."
   question: javascript/memory-and-gc/garbage-collection
 - id: gc-tricolour-marking
   front: "What are V8's three marking colours?"
@@ -3761,7 +3761,7 @@
   question: javascript/memory-and-gc/memory-leaks
 - id: leak-usual-retainers
   front: "Name the usual retainers behind JavaScript memory leaks."
-  back: "Unbounded caches and collections, event listeners never removed, live timers, closures capturing too much, detached DOM nodes still referenced, and accidental globals or module-level state."
+  back: "Unbounded caches and collections, event listeners never removed, live timers, closures capturing too much, detached DOM nodes still referenced, and accidental globals (sloppy mode) or module-level state."
   question: javascript/memory-and-gc/memory-leaks
 - id: leak-confirm-after-gc
   front: "How do you confirm that rising memory is a real leak?"
@@ -3785,7 +3785,7 @@
   question: javascript/memory-and-gc/memory-leaks
 - id: leak-max-old-space
   front: "Does raising `--max-old-space-size` fix a leak?"
-  back: "No, it only delays the crash. Hitting the old-generation cap aborts with `FATAL ERROR: Reached heap limit … JavaScript heap out of memory`."
+  back: "No, it only delays the crash. Hitting the old-generation cap aborts with a `FATAL ERROR: … JavaScript heap out of memory` message."
   question: javascript/memory-and-gc/memory-leaks
 - id: leak-shallow-vs-retained
   front: "What is the difference between shallow size and retained size in heap snapshots?"
@@ -3804,7 +3804,7 @@
   back: "The target, or `undefined` if the engine has reclaimed it. The reference alone does not keep the target alive, and each use needs the `undefined` check."
   question: javascript/memory-and-gc/weakref-finalizationregistry
 - id: weakref-keepduringjob
-  front: "What does the spec's KeepDuringJob guarantee for `WeakRef`?"
+  front: "How long does the spec pin a `WeakRef` target after `new WeakRef()` or `deref()`?"
   back: "`new WeakRef(target)` and `deref()` hold the target strongly until the host calls `ClearKeptObjects` after the synchronous run. HTML does that after the microtask checkpoint, so the pin survives an `await` in the same task; the target can vanish between tasks."
   question: javascript/memory-and-gc/weakref-finalizationregistry
 - id: finalization-no-guarantee
@@ -3861,7 +3861,7 @@
   question: javascript/memory-and-gc/v8-generational-gc
 # 26 Inside the engine
 - id: v8-lazy-compilation
-  front: "How does V8 compile inner functions, and which ones are compiled eagerly?"
+  front: "How does V8 compile most functions, and which ones are compiled eagerly?"
   back: "The preparser skips them and V8 compiles each to bytecode on first call. Parenthesised function expressions, likely invoked at once, are compiled eagerly. This is V8 behaviour (Node 24.19 observation)."
   question: javascript/inside-the-engine/v8-pipeline
 - id: v8-ignition-bytecode
@@ -3870,7 +3870,7 @@
   question: javascript/inside-the-engine/v8-pipeline
 - id: v8-feedback-vector
   front: "What is V8's feedback vector, and who reads it?"
-  back: "Ignition records what it sees at each operation (number kinds, object shapes, call targets) in the feedback vector. Every later tier compiles using it. A slot widens, for example SignedSmall to Number to Any, and never narrows."
+  back: "Ignition records what it sees at each operation (number kinds, object shapes, call targets) in the feedback vector. Maglev and TurboFan optimize using it. A slot widens, for example SignedSmall to Number to Any, and never narrows."
   question: javascript/inside-the-engine/v8-pipeline
 - id: v8-tiers
   front: "What are V8's compilation tiers above Ignition, and what does each trade?"
@@ -3886,7 +3886,7 @@
   question: javascript/inside-the-engine/v8-pipeline
 - id: v8-not-all-optimized
   front: "Is every function optimized by TurboFan or Maglev in V8?"
-  back: "No. Most run only in Ignition. Tier-up needs the function to be hot, and V8's trace gives the reason as \"hot and stable\"."
+  back: "No. Many run too rarely to leave Ignition. Tier-up needs the function to be hot, and V8's trace gives the reason as \"hot and stable\"."
   question: javascript/inside-the-engine/v8-pipeline
 - id: hidden-class-map
   front: "What is a hidden class (Map) in V8?"
@@ -3906,7 +3906,7 @@
   question: javascript/inside-the-engine/hidden-classes-inline-caches
 - id: ic-states
   front: "What are the inline cache states and the observed cut-off to megamorphic?"
-  back: "Uninitialised, monomorphic (one Map), polymorphic (a few) and megamorphic (too many). For property loads, 2-4 shapes were polymorphic and 5 megamorphic on Node 24.19 / V8 13.6; this is an observation, not a spec."
+  back: "Uninitialised, monomorphic (one Map), polymorphic (a few) and megamorphic (too many). For property loads, 2-4 shapes were polymorphic and 5 megamorphic on Node 24.19 / V8 13.6, matching V8's flag default of 4 Maps. This is tuning, not a spec."
   question: javascript/inside-the-engine/hidden-classes-inline-caches
 - id: delete-dictionary-mode
   front: "What does `delete` on a property do to a V8 object?"
@@ -3990,7 +3990,7 @@
   question: javascript/inside-the-engine/code-caching-and-snapshots
 - id: chrome-code-cache-runs
   front: "In Chrome, which load of a script creates and which uses a code cache?"
-  back: "The first load just compiles (cold); the second compiles again and stores a cache beside the HTTP cache entry (warm); the third and later loads use it (hot). Scripts under 1 KiB and inline scripts aren't cached, and the cache is keyed by URL, so a changed query string starts over."
+  back: "The first load just compiles (cold); the second compiles again and stores a cache beside the HTTP cache entry (warm); the third and later loads use it (hot). Scripts under 1 KiB aren't cached. The cache is keyed by URL, so a changed query string starts over; an inline script's cache depends on its whole HTML document."
   question: javascript/inside-the-engine/code-caching-and-snapshots
 - id: chrome-66-cache-timing
   front: "What changed about code cache creation in Chrome 66?"
@@ -4038,7 +4038,7 @@
   question: javascript/inside-the-engine/code-caching-and-snapshots
 - id: cli-startup-speedup-order
   front: "In what order does the question suggest speeding up a CLI's startup with Node.js 24 features?"
-  back: "First call `module.enableCompileCache()` at the entry point (later runs reuse on-disk code caches; the first run is slightly slower). If initialization dominates, bundle and build a snapshot with `--build-snapshot`, using `v8.startupSnapshot.setDeserializeMainFunction()`. Build it per platform and Node.js version."
+  back: "First call `module.enableCompileCache()` at the entry point (later runs reuse on-disk code caches; the first run may be slower). If initialization dominates, bundle and build a snapshot with `--build-snapshot`, using `v8.startupSnapshot.setDeserializeMainFunction()`. Build it per platform and Node.js version."
   question: javascript/inside-the-engine/code-caching-and-snapshots
 - id: engine-tiers-not-ecmascript
   front: "What shape do V8, SpiderMonkey and JavaScriptCore share in their tiers, and are they in ECMAScript?"

@@ -1,6 +1,6 @@
 ---
 title: "How does V8's generational GC work?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - javascript/memory-and-gc/garbage-collection
   - javascript/memory-and-gc/memory-leaks
   - javascript/inside-the-engine/smi-and-heap-numbers
-verified: 2026-10
+verified: 2026-12
 perishable:
   - GC counts, space sizes and flags from Node 24.19 (V8 13.6)
   - Node 24 build ships with pointer compression off
@@ -83,7 +83,7 @@ The script allocates 20 million short-lived objects and keeps 1 in 20. The outpu
 
 - Presenting "two scavenges then promote" as a rule of JavaScript. It is V8's policy as its blog describes it, and V8 has other collectors: Node 24's `node --v8-options` lists a young-generation mark-sweep behind `--minor-ms` ("perform young generation mark sweep GCs"), off by default. Say "in V8".
 - Treating the young generation as a fixed size. It grows. In an allocation-heavy Node 24.19 run `new_space` (both semi-spaces) peaked at 128 MB. `--v8-options` lists `--scavenger-max-new-space-capacity-mb=32` and says twice the capacity is used when pointer compression is disabled, as in this build. Defaults are version- and build-dependent.
-- Quoting a default heap limit. It depends on the V8 version, build, platform and available memory. On this machine `heap_size_limit` was 4288 MB; do not assume it elsewhere.
+- Quoting a default heap limit. It depends on the V8 version, build, platform and available memory. With no flags, `heap_size_limit` was 4288 MB on one machine and 2240 MB on another (Node 24.24, 16 GB Linux).
 - Assuming pointer compression applies to Node. V8's blog says it limits the heap to 4 GB. In this Node 24 build `process.config.variables.v8_enable_pointer_compression` was `0`.
 
 ## Follow-ups

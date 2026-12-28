@@ -1,15 +1,15 @@
 ---
 title: "What are `WeakRef` and `FinalizationRegistry`, and why use them rarely?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
-tags: [weakref, finalizationregistry, garbage-collection, non-determinism, keepduringjob]
+tags: [weakref, finalizationregistry, garbage-collection, non-determinism]
 related:
   - javascript/memory-and-gc/garbage-collection
   - javascript/keyed-collections/weakmap-weakset
   - javascript/memory-and-gc/memory-leaks
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Example collection and callback timing observed on Node 24.19 / V8 13.6
 sources:
@@ -43,7 +43,7 @@ The spec is deliberately weak:
 
 - It "does not make any guarantees that any object or symbol will be garbage collected." Unreachable objects "may be released after long periods of time, or never at all."
 - Cleanup callbacks run as a separate job after synchronous code ends. Implementations "may omit FinalizationRegistry callbacks for any reason", for example if the application is shutting down.
-- **Pinning (KeepDuringJob):** `new WeakRef(target)` and `deref()` call `AddToKeptObjects`, which holds the target strongly until the host calls `ClearKeptObjects` once the synchronous run completes. HTML does that after the microtask checkpoint, so the pin survives an `await` in the same task. The target cannot vanish between two `deref()` calls in one run; it can between tasks.
+- **Pinning:** `new WeakRef(target)` and `deref()` call `AddToKeptObjects`, which holds the target strongly until the host calls `ClearKeptObjects` once the synchronous run completes. HTML does that after the microtask checkpoint, so the pin survives an `await` in the same task. The target cannot vanish between two `deref()` calls in one run; it can between tasks.
 
 Consequences: collection timing differs by engine, flags, heap pressure and version, so code that "works" while testing may behave differently in production. Do not use these for resource management (use `try/finally`, `using`, `AbortController`), correctness, or logic that must run. Legitimate uses are narrow: a cache of recomputable values that may be dropped under memory pressure, and a last-resort cleanup of something external (a native handle) if the owner forgot to dispose of it.
 
@@ -76,7 +76,7 @@ Only the first output is guaranteed. In three runs on Node 24.19 (V8 `13.6.233.1
 
 - Treating the callback as a destructor. It may run late or never; the spec says implementations may omit callbacks, for example at shutdown. It must not be the only thing that frees an external resource.
 - Referencing the target from the held value or the callback closure. The registry holds the held value strongly, so that keeps the target alive and the callback can never fire. `register(o, o)` throws `TypeError` for the direct case; indirect cycles are your problem.
-- Using `deref()` as if it were stable. Two `deref()` calls in different jobs can disagree, and a value that is `undefined` once stays `undefined`. Hold the dereferenced object in a local variable for the whole use.
+- Using `deref()` as if it were stable. Two `deref()` calls in different tasks can disagree, and a value that is `undefined` once stays `undefined`. Hold the dereferenced object in a local variable for the whole use.
 - Wrong targets. Primitives and registered symbols (`Symbol.for`) throw `TypeError`; the spec's `CanBeHeldWeakly` accepts objects and symbols without a registry key.
 
 ## Follow-ups

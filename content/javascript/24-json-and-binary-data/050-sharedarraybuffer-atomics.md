@@ -1,6 +1,6 @@
 ---
 title: "What are `SharedArrayBuffer` and `Atomics` for?"
-status: draft
+status: published
 difficulty: hard
 frequency: 1
 core: false
@@ -8,7 +8,10 @@ tags: [sharedarraybuffer, atomics, workers, threads, cross-origin-isolation, con
 related:
   - javascript/json-and-binary-data/arraybuffer-typed-arrays
   - javascript/json-and-binary-data/modern-binary-data
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - Document-Isolation-Policy support beyond desktop Chrome
+  - "Atomics.pause: ES2027, not yet a published edition"
 sources:
   - https://tc39.es/ecma262/#sec-sharedarraybuffer-objects
   - https://tc39.es/ecma262/#sec-atomics-object
@@ -22,6 +25,8 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/waitAsync
   - https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated
+  - https://html.spec.whatwg.org/multipage/webappapis.html#hostenqueuegenericjob
+  - https://developer.chrome.com/blog/document-isolation-policy
   - https://nodejs.org/docs/latest/api/worker_threads.html
 tldr: >
   A `SharedArrayBuffer` is memory that several workers can read and write at once instead of copying it with
@@ -37,12 +42,12 @@ Concurrent access is dangerous. `counter[0]++` is a read, an add, and a write, s
 
 - **Atomic read-modify-write:** `Atomics.add`, `sub`, `and`, `or`, `xor`, `exchange`, `compareExchange`. Each completes indivisibly. Atomic accesses are sequentially consistent.
 - **`load` / `store`:** atomic reads and writes of one element.
-- **`Atomics.wait(ta, i, expected, timeout?)`** blocks the agent while `ta[i] === expected`, returning `"ok"`, `"not-equal"`, or `"timed-out"`. It needs an `Int32Array` or `BigInt64Array` on a SAB, and throws `TypeError` where the agent may not block, such as a browser's main thread.
+- **`Atomics.wait(ta, i, expected, timeout?)`** checks once whether `ta[i] === expected`. If so, it blocks the agent until a `notify` (`"ok"`) or the timeout (`"timed-out"`). If not, it returns `"not-equal"`. It needs an `Int32Array` or `BigInt64Array` on a SAB, and throws `TypeError` where the agent may not block, such as a browser's main thread.
 - **`Atomics.waitAsync`** (ES2024) does the same without blocking: it returns `{ async, value }`, where `value` is a Promise when `async` is `true`.
 - **`Atomics.notify(ta, i, count?)`** wakes waiters and returns how many it woke.
 - **`Atomics.pause()`** (stage 4, ES2027; Node 24+) is a CPU hint for spin loops.
 
-**Browser requirement.** `SharedArrayBuffer` needs a secure context and a **cross-origin isolated** page: the document is served with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless`). Without them the constructor is hidden and `postMessage` of a SAB throws. Check `crossOriginIsolated`. Node has no such restriction.
+**Browser requirement.** `SharedArrayBuffer` needs a secure context and a **cross-origin isolated** page: the document is served with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless`). Desktop Chrome 137+ also accepts `Document-Isolation-Policy`. Without isolation, the constructor is hidden and `postMessage` of a SAB throws. Check `crossOriginIsolated`. Node has no such restriction.
 
 ## Example
 
@@ -114,4 +119,4 @@ pending.value.then((result) => console.log(result));
 console.log(Atomics.waitAsync(ia, 0, 1).value);
 ```
 
-**Answer:** `true 1`, then `not-equal`, then `ok`. The slot equals `0`, so the first call really waits (`async: true`) and `notify` wakes it. The second call expects `1`, the slot is `0`, so it settles immediately with the string `'not-equal'` (`async: false`, no Promise). The Promise from the first call resolves with `'ok'` on a later microtask.
+**Answer:** `true 1`, then `not-equal`, then `ok`. The slot equals `0`, so the first call really waits (`async: true`) and `notify` wakes it. The second call expects `1`, the slot is `0`, so it settles immediately with the string `'not-equal'` (`async: false`, no Promise). The Promise from the first call resolves with `'ok'` in a later job; HTML queues it as a task, not a microtask.

@@ -1,13 +1,13 @@
 ---
 title: "How do `JSON.parse` revivers work, and what does source text access add?"
-status: draft
+status: published
 difficulty: medium
 frequency: 1
 core: false
 tags: [json, parse, reviver, rawjson, source-text, bigint, precision]
 related:
   - javascript/json-and-binary-data/json-stringify-edge-cases
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://tc39.es/ecma262/#sec-json.parse
   - https://tc39.es/ecma262/#sec-internalizejsonproperty
@@ -20,7 +20,7 @@ tldr: >
   A reviver is called once per value, children before parents, with the root last under key `""`. Returning
   `undefined` deletes the property. Numbers are already doubles by then, so big integers are lossy. The third
   argument `context.source` gives a primitive's original text, and `JSON.rawJSON` writes such text back out. Both are
-  stage 4 and ship in Node 22 and 24.
+  ES2026 and ship in Node 22 and 24.
 ---
 
 ## Answer
@@ -35,7 +35,7 @@ Typical uses are turning date strings into `Date` objects, or dropping fields. A
 
 **The precision problem.** By the time the reviver sees a number, the parser has already converted it to a double. `12345678901234567890` becomes `12345678901234567000` and `1.10` becomes `1.1`.
 
-**Source text access** (stage 4 in November 2025, listed for ES2026) fixes that with a third argument. For a **primitive** value (string, number, boolean, `null`) that is still unmodified, `context.source` is the exact text from the input, for example `"12345678901234567890"` or `"1E2"`. For objects and arrays there is no `source`, and `context` is `{}`. It is also absent if an earlier reviver call replaced that value.
+**Source text access** (stage 4 in November 2025, ES2026) fixes that with a third argument. For a **primitive** value (string, number, boolean, `null`) that is still unmodified, `context.source` is the exact text from the input, for example `"12345678901234567890"` or `"1E2"`. For objects and arrays there is no `source`, and `context` is `{}`. It is also absent if an earlier reviver call replaced that value.
 
 The matching write side is **`JSON.rawJSON(text)`**. It returns a frozen, null-prototype object that `JSON.stringify` emits verbatim, so a BigInt can leave as a JSON number. `JSON.isRawJSON(x)` tests for it. `rawJSON` accepts only the text of a primitive: no objects or arrays, and no leading or trailing whitespace. Invalid text throws `SyntaxError`.
 
