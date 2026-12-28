@@ -1,6 +1,6 @@
 ---
 title: "How do you augment a module or add a global type?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/modules-and-declaration-files/declaration-files
   - typescript/classes-enums-runtime-output/declaration-merging-namespaces
   - typescript/modules-and-declaration-files/module-resolution
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/declaration-merging.html
   - https://www.typescriptlang.org/docs/handbook/triple-slash-directives.html
@@ -33,12 +33,12 @@ TypeScript lets you add to types you do not own with **declaration merging**. Th
 
 **Augmentations only change types.** You must still write the implementation (`Observable.prototype.map = ...`), and the augmenting file has to be part of the program. If no file in the compilation includes it, the types do not exist.
 
-**Triple-slash directives** are comments at the top of a file: `/// <reference types="node" />` pulls in an `@types` package, `/// <reference path="./x.d.ts" />` adds a file, `/// <reference lib="es2015" />` adds a built-in lib. Prefer imports or `tsconfig` `include`/`types`. Since TS 5.5, generated `.d.ts` files keep them only when marked `preserve="true"` (JavaScript output keeps them as comments).
+**Triple-slash directives** are comments at the top of a file: `/// <reference types="node" />` pulls in a package's types, `/// <reference path="./x.d.ts" />` adds a file, `/// <reference lib="es2015" />` adds a built-in lib. Prefer imports or `tsconfig` `include`/`types`. Since TS 5.5, generated `.d.ts` files keep them only when marked `preserve="true"` (JavaScript output keeps them as comments).
 
 ## Example
 
 ```ts no-run
-// src/map.ts  (TypeScript 7.0.2 and 6.0.3, strict, --module esnext)
+// src/map.ts  (TypeScript 7.1.2 and 6.0.3, strict, --module esnext)
 import { Observable } from "./observable";
 declare module "./observable" {
   interface Observable<T> { map<U>(f: (x: T) => U): Observable<U>; }
@@ -57,12 +57,12 @@ export {};
 // Without export {}: Error TS2669: Augmentations for the global scope can only be directly nested in external modules or ambient module declarations.
 ```
 
-The `TS2669` line was checked with `--module esnext` on both versions; under `module: nodenext` (which `--showConfig` shows implies `moduleDetection: force`) or `tsc --init`'s `moduleDetection: force`, every file is a module and the error does not occur.
+The `TS2669` line was checked with `--module esnext` on both versions; under `module: nodenext` (which `--showConfig` shows implies `moduleDetection: force`) or `tsc --init`'s `moduleDetection: force`, every non-declaration file is a module, so a `.ts` file has no error. A `.d.ts` file still does.
 
 ## Pitfalls
 
-- Forgetting that the augmenting file is a module only if it has `import`/`export`. Put `export {}` at the end, or `declare global` fails with TS2669 (unless `moduleDetection: force` makes every file a module).
-- Typing a runtime value that does not exist. `declare module "./observable" { export const extra: number }` type-checked on both versions, and importing `extra` then threw `SyntaxError: ... does not provide an export named 'extra'` on Node 24.19.0. The Handbook lists "no new top-level declarations" as a limitation, but I did not see `tsc` enforce it.
+- Forgetting that the augmenting file is a module only if it has `import`/`export`. Put `export {}` at the end, or `declare global` fails with TS2669 (`moduleDetection: force` spares `.ts` files, not `.d.ts` files).
+- Typing a runtime value that does not exist. `declare module "./observable" { export const extra: number }` type-checked on both versions, and importing `extra` then threw `SyntaxError: ... does not provide an export named 'extra'` on Node 24.24.0. The Handbook says an augmentation can't add new top-level declarations, but `tsc` accepted a new `const`, `interface` and `class` on both versions.
 - Misspelling the module name. An unresolvable specifier is TS2664 ("Invalid module name in augmentation, module './does-not-exist' cannot be found"), and an untyped package reports TS2665.
 - Using `/// <reference path>` in new code. It couples files by path; it only counts at the top of the file, after comments.
 
@@ -72,4 +72,4 @@ The `TS2669` line was checked with `--module esnext` on both versions; under `mo
 **A:** In a file your `tsconfig` `include` covers, so it is always part of the program. A script `.d.ts` also works, but adding an `import` turns it into a module: `interface Window { viaModule: number }` then stopped being global (TS2339 on both versions).
 
 **Q:** Does `preserve="true"` matter for apps?
-**A:** Rarely. It affects declaration output for libraries: on 6.0.3 and 7.0.2 a `/// <reference types="mocha" preserve="true" />` was kept in the generated `.d.ts`, while `/// <reference types="node" />` was dropped.
+**A:** Rarely. It affects declaration output for libraries: on 6.0.3 and 7.1.2 a `/// <reference types="mocha" preserve="true" />` was kept in the generated `.d.ts`, while `/// <reference types="node" />` was dropped.

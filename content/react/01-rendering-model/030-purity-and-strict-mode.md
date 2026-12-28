@@ -1,6 +1,6 @@
 ---
 title: "Why must rendering be pure, and how does Strict Mode catch impure components?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -12,7 +12,7 @@ related:
   - react/refs/ref-callbacks-and-ref-prop
   - react/performance/react-compiler
   - react/concurrent-rendering/interruptible-rendering
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 logs both Strict Mode calls; DevTools dims the second"
   - "useId format in React 19.3.1: _r_0_"
@@ -22,6 +22,7 @@ sources:
   - https://react.dev/learn/keeping-components-pure#why-does-react-care-about-purity
   - https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent
   - https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render
+  - https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
   - https://react.dev/reference/react/StrictMode#strictmode
   - https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-double-rendering-in-development
   - https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-ref-callbacks-in-development
@@ -41,7 +42,7 @@ Rendering is React calling your component to find out what the UI should look li
 
 **Why React needs it.** React doesn't promise one call per update. It may render a component and throw the result away (an interrupted transition, a Suspense retry), render it twice (Strict Mode), skip it because its inputs didn't change (`memo`, the React Compiler), or render it on the server. Each of those is only safe if calling the component has no effect beyond its return value.
 
-**What's allowed.** Local mutation is fine: building a new array and pushing into it during render changes nothing anyone else can see. Lazy initialisation (a `useState` initializer) is fine. Side effects go in event handlers, or in effects as a last resort; they run outside rendering.
+**What's allowed.** Local mutation is fine: building a new array and pushing into it during render changes nothing anyone else can see. So is lazy initialisation that doesn't affect other components. Side effects go in event handlers, or in effects as a last resort; they run outside rendering.
 
 **How Strict Mode catches violations.** Inside `<StrictMode>`, development builds call these functions twice:
 

@@ -1,6 +1,6 @@
 ---
 title: "How does Node.js run TypeScript files directly?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/the-compiler/checking-vs-emitting
   - typescript/classes-enums-runtime-output/erasable-syntax-only
   - typescript/modules-and-declaration-files/import-type-isolated-modules
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Type stripping stable since v24.12.0; transform-types still experimental"
   - "module.stripTypeScriptTypes at Stability 1.2 in Node 24"
@@ -19,6 +19,7 @@ sources:
   - https://nodejs.org/docs/latest-v22.x/api/typescript.html
   - https://nodejs.org/docs/latest-v24.x/api/module.html#modulestriptypescripttypescode-options
   - https://nodejs.org/docs/latest-v24.x/api/cli.html
+  - https://github.com/nodejs/node/releases/tag/v24.12.0
   - https://github.com/nodejs/amaro
   - https://www.typescriptlang.org/tsconfig/#erasableSyntaxOnly
   - https://www.typescriptlang.org/tsconfig/#verbatimModuleSyntax
@@ -31,7 +32,7 @@ tldr: >
 
 ## Answer
 
-Node can run `.ts`, `.mts` and `.cts` files without a build step. Per the Node docs it "will replace TypeScript syntax with whitespace, and no type checking is performed". The work is done by Amaro, a wrapper around the SWC TypeScript parser. Support is on by default from v23.6.0 (and v22.18.0) and the docs mark it stable from v24.12.0; I ran everything on v24.19.0 with no warning.
+Node can run `.ts`, `.mts` and `.cts` files without a build step. Per the Node docs it "will replace TypeScript syntax with whitespace, and no type checking is performed". The work is done by Amaro, a wrapper around the SWC TypeScript parser. Support is on by default from v23.6.0 (and v22.18.0) and the docs mark it stable from v24.12.0; I ran everything on v24.24.0 with no warning.
 
 Because only syntax is deleted, line and column numbers are preserved, so stack traces are right without source maps. The rules follow from "delete, never generate":
 
@@ -43,12 +44,12 @@ Because only syntax is deleted, line and column numbers are preserved, so stack 
 - **Not in `node_modules`.** Node refuses TypeScript files there, to discourage publishing `.ts` packages.
 - **No `.tsx`** and no decorators: `@dec class A {}` failed with `SyntaxError: Invalid or unexpected token`.
 
-The Node docs recommend `erasableSyntaxOnly`, `verbatimModuleSyntax`, `rewriteRelativeImportExtensions` and `module: nodenext`, so `tsc` rejects exactly what Node would reject.
+The Node docs recommend `erasableSyntaxOnly`, `verbatimModuleSyntax`, `rewriteRelativeImportExtensions` and `module: nodenext`, so `tsc` rejects most of what Node would reject (decorators and `.tsx` still pass `tsc`).
 
 ## Example
 
 ```ts no-run
-// Node v24.19.0 for the `node` lines; TypeScript 7.0.2 and 6.0.3 for the `tsc` lines (same diagnostics)
+// Node v24.24.0 for the `node` lines; TypeScript 7.1.2 and 6.0.3 for the `tsc` lines (same diagnostics)
 // ok.ts — annotations, interface, generic:        node ok.ts            → runs; prints "hi Adastring"
 // An error thrown on ok.ts line 5 is reported at line 5 (no source map).
 
@@ -98,4 +99,4 @@ const items: Item[] = [{ id: 1 }];
 console.log(items.length as string);
 ```
 
-**Answer:** `1`. The `as string` is stripped without any check (the same mechanism that let `typeof bad` print `string` above). `tsc --noEmit` (6.0.3 and 7.0.2) reports `TS2352: Conversion of type 'number' to type 'string' may be a mistake…` on that cast; Node, run on v24.19.0, did not.
+**Answer:** `1`. The `as string` is stripped without any check (the same mechanism that let `typeof bad` print `string` above). `tsc --noEmit` (6.0.3 and 7.1.2) reports `TS2352: Conversion of type 'number' to type 'string' may be a mistake…` on that cast; Node, run on v24.24.0, did not.

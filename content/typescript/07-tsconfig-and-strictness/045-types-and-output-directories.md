@@ -1,6 +1,6 @@
 ---
 title: "What do `types`, `typeRoots`, `rootDir`, and `outDir` default to, and what changed in TypeScript 6?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/tsconfig-and-strictness/project-references
   - typescript/tsconfig-and-strictness/migrating-to-typescript-7
   - typescript/modules-and-declaration-files/declaration-files
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "types defaults to [] and rootDir to the tsconfig folder since 6.0"
   - "TS5011 when outDir is set and the inferred root differs"
@@ -38,10 +38,10 @@ tldr: >
 **`rootDir` and `outDir`: where output goes.**
 - `outDir` unset: each `.js` is written next to its `.ts`.
 - With `outDir`, the output mirrors the source tree **relative to `rootDir`**. Before 6.0, `rootDir` was inferred as the common folder of all inputs, so `src/index.ts` became `dist/index.js`. **Since 6.0 it defaults to the folder containing `tsconfig.json`** (inferred only when running `tsc` without a tsconfig), so the same file becomes `dist/src/index.js`.
-- 6.0.3 and 7.0.2 don't change your layout silently: with `outDir` set, no `rootDir`, and inputs that share a deeper folder, they report TS5011 and name the folder to use. Set `"rootDir": "./src"`.
+- 6.0.3 and 7.1.2 don't change your layout silently: with `outDir` set, no `rootDir`, and inputs that share a deeper folder, they report TS5011 and name the folder to use. Set `"rootDir": "./src"`.
 - Every input must be under `rootDir`, or TS6059.
 
-7.0 keeps both 6.0 defaults; I saw identical results on 6.0.3 and 7.0.2.
+TS 7 keeps both 6.0 defaults; I saw identical results on 6.0.3 and 7.1.2.
 
 ## Example
 
@@ -52,7 +52,7 @@ tldr: >
 import { m } from "modlib";          // resolves regardless of "types"
 export const out = GLOB + m;
 
-// tsconfig: { "compilerOptions": { "module": "nodenext", "outDir": "dist" } }   (6.0.3 and 7.0.2)
+// tsconfig: { "compilerOptions": { "module": "nodenext", "outDir": "dist" } }   (6.0.3 and 7.1.2)
 // Error TS5011: The common source directory of 'tsconfig.json' is './src'. The 'rootDir' setting
 //   must be explicitly set to this or another path to adjust your output's file layout.
 // (still emits, to dist/src/index.js)

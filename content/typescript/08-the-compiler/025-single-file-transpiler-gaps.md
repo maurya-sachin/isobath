@@ -1,6 +1,6 @@
 ---
 title: "Which TypeScript features break under single-file transpilers, and what does `isolatedDeclarations` add?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -12,17 +12,19 @@ related:
   - typescript/classes-enums-runtime-output/class-field-semantics
   - typescript/classes-enums-runtime-output/declaration-merging-namespaces
   - typescript/tsconfig-and-strictness/project-references
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Checked on esbuild 0.28.2, @swc/core 1.16.20, Babel 8.0.9"
   - "swc and Babel lose cross-block namespace scope"
   - "Babel 8 removed allowDeclareFields (always on)"
-  - "isolatedDeclarations: TS9007 on 6.0.3, TS9013 on 7.0.2"
+  - "swc emitIsolatedDts emitted nothing in some releases before 1.16.30"
+  - "isolatedDeclarations: TS9007 on 6.0.3, TS9013 on 7.1.2"
 sources:
   - https://esbuild.github.io/content-types/#typescript-caveats
   - https://github.com/evanw/esbuild/releases/tag/v0.14.7
   - https://babeljs.io/docs/babel-plugin-transform-typescript
   - https://swc.rs/docs/configuration/compilation
+  - https://github.com/swc-project/swc/issues/12556
   - https://www.typescriptlang.org/tsconfig/#useDefineForClassFields
   - https://www.typescriptlang.org/tsconfig/#isolatedDeclarations
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html
@@ -36,14 +38,14 @@ tldr: >
 
 ## Answer
 
-`tsc` emits with the whole program and its checker; esbuild, swc and Babel see one file's syntax. `isolatedModules` makes `tsc` reject code they cannot compile at all, but output still differs where it depends on types or settings. Checked on esbuild 0.28.2, @swc/core 1.16.20 and Babel 8.0.9 against `tsc` 6.0.3 and 7.0.2:
+`tsc` emits with the whole program and its checker; esbuild, swc and Babel see one file's syntax. `isolatedModules` makes `tsc` reject code they cannot compile at all, but output still differs where it depends on types or settings. Checked on esbuild 0.28.2, @swc/core 1.16.20 and Babel 8.0.9 against `tsc` 6.0.3 and 7.1.2:
 
 - **Const enums.** `tsc` without `isolatedModules` inlines every use and emits no object. The tools emit a real enum object and inline only same-file uses (Babel only with `optimizeConstEnums`); an importing file reads the member at runtime. esbuild also inlines across files when bundling. A `declare const enum` has no object anywhere, hence TS2748 under `isolatedModules`.
 - **Namespaces.** All three compile them, but swc and Babel treat each block of a merged namespace as its own scope, so an unqualified reference to another block's export throws a `ReferenceError`. Babel documents this; `isolatedModules` does not catch it.
 - **Class fields.** `tsc` derives `useDefineForClassFields` from `target` (on from ES2022). esbuild copies that rule from tsconfig's `target`; swc defined fields even with `target: es2020`; Babel 8 always keeps type-only fields.
 - **Decorator metadata.** `emitDecoratorMetadata` serialises types. esbuild does not support it; swc guesses from syntax (`typeof T === "undefined" ? Object : T`); Babel's TypeScript preset has no option for it.
 
-`isolatedDeclarations` (TS 5.5) applies the same idea to `.d.ts` files. Every export needs a type a reader of that one file can write down: explicit return types and property annotations, with trivial inferences such as literals or `as` assertions allowed. It requires `declaration` or `composite`. In return, any tool can emit declarations per file without a checker (`ts.transpileDeclaration`, swc's `jsc.experimental.emitIsolatedDts`), and a monorepo can emit every project's declarations in parallel instead of waiting on dependencies.
+`isolatedDeclarations` (TS 5.5) applies the same idea to `.d.ts` files. Every export needs a type a reader of that one file can write down: explicit return types and property annotations, with trivial inferences such as literals or `as` assertions allowed. It requires `declaration` or `composite`. In return, any tool can emit declarations per file without a checker (`ts.transpileDeclaration`, swc's `jsc.experimental.emitIsolatedDts`, broken in some releases before 1.16.30), and a monorepo can emit every project's declarations in parallel instead of waiting on dependencies.
 
 ## Example
 
@@ -56,7 +58,7 @@ export namespace Shapes {
   export const double = unit * 2; // tsc resolves `unit` to Shapes.unit
 }
 console.log(Shapes.double);
-// tsc 6.0.3 and 7.0.2, --isolatedModules --verbatimModuleSyntax: no errors,
+// tsc 6.0.3 and 7.1.2, --isolatedModules --verbatimModuleSyntax: no errors,
 //   emits `Shapes.double = Shapes.unit * 2;` → 2
 // esbuild 0.28.2           → 2
 // @swc/core 1.16.20        → ReferenceError: unit is not defined
@@ -67,7 +69,7 @@ export const max = 10; // OK: a literal is a trivial inference
 export function add(a: number, b: number) {
   // 6.0.3 Error (on `add`): TS9007: Function must have an explicit return type annotation with --isolatedDeclarations.
   return a + b;
-  // 7.0.2 Error (on `a + b`): TS9013: Expression type can't be inferred with --isolatedDeclarations.
+  // 7.1.2 Error (on `a + b`): TS9013: Expression type can't be inferred with --isolatedDeclarations.
 }
 ```
 

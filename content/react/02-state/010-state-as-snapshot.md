@@ -1,6 +1,6 @@
 ---
 title: "Why does state still hold the old value right after you set it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -16,7 +16,7 @@ related:
   - react/effects/effect-events
   - javascript/closures/what-is-a-closure
   - javascript/closures/closures-in-loops
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/state-as-a-snapshot#rendering-takes-a-snapshot-in-time
   - https://react.dev/learn/state-as-a-snapshot#state-over-time
@@ -142,7 +142,7 @@ The snapshot is what you want in the opposite case. react.dev's example sends a 
 
 ### Trade-offs
 
-Snapshots make each render internally consistent: its output, its handlers and its effects all agree on one set of values, and React can prepare a render with newer state, as concurrent rendering does, without changing the handlers already on screen. The cost lands on long-lived callbacks, which have to opt into fresh values explicitly through updaters, dependencies or refs. Class components chose the other side: `this.state` is always current, and so a timeout can read state that no longer matches what it was scheduled for.
+Snapshots make each render internally consistent: its output, its handlers and its effects all agree on one set of values, and React can prepare a render with newer state, as concurrent rendering does, without changing the handlers already on screen. The cost lands on long-lived callbacks, which have to opt into fresh values explicitly through updaters, dependencies or refs. Class components chose the other side: `this.state` always holds the latest rendered state, so a timeout can read state that no longer matches what it was scheduled for.
 
 ## Exercises
 

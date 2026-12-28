@@ -1,6 +1,6 @@
 # 08 — The compiler
 
-> **Status:** 🔴 planned · **Published:** 0/9 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 9/9 · **Last verified:** 2026-12
 
 What `tsc` does: checking versus emitting, type erasure, how other tools strip types, and the native compiler port.
 
@@ -33,15 +33,15 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What does TypeScript erase at compile time, and what does that mean for runtime checks?](010-type-erasure.md) | medium | 🟡 draft |
-| 020 | [What is the difference between type checking and transpiling, and why do bundlers skip checking?](020-checking-vs-emitting.md) | medium | 🟡 draft |
-| 025 | [Which TypeScript features break under single-file transpilers, and what does `isolatedDeclarations` add?](025-single-file-transpiler-gaps.md) | hard | 🟡 draft |
-| 030 | [How does Node.js run TypeScript files directly?](030-node-type-stripping.md) | medium | 🟡 draft |
-| 040 | [What are the stages of the TypeScript compiler?](040-compiler-pipeline.md) | hard | 🟡 draft |
-| 045 | [How does the checker relate and cache types, and how do editors talk to `tsserver`?](045-checker-and-tsserver.md) | hard | 🟡 draft |
-| 050 | [What is the native (Go) port of the TypeScript compiler?](050-native-compiler-port.md) | medium | 🟡 draft |
-| 055 | [How do tools built on the TypeScript compiler API move to the native compiler?](055-compiler-api-migration.md) | hard | 🟡 draft |
-| 060 | [Is TypeScript's type system sound? Where does it not catch errors?](060-type-system-soundness.md) | hard | 🟡 draft |
+| 010 | [What does TypeScript erase at compile time, and what does that mean for runtime checks?](010-type-erasure.md) | medium | 🟢 published |
+| 020 | [What is the difference between type checking and transpiling, and why do bundlers skip checking?](020-checking-vs-emitting.md) | medium | 🟢 published |
+| 025 | [Which TypeScript features break under single-file transpilers, and what does `isolatedDeclarations` add?](025-single-file-transpiler-gaps.md) | hard | 🟢 published |
+| 030 | [How does Node.js run TypeScript files directly?](030-node-type-stripping.md) | medium | 🟢 published |
+| 040 | [What are the stages of the TypeScript compiler?](040-compiler-pipeline.md) | hard | 🟢 published |
+| 045 | [How does the checker relate and cache types, and how do editors talk to `tsserver`?](045-checker-and-tsserver.md) | hard | 🟢 published |
+| 050 | [What is the native (Go) port of the TypeScript compiler?](050-native-compiler-port.md) | medium | 🟢 published |
+| 055 | [How do tools built on the TypeScript compiler API move to the native compiler?](055-compiler-api-migration.md) | hard | 🟢 published |
+| 060 | [Is TypeScript's type system sound? Where does it not catch errors?](060-type-system-soundness.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

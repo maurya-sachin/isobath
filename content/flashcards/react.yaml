@@ -4,8 +4,8 @@
   back: "No, it is syntax. A compiler (Babel, esbuild, SWC, TypeScript) turns every tag into a function call before the code runs."
   question: react/rendering-model/jsx-and-elements
 - id: jsx-automatic-runtime-output
-  front: "What does the automatic runtime compile `<Greeting key=\"g1\" name=\"Ada\" />` to, and since which React version is it required?"
-  back: "`jsx(Greeting, { name: \"Ada\" }, \"g1\")`, with `jsx` imported from `react/jsx-runtime` by the compiler. The automatic runtime is required since React 19."
+  front: "What does the automatic runtime compile `<Greeting key=\"g1\" name=\"Ada\" />` to, and what if a build still uses the classic transform?"
+  back: "`jsx(Greeting, { name: \"Ada\" }, \"g1\")`, with `jsx` imported from `react/jsx-runtime` by the compiler. React 19 calls it required: classic output still renders, but development builds log an \"outdated JSX transform\" warning."
   question: react/rendering-model/jsx-and-elements
 - id: jsx-type-host-vs-component
   front: "In `jsx(type, props, key)`, what is `type` for a host tag versus a capitalised tag?"
@@ -37,7 +37,7 @@
   question: react/rendering-model/jsx-and-elements
 - id: jsx-typeof-symbol
   front: "What is `$$typeof` in React 19, and why can injected JSON not pose as an element?"
-  back: "`Symbol.for('react.transitional.element')`. React renders only objects carrying this tag, and a JSON payload cannot contain a symbol."
+  back: "`Symbol.for('react.transitional.element')`. React accepts an object as an element only if it carries this tag, and a JSON payload cannot contain a symbol."
   question: react/rendering-model/jsx-and-elements
 - id: jsx-creating-element-does-nothing
   front: "What happens when you create an element such as `<Greeting />`?"
@@ -49,7 +49,7 @@
   question: react/rendering-model/jsx-and-elements
 - id: jsx-element-ref-react-19
   front: "Why does React 19.3.1 warn when you read `element.ref` in development?"
-  back: "`ref` is now an ordinary prop, read as `element.props.ref`. In development `element.ref` is a getter that logs a warning; production builds still set a plain `ref` field."
+  back: "`ref` is now an ordinary prop, read as `element.props.ref`. In development, on an element that was given a ref, `element.ref` is a getter that logs a warning; production builds still set a plain `ref` field."
   question: react/rendering-model/jsx-and-elements
 - id: jsx-transitional-symbol-reason
   front: "Why did React 19 change the element symbol from `react.element` to `react.transitional.element`?"
@@ -82,7 +82,7 @@
   question: react/rendering-model/render-and-commit
 - id: rc-commit-synchronous
   front: "What is special about the commit phase?"
-  back: "React applies the minimal DOM operations in one synchronous pass that cannot be interrupted, so the page never shows half an update. Commit never yields."
+  back: "React applies the minimal DOM operations in one synchronous pass that cannot be interrupted, so the page never shows half an update. The exception is a Transition that activates `<ViewTransition>`, which commits inside `startViewTransition`."
   question: react/rendering-model/render-and-commit
 - id: rc-commit-leaves-unchanged
   front: "Why does an `<input>` keep its typed text when its parent re-renders?"
@@ -94,7 +94,7 @@
   question: react/rendering-model/render-and-commit
 - id: rc-paint-timing
   front: "When does the browser paint relative to React's work?"
-  back: "Once React's JavaScript and the microtasks after it finish, the browser runs its rendering update: style, layout, paint. Everything up to layout effects finishes inside one task, so the next frame shows the committed DOM."
+  back: "Once React's JavaScript and the microtasks after it finish, the browser runs its rendering update: style, layout, paint. For an ordinary update, commit and layout effects finish inside one task, so the next frame shows the committed DOM."
   question: react/rendering-model/render-and-commit
 - id: rc-useeffect-vs-paint
   front: "Does `useEffect` always run after paint?"
@@ -179,7 +179,7 @@
   question: react/rendering-model/purity-and-strict-mode
 - id: pure-local-mutation-ok
   front: "Is mutation allowed during render?"
-  back: "Local mutation is fine: building a new array and pushing into it during render changes nothing anyone else can see. Lazy initialisation (a `useState` initializer) is fine too."
+  back: "Local mutation is fine: building a new array and pushing into it during render changes nothing anyone else can see. So is lazy initialisation, such as setting up a module on first use, if it does not affect other components."
   question: react/rendering-model/purity-and-strict-mode
 - id: pure-side-effects-where
   front: "Where do side effects belong if not in render?"
@@ -275,8 +275,8 @@
   back: "Minified React error #310 for \"more hooks\" and #300 for \"fewer hooks\"; #311 replaces \"Should have a queue…\" for a `useState`/`useRef` kind swap."
   question: react/rendering-model/rules-of-hooks
 - id: hooks-early-return-pitfall
-  front: "Why is `if (!user) return null;` above a `useEffect` a bug even though it works at first?"
-  back: "It works until the condition flips, then the hook count changes and React throws."
+  front: "Why is `if (!user) return null;` above a `useEffect` a bug even when nothing throws?"
+  back: "When the condition flips, the hook count changes. React throws if another hook ran above the return; if none did, there is no error and the bug hides."
   question: react/rendering-model/rules-of-hooks
 - id: hooks-custom-hook-conditional
   front: "Is calling a custom hook conditionally allowed?"
@@ -288,7 +288,7 @@
   question: react/rendering-model/rules-of-hooks
 - id: hooks-outside-component
   front: "What happens in React 19.3.1 if you call `useState` outside a component?"
-  back: "There is no dispatcher. Development builds log \"Invalid hook call. Hooks can only be called inside of the body of a function component.\" and then a `TypeError` is thrown; production builds throw only the `TypeError`."
+  back: "It throws. From an effect, or anywhere after React has rendered: \"Invalid hook call…\" (production: error #321). Before React's first render there is no dispatcher, so you get a `TypeError`."
   question: react/rendering-model/rules-of-hooks
 - id: hooks-fixed-length-loop
   front: "Why not call a hook in a loop of fixed length?"
@@ -320,7 +320,7 @@
   question: react/rendering-model/rules-of-hooks
 - id: hooks-lint-message-version
   front: "What does the lint rule report for a `useMemo` after an early return, and with which tool versions was it measured?"
-  back: "\"React Hook \"useMemo\" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?\" From `eslint-plugin-react-hooks` 7.1.1 with ESLint 10.13."
+  back: "\"React Hook \"useMemo\" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?\" From `eslint-plugin-react-hooks` 7.1.1 with ESLint 10.17."
   question: react/rendering-model/rules-of-hooks
 - id: hooks-tradeoff
   front: "What do order-based hooks buy, and what do they cost?"
@@ -409,7 +409,7 @@
   question: react/rendering-model/when-components-rerender
 - id: rerender-dispatch-eager
   front: "How does `dispatchSetState` handle a same-value update?"
-  back: "When the fiber's queue is empty it computes the next state immediately and, if `Object.is` says unchanged, drops the update without scheduling. When the queue is not empty, React must render the component to find out, then bails out on its children."
+  back: "When neither copy of the fiber has pending work it computes the next state immediately and, if `Object.is` says unchanged, drops the update without scheduling. Otherwise React must render the component to find out, then bails out on its children."
   question: react/rendering-model/when-components-rerender
 - id: rerender-updater-returns-prev
   front: "Does an updater function that returns the previous state bail out?"
@@ -508,7 +508,7 @@
 
 - id: batch-what
   front: "What is batching, and in which contexts does it apply since React 18 with `createRoot`?"
-  back: "A setter appends an update to a queue and schedules a render; when the running code finishes, React renders once, applying all queued updates across all state and components. It holds in React event handlers, `setTimeout`, promise callbacks and native `addEventListener` handlers. Separate user events each get their own render."
+  back: "A setter appends an update to a queue and schedules a render; when the running code finishes, React renders once, applying all queued updates across all state and components. It holds in React event handlers, `setTimeout`, promise callbacks and native `addEventListener` handlers. Separate intentional events, such as two clicks, each get their own render."
   question: react/state/batching-and-updater-functions
 - id: batch-value-vs-updater
   front: "How does React treat a value versus an updater function in the update queue?"
@@ -730,7 +730,7 @@
   question: react/state/immutable-updates
 - id: immut-strict-updater-push
   front: "What happened with a `push` inside an updater in Strict Mode development?"
-  back: "It ran twice and took a list from 2 items to 4."
+  back: "It ran twice, so the item could be added twice: with another update already queued, one click took a list from 2 items to 4."
   question: react/state/immutable-updates
 - id: immut-deep-clone
   front: "Why not deep-clone the whole state \"to be safe\"?"
@@ -763,7 +763,7 @@
   question: react/state/structuring-state
 - id: struct-dont-lift-too-high
   front: "Why not lift state higher than needed?"
-  back: "An update re-renders the owner's whole subtree, and unrelated components become coupled to one owner. Values many distant components need can go through context; shared stores outside React are read with `useSyncExternalStore`."
+  back: "An update re-renders the owner and, by default, every component it renders, and unrelated components become coupled to one owner. Values many distant components need can go through context; shared stores outside React are read with `useSyncExternalStore`."
   question: react/state/structuring-state
 - id: struct-derive-dont-store
   front: "What should you do with a value that can be calculated from props or other state?"
@@ -877,7 +877,7 @@
   question: react/effects/effect-timing
 - id: efftime-flush-order
   front: "How does `flushPassiveEffects` order cleanups and setups, and what happens to pending effects before another commit?"
-  back: "It runs every pending cleanup in the tree first, then every setup. Before React commits another update it flushes any effects still pending from the previous commit, so they never pile up or run out of order."
+  back: "It runs every pending cleanup in the tree first, then every setup. Before React renders another update it flushes any effects still pending from the previous commit, so they never pile up or run out of order."
   question: react/effects/effect-timing
 - id: efftime-layout-sets-state
   front: "When a layout effect sets state, what happens to pending `useEffect` callbacks?"
@@ -897,7 +897,7 @@
   question: react/effects/effect-timing
 - id: efftime-title-vs-buy
   front: "Which is an effect: setting `document.title` or sending an order on \"Buy\"?"
-  back: "`document.title` and page-view reporting synchronize the outside world with what is on screen. Sending the order belongs to the click; in an effect it would rerun on remount and be sent twice in development."
+  back: "`document.title` and page-view reporting synchronize the outside world with what is on screen. Sending the order belongs to the click; an effect that sends it on mount would send it again on every remount, and twice in development."
   question: react/effects/effect-timing
 - id: efftime-tradeoff
   front: "What does deferring effects trade?"
@@ -958,7 +958,7 @@
   question: react/effects/effect-dependencies
 - id: effdeps-object-loop
   front: "What happens when an object or function created in render is a dependency?"
-  back: "The effect re-runs every render, and loops forever if it also sets state."
+  back: "The effect re-runs every render, and loops forever if it also sets state to a new value each time."
   question: react/effects/effect-dependencies
 - id: effdeps-no-deep-compare
   front: "Does the dependency comparison go deep?"
@@ -1003,7 +1003,7 @@
   question: react/effects/effect-cleanup
 - id: effclean-what-it-does
   front: "What should a cleanup function do, and when does React call it?"
-  back: "Stop or undo the setup: disconnect, remove the listener, clear the interval, destroy the widget, ignore or abort the request. React calls it before re-running the effect because a dependency changed (the closure from the previous render, so it sees the previous values) and once on unmount."
+  back: "Stop or undo the setup: disconnect, remove the listener, clear the interval, destroy the widget, ignore or abort the request. React calls it before re-running the effect because a dependency changed (the closure from the render whose effect last ran, so it sees that render's values), and on unmount or when `<Activity>` hides it."
   question: react/effects/effect-cleanup
 - id: effclean-cleanups-before-setups
   front: "Within one commit, how do pending cleanups and new setups order?"
@@ -1027,7 +1027,7 @@
   question: react/effects/effect-cleanup
 - id: effclean-previous-closure
   front: "Does cleanup read the new props?"
-  back: "No. It is the previous render's closure, which lets it disconnect from the old room."
+  back: "No. It is the closure of the effect that last ran, which lets it disconnect from the old room."
   question: react/effects/effect-cleanup
 - id: effclean-dev-fetch-twice
   front: "Is \"fetched twice in development\" a production problem?"
@@ -1055,7 +1055,7 @@
   question: react/effects/effect-cleanup
 - id: effclean-update-two-passes
   front: "On a normal update, in which order do passive cleanups and setups run for Parent with children A and B?"
-  back: "Two passes over the whole tree: every cleanup (A, B, Parent, carrying the old `v=1`), then every setup (A, B, Parent, `v=2`). The cleanups are the functions the previous render's effects returned. Same in both browsers and builds."
+  back: "Two passes over the whole tree: every cleanup (A, B, Parent, carrying the old `v=1`), then every setup (A, B, Parent, `v=2`). The cleanups are the functions the last-run effects returned. Same in both browsers and builds."
   question: react/effects/effect-cleanup
 - id: effclean-unmount-order
   front: "In what order do cleanups run when the whole tree unmounts, and can you depend on it?"
@@ -1084,7 +1084,7 @@
   question: react/effects/layout-effects
 - id: efflayout-timing
   front: "When does `useLayoutEffect` run, and what happens to state updates it schedules?"
-  back: "Inside the commit: after React has changed the DOM and attached refs, before the browser can paint. Updates it schedules are rendered and committed synchronously, still before paint, and React runs pending `useEffect` callbacks first. The user only sees the final result."
+  back: "Inside the commit: after React has changed the DOM and attached the refs inside the component, before the browser can paint. Updates it schedules are rendered and committed synchronously, still before paint, and React runs pending `useEffect` callbacks first. The user only sees the final result."
   question: react/effects/layout-effects
 - id: efflayout-useeffect-flicker
   front: "Why can `useEffect` cause a flicker?"
@@ -1128,7 +1128,7 @@
   question: react/effects/layout-effects
 - id: efflayout-ref-current
   front: "Is `ref.current` set inside `useLayoutEffect` and `useInsertionEffect`?"
-  back: "Inside `useLayoutEffect` yes: React attaches refs in the same commit phase before layout effects run. In `useInsertionEffect`, `ref.current` was still `null` on mount."
+  back: "In `useLayoutEffect`, yes for elements the component renders. Refs attach in the same children-first pass, so a parent's element ref is still `null` in a child's layout effect on mount. In `useInsertionEffect`, `ref.current` was still `null` on mount."
   question: react/effects/layout-effects
 - id: efflayout-insertion-sets-state
   front: "What happens if `useInsertionEffect` sets state?"
@@ -1157,7 +1157,7 @@
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-event-logic
   front: "Where does event-specific logic, such as a POST on submit or a toast after \"Buy\", belong?"
-  back: "In the handler, because a click is its cause. In an effect it also fires on remount, and twice in development."
+  back: "In the handler, because a click is its cause. An effect watching a flag also fires whenever the component mounts with that flag already set, twice in development."
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-chains
   front: "What is wrong with chains of effects that set state to trigger other effects?"
@@ -1193,7 +1193,7 @@
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-submitted-flag
   front: "What goes wrong sending a request from an effect that watches a `submitted` flag?"
-  back: "Strict Mode sends it twice in development, and a remount re-sends it."
+  back: "The request loses its cause: any mount with the flag already `true`, such as restored state, sends it again."
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-key-vs-effect-reset
   front: "Why is resetting state with an effect worse than a `key`?"
@@ -1213,7 +1213,7 @@
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-second-render-steps
   front: "What are the steps of the extra render caused by an effect that sets state, and when can the browser paint?"
-  back: "Render with the stale value and commit; run the effect, whose `setState` schedules another update; render the component and its whole subtree again and commit again. After a timer or initial render the browser can paint the stale commit; after a click React flushes the effect before paint, so the cost is the extra render and commit."
+  back: "Render with the stale value and commit; run the effect, whose `setState` schedules another update; render the subtree again and commit again. After a timer or initial render the browser can paint the stale commit; after a click React runs the effect before paint but renders its `setState` in a later task, so the stale commit can still be painted."
   question: react/effects/you-might-not-need-an-effect
 - id: noeffect-toggle-passes
   front: "In the Toggle example, how many render passes does a click take with `onChange` called from an effect versus from the handler?"

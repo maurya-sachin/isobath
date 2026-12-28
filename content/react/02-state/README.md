@@ -1,6 +1,6 @@
 # 02 — State and updates
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 How component state behaves: each render sees a snapshot, updates are queued and batched, objects and arrays are replaced rather than mutated, and state is structured so nothing is stored twice.
 
@@ -29,11 +29,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [Why does state still hold the old value right after you set it?](010-state-as-snapshot.md) | medium | 🟡 draft |
-| 020 | [How does React batch state updates, and when do you need an updater function?](020-batching-and-updater-functions.md) | medium | 🟡 draft |
-| 030 | [When should you use `useReducer` instead of `useState`?](030-use-reducer.md) | medium | 🟡 draft |
-| 040 | [Why must React state be updated immutably?](040-immutable-updates.md) | medium | 🟡 draft |
-| 050 | [How do you decide where state lives and what not to store?](050-structuring-state.md) | medium | 🟡 draft |
+| 010 | [Why does state still hold the old value right after you set it?](010-state-as-snapshot.md) | medium | 🟢 published |
+| 020 | [How does React batch state updates, and when do you need an updater function?](020-batching-and-updater-functions.md) | medium | 🟢 published |
+| 030 | [When should you use `useReducer` instead of `useState`?](030-use-reducer.md) | medium | 🟢 published |
+| 040 | [Why must React state be updated immutably?](040-immutable-updates.md) | medium | 🟢 published |
+| 050 | [How do you decide where state lives and what not to store?](050-structuring-state.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

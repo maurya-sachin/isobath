@@ -1,6 +1,6 @@
 ---
 title: "How do you ship types for a package that publishes both ESM and CommonJS?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - typescript/modules-and-declaration-files/declaration-files
   - typescript/modules-and-declaration-files/declaration-authoring-patterns
   - typescript/tsconfig-and-strictness/skiplibcheck-declaration-sourcemaps
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "require(esm) unflagged in Node 22.12 / 20.19, stable in 24.15"
 sources:
@@ -21,6 +21,8 @@ sources:
   - https://nodejs.org/docs/latest-v24.x/api/packages.html#conditional-exports
   - https://nodejs.org/docs/latest-v24.x/api/packages.html#community-conditions-definitions
   - https://nodejs.org/docs/latest-v24.x/api/modules.html#loading-ecmascript-modules-using-require
+  - https://nodejs.org/en/blog/release/v24.15.0
+  - https://github.com/nodejs/package-examples/blob/main/guide/07-dual-packages/README.md
 tldr: >
   Each declaration file describes one JavaScript file and has its own module format. So a dual
   package needs two sets of types: `.d.mts` for the ESM build and `.d.cts` for the CommonJS build
@@ -63,18 +65,18 @@ console.log(broken("a"));
 // Error TS2349: This expression is not callable.
 //   Type 'typeof import(".../greet-broken/index")' has no call signatures.
 
-console.log(broken.default("a")); // the "fix" users write: type-checks, then Node 24.19.0 throws
+console.log(broken.default("a")); // the "fix" users write: type-checks, then Node 24.24.0 throws
 // → TypeError: broken.default is not a function
 ```
 
-Same errors on `tsc` 6.0.3 and 7.0.2. The error is false: Node loads `index.mjs`, whose default export is the function.
+Same errors on `tsc` 6.0.3 and 7.1.2. The error is false: Node loads `index.mjs`, whose default export is the function.
 
 ## Pitfalls
 
 - Copying one `.d.ts` to both formats and calling it done. The format comes from the extension or `"type"`, not the contents, so the copy must be named `.d.mts`/`.d.cts` or sit under the right `package.json`.
 - Putting `types` last. Node's docs say it "should always be included first". In my 6.0.3 trace, `tsc` matched `import`, found no `index.d.mts`, then fell through to the later `types` key and used the CommonJS-format `.d.ts`. That works only by accident.
-- Testing only with `module: nodenext`. A masquerading-as-ESM package type-checks there (6.0.3 and 7.0.2 allow `require` of ESM), but under `node16` the same `.cts` import is error TS1479.
-- Forgetting the dual package hazard that Node's docs warn about. Both builds can load in one process: on Node 24.19.0, `import` and `require` of `greet-fixed` gave two different functions (`===` was `false`), so `instanceof` and singletons can break.
+- Testing only with `module: nodenext`. A masquerading-as-ESM package type-checks there (6.0.3 and 7.1.2 allow `require` of ESM), but under `node16` the same `.cts` import is error TS1479.
+- Forgetting the dual package hazard (described in Node's older package docs, since moved to the `nodejs/package-examples` repo). Both builds can load in one process: on Node 24.24.0, `import` and `require` of `greet-fixed` gave two different functions (`===` was `false`), so `instanceof` and singletons can break.
 
 ## Follow-ups
 

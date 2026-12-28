@@ -1,6 +1,6 @@
 ---
 title: "How do `paths`, `baseUrl`, and `extends` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/modules-and-declaration-files/module-resolution
   - typescript/tsconfig-and-strictness/project-references
   - typescript/tsconfig-and-strictness/target-lib-module
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/tsconfig/#paths
   - https://www.typescriptlang.org/tsconfig/#extends
@@ -38,7 +38,7 @@ tldr: >
 ## Example
 
 ```jsonc
-// TypeScript 7.0.2 and 6.0.3. package.json: { "type": "module" }
+// TypeScript 7.1.2 and 6.0.3. package.json: { "type": "module" }
 // configs/base.json: { "compilerOptions": { "outDir": "../out", "module": "nodenext", ... }, "include": ["../src"] }
 // tsconfig.json
 {
@@ -50,19 +50,19 @@ tldr: >
 // src/main.ts:  import { double } from "@lib/util.js";   ← resolves to src/lib/util.ts, tsc is happy
 ```
 
-`tsc -p .` printed no errors on both versions, and `out/main.js` began `import { double } from "@lib/util.js";`. Running it on Node 24.19.0 threw `ERR_MODULE_NOT_FOUND: Cannot find package '@lib/util.js'`. `tsc --showConfig` showed `"outDir": "./out"` (base's `../out` rewritten against the root) and `"include": ["src"]` only (the base's list was replaced).
+`tsc -p .` printed no errors on both versions, and `out/main.js` began `import { double } from "@lib/util.js";`. Running it on Node 24.24.0 threw `ERR_MODULE_NOT_FOUND: Cannot find package '@lib/util.js'`. `tsc --showConfig` showed `"outDir": "./out"` (base's `../out` rewritten against the root) and `"include": ["src"]` only (the base's list was replaced).
 
 ## Pitfalls
 
 - Assuming `paths` rewrites output. It does not; add the same alias to the bundler, or use `"imports"` in `package.json`.
-- Writing an extensionless alias under `nodenext`. On 6.0.3 and 7.0.2, `@lib/util` gave `TS2307` while `@lib/util.js` resolved; the mapped path follows the normal relative-path rules for the `moduleResolution` mode.
-- Expecting `paths` in a child to add to the base's. Setting `paths` in the child replaced the base's entirely (`--showConfig`, 6.0.3 and 7.0.2).
+- Writing an extensionless alias under `nodenext`. On 6.0.3 and 7.1.2, `@lib/util` gave `TS2307` while `@lib/util.js` resolved; the mapped path follows the normal relative-path rules for the `moduleResolution` mode.
+- Expecting `paths` in a child to add to the base's. Setting `paths` in the child replaced the base's entirely (`--showConfig`, 6.0.3 and 7.1.2).
 - Using `exclude` to keep a file out of the build. `src/main.ts` importing `../tests/main.test.js` made `tests/main.test.ts` appear in `--listFiles` despite `"exclude": ["tests"]`.
 
 ## Follow-ups
 
 **Q:** Which `extends` entry wins in an array?
-**A:** The last. With `a1` setting `noImplicitAny: false` and `a2` setting `true`, `["./a1.json", "./a2.json"]` gave `true` in `--showConfig`; reversing the array gave `false` (6.0.3 and 7.0.2).
+**A:** The last. With `a1` setting `noImplicitAny: false` and `a2` setting `true`, `["./a1.json", "./a2.json"]` gave `true` in `--showConfig`; reversing the array gave `false` (6.0.3 and 7.1.2).
 
 **Q:** What changed for `rootDir` in 6.0?
-**A:** It defaults to the config's directory instead of being inferred. With sources in `src/` and no `rootDir`, 6.0.3 and 7.0.2 reported `TS5011` (common source directory is `./src`); 5.x inferred `src` silently.
+**A:** It defaults to the config's directory instead of being inferred. With sources in `src/`, `outDir` set and no `rootDir`, 6.0.3 and 7.1.2 reported `TS5011` (common source directory is `./src`); 5.x inferred `src` silently.

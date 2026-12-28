@@ -1,6 +1,6 @@
 ---
 title: "Why can't hooks be called conditionally?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -13,7 +13,7 @@ related:
   - react/reconciliation/preserving-and-resetting-state
   - react/concurrent-rendering/fiber
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "eslint-plugin-react-hooks 7.1.1 is current"
 sources:
@@ -84,7 +84,7 @@ React 19.3.1 in Chrome 156 and Firefox 159. `middle` silently received `'first'`
 
 ## Pitfalls
 
-- An early `return` above a hook, typically `if (!user) return null;` before a `useEffect`. It works until the condition flips, then throws.
+- An early `return` above a hook, typically `if (!user) return null;` before a `useEffect`. When the condition flips, it throws if another hook ran above the return; if none did, nothing throws and the bug hides.
 - Wrapping a hook in a condition "because it's only needed sometimes". Call it always and branch on its result, or move it into a conditionally rendered child.
 - Calling a custom hook conditionally. It's the same violation: all the hooks inside it shift.
 - Taking "no error" as "no bug". A swap between hooks of the same kind and count produces wrong state with no message at all.
@@ -95,7 +95,7 @@ React 19.3.1 in Chrome 156 and Firefox 159. `middle` silently received `'first'`
 **A:** `use` doesn't take a slot in the hook list; it reads a promise or context passed to it directly, so its position doesn't matter. It can't go inside `try`/`catch`, and React 19.3 added a warning for some incorrect conditional uses.
 
 **Q:** What happens if you call `useState` outside a component?
-**A:** No component is rendering, so there's no dispatcher. In React 19.3.1 development builds log "Invalid hook call. Hooks can only be called inside of the body of a function component." and then a `TypeError` is thrown; production builds throw only the `TypeError`.
+**A:** It throws. In React 19.3.1, calling it from an effect, or anywhere after React has rendered, throws "Invalid hook call. Hooks can only be called inside of the body of a function component…" (production: error #321). Before React's first render there is no dispatcher, so you get a `TypeError` instead.
 
 **Q:** Can a hook go in a loop with a fixed length?
 **A:** The order would be stable, but the lint rule rejects it and a later change to the length breaks it. Render one child component per item instead; each gets its own hook list.
@@ -109,7 +109,7 @@ The docs describe the model as an array of state pairs plus an index reset to 0 
 - **Mount.** `mountWorkInProgressHook` creates a new `Hook` for each call and appends it to the list.
 - **Update.** `updateWorkInProgressHook` walks the previous render's list in step with the calls: the *n*th call clones the *n*th hook. Nothing checks which hook created that slot; only position counts.
 - **Too many calls.** When the previous list runs out, it throws `Rendered more hooks than during the previous render.`
-- **Too few calls.** After the component returns, React checks whether the old list had hooks left over and throws `Rendered fewer hooks than expected…`.
+- **Too few calls.** After the component returns, React checks whether the old list had hooks left over after the last one used and throws `Rendered fewer hooks than expected…`. A render that calls no hooks at all passes this check.
 - **Wrong kind.** A `useState` call landing on a slot that `useRef` created finds no update queue and throws "Should have a queue. You are likely calling Hooks conditionally, which is not allowed."
 
 Development builds also record the name of every hook called and compare it with the last render; that's the source of the "change in the order of Hooks" warning, printed with a two-column table of the previous and next hook names.
@@ -118,7 +118,7 @@ Each update queue belongs to the hook object, not to the variable name, so a set
 
 ### Edge cases
 
-Measured in React 19.3.1, Chrome 156 and Firefox 159:
+Measured in React 19.3.1:
 
 | Case | Result |
 |---|---|
@@ -127,8 +127,9 @@ Measured in React 19.3.1, Chrome 156 and Firefox 159:
 | 2 hooks, then 1 | Throws "Rendered fewer hooks…" (prod: error #300) |
 | `useState`, `useRef` swapped | Dev warning, then "Should have a queue…" (prod: error #311) |
 | 0 hooks, then 1 | No error: a fiber with no hooks yet takes the mount path |
+| 1 or 2 hooks, then 0 | No error, but the state is lost: the next render with hooks starts fresh |
 
-The last row is a trap. A component whose early `return` comes before *every* hook doesn't crash, so the bug ships; the lint rule still reports it as "called conditionally".
+The last two rows are a trap. A component whose early `return` comes before *every* hook doesn't crash, so the bug ships; the lint rule still reports it as "called conditionally".
 
 ### Real-world scenario
 
@@ -138,7 +139,7 @@ A profile page renders `if (!user) return <Spinner />;` and below it `const init
 React Hook "useMemo" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?  react-hooks/rules-of-hooks
 ```
 
-That's the message format from `eslint-plugin-react-hooks` 7.1.1 with ESLint 10.13. The fix: move every hook above the return and let them handle a missing `user`, or split the loaded state into `<ProfileDetails user={user} />`, whose hooks only ever run with a user.
+That's the message format from `eslint-plugin-react-hooks` 7.1.1 with ESLint 10.17. The fix: move every hook above the return and let them handle a missing `user`, or split the loaded state into `<ProfileDetails user={user} />`, whose hooks only ever run with a user.
 
 ### Trade-offs
 

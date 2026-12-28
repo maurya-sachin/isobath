@@ -1,6 +1,6 @@
 ---
 title: "What problem does `useEffectEvent` solve?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -12,7 +12,7 @@ related:
   - react/effects/you-might-not-need-an-effect
   - react/refs/refs-vs-state
   - javascript/closures/what-is-a-closure
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "useEffectEvent stable since React 19.2"
   - "eslint-plugin-react-hooks 7.1.1 messages for Effect Events"
@@ -29,6 +29,7 @@ sources:
   - https://react.dev/reference/react/useEffectEvent#effect-event-in-deps
   - https://react.dev/reference/react/useEffectEvent#effect-event-called-outside-effect
   - https://react.dev/blog/2025/10/01/react-19-2#use-effect-event
+  - https://react.dev/blog/2026/09/09/react-19-3
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
 tldr: >
   An effect re-runs when any value it reads changes, even one used only in a callback it fires,
@@ -48,7 +49,7 @@ Some effects contain a bit of event-like logic. A chat room connects in an effec
 
 **`useEffectEvent`** splits the two. Wrap the notification in `const onConnected = useEffectEvent(() => showNotification('Connected!', theme))` and call `onConnected()` from the effect. When called, it runs the callback from the latest committed render, so it sees the current `theme`, and it is not a dependency. The effect lists only `roomId`. It's stable since React 19.2.
 
-**The rules**, enforced by eslint-plugin-react-hooks:
+**The rules** (eslint-plugin-react-hooks enforces the first two):
 
 - Call it only from inside `useEffect`, `useLayoutEffect`, `useInsertionEffect`, or another Effect Event in the same component. Not from handlers, not during render (that throws), not passed to children or other hooks.
 - Never list it as a dependency. Its identity changes on every render, deliberately, so misuse shows up as an effect re-running each render.
@@ -106,4 +107,4 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 **A:** The linter reports "`onConnected` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component". At runtime in React 19.3.1 a call outside render didn't throw, but that's unsupported; use a normal function.
 
 **Q:** Which values does it see inside a layout effect?
-**A:** The latest committed render's. In the test, a layout effect and an effect both saw the current render's props through the Effect Event.
+**A:** The latest committed render's. In the test, a layout effect and an effect both saw the current render's props through the Effect Event. React 19.3 fixed a bug where it could read old values in `memo` and `forwardRef` components.

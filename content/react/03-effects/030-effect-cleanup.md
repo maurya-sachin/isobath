@@ -1,6 +1,6 @@
 ---
 title: "Why does an effect run twice in development, and how should cleanup work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -14,7 +14,7 @@ related:
   - react/reconciliation/activity
   - react/suspense/use-api
   - javascript/async-and-the-event-loop/cancelling-async-work
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Strict Mode effect cleanup order observed in React 19.3.1"
 sources:
@@ -32,11 +32,13 @@ sources:
   - https://react.dev/reference/react/StrictMode#enabling-strict-mode-for-a-part-of-the-app
   - https://react.dev/blog/2022/03/29/react-v18#new-strict-mode-behaviors
   - https://react.dev/blog/2025/10/01/react-19-2#activity
+  - https://react.dev/reference/react/Activity#activity
+  - https://react.dev/blog/2026/09/09/react-19-3
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js
 tldr: >
   In development, Strict Mode follows a component's first mount with a simulated unmount and
   remount, keeping state: setup, cleanup, setup. It checks that cleanup undoes setup. Cleanup also
-  runs before every re-run, with the previous render's values, and on unmount. Production runs
+  runs before every re-run, with the old values, and on unmount. Production runs
   setup once. Fix doubled work with cleanup, not a "has run" ref.
 ---
 
@@ -44,12 +46,12 @@ tldr: >
 
 **Why twice.** React may unmount and remount a component without the user noticing: navigating away and back, `<Activity>` hiding a tree and showing it again, saving the file in development. An effect that sets something up but never tears it down leaks a connection, a listener or a timer each time. To surface that early, Strict Mode in development runs every effect's **setup → cleanup → setup** when a component first mounts. State is kept, so only the effects (and, since React 19, ref callbacks) repeat. Production builds run setup once.
 
-The right question isn't "how do I run it once?" but "does my effect survive a remount?" The test is that a user can't tell one setup from setup → cleanup → setup.
+The question isn't "how do I run it once?" but "does it survive a remount?" A user shouldn't notice setup → cleanup → setup.
 
 **What cleanup does.** Return a function that stops or undoes the setup: disconnect, remove the listener, clear the interval, destroy the widget, ignore or abort the request. React calls it:
 
-- before running the effect again because a dependency changed. It's the closure from the previous render, so it sees the *previous* values;
-- once when the component unmounts.
+- before running the effect again because a dependency changed. It's the closure from the render whose effect last ran, so it sees *that* render's values;
+- when the component unmounts, or `<Activity>` hides it.
 
 Within one commit, React runs every pending cleanup in the tree before any new setup.
 
@@ -92,7 +94,7 @@ Development build of React 19.3.1, Chrome 156 and Firefox 159, local Node server
 
 - A `hasRun` ref or module flag to stop the double run. The effect then has no cleanup, and the bug ships.
 - Cleanup that doesn't mirror setup: removing a listener with a different function than the one added, or clearing a different timer.
-- Expecting cleanup to read the new props. It's the previous render's closure; that's what lets it disconnect from the *old* room.
+- Expecting cleanup to read the new props. It's the closure of the effect that last ran; that's what lets it disconnect from the *old* room.
 - Treating "fetched twice in development" as a production problem. It's one extra request in development; fix it with cleanup or a caching layer.
 
 ## Follow-ups
@@ -110,7 +112,7 @@ Development build of React 19.3.1, Chrome 156 and Firefox 159, local Node server
 
 ### How it works
 
-After the first commit of a tree inside `<StrictMode>`, React 19.3.1's development build walks the newly mounted fibers and, for each, disconnects its layout effects, refs and passive effects, then reconnects them (`doubleInvokeEffectsOnFiber` in `ReactFiberWorkLoop.js`; an implementation detail). Nothing re-renders, so state and DOM survive. For a component with a layout effect, an effect and a ref callback on its `<div>`, the development build logged, in Chrome 156 and Firefox 159:
+After the first commit of a tree inside `<StrictMode>` (since 19.3, a hydrated one too), React 19.3.1's development build walks the newly mounted fibers and, for each, disconnects its layout effects, refs and passive effects, then reconnects them (`doubleInvokeEffectsOnFiber` in `ReactFiberWorkLoop.js`; an implementation detail). Nothing re-renders, so state and DOM survive. For a component with a layout effect, an effect and a ref callback on its `<div>`, the development build logged, in Chrome 156 and Firefox 159:
 
 1. First mount: ref callback, layout effect, effect.
 2. Simulated unmount: layout cleanup, ref cleanup, effect cleanup.
@@ -135,7 +137,7 @@ function Item({ name, v }) {
 // → setup Parent v=2
 ```
 
-Same in both browsers and builds. The cleanups carry `v=1`: they're the functions the previous render's effects returned.
+Same in both browsers and builds. The cleanups carry `v=1`: they're the functions the last-run effects returned. Had a render in between left `v` unchanged, its skipped effect would have no cleanup to run.
 
 ### Edge cases
 

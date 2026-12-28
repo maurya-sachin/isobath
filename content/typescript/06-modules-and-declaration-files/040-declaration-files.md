@@ -1,6 +1,6 @@
 ---
 title: "What is a `.d.ts` file, and how do you write one for an untyped library?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/modules-and-declaration-files/module-augmentation-globals
   - typescript/modules-and-declaration-files/esm-cjs-interop
   - typescript/the-compiler/type-erasure
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
   - https://www.typescriptlang.org/docs/handbook/declaration-files/publishing.html
@@ -28,7 +28,7 @@ tldr: >
 
 ## Answer
 
-A **declaration file** (`.d.ts`) describes the shape of JavaScript that lives in another file. It contains types and `declare`d values only, so it is an *ambient context*: no function bodies (TS1183) or variable initializers (TS1039), and `tsc` emits nothing for it.
+A **declaration file** (`.d.ts`) describes the shape of JavaScript that lives in another file. It contains types and `declare`d values only, so it is an *ambient context*: no function bodies (TS1183) or variable initializers (TS1039; a literal on a `const` is allowed), and `tsc` emits nothing for it.
 
 **Where types for a package come from**, in the order you reach for them:
 
@@ -47,7 +47,7 @@ A **declaration file** (`.d.ts`) describes the shape of JavaScript that lives in
 ## Example
 
 ```ts no-run
-// src/untyped-lib.d.ts  (TypeScript 7.0.2 and 6.0.3, strict)
+// src/untyped-lib.d.ts  (TypeScript 7.1.2 and 6.0.3, strict)
 declare module "untyped-lib" {
   export function greet(name: string): string;
 }
@@ -71,7 +71,7 @@ export class Counter { #n = 0; inc() { return ++this.#n; } }
 ## Pitfalls
 
 - Adding a top-level `import` or `export` to the file that holds `declare module "x" { ... }`. It then becomes a module and the block is treated as an augmentation: both versions reported TS2665 ("Invalid module name in augmentation. Module 'untyped-lib' resolves to an untyped module") and the original TS7016 stayed.
-- Believing `@types/foo` needs a `types` entry. On 6.0.3 and 7.0.2 with `types` unset, `import ms from "ms"` found `@types/ms`, while the global `process` from `@types/node` failed with TS2591 until `--types node` was passed.
+- Believing `@types/foo` needs a `types` entry. On 6.0.3 and 7.1.2 with `types` unset, `import ms from "ms"` found `@types/ms`, while the global `process` from `@types/node` failed with TS2591 until `--types node` was passed.
 - Using `declare module "x";` as the finished answer. It silences TS7016, but `greet(1, 2, 3)` compiled without any error, so you lose all checking.
 - Shipping `.d.ts` files that import `@types/*` while listing those packages only in `devDependencies`. The publishing guide says to put them in `dependencies`.
 

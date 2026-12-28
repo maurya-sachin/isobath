@@ -1,6 +1,6 @@
 ---
 title: "How do you write a declaration file for a global, UMD, or function-exporting library?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - typescript/modules-and-declaration-files/module-augmentation-globals
   - typescript/modules-and-declaration-files/esm-cjs-interop
   - typescript/modules-and-declaration-files/dual-package-types
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html
   - https://www.typescriptlang.org/docs/handbook/declaration-files/templates.html
@@ -31,7 +31,7 @@ tldr: >
 The shape of a declaration file follows **how the JavaScript is loaded**, so I first read the library's code. The handbook maps library kinds to templates (`global.d.ts`, `module.d.ts`, `module-function.d.ts`, `module-class.d.ts`, plus plugin variants).
 
 - **Global library** (a `<script>` that assigns `window.myLib`). The `.d.ts` is a **script**: no top-level `import`/`export`, just `declare function myLib(...)`, `declare namespace myLib { ... }` and interfaces, all of which become global. The handbook warns that most "global" libraries are really UMD, so check for `define`/`module.exports` first.
-- **Module whose export is one function or class** (`module.exports = fn`). An ES module can't express "the module *is* this function", so write `export = fn`. To export types too, declare a `namespace` with the same name: it merges with the function, so `fn.Options` is a type and `fn.version` a property. Consumers write a default import (with `esModuleInterop`: 6.0.3 and 7.0.2 emitted `__importDefault` without the flag) or `import fn = require(...)`.
+- **Module whose export is one function or class** (`module.exports = fn`). An ES module can't express "the module *is* this function", so write `export = fn`. To export types too, declare a `namespace` with the same name: it merges with the function, so `fn.Options` is a type and `fn.version` a property. Consumers write a default import (with `esModuleInterop`: 6.0.3 and 7.1.2 emitted `__importDefault` without the flag) or `import fn = require(...)`.
 - **UMD library** (works as a module and as a global). Write the module form and add `export as namespace myLib;`. Script files (no imports) can then use `myLib` directly; module files must import it, or `tsc` reports TS2686 unless `allowUmdGlobalAccess` is on.
 - **Plain ES-style module**: named `export declare` statements (the `module.d.ts` template).
 
@@ -55,7 +55,7 @@ declare namespace slugify {       // merges with the function: types + propertie
 import slugify from "slugify-lite";
 const opts: slugify.Options = { separator: "_" };
 console.log(slugify("Hello World", opts), slugify.version);
-// → hello_world 1.0.0          (Node 24.19.0)
+// → hello_world 1.0.0          (Node 24.24.0)
 
 // src/script.ts (no import/export, so a script)
 /// <reference types="slugify-lite" />
@@ -66,13 +66,13 @@ export const t = slugify("A B");
 // Error TS2686: 'slugify' refers to a UMD global, but the current file is a module. Consider adding an import instead.
 ```
 
-Identical output on `tsc` 6.0.3 and 7.0.2.
+Identical output on `tsc` 6.0.3 and 7.1.2.
 
 ## Pitfalls
 
-- Writing `import * as slug from "slugify-lite"` and calling `slug()`. With the merged namespace, both 6.0.3 and 7.0.2 report TS2349 (`Type 'typeof slugify' has no call signatures`); the template comment says "WRONG! DO NOT DO THIS!".
-- Testing a global script under `module: nodenext`. In 6.0.3's source, `moduleDetection` then defaults to `force` (the tsconfig reference documents only `auto`), so every file is a module and `script.ts` above also got TS2686. With `--moduleDetection auto` it passed.
-- Adding `typesVersions` to a package with `exports` and expecting it to work. In my test, a `typesVersions` entry pointing at a missing folder was silently ignored, while `"types@>=7.0"` inside `exports` picked the new file on 7.0.2 and the plain `types` file on 6.0.3.
+- Writing `import * as slug from "slugify-lite"` and calling `slug()`. With the merged namespace, both 6.0.3 and 7.1.2 report TS2349 (`Type 'typeof slugify' has no call signatures`); the template comment says "WRONG! DO NOT DO THIS!".
+- Testing a global script under `module: nodenext`. `--showConfig` shows `moduleDetection: force` there (the tsconfig reference documents only `auto` as the default), so every non-declaration file is a module and `script.ts` above also got TS2686. With `--moduleDetection auto` it passed.
+- Adding `typesVersions` to a package with `exports` and expecting it to work. In my test, a `typesVersions` entry pointing at a missing folder was silently ignored, while `"types@>=7.0"` inside `exports` picked the new file on 7.1.2 and the plain `types` file on 6.0.3.
 - Writing `export default` for a library that sets `module.exports = fn`. That claims an `exports.default` property the runtime never sets.
 
 ## Follow-ups

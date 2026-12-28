@@ -1,6 +1,6 @@
 ---
 title: "What happens between a state update and the screen changing?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -18,9 +18,10 @@ related:
   - react/concurrent-rendering/interruptible-rendering
   - browser/html-event-loop/rendering-steps
   - browser/rendering-pipeline/pixel-pipeline
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 renders click updates in a microtask queued by setState"
+  - "React 19.3: ViewTransition commits run inside startViewTransition, effects after it"
   - "Timer update rendered before next frame: Chrome 156 yes, Firefox 159 no"
 sources:
   - https://react.dev/learn/render-and-commit#step-1-trigger-a-render
@@ -30,6 +31,8 @@ sources:
   - https://react.dev/reference/react/useLayoutEffect#uselayouteffect-blocks-the-browser-from-repainting
   - https://react.dev/reference/react/useEffect#caveats
   - https://react.dev/reference/react-dom/flushSync#flushsync
+  - https://react.dev/reference/react/ViewTransition
+  - https://react.dev/blog/2026/09/09/react-19-3#changelog
   - https://react.dev/blog/2022/03/29/react-v18#changelog
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberRootScheduler.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js
@@ -99,7 +102,7 @@ Same order in Chrome 156 and Firefox 159, development and production builds of R
 **A:** Wrap the update in `flushSync(() => setCount(c => c + 1))` from `react-dom`. React renders and commits inside the call; in the test both effects had also run before it returned. It's a last resort: it defeats batching and can hurt performance.
 
 **Q:** Can the render phase be interrupted?
-**A:** Yes, for non-urgent updates such as transitions: React can yield to the browser between components and restart with newer state. Commit never yields. Urgent updates like typing and clicks render synchronously.
+**A:** Yes, for non-urgent updates such as transitions: React can yield to the browser between components and restart with newer state. An ordinary commit never yields. Urgent updates like typing and clicks render synchronously.
 
 **Q:** Does a re-render recreate the DOM?
 **A:** No. On the initial render React creates and appends DOM nodes; on later renders it changes only the attributes, text and nodes whose output differed.
@@ -120,7 +123,7 @@ Same order in Chrome 156 and Firefox 159, development and production builds of R
 
 Passive effects (`useEffect`) come last. The source flushes them synchronously at the end of a commit that included the sync lane, "so that the result is immediately observable"; otherwise they wait until after paint. React 18 introduced that rule for discrete events.
 
-**Paint.** The browser can only paint between tasks, after the microtask checkpoint, when a rendering opportunity arrives. Everything above, layout effects included, finishes inside one task, so the next frame shows the committed DOM.
+**Paint.** The browser can only paint between tasks, after the microtask checkpoint, when a rendering opportunity arrives. For an ordinary update, the commit and its layout effects finish inside one task, so the next frame shows the committed DOM.
 
 ```jsx
 // The Example's Counter, with this handler (flushSync from react-dom)
@@ -140,6 +143,7 @@ Chrome 156 and Firefox 159, development build: `flushSync` ran the whole render 
 
 - **Updates outside events.** A `setState` in a `setTimeout` callback uses the default lane. The handler's own microtask ran first, then React rendered in a Scheduler task. Chrome 156 rendered it before the next animation frame and Firefox 159 after it, so don't depend on either.
 - **Layout effect that sets state.** The update is processed synchronously before paint, so a measured-then-corrected position never flashes; that's the documented use of `useLayoutEffect`, at the cost of blocking paint.
+- **View Transitions.** Since React 19.3, a Transition that activates `<ViewTransition>` commits inside the browser's `startViewTransition` callback. React applies the mutations, waits for fonts, then runs layout effects, so that commit isn't one synchronous pass; `useEffect` normally waits until the animation finishes. Plain `setState` updates don't take this path.
 - **Same output.** If a render returns elements equal in every prop to the last render, the commit finds nothing to change and the DOM isn't touched. Effects still run if their dependencies changed.
 
 ### Real-world scenario

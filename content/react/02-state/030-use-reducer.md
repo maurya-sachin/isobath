@@ -1,6 +1,6 @@
 ---
 title: "When should you use `useReducer` instead of `useState`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -14,7 +14,7 @@ related:
   - react/rendering-model/when-components-rerender
   - react/context-and-composition/context-performance
   - react/effects/effect-dependencies
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/reference/react/useReducer#usereducer
   - https://react.dev/reference/react/useReducer#caveats

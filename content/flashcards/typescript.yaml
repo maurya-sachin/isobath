@@ -1639,7 +1639,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: verbatim-replaces-flags
   front: "Which options does `verbatimModuleSyntax` replace?"
-  back: "`importsNotUsedAsValues` and `preserveValueImports`. TS 6.0.3 reports them as removed (TS5102), except `importsNotUsedAsValues: \"remove\"`, the old default; TS 7.0.2 reports them as unknown options (TS5023)."
+  back: "`importsNotUsedAsValues` and `preserveValueImports`. TS 6.0.3 reports them as removed (TS5102), except `importsNotUsedAsValues: \"remove\"`, the old default; TS 7.1.2 reports them as unknown options (TS5023)."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: inline-type-keeps-side-effects
   front: "What does `import { type A } from \"./m\"` emit under `verbatimModuleSyntax`?"
@@ -1655,7 +1655,7 @@
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: verbatim-recommended-new
   front: "Why enable `verbatimModuleSyntax` in new projects?"
-  back: "`tsc --init` on 6.0 and 7.0 already does, alongside `isolatedModules`, and your emit then matches what Node, Babel or a bundler will do with the source."
+  back: "`tsc --init` on 6.0 and later already does, alongside `isolatedModules`, and your emit then matches what Node, Babel or a bundler will do with the source."
   question: typescript/modules-and-declaration-files/import-type-isolated-modules
 - id: module-vs-module-resolution
   front: "What do `module` and `moduleResolution` each control?"
@@ -1683,7 +1683,7 @@
   question: typescript/modules-and-declaration-files/module-resolution
 - id: node10-classic-removed
   front: "What happened to `node10` and `classic` resolution?"
-  back: "Legacy modes. `node10` ignores `\"exports\"`. TS 6.0 deprecated both and TS 7.0 removed them (TS5108 on 7.0.2)."
+  back: "Legacy modes. `node10` ignores `\"exports\"`. TS 6.0 deprecated both and TS 7.0 removed them (TS5108 on 7.1.2)."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: choose-nodenext-or-bundler
   front: "How do you choose between `nodenext` and `bundler`?"
@@ -1702,8 +1702,8 @@
   back: "It cannot be resolved, in `tsc` (TS2307) or in Node (`ERR_PACKAGE_PATH_NOT_EXPORTED`)."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: module-resolution-unset-esnext
-  front: "What does leaving `moduleResolution` unset give on TS 6.0 and 7.0?"
-  back: "`Bundler`, per `--traceResolution` on 6.0.3 and 7.0.2, for `module: esnext` and even `commonjs` (5.x picked `classic` or `node10`), so extensionless imports pass. The tsconfig reference's default table still describes 5.x."
+  front: "What does leaving `moduleResolution` unset give on TS 6.0 and later?"
+  back: "`Bundler`, per `--traceResolution` on 6.0.3 and 7.1.2, for `module: esnext` and even `commonjs` (5.x picked `classic` or `node10`), so extensionless imports pass. Only `module: node16` to `nodenext` select Node's rules."
   question: typescript/modules-and-declaration-files/module-resolution
 - id: node10-ignores-exports
   front: "How does `node10` resolution treat a package with `exports`?"
@@ -1735,7 +1735,7 @@
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: interop-flags-forced-6
   front: "What happened to setting `esModuleInterop` to `false` in TS 6.0 and 7.0?"
-  back: "TS 6.0 deprecated setting either interop flag to `false` (TS5107 unless `ignoreDeprecations: \"6.0\"`). On TS 7.0.2 either `false` is error TS5108."
+  back: "TS 6.0 deprecated setting either interop flag to `false` (TS5107 unless `ignoreDeprecations: \"6.0\"`). On TS 7.1.2 either `false` is error TS5108."
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: node-esm-default-import
   front: "What does `import x from \"./c.cjs\"` give in native Node ESM?"
@@ -1747,7 +1747,7 @@
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: import-star-call
   front: "Why should you not write `import * as fn from \"cjs\"` and call `fn()`?"
-  back: "A namespace import is not callable. TS 6.0.3 reports TS2497; TS 7.0.2 accepts the import, typed `{ default: ... }`, and `fn()` is TS2349. Default-import `export =` modules instead."
+  back: "A namespace import is not callable. TS 6.0.3 reports TS2497; TS 7.1.2 accepts the import, typed `{ default: ... }`, and `fn()` is TS2349. Default-import `export =` modules instead."
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: export-equals-esm-file
   front: "What happens to `export =` in an ESM file under `module: nodenext`?"
@@ -1771,7 +1771,7 @@
   question: typescript/modules-and-declaration-files/esm-cjs-interop
 - id: dts-ambient-context
   front: "What does a `.d.ts` file contain, and what does `tsc` emit for it?"
-  back: "Only types and `declare`d values, an ambient context. No function bodies (TS1183) or initializers (TS1039), and `tsc` emits nothing for it."
+  back: "Only types and `declare`d values, an ambient context. No function bodies (TS1183) or initializers (TS1039; a literal on a `const` is allowed), and `tsc` emits nothing for it."
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-for-package-sources
   front: "Where do types for an npm package come from, in order?"
@@ -1803,7 +1803,7 @@
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-package-import-found
   front: "Does `@types/foo` need a `types` entry in tsconfig to be found on `import`?"
-  back: "No. On TS 6.0.3 and 7.0.2 with `types` unset, `import ms from \"ms\"` found `@types/ms`, while the global `process` from `@types/node` needed `--types node` (TS2591)."
+  back: "No. On TS 6.0.3 and 7.1.2 with `types` unset, `import ms from \"ms\"` found `@types/ms`, while the global `process` from `@types/node` needed `--types node` (TS2591)."
   question: typescript/modules-and-declaration-files/declaration-files
 - id: types-vs-exports-precedence
   front: "A package has both `types` and `exports`. Which does `tsc` use?"
@@ -1827,7 +1827,7 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: declare-global-needs-module
   front: "Why does `declare global` fail in a file with no imports or exports?"
-  back: "TS2669: global augmentations can only be directly nested in external modules. Add `export {}` to make the file a module. Under `moduleDetection: force` (implied by `module: nodenext`) every file is a module and the error does not occur."
+  back: "TS2669: global augmentations can only be directly nested in external modules. Add `export {}` to make the file a module. Under `moduleDetection: force` (implied by `module: nodenext`) every `.ts` file is a module and has no error; a `.d.ts` file still does."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: augmentation-types-only
   front: "Does an augmentation provide the runtime implementation?"
@@ -1835,7 +1835,7 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: augmentation-default-and-new-names
   front: "What are the Handbook limits on module augmentation?"
-  back: "Default exports cannot be augmented, only named ones, and no new top-level declarations. `tsc` did not enforce the second: a typed `extra` export type-checked and then failed at runtime."
+  back: "Default exports cannot be augmented, only named ones, and no new top-level declarations. `tsc` does not enforce the second: a new `const`, `interface` or `class` type-checks, but a value then fails at runtime."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: augmentation-bad-module-name
   front: "What errors appear for an augmentation with a wrong module name?"
@@ -1843,11 +1843,11 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: triple-slash-directives
   front: "What do the three main triple-slash directives do?"
-  back: "`/// <reference types=\"node\" />` pulls in an `@types` package, `path` adds a file, and `lib` adds a built-in lib. Prefer imports or `tsconfig` `include`/`types`."
+  back: "`/// <reference types=\"node\" />` pulls in a package's types, `path` adds a file, and `lib` adds a built-in lib. Prefer imports or `tsconfig` `include`/`types`."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: triple-slash-not-emitted-55
   front: "Are triple-slash directives kept in generated `.d.ts` files since TS 5.5?"
-  back: "Only when marked `preserve=\"true\"`; JavaScript output keeps them as comments. On TS 6.0.3 and 7.0.2 a `types=\"mocha\" preserve=\"true\"` reference was kept in the `.d.ts`, while `types=\"node\"` was dropped."
+  back: "Only when marked `preserve=\"true\"`; JavaScript output keeps them as comments. On TS 6.0.3 and 7.1.2 a `types=\"mocha\" preserve=\"true\"` reference was kept in the `.d.ts`, while `types=\"node\"` was dropped."
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: triple-slash-position
   front: "Where must `/// <reference path>` appear to count?"
@@ -1859,7 +1859,7 @@
   question: typescript/modules-and-declaration-files/module-augmentation-globals
 - id: ts-check-levels
   front: "How do you opt in to checking JavaScript with TypeScript?"
-  back: "Per file with `// @ts-check` on the first line, or per project with `checkJs`, which turns on `allowJs`. `checkJs` is the same as adding `// @ts-check` to every JavaScript file."
+  back: "Per file with `// @ts-check` at the top of the file, or per project with `checkJs`, which turns on `allowJs`. `checkJs` is the same as adding `// @ts-check` to every JavaScript file."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: checkjs-needs-allowjs
   front: "Do you need to set `allowJs` alongside `checkJs`?"
@@ -1891,11 +1891,11 @@
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: js-vs-ts-differences
   front: "How do checked `.js` files differ from `.ts`?"
-  back: "Unannotated parameters are `any` unless `noImplicitAny` is on, and function parameters are optional unless JSDoc says otherwise (Handbook)."
+  back: "Unannotated parameters are `any` unless `noImplicitAny` is on, and a function with no `@param` types accepts fewer arguments. On 7.1.2 one typed `@param` makes every parameter required unless marked optional; 6.0.3 let you skip an `any` or untagged one."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: noimplicitany-js
   front: "Does `noImplicitAny` apply to JavaScript under `checkJs`?"
-  back: "Yes: `function add(a, b)` reported TS7006 under `--strict`. With no `strict` setting it is still an error on 6.0.3 and 7.0.2, because `strict` defaults to `true` since 6.0; `--strict false` made it clean."
+  back: "Yes: `function add(a, b)` reported TS7006 under `--strict`. With no `strict` setting it is still an error on 6.0.3 and 7.1.2, because `strict` defaults to `true` since 6.0; `--strict false` made it clean."
   question: typescript/modules-and-declaration-files/checkjs-jsdoc
 - id: ts7-jsdoc-removed
   front: "Which old JSDoc forms does TS 7.0 no longer recognise?"
@@ -1935,7 +1935,7 @@
   question: typescript/modules-and-declaration-files/dual-package-types
 - id: dual-broken-error-ts2349
   front: "What error does an ESM consumer see for a masquerading-as-CJS package's default import, and why is it false?"
-  back: "TS2349, not callable: the type has no call signatures. Node loads `index.mjs`, whose default export is the function. The \"fix\" `broken.default(...)` type-checks but throws a TypeError on Node 24.19.0."
+  back: "TS2349, not callable: the type has no call signatures. Node loads `index.mjs`, whose default export is the function. The \"fix\" `broken.default(...)` type-checks but throws a TypeError on Node 24.24.0."
   question: typescript/modules-and-declaration-files/dual-package-types
 - id: dual-copy-dts-naming
   front: "Why isn't copying one `.d.ts` to both formats enough?"
@@ -1947,11 +1947,11 @@
   question: typescript/modules-and-declaration-files/dual-package-types
 - id: dual-masquerading-esm-node16
   front: "Why test a dual package beyond `module: nodenext`?"
-  back: "A masquerading-as-ESM package type-checks there (6.0.3 and 7.0.2 allow `require` of ESM), but under `node16` the same `.cts` import is error TS1479."
+  back: "A masquerading-as-ESM package type-checks there (6.0.3 and 7.1.2 allow `require` of ESM), but under `node16` the same `.cts` import is error TS1479."
   question: typescript/modules-and-declaration-files/dual-package-types
 - id: dual-package-hazard
-  front: "What is the dual package hazard that Node's docs warn about?"
-  back: "Both builds can load in one process. On Node 24.19.0, `import` and `require` of `greet-fixed` gave two different functions (`===` was `false`), so `instanceof` and singletons can break."
+  front: "What is the dual package hazard?"
+  back: "Both builds can load in one process. On Node 24.24.0, `import` and `require` of `greet-fixed` gave two different functions (`===` was `false`), so `instanceof` and singletons can break."
   question: typescript/modules-and-declaration-files/dual-package-types
 - id: dual-require-esm-return
   front: "What does `require()` of an ESM package return in Node 24?"
@@ -1971,7 +1971,7 @@
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: export-equals-consumers
   front: "How do consumers import an `export =` module?"
-  back: "A default import (with `esModuleInterop`; 6.0.3 and 7.0.2 emitted `__importDefault` without the flag) or `import fn = require(...)`."
+  back: "A default import (with `esModuleInterop`; 6.0.3 and 7.1.2 emitted `__importDefault` without the flag) or `import fn = require(...)`."
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: umd-export-as-namespace
   front: "How do you declare a UMD library, and what happens in a module file that uses the global?"
@@ -1987,15 +1987,15 @@
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: typesversions-ignored-with-exports
   front: "What replaces `typesVersions` when `exports` is read?"
-  back: "The modules reference says `typesVersions` is ignored then; use versioned conditions such as `\"types@>=5.2\"`. In a test, `\"types@>=7.0\"` picked the new file on 7.0.2 and the plain `types` file on 6.0.3."
+  back: "The modules reference says `typesVersions` is ignored then; use versioned conditions such as `\"types@>=5.2\"`. In a test, `\"types@>=7.0\"` picked the new file on 7.1.2 and the plain `types` file on 6.0.3."
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: import-star-merged-namespace
   front: "Why does `import * as slug from \"slugify-lite\"; slug()` fail for an `export =` function with a merged namespace?"
-  back: "Both 6.0.3 and 7.0.2 report TS2349 (`Type 'typeof slugify' has no call signatures`). The template comment says \"WRONG! DO NOT DO THIS!\"."
+  back: "Both 6.0.3 and 7.1.2 report TS2349 (`Type 'typeof slugify' has no call signatures`). The template comment says \"WRONG! DO NOT DO THIS!\"."
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: nodenext-module-detection-global-script
   front: "Why does a global script file get TS2686 when tested under `module: nodenext`?"
-  back: "In 6.0.3's source, `moduleDetection` then defaults to `force`, so every file is a module. With `--moduleDetection auto` it passed. The tsconfig reference documents only `auto`."
+  back: "`--showConfig` shows `moduleDetection: force` there, so every non-declaration file is a module. With `--moduleDetection auto` it passed. The tsconfig reference documents only `auto` as the default."
   question: typescript/modules-and-declaration-files/declaration-authoring-patterns
 - id: export-default-for-module-exports
   front: "Why not write `export default` for a library that sets `module.exports = fn`?"
@@ -2023,7 +2023,7 @@
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: per-file-css-declarations
   front: "How do per-file declarations for `button.module.css` work (TS 5.0+)?"
-  back: "`tsc` looks for `button.module.d.css.ts`, the pattern `{basename}.d.{extension}.ts`. It can list the real class names, so typos fail. It needs `allowArbitraryExtensions`; without it 6.0.3 and 7.0.2 report TS6263."
+  back: "`tsc` looks for `button.module.d.css.ts`, the pattern `{basename}.d.{extension}.ts`. It can list the real class names, so typos fail. It needs `allowArbitraryExtensions`; without it 6.0.3 and 7.1.2 report TS6263, or silently use a matching wildcard."
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: wildcard-vs-per-file-tradeoff
   front: "What is the trade-off between wildcard and per-file declarations?"
@@ -2047,7 +2047,7 @@
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: d-css-ts-naming-nodenext
   front: "Why use `app.d.css.ts` rather than the older `app.css.d.ts` naming?"
-  back: "The tsconfig reference says the `.d.css.ts` form is what works with `node16`/`nodenext`, where relative imports keep their real extension."
+  back: "The tsconfig reference says the `.d.css.ts` form is what works in ES modules under `node16`/`nodenext`; `app.css.d.ts` is read as types for a file named `app.css.js`."
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: css-index-signature-unchecked
   front: "How do you stop index-signature CSS class maps from hiding missing keys?"
@@ -2055,7 +2055,7 @@
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: json-import-typing
   front: "Does a JSON import need a declaration, and what does `nodenext` add?"
-  back: "No. With `moduleResolution: bundler` or `nodenext`, 6.0.3 and 7.0.2 typed `import d from \"./d.json\"` from the file's contents. Under `nodenext` an ES module must add `with { type: \"json\" }`, or it is error TS1543."
+  back: "No. With `moduleResolution: bundler` or `nodenext`, 6.0.3 and 7.1.2 typed `import d from \"./d.json\"` from the file's contents. Under `nodenext` an ES module must add `with { type: \"json\" }`, or it is error TS1543."
   question: typescript/modules-and-declaration-files/non-js-module-declarations
 - id: jsdoc-callback
   front: "What does JSDoc `@callback Name` do, and where must `@template` go?"
@@ -2078,20 +2078,20 @@
   back: "`@template [T=string]`."
   question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 - id: jsdoc-closure-function-ts7
-  front: "What happens to Closure-style `{function(string): void}` in JSDoc on 6.0.3 versus 7.0.2?"
-  back: "6.0.3 accepts it; 7.0.2 fails to parse it (TS1005), since TS 7.0's JavaScript support was rewritten. Use `{(s: string) => void}` or a `@callback`."
+  front: "What happens to Closure-style `{function(string): void}` in JSDoc on 6.0.3 versus 7.1.2?"
+  back: "6.0.3 accepts it; 7.1.2 fails to parse it (TS1005), since TS 7.0's JavaScript support was rewritten. Use `{(s: string) => void}` or a `@callback`."
   question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 - id: jsdoc-overload-arrow-ts7
   front: "What does TS 7.0 do with `@overload` on an arrow function or function expression?"
-  back: "Ignores it, because TypeScript has no overloads for those. On 6.0.3 two overloads made `twice(2)` a `number`; on 7.0.2 it was `string | number`. Overload a `function` declaration, or put an overloaded type in `@type`."
+  back: "Ignores it, because TypeScript has no overloads for those. On 6.0.3 two overloads made `twice(2)` a `number`; on 7.1.2 it was `string | number`. Overload a `function` declaration, or put an overloaded type in `@type`."
   question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 - id: jsdoc-template-after-typedef
   front: "What happens if `@template` follows `@typedef`, `@callback` or `@overload`?"
   back: "TS8039 (\"A JSDoc '@template' tag may not follow a '@typedef', '@callback', or '@overload' tag\"), and every use of the type parameter then fails with TS2304."
   question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 - id: jsdoc-overload-error-ts2769
-  front: "How do overload errors read in JavaScript files on 6.0.3 versus 7.0.2?"
-  back: "TS2769 \"No overload matches this call\". 6.0.3 lists each overload's failure; 7.0.2 printed only \"The last overload gave the following error.\" for the same call."
+  front: "How do overload errors read in JavaScript files on 6.0.3 versus 7.1.2?"
+  back: "TS2769 \"No overload matches this call\". 6.0.3 lists each overload's failure; 7.1.2 printed only \"The last overload gave the following error.\" for the same call."
   question: typescript/modules-and-declaration-files/jsdoc-advanced-tags
 - id: jsdoc-typedef-vs-callback
   front: "When use `@typedef` with a function type instead of `@callback`?"
@@ -2100,8 +2100,8 @@
 
 # 07 tsconfig and strictness
 - id: strict-members
-  front: "Which nine checks does `strict` turn on?"
-  back: "`strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `noImplicitThis`, `useUnknownInCatchVariables`, `strictBuiltinIteratorReturn` and `alwaysStrict`. Any can be switched off individually."
+  front: "Which eight checks does `strict` turn on?"
+  back: "`strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `noImplicitThis`, `useUnknownInCatchVariables` and `strictBuiltinIteratorReturn`. Any can be switched off individually. `alwaysStrict` was a ninth until TS 6.0 made it permanent."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-null-checks-meaning
   front: "What does `strictNullChecks` change about types?"
@@ -2129,11 +2129,11 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-minor-flags
   front: "What do `useUnknownInCatchVariables`, `strictBuiltinIteratorReturn` and `alwaysStrict` do?"
-  back: "The catch variable is `unknown`; built-in iterators return `undefined` rather than `any` when done; and `alwaysStrict` parses as ES strict mode and emits `\"use strict\"`."
+  back: "The catch variable is `unknown`; built-in iterators return `undefined` rather than `any` when done; and `alwaysStrict` parses as ES strict mode and emits `\"use strict\"` (always on since TS 6.0, whatever `strict` says)."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-default-6
   front: "What is the default of `strict` before and since TS 6.0?"
-  back: "`false` before TS 6.0; TS 6.0 made it `true` by default and TS 7.0 kept that. A tsconfig without `strict` is now strict, so pin it explicitly in shared base configs."
+  back: "`false` before TS 6.0; TS 6.0 made it `true` by default and TS 7 kept that. A tsconfig without `strict` is now strict, so pin it explicitly in shared base configs."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-may-add-checks
   front: "Why can upgrading TypeScript surface new errors under `strict`?"
@@ -2157,11 +2157,11 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: always-strict-removed
   front: "Is `alwaysStrict: false` still allowed?"
-  back: "No. On TS 7.0.2 it is TS5108 (removed); 6.0.3 reports TS5107 unless `ignoreDeprecations: \"6.0\"` is set. The TS 6.0 notes deprecate it and say all code is assumed to be in strict mode."
+  back: "No. On TS 7.1.2 it is TS5108 (removed); 6.0.3 reports TS5107 unless `ignoreDeprecations: \"6.0\"` is set. The TS 6.0 notes deprecate it and say all code is assumed to be in strict mode."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: show-config-defaults
   front: "Does `tsc --showConfig` show the effective value of `strict`?"
-  back: "No. It prints only what the config sets, not defaults. For a config without `strict` it printed no `strict` key on TS 6.0.3 or 7.0.2."
+  back: "No. It prints only what the config sets, not defaults. For a config without `strict` it printed no `strict` key on TS 6.0.3 or 7.1.2."
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: strict-builtin-iterator-return
   front: "What does `strictBuiltinIteratorReturn` change?"
@@ -2169,7 +2169,7 @@
   question: typescript/tsconfig-and-strictness/strict-mode-flags
 - id: flags-beyond-strict-defaults
   front: "Are the flags beyond `strict`, such as `noUncheckedIndexedAccess`, on by default?"
-  back: "No. None are part of `strict` or compiler defaults; a strict-only config accepted every violation in the example on TS 6.0.3 and 7.0.2. `tsc --init` does write `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` into new configs."
+  back: "No. None are part of `strict` or compiler defaults; a strict-only config accepted every violation in the example on TS 6.0.3 and 7.1.2. `tsc --init` does write `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` into new configs."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: no-unchecked-indexed-access-effect
   front: "What does `noUncheckedIndexedAccess` (TS 4.1) do to `nums[0]`?"
@@ -2209,11 +2209,11 @@
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: unused-locals-to-linter
   front: "Why leave `noUnusedLocals` and `noUnusedParameters` to the linter?"
-  back: "The linter can auto-fix and can be set per rule."
+  back: "The linter can report them as warnings and has more options, such as ignore patterns."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: flags-beyond-strict-versions
-  front: "Do these extra flags behave differently across TS 6.0 and 7.0?"
-  back: "Not for the cases in the question: 6.0.3 and 7.0.2 printed the same diagnostics for the same config."
+  front: "Do these extra flags behave differently across TS 6 and 7?"
+  back: "Not for the cases in the question: 6.0.3 and 7.1.2 printed the same diagnostics for the same config."
   question: typescript/tsconfig-and-strictness/flags-beyond-strict
 - id: target-meaning
   front: "What does `target` control?"
@@ -2225,7 +2225,7 @@
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: lib-replaces-default
   front: "What happens to `dom` when you set `\"lib\": [\"es2022\"]`?"
-  back: "It is dropped, because setting `lib` replaces the default list. Using `document` or `window` is then TS2584."
+  back: "It is dropped, because setting `lib` replaces the default list. Using `document` is then TS2584 and `window` TS2304."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: module-meaning
   front: "What does `module` control?"
@@ -2241,11 +2241,11 @@
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: target-module-defaults-6
   front: "How did the `target` and `module` defaults change in TS 6.0?"
-  back: "In 5.9 `target` defaulted to ES5 and `module` to CommonJS. TS 6.0 changed these to a floating latest target (`es2025` on 6.0 and 7.0) and `module: esnext`."
+  back: "In 5.9 `target` defaulted to ES5 and `module` to CommonJS. TS 6.0 changed these to a floating latest target (`es2025` on 6.0 and 7.0, `es2026` on 7.1) and `module: esnext`."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: target-es5-removed
   front: "Can you still use `target: es5`?"
-  back: "On TS 6.0.3 it is TS5107 (deprecated); on 7.0.2 TS5108 (removed). The 6.0 notes suggest an external compiler for ES5 output."
+  back: "On TS 6.0.3 it is TS5107 (deprecated); on 7.1.2 TS5108 (removed). The 6.0 notes suggest an external compiler for ES5 output."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: target-module-picks
   front: "Which `module` do you pick when Node runs the output versus when a bundler consumes it?"
@@ -2257,19 +2257,19 @@
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: default-lib-file
   front: "Which default `lib` file does `tsc` load by version?"
-  back: "Under 5.x's ES5 default, `lib.d.ts` (ES5 plus `dom`). On 6.0.3 and 7.0.2 `--explainFiles` named `lib.es2025.full.d.ts`; with `--target es2022` it was `lib.es2022.full.d.ts`."
+  back: "Under 5.x's ES5 default, `lib.d.ts` (ES5 plus `dom`). `--explainFiles` named `lib.es2025.full.d.ts` on 6.0.3 and `lib.es2026.full.d.ts` on 7.1.2; with `--target es2022` it was `lib.es2022.full.d.ts`."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: target-class-field-emit
   front: "How does `target` change `class Counter { count = 0 }`?"
-  back: "`es2015` emitted a constructor assignment and `es2022` emitted a `count = 0;` field, following `useDefineForClassFields` (TS 6.0.3 and 7.0.2)."
+  back: "`es2015` emitted a constructor assignment and `es2022` emitted a `count = 0;` field, following `useDefineForClassFields` (TS 6.0.3 and 7.1.2)."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: module-target-not-coupled
   front: "Do `module` and `target` move together?"
-  back: "No. On TS 7.0.2 and 6.0.3 `--module nodenext` still compiled `using` declarations down, and `--explainFiles` showed target ES2025. The 5.9 notes and the reference say nodenext implies a floating `target esnext`, which looks out of date for 6.0+."
+  back: "Not since TS 6.0. In 5.9 `nodenext` implied `target: esnext` and `node20` ES2023; the reference still says so for `nodenext`, but 6.0.3 and 7.1.2 used the default target and compiled `using` down. Set `target` yourself."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: upgrade-no-target-module
   front: "What happens upgrading from 5.x with no `target` or `module` in the config?"
-  back: "5.x defaulted to CommonJS output for the ES5 target; on 6.0.3 and 7.0.2 the same file compiled to ES module output."
+  back: "5.x defaulted to CommonJS output for the ES5 target; on 6.0.3 and 7.1.2 the same file compiled to ES module output."
   question: typescript/tsconfig-and-strictness/target-lib-module
 - id: tsconfig-bases
   front: "Where do community baseline tsconfigs live?"
@@ -2293,7 +2293,7 @@
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: paths-nodenext-extension
   front: "Why did `@lib/util` fail while `@lib/util.js` resolved under `nodenext`?"
-  back: "The mapped path follows the normal relative-path rules for the `moduleResolution` mode, so extensionless aliases fail with TS2307 (checked on TS 6.0.3 and 7.0.2)."
+  back: "The mapped path follows the normal relative-path rules for the `moduleResolution` mode, so extensionless aliases fail with TS2307 (checked on TS 6.0.3 and 7.1.2)."
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: extends-semantics
   front: "How does `extends` work?"
@@ -2317,7 +2317,7 @@
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: root-dir-default-6
   front: "What changed for `rootDir` in TS 6.0?"
-  back: "It defaults to the config's directory instead of being inferred. With sources in `src/` and no `rootDir`, 6.0.3 and 7.0.2 reported TS5011; 5.x inferred `src` silently."
+  back: "It defaults to the config's directory instead of being inferred. With sources in `src/`, `outDir` set and no `rootDir`, 6.0.3 and 7.1.2 reported TS5011; 5.x inferred `src` silently."
   question: typescript/tsconfig-and-strictness/paths-and-extends
 - id: project-reference-definition
   front: "What is a project reference, and what must the referenced project set?"
@@ -2345,7 +2345,7 @@
   question: typescript/tsconfig-and-strictness/project-references
 - id: build-continues-past-errors-56
   front: "How does `-b` handle errors in upstream projects since TS 5.6?"
-  back: "It continues and writes best-effort output. `--stopBuildOnErrors` stops at the first failing project. The 5.6 notes misname it `--stopOnBuildErrors`, which the CLI rejects (TS5072 on 7.0.2, TS5077 on 6.0.3)."
+  back: "It continues and writes best-effort output. `--stopBuildOnErrors` stops at the first failing project. The 5.6 notes misname it `--stopOnBuildErrors`, which the CLI rejects (TS5077 on 6.0.3 and 7.1.2)."
   question: typescript/tsconfig-and-strictness/project-references
 - id: builders-flag-7
   front: "What does TS 7.0's `--builders N` flag do?"
@@ -2365,7 +2365,7 @@
   question: typescript/tsconfig-and-strictness/project-references
 - id: build-not-no-emit-on-error
   front: "Does `-b` act as `noEmitOnError`?"
-  back: "Not per the 5.6 notes. On TS 6.0.3 and 7.0.2 a type error in core still wrote `core/dist` and built `app/dist`, contrary to the older Handbook statement."
+  back: "Not per the 5.6 notes. On TS 6.0.3 and 7.1.2 a type error in core still wrote `core/dist` and built `app/dist`, contrary to the older Handbook statement."
   question: typescript/tsconfig-and-strictness/project-references
 - id: tsbuildinfo-location
   front: "Where does the `.tsbuildinfo` file go?"
@@ -2429,7 +2429,7 @@
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: nounusedparameters-underscore
   front: "What does `noUnusedParameters` report, and what does a leading underscore exempt?"
-  back: "Unread parameters, destructured parameter parts and unused type parameters (TS6133). A leading `_` exempts a parameter (documented); in tests it also exempted array-destructuring slots, but not an ordinary local such as `const _x`."
+  back: "Unread parameters, destructured parameter parts and unused type parameters (TS6133). A leading `_` exempts a parameter (documented); in tests it also exempted destructured and `for...of` variables, but not an ordinary local such as `const _x`."
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: nofallthrough-rule
   front: "What does `noFallthroughCasesInSwitch` report, and what ends a case?"
@@ -2441,7 +2441,7 @@
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: linter-vs-compiler-unused
   front: "What can a linter rule do that the compiler flags can't?"
-  back: "It can be a warning, autofixed, and configured (ignore patterns, rest siblings, a `// falls through` comment). ESLint's core `no-fallthrough` accepts such a comment where TS7029 does not."
+  back: "It can be a warning and has more options (ignore patterns, rest siblings, optional auto-removal of unused imports). ESLint's core `no-fallthrough` accepts such a comment where TS7029 does not."
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: unused-checks-one-place
   front: "What split of unused and fallthrough checks does the answer recommend?"
@@ -2452,8 +2452,8 @@
   back: "No. `tsc` ignores comments here; restructure the case or turn the flag off."
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: unused-type-parameter-code
-  front: "Which code does an unused type parameter `function g<T>()` get on 6.0.3 versus 7.0.2?"
-  back: "6.0.3 printed TS6133 (\"its value is never read\"); 7.0.2 printed TS6196 (\"declared but never used\"). Don't match on codes across versions."
+  front: "Which code does an unused type parameter `function g<T>()` get on 6.0.3 versus 7.1.2?"
+  back: "6.0.3 printed TS6133 (\"its value is never read\"); 7.1.2 printed TS6196 (\"declared but never used\"). Don't match on codes across versions."
   question: typescript/tsconfig-and-strictness/unused-and-fallthrough-checks
 - id: unused-rest-sibling
   front: "Why isn't `p` reported in `const { p, ...rest } = obj` when only `rest` is used?"
@@ -2485,15 +2485,15 @@
   question: typescript/tsconfig-and-strictness/types-and-output-directories
 - id: ts5011-common-source-directory
   front: "What is TS5011, and what is the fix?"
-  back: "With `outDir` set, no `rootDir` and inputs sharing a deeper folder, 6.0.3 and 7.0.2 report it and name the folder to use. Set `\"rootDir\": \"./src\"`. It does not change layout silently."
+  back: "With `outDir` set, no `rootDir` and inputs sharing a deeper folder, 6.0.3 and 7.1.2 report it and name the folder to use. Set `\"rootDir\": \"./src\"`. It does not change layout silently."
   question: typescript/tsconfig-and-strictness/types-and-output-directories
 - id: ts6059-rootdir
   front: "When do you get TS6059?"
   back: "When an input file is not under `rootDir` (e.g. a stray `scripts/build.ts` matched by the default `include` with `rootDir` set to `src`)."
   question: typescript/tsconfig-and-strictness/types-and-output-directories
 - id: ts7-keeps-ts6-defaults
-  front: "Does 7.0 keep the 6.0 `types` and `rootDir` defaults?"
-  back: "Yes. Results were identical on 6.0.3 and 7.0.2."
+  front: "Does TS 7 keep the 6.0 `types` and `rootDir` defaults?"
+  back: "Yes. Results were identical on 6.0.3 and 7.1.2."
   question: typescript/tsconfig-and-strictness/types-and-output-directories
 - id: ts5011-masks-other-errors
   front: "Why can fixing TS5011 reveal new errors like `Cannot find name 'GLOB'`?"
@@ -2524,8 +2524,8 @@
   back: "7.0 is the native port with 6.0's defaults; 6.0 was the bridge release that deprecated everything 7.0 removes."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ignoredeprecations-ts7
-  front: "What does `ignoreDeprecations: \"6.0\"` do on 6.0.3 versus 7.0.2?"
-  back: "On 6.0.3 it silences the deprecation errors (TS5101/TS5107). 7.0.2 ignores it and reports TS5102/TS5108 (\"has been removed\"), so it only defers the work."
+  front: "What does `ignoreDeprecations: \"6.0\"` do on 6.0.3 versus 7.1.2?"
+  back: "On 6.0.3 it silences the deprecation errors (TS5101/TS5107). 7.1.2 ignores it and reports TS5102/TS5108 (\"has been removed\"), so it only defers the work."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts7-removed-options
   front: "Which options does 7.0 remove, and what replaces them?"
@@ -2533,7 +2533,7 @@
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: baseurl-to-paths
   front: "What must `paths` entries look like after removing `baseUrl`?"
-  back: "Relative: `\"./src/*\"`, else TS5090 on 6.0.3 and 7.0.2."
+  back: "Relative: `\"./src/*\"`, else TS5090 on 6.0.3 and 7.1.2."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts7-always-on-options
   front: "What do you do with `esModuleInterop`, `allowSyntheticDefaultImports` and `alwaysStrict: false` for 7.0?"
@@ -2541,35 +2541,35 @@
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts7-syntax-removals
   front: "Which two syntax forms must change before 7.0, and which codes report them?"
-  back: "`module Foo {}` → `namespace` (TS1540) and `assert {}` → `with {}` (TS2880). Both were errors on 6.0.3 even with `ignoreDeprecations`."
+  back: "`module Foo {}` → `namespace` (TS1540) and `assert {}` → `with {}` (TS2880). On 6.0.3 `ignoreDeprecations` never silences TS1540, and silences TS2880 only under `module: esnext` or `preserve`."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts7-explicit-defaults
   front: "Which defaults should you set explicitly when migrating, because you relied on the old ones?"
-  back: "`types` (now `[]`), `rootDir` (now the tsconfig folder), `strict` (now `true`), and `module`/`target` (now `esnext`/`es2025`)."
+  back: "`types` (now `[]`), `rootDir` (now the tsconfig folder), `strict` (now `true`), `module` (now `esnext`) and `target` (now the latest stable year: `es2025` on 7.0, `es2026` on 7.1)."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: stable-type-ordering
   front: "What does the 7.0 announcement say about `--stableTypeOrdering` on 6.0, and what is its cost?"
   back: "Code that compiles cleanly on 6.0 with it, and without `ignoreDeprecations`, should compile identically on 7.0. It's diagnostic only: the 6.0 notes warn of up to 25% slowdown."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: stable-type-ordering-ts7
-  front: "What does `--stableTypeOrdering` do on 7.0?"
-  back: "7.0.2's `tsc --all` lists it as a boolean that defaults to `true`: 7.0 always orders types deterministically, which 6.0 can only imitate with the flag."
+  front: "What does `--stableTypeOrdering` do on TS 7?"
+  back: "It is `true` and cannot be turned off, per the 7.0 announcement: 7 always orders types deterministically, which 6.0 does only with the flag."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: checkers-builders-singlethreaded
   front: "What do `--checkers`, `--builders` and `--singleThreaded` do?"
   back: "`--checkers` (default 4) sets type-checking workers per project; `--builders` sets concurrent project-reference builds. More of either costs memory. `--singleThreaded` turns parallelism off for constrained CI."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: keep-ts6-for-api-tools
-  front: "Why keep 6.0 beside 7.0, and how?"
-  back: "7.0 has no stable JavaScript API, so tools built on it (typescript-eslint, language-service plugins) keep 6.0 through the npm alias `\"typescript\": \"npm:@typescript/typescript6\"`."
+  front: "Why keep 6.0 beside TS 7, and how?"
+  back: "7.0 shipped no JavaScript API and 7.1's is new and different. Tools not yet ported (typescript-eslint, language-service plugins) keep 6.0 through the npm alias `\"typescript\": \"npm:@typescript/typescript6\"`."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts7-api-port-not-switch
-  front: "Can API-consuming tools simply switch back to the 7.1 API, and do `tsserver` plugins work?"
-  back: "No. The 7.1 API is new and different, so they need a port, not a switch back. `tsserver` plugins can't load into the Go server at all."
+  front: "Can API-consuming tools simply switch to the 7.1 API, and do `tsserver` plugins work?"
+  back: "No. The 7.1 API is new and different, so they need a port. `tsserver` plugins can't load into the Go server at all."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: checkers-in-tsconfig
   front: "What happens with `\"checkers\": 2` in a tsconfig that `tsc6` also reads?"
-  back: "7.0.2 accepts it there; 6.0.3 rejects it with TS5025 (`Unknown compiler option 'checkers'`). Pass it on the 7.0 command line instead."
+  back: "7.1.2 accepts it there; 6.0.3 rejects it with TS5025 (`Unknown compiler option 'checkers'`). Pass it on the 7.0 command line instead."
   question: typescript/tsconfig-and-strictness/migrating-to-typescript-7
 - id: ts5to6-codemod
   front: "Is there a codemod for the 6.0 config changes?"
@@ -2623,7 +2623,7 @@
   question: typescript/the-compiler/type-erasure
 - id: erasure-type-import-elision
   front: "Why do `verbatimModuleSyntax` and `isolatedModules` exist, given type erasure?"
-  back: "A plain `import { Buffer }` used only as a type was removed from the 6.0.3 and 7.0.2 output, but a per-file tool cannot tell which imports are types."
+  back: "A plain `import { Buffer }` used only as a type was removed from the 6.0.3 and 7.1.2 output, but a per-file tool cannot tell which imports are types."
   question: typescript/the-compiler/type-erasure
 - id: narrowing-uses-real-values
   front: "Which narrowing checks survive into the JavaScript?"
@@ -2671,7 +2671,7 @@
   question: typescript/the-compiler/checking-vs-emitting
 - id: no-emit-exit-codes
   front: "Is the exit code of `tsc --noEmit` with a type error stable across versions?"
-  back: "No. It was 2 on TS 6.0.3 but 1 on 7.0.2. Treat any non-zero as failure."
+  back: "No. It was 2 on TS 6.0.3, 1 on 7.0.x and 2 again on 7.1.2. Treat any non-zero as failure."
   question: typescript/the-compiler/checking-vs-emitting
 - id: esbuild-per-file-reason
   front: "Why can't esbuild just ask TypeScript for types?"
@@ -2679,7 +2679,7 @@
   question: typescript/the-compiler/checking-vs-emitting
 - id: isolated-modules-no-emit-change
   front: "Does `isolatedModules` change what `tsc` emits?"
-  back: "Almost never: a file using only `import type`/`export type` emitted byte-identical output with and without it on TS 6.0.3 and 7.0.2. The exception is const enums: the flag implies `preserveConstEnums`, and `tsc` then emits `E.A` instead of inlining the value."
+  back: "Almost never: a file using only `import type`/`export type` emitted byte-identical output with and without it on TS 6.0.3 and 7.1.2. The exception is const enums: the flag implies `preserveConstEnums`, and `tsc` then emits `E.A` instead of inlining the value."
   question: typescript/the-compiler/checking-vs-emitting
 - id: node-strip-whitespace
   front: "How does `node file.ts` handle TypeScript syntax?"
@@ -2727,7 +2727,7 @@
   question: typescript/the-compiler/node-type-stripping
 - id: node-recommended-tsconfig
   front: "Which `tsc` options do the Node docs recommend alongside type stripping?"
-  back: "`erasableSyntaxOnly`, `verbatimModuleSyntax`, `rewriteRelativeImportExtensions` and `module: nodenext`, so `tsc` rejects exactly what Node would reject."
+  back: "`erasableSyntaxOnly`, `verbatimModuleSyntax`, `rewriteRelativeImportExtensions` and `module: nodenext`, so `tsc` rejects most of what Node would reject. Decorators and `.tsx` still pass `tsc`."
   question: typescript/the-compiler/node-type-stripping
 - id: node-vs-tsx
   front: "How does built-in Node stripping differ from `tsx` or `ts-node`?"
@@ -2775,15 +2775,15 @@
   question: typescript/the-compiler/compiler-pipeline
 - id: module-resolution-in-program
   front: "When does module resolution happen in the pipeline?"
-  back: "While building the Program, before binding: it follows imports and `/// <reference>` directives to find every file to parse. `--extendedDiagnostics` reports `ResolveModule time` separately on 6.0.3; 7.0.2 prints only parse, bind, check, emit and total times."
+  back: "While building the Program, before binding: it follows imports and `/// <reference>` directives to find every file to parse. `--extendedDiagnostics` reports `ResolveModule time` separately on 6.0.3; 7.1.2 prints only parse, bind, check, emit and total times."
   question: typescript/the-compiler/compiler-pipeline
 - id: checker-single-file
   front: "Why is the checker one huge file, according to the compiler notes?"
   back: "The notes list the reasons given: keep everything together, share closure state for speed, avoid god objects and extra calls. It is the maintainers' rationale, not a measurement."
   question: typescript/the-compiler/compiler-pipeline
 - id: ts7-no-compiler-api
-  front: "Can you call `require(\"typescript\").createProgram` on TS 7.0?"
-  back: "No. On 7.0.2 it returned only `version` and `versionMajorMinor`. 7.0 has no stable API, only experimental `typescript/unstable/*` entry points; the announcement expects a new, different one in 7.1."
+  front: "Can you call `require(\"typescript\").createProgram` on TS 7?"
+  back: "No. On 7.0.2 and 7.1.2 it exports only `version` and `versionMajorMinor`. 7.0 has only experimental `typescript/unstable/*` entry points; 7.1 adds a new, different API at `typescript/sync` and `typescript/async`."
   question: typescript/the-compiler/compiler-pipeline
 - id: native-port-what
   front: "What is the native port of TypeScript?"
@@ -2818,15 +2818,15 @@
   back: "It speaks the Language Server Protocol instead of the old `tsserver` protocol."
   question: typescript/the-compiler/native-compiler-port
 - id: ts6-side-by-side
-  front: "How do API-based tools keep working with TS 7.0?"
-  back: "Tools that import `typescript` (typescript-eslint, Volar-based tooling) stay on 6.0, side by side via `@typescript/typescript6`, which provides `tsc6`. A new API is expected in 7.1."
+  front: "How do tools built on the old `typescript` API keep working with TS 7?"
+  back: "They stay on 6.0, side by side via `@typescript/typescript6`, which provides `tsc6`. 7.1 (December 2026) adds a new, different API that tools are still moving to."
   question: typescript/the-compiler/native-compiler-port
 - id: native-migration-path
   front: "What migration path is suggested to TS 7?"
   back: "Move to 6.0 first, fix its deprecations (`--stableTypeOrdering` helps compare outputs), then switch the CLI to 7."
   question: typescript/the-compiler/native-compiler-port
 - id: tsc-ignore-config
-  front: "What happens running `tsc a.ts` when a `tsconfig.json` is present on TS 6.0.3 and 7.0.2?"
+  front: "What happens running `tsc a.ts` when a `tsconfig.json` is present on TS 6.0.3 and 7.1.2?"
   back: "It errors with TS5112 unless you pass `--ignoreConfig`."
   question: typescript/the-compiler/native-compiler-port
 - id: native-rewritten-js-support
@@ -2919,11 +2919,11 @@
   question: typescript/the-compiler/single-file-transpiler-gaps
 - id: isolated-declarations-benefit
   front: "What does `isolatedDeclarations` buy, and does it make `tsc` itself faster?"
-  back: "Any tool can emit declarations per file without a checker (`ts.transpileDeclaration`, swc's `jsc.experimental.emitIsolatedDts`), and a monorepo can emit every project's declarations in parallel. Not faster by itself; the speedup comes from tools that exploit it."
+  back: "Any tool can emit declarations per file without a checker (`ts.transpileDeclaration`, swc's `jsc.experimental.emitIsolatedDts`, broken in some releases before 1.16.30), and a monorepo can emit every project's declarations in parallel. Not faster by itself; the speedup comes from tools that exploit it."
   question: typescript/the-compiler/single-file-transpiler-gaps
 - id: isolated-declarations-codes
-  front: "Which code reports a missing return type under `isolatedDeclarations` on 6.0.3 versus 7.0.2?"
-  back: "6.0.3: TS9007 (on the function: must have an explicit return type annotation). 7.0.2: TS9013 (on the expression: type can't be inferred)."
+  front: "Which code reports a missing return type under `isolatedDeclarations` on 6.0.3 versus 7.1.2?"
+  back: "6.0.3: TS9007 (on the function: must have an explicit return type annotation). 7.1.2: TS9013 (on the expression: type can't be inferred)."
   question: typescript/the-compiler/single-file-transpiler-gaps
 - id: isolated-declarations-adoption
   front: "When is enabling `isolatedDeclarations` worth it?"
@@ -2970,8 +2970,8 @@
   back: "One literal type exists per value; unions are deduplicated, sorted by type id and cached by member list; `Array<string>` comes from a per-generic instantiation map. Equal types are often one object and hit the first fast path."
   question: typescript/the-compiler/checker-and-tsserver
 - id: union-order-6-vs-7
-  front: "How do 6.0.3 and 7.0.2 order union members, and why?"
-  back: "Ids follow creation order, so 6.0 sorts by type id and output can depend on checking order. 7.0, with parallel checkers, sorts by content. 6.0.3 with `--stableTypeOrdering` prints `\"down\" | \"up\"` like 7.0.2."
+  front: "How do 6.0.3 and 7.1.2 order union members, and why?"
+  back: "Ids follow creation order, so 6.0 sorts by type id and output can depend on checking order. 7.0, with parallel checkers, sorts by content. 6.0.3 with `--stableTypeOrdering` prints `\"down\" | \"up\"` like 7.1.2."
   question: typescript/the-compiler/checker-and-tsserver
 - id: checker-inference
   front: "How does inference collect candidates, and what is deferred?"
@@ -2995,23 +2995,23 @@
   question: typescript/the-compiler/checker-and-tsserver
 - id: cache-keyed-by-ids
   front: "Why key the relation cache by type ids rather than by structure?"
-  back: "Hashing structure costs about as much as comparing it. Ids are fixed numbers, and interning means the same pair of objects recurs constantly, e.g. every call passing `string[]` where `readonly string[]` is expected."
+  back: "The source gives no reason; a plausible one: hashing structure costs about as much as comparing it, while ids are fixed numbers, and interning means the same pair recurs constantly, e.g. every call passing `string[]` where `readonly string[]` is expected."
   question: typescript/the-compiler/checker-and-tsserver
 - id: checkers-own-caches
   front: "How does `--checkers 4` on 7.0 affect the relation caches and type ids?"
   back: "In the Go port the relation maps are fields of each `Checker`, so each builds its own caches and ids. Creation order, and so ids, became non-deterministic, which is why 7.0 sorts types by content."
   question: typescript/the-compiler/checker-and-tsserver
 - id: tsserver-geterr
-  front: "How does an editor get diagnostics from `tsserver` versus the 7.0.2 LSP server?"
-  back: "Usually `geterr`: 6.0.3 checked in the background and pushed `syntaxDiag`, `semanticDiag` and `suggestionDiag` events, then `requestCompleted`; `semanticDiagnosticsSync` returns them in the response. 7.0.2 advertises `diagnosticProvider` and the client pulls with `textDocument/diagnostic`."
+  front: "How does an editor get diagnostics from `tsserver` versus the 7.1.2 LSP server?"
+  back: "Usually `geterr`: 6.0.3 checked in the background and pushed `syntaxDiag`, `semanticDiag` and `suggestionDiag` events, then `requestCompleted`; `semanticDiagnosticsSync` returns them in the response. 7.1.2 advertises `diagnosticProvider` and the client pulls with `textDocument/diagnostic`."
   question: typescript/the-compiler/checker-and-tsserver
 - id: identity-same-object
   front: "Which of `string[]` vs `Array<string>`, `\"x\" | \"y\"` vs `\"y\" | \"x\"`, and two `{ n: number }` literals are the same type object?"
   back: "The first two pairs are one object (one cached instantiation; both unions hit the union cache). Each object literal type is a new anonymous type, so they are related structurally, not by identity."
   question: typescript/the-compiler/checker-and-tsserver
 - id: ts7-no-stable-api
-  front: "What does the `typescript` entry export on 7.0.2, and where are experiments?"
-  back: "Only `version` and `versionMajorMinor`. Experiments sit under `typescript/unstable/*`. The Go port cannot dynamically link third-party code into the server process (issue #63800)."
+  front: "What does the `typescript` entry export on 7.x, and where is the API?"
+  back: "Only `version` and `versionMajorMinor`. The API sits under `typescript/unstable/*` on 7.0 and `typescript/sync` and `typescript/async` from 7.1. The Go port cannot dynamically link third-party code into the server process (issue #63800)."
   question: typescript/the-compiler/compiler-api-migration
 - id: ts6-api-in-process
   front: "What did the 6.0 compiler API let tools do that the Go port cannot?"
@@ -3022,7 +3022,7 @@
   back: "An npm alias, `\"typescript\": \"npm:@typescript/typescript6\"`, with 7.0 installed under another name for the CLI. The announcement's recipe: `npm:@typescript/typescript6@^6.0.2` plus `\"@typescript/native\": \"npm:typescript@^7.0.2\"`."
   question: typescript/the-compiler/compiler-api-migration
 - id: ts71-api-shape
-  front: "What is the 7.1 API (beta, 20 October 2026)?"
+  front: "What is the 7.1 API (stable since December 2026)?"
   back: "A new, different API: `typescript/sync`, `typescript/async`, `typescript/ast`, `typescript/fs`. A JavaScript client spawns the native compiler and calls it over IPC. Much of `Program` and `TypeChecker` is mirrored, but every call is a round trip."
   question: typescript/the-compiler/compiler-api-migration
 - id: ts71-remote-handles
@@ -3031,14 +3031,14 @@
   question: typescript/the-compiler/compiler-api-migration
 - id: ts71-api-not-final
   front: "Is the 7.1 API final?"
-  back: "No, it is in beta. The post says the team is working with partner teams to make it ergonomic and fast enough; entry points and method names may change until 7.1.0 ships."
+  back: "It shipped with stable 7.1 in December 2026, outside `unstable/`. The announcement marks only `typescript/wasm` as experimental. Tool support is younger: typescript-eslint still calls its native backends experimental."
   question: typescript/the-compiler/compiler-api-migration
 - id: ts-eslint-ts7
-  front: "How does typescript-eslint 8.72.0 stand on TypeScript 7?"
-  back: "Its peer range is `typescript <6.1.0`, so it stays on 6.0. A draft PR adds `projectService: { EXPERIMENTAL_backend: 'native' }`, measured up to ~1.5x slower on many files because of synchronous round trips, until bulk APIs land."
+  front: "How does typescript-eslint 8.77.0 stand on TypeScript 7?"
+  back: "Its peer range is `typescript <6.1.0`, so 6.0 stays installed. An opt-in `projectService: { EXPERIMENTAL_backend: 'tsgo' }` uses 7.1 installed beside it as `@typescript/native`. Its PR measured up to ~1.5x slower on many files until bulk APIs land."
   question: typescript/the-compiler/compiler-api-migration
 - id: bump-ts7-with-typed-linting
-  front: "What happens when you bump `typescript` to 7.x with typed linting on typescript-eslint 8.72.0?"
+  front: "What happens when you bump `typescript` to 7.x with typed linting on typescript-eslint 8.77.0?"
   back: "npm fails with `ERESOLVE` on the peer range. With `--force`, requiring `@typescript-eslint/typescript-estree` throws `TypeError: Cannot read properties of undefined (reading 'Cjs')`."
   question: typescript/the-compiler/compiler-api-migration
 - id: content-mappers
@@ -3047,17 +3047,17 @@
   question: typescript/the-compiler/compiler-api-migration
 - id: language-service-plugins-ts7
   front: "What replaces language-service plugins, and what about custom transformers?"
-  back: "No in-process equivalent: rewrite a plugin as a content mapper or as a separate server that queries TypeScript through the API. Custom transformers: 7.1.0-beta's `emit()` takes none."
+  back: "No in-process equivalent: rewrite a plugin as a content mapper or as a separate server that queries TypeScript through the API. Custom transformers: 7.1.2's `emit()` takes none."
   question: typescript/the-compiler/compiler-api-migration
 - id: ts71-batch-calls
   front: "Why not port compiler-API code call for call to 7.1?"
-  back: "Each checker call is an IPC round trip. 7.1.0-beta offers `api.batch(...)` with `.gen` request generators, so fetch in bulk where you can."
+  back: "Each checker call is an IPC round trip. 7.1.2 offers `api.batch(...)` with `.gen` request generators, so fetch in bulk where you can."
   question: typescript/the-compiler/compiler-api-migration
 - id: unstable-api-moved
-  front: "What changed between 7.0's `typescript/unstable/*` and 7.1.0-beta?"
-  back: "`typescript/unstable/sync` became `typescript/sync`, and shapes changed: 7.0.2 had `updateSnapshot`, 7.1.0-beta has `createProgram` and `createSnapshot`."
+  front: "What changed between 7.0's `typescript/unstable/*` and 7.1?"
+  back: "`typescript/unstable/sync` became `typescript/sync`, and shapes changed: 7.0.2 had `updateSnapshot`, 7.1 has `createProgram` and `createSnapshot`."
   question: typescript/the-compiler/compiler-api-migration
 - id: vue-tsc-future
   front: "What happens to `vue-tsc`?"
-  back: "In July 2026 the Vue maintainer wrote that a Vue content mapper may let `tsc` check `.vue` files directly, and overlapping tools would then be deprecated. Meanwhile `typescript-native-bridge` runs vue-tsc's checking on tsgo, about 2.7x faster on their repo."
+  back: "Vue Language Tools v4, in alpha in December 2026, removes it: `tsc --runExternalCode` with `@vue/content-mapper` replaces `vue-tsc --noEmit`. For v3, `typescript-native-bridge` runs vue-tsc's checking on the native compiler, about 2.7x faster on their repo."
   question: typescript/the-compiler/compiler-api-migration

@@ -1,6 +1,6 @@
 ---
 title: "How does `moduleResolution` work, and when do you use `bundler` or `nodenext`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -10,11 +10,12 @@ related:
   - typescript/modules-and-declaration-files/esm-cjs-interop
   - typescript/tsconfig-and-strictness/target-lib-module
   - typescript/tsconfig-and-strictness/paths-and-extends
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/modules/reference.html
   - https://www.typescriptlang.org/docs/handbook/modules/guides/choosing-compiler-options.html
   - https://www.typescriptlang.org/tsconfig/#moduleResolution
+  - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-7.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html
   - https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
@@ -42,7 +43,7 @@ Conditions in `"exports"` are tried in object order, and `tsc` always matches `t
 ## Example
 
 ```ts no-run
-// TypeScript 7.0.2 and 6.0.3. package.json: { "type": "module" }; tsconfig: "module": "nodenext"
+// TypeScript 7.1.2 and 6.0.3. package.json: { "type": "module" }; tsconfig: "module": "nodenext"
 // node_modules/dep/package.json "exports": {
 //   ".":         { "types": "./index.d.ts",   "default": "./index.js" },
 //   "./feature": { "types": "./feature.d.ts", "default": "./feature.js" } }
@@ -57,19 +58,19 @@ import { secret } from "dep/internal.js";
 // Error TS2307: Cannot find module 'dep/internal.js' or its corresponding type declarations.
 ```
 
-With `--module preserve` (which selects `bundler`) the first error disappears and the last one remains, on both versions. Compiled with `nodenext` and run on Node 24.19.0, the extensionless import threw `ERR_MODULE_NOT_FOUND` and the unexported subpath threw `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+With `--module preserve` (which selects `bundler`) the first error disappears and the last one remains, on both versions. Compiled with `nodenext` and run on Node 24.24.0, the extensionless import threw `ERR_MODULE_NOT_FOUND` and the unexported subpath threw `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ## Pitfalls
 
 - Using `bundler` for code you publish or run in Node. It never requires extensions, so `tsc` passes code that Node rejects with `ERR_MODULE_NOT_FOUND`.
-- Writing `./util.ts` or `./util` instead of `./util.js` under `nodenext`. Write the extension of the file that will exist after the build.
-- Leaving `moduleResolution` unset and expecting Node's rules. On 6.0.3 and 7.0.2, `--traceResolution` reports `using 'Bundler'` for `module: esnext` and even `commonjs` (5.x picked `classic` or `node10`), so extensionless imports pass; the tsconfig reference's default table still describes 5.x.
-- Expecting `node10` to follow `"exports"`. On 6.0.3 (TS5107 unless `ignoreDeprecations: "6.0"`) it resolved `dep` through `"types": "./legacy.d.ts"` instead, and `dep/internal.js` was accepted. On 7.0.2 the option is an error (TS5108).
+- Writing `./util.ts` or `./util` instead of `./util.js` under `nodenext`. Write the extension of the file that will exist after the build, or turn on `rewriteRelativeImportExtensions` (TS 5.7), which emits `./util.ts` as `./util.js`.
+- Leaving `moduleResolution` unset and expecting Node's rules. On 6.0.3 and 7.1.2, `--traceResolution` reports `using 'Bundler'` for `module: esnext` and even `commonjs` (5.x picked `classic` or `node10`), so extensionless imports pass. Only `module: node16` to `nodenext` select Node's rules by default.
+- Expecting `node10` to follow `"exports"`. On 6.0.3 (TS5107 unless `ignoreDeprecations: "6.0"`) it resolved `dep` through `"types": "./legacy.d.ts"` instead, and `dep/internal.js` was accepted. On 7.1.2 the option is an error (TS5108).
 
 ## Follow-ups
 
 **Q:** Can a CommonJS file `require()` an ESM-only package?
-**A:** Under `module: nodenext` since TS 5.8, per its release notes (Node 22+), and under `node20`. `node18` still disallows it (TS1479). A `.cts` file importing the ESM-only `dep` compiled to `require("dep")` on 6.0.3 and 7.0.2.
+**A:** Under `module: nodenext` since TS 5.8, per its release notes (Node 22+), and under `node20`. `node18` still disallows it (TS1479 for `import` syntax, TS1471 for `import x = require()`). A `.cts` file importing the ESM-only `dep` compiled to `require("dep")` on 6.0.3 and 7.1.2.
 
 **Q:** How do I see why a specifier resolved where it did?
-**A:** `tsc --traceResolution`. For `dep/feature` it printed the conditions tried (`import`, `types`, `node`), `Matched 'exports' condition 'types'`, and the final `.d.ts` path (6.0.3 and 7.0.2).
+**A:** `tsc --traceResolution`. For `dep/feature` it printed the conditions tried (`import`, `types`, `node`), `Matched 'exports' condition 'types'`, and the final `.d.ts` path (6.0.3 and 7.1.2).

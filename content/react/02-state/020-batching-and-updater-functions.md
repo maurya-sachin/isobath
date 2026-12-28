@@ -1,6 +1,6 @@
 ---
 title: "How does React batch state updates, and when do you need an updater function?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -13,7 +13,7 @@ related:
   - react/rendering-model/purity-and-strict-mode
   - react/concurrent-rendering/transitions
   - javascript/async-and-the-event-loop/event-loop
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 runs the first updater eagerly when no update is pending"
 sources:
@@ -29,6 +29,8 @@ sources:
   - https://react.dev/blog/2022/03/29/react-v18#new-feature-automatic-batching
   - https://github.com/reactwg/react-18/discussions/21
   - https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-reactdom-render
+  - https://react.dev/blog/2026/09/09/react-19-3
+  - https://github.com/react/react/pull/35117
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberRootScheduler.js
 tldr: >
@@ -40,7 +42,7 @@ tldr: >
 
 ## Answer
 
-**Batching.** A setter doesn't render: it appends an update to a queue and schedules a render. When the running code finishes, React renders once, applying every queued update across all state and components. Since React 18 with `createRoot`, that holds in React event handlers, `setTimeout`, promise callbacks and native `addEventListener` handlers alike. Separate user events, such as two clicks, each get their own render.
+**Batching.** A setter doesn't render: it appends an update to a queue and schedules a render. When the running code finishes, React renders once, applying every queued update across all state and components. Since React 18 with `createRoot`, that holds in React event handlers, `setTimeout`, promise callbacks and native `addEventListener` handlers alike. Separate intentional events, such as two clicks, each get their own render.
 
 **The queue.** During the next render React processes the updates in the order they were queued:
 
@@ -167,6 +169,7 @@ function handleClick() {
 
 Development and production, both browsers. Per the docs, `flushSync` may also flush other pending updates and effects first, and can force a Suspense fallback to show.
 
+- **Continuous events can share a render.** Updates from `scroll`, `mousemove` and, since React 19.3, `resize` have a lower priority than clicks, so several events may be handled before one render. In a run on 19.3.1, two `scroll` events fired in separate tasks shared one.
 - **Render-phase updates.** Calling a setter during render is allowed only for the component that's rendering; React discards the output and re-renders immediately. That's the "store information from previous renders" pattern, not batching.
 - **Same-value updates.** If the queue's result equals the current state by `Object.is`, React skips the children; see the re-render question.
 

@@ -1,6 +1,6 @@
 ---
 title: "How do effect dependencies work, and how do you fix a stale closure?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -16,7 +16,7 @@ related:
   - react/effects/you-might-not-need-an-effect
   - react/refs/refs-vs-state
   - react/performance/memoization
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "eslint-plugin-react-hooks 7.1.1 rule names and messages"
 sources:
@@ -92,7 +92,7 @@ Same result in 10 of 10 runs each in Chrome 156 and Firefox 159, development and
 ## Pitfalls
 
 - Suppressing the rule with `// eslint-disable-next-line`. The bug may not exist yet, but the next edit to the effect won't be checked.
-- Adding an object or function created in render as a dependency. The effect re-runs every render, and loops forever if it also sets state.
+- Adding an object or function created in render as a dependency. The effect re-runs every render, and loops forever if it also sets state to a new value each time.
 - Using `[]` to mean "run once" while reading props: the effect never sees new ones. Run-once logic usually belongs outside the component or in an event.
 - Expecting deep comparison. `{ id: 1 }` and `{ id: 1 }` differ under `Object.is`; `NaN` and `NaN` don't.
 

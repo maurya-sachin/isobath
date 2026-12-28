@@ -1,6 +1,6 @@
 ---
 title: "When do you need `useLayoutEffect` instead of `useEffect`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -13,7 +13,7 @@ related:
   - react/server-rendering/ssr-and-hydration
   - browser/rendering-pipeline/forced-synchronous-layout
   - browser/html-event-loop/request-animation-frame
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.0 removed the server useLayoutEffect warning"
   - "Tooltip flicker rate with useEffect: Chrome 156 3/10, Firefox 159 0/10"
@@ -23,6 +23,7 @@ sources:
   - https://react.dev/reference/react/useLayoutEffect#measuring-layout-before-the-browser-repaints-the-screen
   - https://react.dev/reference/react/useLayoutEffect#uselayouteffect-blocks-the-browser-from-repainting
   - https://react.dev/reference/react/useLayoutEffect#im-getting-an-error-uselayouteffect-does-nothing-on-the-server
+  - https://react.dev/reference/react/use#use-browser
   - https://react.dev/reference/react/useEffect#my-effect-does-something-visual-and-i-see-a-flicker-before-it-runs
   - https://react.dev/reference/react/useInsertionEffect#caveats
   - https://react.dev/reference/react/useInsertionEffect#injecting-dynamic-styles-from-css-in-js-libraries
@@ -39,7 +40,7 @@ tldr: >
 
 The two hooks take the same arguments and follow the same dependency and cleanup rules. Only the timing differs.
 
-**`useLayoutEffect`** runs inside the commit: after React has changed the DOM and attached refs, before the browser can paint. Any state update it schedules is rendered and committed synchronously, still before paint, and React runs pending `useEffect` callbacks first. So the user only ever sees the final result.
+**`useLayoutEffect`** runs inside the commit: after React has changed the DOM and attached the refs inside the component, before the browser can paint. Any state update it schedules is rendered and committed synchronously, still before paint, and React runs pending `useEffect` callbacks first. So the user only ever sees the final result.
 
 **`useEffect`** usually runs in a later task, and the browser may paint in between. If the effect corrects something visible, that painted frame is the flicker.
 
@@ -49,11 +50,11 @@ Use the layout version when you must **read layout and render based on it before
 - restore or adjust a scroll position after new content renders;
 - synchronise DOM state that must never be shown half-done.
 
-**The cost.** The browser can't paint until the layout effect and its updates finish, so slow work there delays every frame of that update. Measuring also forces the browser to compute style and layout synchronously. Prefer `useEffect`; switch only for a visible flicker.
+**The cost.** The browser can't paint until the layout effect and its updates finish, so slow work there delays every frame of that update. Measuring also forces the browser to compute style and layout synchronously. Prefer `useEffect`; switch only for visible flicker.
 
-**Server rendering.** Neither hook runs on the server. React 19 removed the old "useLayoutEffect does nothing on the server" warning. The underlying problem remains: the server HTML can't contain the measured result, so it jumps after hydration. Render such components only on the client, or accept `useEffect`.
+**Server rendering.** Neither hook runs on the server. React 19 removed the old "useLayoutEffect does nothing on the server" warning. The underlying problem remains: the server HTML can't contain the measured result, so it jumps after hydration. Render such components only on the client (React 19.3 adds `use(browser())` for this), or accept `useEffect`.
 
-**`useInsertionEffect`** runs even earlier, before any layout effect. It exists for CSS-in-JS libraries that inject `<style>` tags at runtime, so styles are in place before layout effects read layout. Refs aren't attached yet when it runs, it can't schedule updates, and it may run before or after the DOM is updated. Application code shouldn't need it.
+**`useInsertionEffect`** runs even earlier, before any layout effect. It exists for CSS-in-JS libraries injecting `<style>` tags at runtime, so styles are in place before layout effects read layout. Refs aren't attached yet when it runs, it can't schedule updates, and it may run before or after the DOM is updated. Apps shouldn't need it.
 
 ## Example
 
@@ -88,7 +89,7 @@ Same in 10 of 10 headless runs each in Chrome 156 and Firefox 159, development a
 ## Follow-ups
 
 **Q:** Is `ref.current` set inside `useLayoutEffect`?
-**A:** Yes. React attaches refs in the same commit phase, before layout effects run; in the test a ref callback on the child `<div>` logged before the component's layout effect. In `useInsertionEffect`, `ref.current` was still `null` on mount.
+**A:** For elements the component renders, yes. React attaches refs and runs layout effects in one pass, children first, so a ref to a *parent's* element is still `null` in a child's layout effect on mount. In `useInsertionEffect`, `ref.current` was still `null` on mount.
 
 **Q:** What happens if `useInsertionEffect` sets state?
 **A:** It's unsupported. In React 19.3.1's development build, React logged "useInsertionEffect must not schedule updates." Don't rely on what happens next.

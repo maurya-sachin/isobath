@@ -1,6 +1,6 @@
 ---
 title: "Why must React state be updated immutably?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -15,7 +15,7 @@ related:
   - react/performance/memoization
   - javascript/functional-programming/immutable-updates
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/updating-objects-in-state#treat-state-as-read-only
   - https://react.dev/learn/updating-objects-in-state#local-mutation-is-fine
@@ -87,7 +87,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 
 - Copying only the top level, then mutating a nested object through the copy. The parent re-renders, but anything that compares the nested reference misses the change; see the exercise.
 - Sorting or reversing the state array in place: `items.sort()` mutates even when you pass the result to the setter. Use `toSorted()` or sort a copy.
-- Mutating inside an updater or reducer. In Strict Mode development it runs twice: a `push` inside an updater once took a list from 2 items to 4.
+- Mutating inside an updater or reducer. In Strict Mode development it runs twice, so a `push` inside an updater can add the item twice: with another update already queued, one click took a list from 2 items to 4.
 - Deep-cloning the whole state "to be safe". Every object gets a new identity, so every memoized child and effect sees a change.
 
 ## Follow-ups

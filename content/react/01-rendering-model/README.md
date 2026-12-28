@@ -1,6 +1,6 @@
 # 01 — The rendering model
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 What a component is to React: a function from props and state to elements, what JSX compiles to, the render and commit phases, why rendering must be pure, and how hooks attach state to a component.
 
@@ -29,11 +29,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What does JSX compile to, and what is a React element?](010-jsx-and-elements.md) | medium | 🟡 draft |
-| 020 | [What happens between a state update and the screen changing?](020-render-and-commit.md) | medium | 🟡 draft |
-| 030 | [Why must rendering be pure, and how does Strict Mode catch impure components?](030-purity-and-strict-mode.md) | medium | 🟡 draft |
-| 040 | [Why can't hooks be called conditionally?](040-rules-of-hooks.md) | medium | 🟡 draft |
-| 050 | [When does a React component re-render?](050-when-components-rerender.md) | medium | 🟡 draft |
+| 010 | [What does JSX compile to, and what is a React element?](010-jsx-and-elements.md) | medium | 🟢 published |
+| 020 | [What happens between a state update and the screen changing?](020-render-and-commit.md) | medium | 🟢 published |
+| 030 | [Why must rendering be pure, and how does Strict Mode catch impure components?](030-purity-and-strict-mode.md) | medium | 🟢 published |
+| 040 | [Why can't hooks be called conditionally?](040-rules-of-hooks.md) | medium | 🟢 published |
+| 050 | [When does a React component re-render?](050-when-components-rerender.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

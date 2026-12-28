@@ -1,6 +1,6 @@
 ---
 title: "Which effects shouldn't be effects?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -14,7 +14,7 @@ related:
   - react/effects/effect-timing
   - react/effects/effect-cleanup
   - react/suspense/use-api
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "eslint-plugin-react-hooks 7.1.1 enables set-state-in-effect in recommended"
 sources:
@@ -31,6 +31,7 @@ sources:
   - https://react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
   - https://react.dev/learn/you-might-not-need-an-effect#subscribing-to-an-external-store
   - https://react.dev/learn/you-might-not-need-an-effect#fetching-data
+  - https://react.dev/reference/react/useEffect#caveats
   - https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
 tldr: >
   Any effect that doesn't synchronize with something outside React. Compute values from props and
@@ -41,13 +42,13 @@ tldr: >
 
 ## Answer
 
-Effects are for **synchronizing with an external system**: the network, a browser API, a non-React widget. When an effect only reads React state and sets other React state, it's usually in the wrong place.
+Effects are for **synchronizing with an external system**: the network, a browser API, a non-React widget. When an effect only reads React state and sets other React state, it's usually misplaced.
 
 The common cases:
 
 - **Derived values.** A filtered list or a full name computed in an effect and stored in state renders once with the stale value, commits, then renders again. Compute it during render; wrap an expensive calculation in `useMemo`.
 - **Resetting state when a prop changes.** Instead of `useEffect(() => setComment(''), [userId])`, render the component with `key={userId}` so React gives it fresh state. To adjust only part of the state, store an id and derive the rest.
-- **Event-specific logic.** A POST on submit, a toast after "Buy": they happen because of a click, so they belong in that handler. In an effect they also fire on remount, and twice in development.
+- **Event-specific logic.** A POST on submit, a toast after "Buy": they happen because of a click, so they belong in that handler. An effect watching a flag also fires whenever the component mounts with that flag already set, twice in development.
 - **Chains of effects.** Effects that set state to trigger other effects re-render the tree once per link. Compute all the next state in the handler, and derive what you can.
 - **Notifying a parent.** Calling `onChange` from an effect runs after the child already committed, so the parent renders in a second pass. Call it in the same handler as the child's own `setState`; React batches both. Or lift the state up.
 - **Initialization once per app load**: module level, not an effect.
@@ -89,7 +90,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 ## Pitfalls
 
 - Copying a prop into state with an effect "to keep it in sync". It's always one render behind; read the prop.
-- Sending a request from an effect that watches a `submitted` flag. Strict Mode sends it twice in development, and a remount re-sends it.
+- Sending a request from an effect that watches a `submitted` flag. The request loses its cause: any mount with the flag already `true`, such as restored state, sends it again.
 - Resetting state with an effect when a `key` would do: the subtree renders with stale state first, and nested state isn't reset.
 - Fixing a chain of effects by adding flags. Remove the chain; compute the next state in the handler.
 
@@ -114,7 +115,7 @@ An effect that sets state starts a second render after the first one committed:
 2. Run the effect; `setState` schedules another update.
 3. Render the component and its whole subtree again; commit again.
 
-After a timer or initial render, step 2 runs in a later task, so the browser can paint the stale commit; after a click, React flushes it before paint, so the cost is "only" the extra render and commit.
+After a timer or initial render, step 2 runs in a later task, so the browser can paint the stale commit; after a click, React runs the effect before paint but renders its `setState` in a later task, so the stale commit can still be painted.
 
 The parent case shows it with a real click:
 

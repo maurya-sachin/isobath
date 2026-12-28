@@ -1,7 +1,7 @@
 # React
 
 > **Track:** Frontend
-> **Status:** 🔴 planned · **Published:** 0/54 · **Last verified:** —
+> **Status:** 🟡 in progress · **Published:** 16/54 · **Last verified:** 2026-12
 
 React's rendering model, from components and hooks down to reconciliation, concurrent rendering, and Server Components.
 It's the most-asked frontend framework in interviews, and the hard questions are about *when* and *why* React renders.
@@ -20,9 +20,9 @@ It's the most-asked frontend framework in interviews, and the hard questions are
 <!-- generated:chapters:start -->
 | # | Chapter | Status |
 |---|---|---|
-| 01 | [The rendering model](01-rendering-model/) | 🔴 |
-| 02 | [State and updates](02-state/) | 🔴 |
-| 03 | [Effects](03-effects/) | 🔴 |
+| 01 | [The rendering model](01-rendering-model/) | 🟢 |
+| 02 | [State and updates](02-state/) | 🟢 |
+| 03 | [Effects](03-effects/) | 🟢 |
 | 04 | [Refs and the DOM](04-refs/) | 🔴 |
 | 05 | [Reconciliation and identity](05-reconciliation/) | 🔴 |
 | 06 | [Context and composition](06-context-and-composition/) | 🔴 |

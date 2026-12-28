@@ -1,6 +1,6 @@
 ---
 title: "What do `import type`, `isolatedModules`, and `verbatimModuleSyntax` do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/the-compiler/type-erasure
   - typescript/classes-enums-runtime-output/erasable-syntax-only
   - typescript/classes-enums-runtime-output/enums-vs-unions
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-8.html
   - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-5.html
@@ -38,12 +38,12 @@ Consequences of verbatim emit:
 - `import { type A } from "./m"` becomes `import {} from "./m"`, which keeps the **side effects** of `./m`. Use `import type { A }` to drop the module entirely.
 - It forbids ESM syntax in a file that compiles to CommonJS (TS1295, or TS1287 for `export const`); use `import x = require()` and `export =` there.
 
-Recommendation: enable `verbatimModuleSyntax` in new projects (`tsc --init` on 6.0 and 7.0 already does alongside `isolatedModules`); your emit then matches what Node, Babel, or a bundler will do with the source.
+Recommendation: enable `verbatimModuleSyntax` in new projects (`tsc --init` on 6.0 and later already does alongside `isolatedModules`); your emit then matches what Node, Babel, or a bundler will do with the source.
 
 ## Example
 
 ```ts no-run
-// TypeScript 7.0.2 and 6.0.3, --module esnext --verbatimModuleSyntax
+// TypeScript 7.1.2 and 6.0.3, --module esnext --verbatimModuleSyntax
 // a.ts
 console.log("a.ts loaded");
 export interface User { name: string }
@@ -63,7 +63,7 @@ export const u: User = { name: "Ada" };
 // c.js without it:                (no import; "a.ts loaded" never prints)
 ```
 
-Output was checked with `tsc` on both versions, and `c.js` was run on Node 24.19.0: it printed `a.ts loaded` with the flag, and nothing without it.
+Output was checked with `tsc` on both versions, and `c.js` was run on Node 24.24.0: it printed `a.ts loaded` with the flag, and nothing without it.
 
 ## Pitfalls
 
@@ -75,4 +75,4 @@ Output was checked with `tsc` on both versions, and `c.js` was run on Node 24.19
 ## Follow-ups
 
 **Q:** Why did `importsNotUsedAsValues` and `preserveValueImports` go away?
-**A:** The TS 5.0 notes call them deprecated in favour of `verbatimModuleSyntax`. On 6.0.3 they report TS5102 "has been removed", except `importsNotUsedAsValues: "remove"` (the old default), which is accepted silently; TS 7.0.2 reports them as unknown options (TS5023).
+**A:** The TS 5.0 notes call them deprecated in favour of `verbatimModuleSyntax`. On 6.0.3 they report TS5102 "has been removed", except `importsNotUsedAsValues: "remove"` (the old default), which is accepted silently; TS 7.1.2 reports them as unknown options (TS5023).

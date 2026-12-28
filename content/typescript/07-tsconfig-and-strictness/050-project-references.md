@@ -1,6 +1,6 @@
 ---
 title: "What are project references, and how do `composite` and `incremental` help?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/tsconfig-and-strictness/paths-and-extends
   - typescript/tsconfig-and-strictness/skiplibcheck-declaration-sourcemaps
   - typescript/modules-and-declaration-files/module-resolution
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/project-references.html
   - https://www.typescriptlang.org/tsconfig/#composite
@@ -26,7 +26,7 @@ tldr: >
 
 ## Answer
 
-A **project reference** is an entry in `references` pointing at another `tsconfig.json`. The referenced project must set **`composite: true`**. After that, importing from it loads its output declaration (`.d.ts`) rather than re-checking its source, so a package is checked once, and projects cannot import files outside their own `include`. This gives layering (tests cannot be imported by `src`), separate output folders, and faster editor and CI checks.
+A **project reference** is an entry in `references` pointing at another `tsconfig.json`. The referenced project must set **`composite: true`**. After that, importing from it loads its output declaration (`.d.ts`) rather than re-checking its source, so a package is checked once, and a project cannot import source files that are neither in its own `include` nor in a project it references. This gives layering (tests cannot be imported by `src`), separate output folders, and faster editor and CI checks.
 
 What `composite` enforces: `declaration` is on (turning it off is `TS6304`), `rootDir` defaults to the config's folder, every source file must be matched by `include` or `files`, and `incremental` defaults to true.
 
@@ -41,7 +41,7 @@ Practical layout: a base config for shared options, one `composite` project per 
 ## Example
 
 ```jsonc
-// TypeScript 7.0.2, excerpts without timestamps (6.0.3 decided the same; its last line names input 'packages/core'). Layout: packages/core, packages/app
+// TypeScript 7.1.2, excerpts without timestamps (6.0.3 decided the same; its last line names input 'packages/core'). Layout: packages/core, packages/app
 // packages/core/tsconfig.json: { "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "src", "outDir": "dist" }, "include": ["src"] }
 // packages/app/tsconfig.json:  same, plus "references": [{ "path": "../core" }]
 // tsconfig.base.json: { "compilerOptions": { "composite": true, "strict": true, "module": "nodenext", ... } }
@@ -62,18 +62,18 @@ After `tsc -b`, `node packages/app/dist/main.js` printed `3`.
 
 ## Pitfalls
 
-- Running `tsc -p packages/app` before core is built. With the package import above it gave `TS2307: Cannot find module '@demo/core'` on 6.0.3 and 7.0.2; with a relative import into core, both gave `TS6305: Output file ... has not been built from source file`. Use `tsc -b`.
+- Running `tsc -p packages/app` before core is built. With the package import above it gave `TS2307: Cannot find module '@demo/core'` on 6.0.3 and 7.1.2; with a relative import into core, both gave `TS6305: Output file ... has not been built from source file`. Use `tsc -b`.
 - Importing a sibling by relative path (`../../core/src/index.js`). `tsc` was satisfied through the reference, but the emitted import stayed as written and Node threw `ERR_MODULE_NOT_FOUND` because `core/src/index.js` does not exist.
 - Importing a project's files without listing it in `references`: `TS6307: File ... is not listed within the file list of project`. The same import also tripped `TS6059` (not under `rootDir`).
-- Trusting the Handbook's statement that `-b` acts as `noEmitOnError`. On 6.0.3 and 7.0.2 a type error in core still wrote `core/dist` and built `app/dist`, as the 5.6 notes describe. Note: the 5.6 notes call the stop flag `--stopOnBuildErrors`, but the CLI flag is `--stopBuildOnErrors` (7.0.2 said `TS5072: Unknown build option '--stopOnBuildErrors'`; 6.0.3 said TS5077 and suggested `stopBuildOnErrors`).
+- Trusting the Handbook's statement that `-b` acts as `noEmitOnError`. On 6.0.3 and 7.1.2 a type error in core still wrote `core/dist` and built `app/dist`, as the 5.6 notes describe. Note: the 5.6 notes call the stop flag `--stopOnBuildErrors`, but the CLI flag is `--stopBuildOnErrors` (6.0.3 and 7.1.2 rejected the other with TS5077 and suggested `stopBuildOnErrors`).
 
 ## Follow-ups
 
 **Q:** Do I need `composite` just for faster rebuilds?
-**A:** No. `incremental: true` alone wrote `out/tsconfig.tsbuildinfo`, and a second run with no changes emitted nothing (`--listEmittedFiles`, 6.0.3 and 7.0.2). `composite` is for being referenced.
+**A:** No. `incremental: true` alone wrote `out/tsconfig.tsbuildinfo`, and a second run with no changes emitted nothing (`--listEmittedFiles`, 6.0.3 and 7.1.2). `composite` is for being referenced.
 
 **Q:** Where does the `.tsbuildinfo` go?
 **A:** Per the reference it depends on `outDir`, `rootDir` and the config name. Here, with `rootDir: src` and `outDir: dist`, it was `packages/core/tsconfig.tsbuildinfo`, beside the config.
 
 **Q:** Why can the editor still jump to source across projects?
-**A:** Per the Handbook, `declarationMap` enables Go to Definition and Rename across projects, and VS Code (since 3.7) generates declarations in memory from source. `disableSourceOfProjectReferenceRedirect` opts out of that for very large setups. ❓ I did not test editor behavior.
+**A:** Per the Handbook, `declarationMap` enables Go to Definition and Rename across projects, and VS Code (since TS 3.7) generates declarations in memory from source. `disableSourceOfProjectReferenceRedirect` opts out of that for very large setups. ❓ I did not test editor behavior.

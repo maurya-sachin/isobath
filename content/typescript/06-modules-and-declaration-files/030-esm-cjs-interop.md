@@ -1,6 +1,6 @@
 ---
 title: "Why does importing a CommonJS module sometimes fail, and what does `esModuleInterop` do?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -9,7 +9,7 @@ related:
   - typescript/modules-and-declaration-files/module-resolution
   - typescript/modules-and-declaration-files/import-type-isolated-modules
   - typescript/modules-and-declaration-files/declaration-files
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://www.typescriptlang.org/docs/handbook/modules/appendices/esm-cjs-interop.html
   - https://www.typescriptlang.org/tsconfig/#esModuleInterop
@@ -33,7 +33,7 @@ CommonJS exports **one value** (`module.exports`, often a function). An ES modul
 - `esModuleInterop` affects emit and types. For `module: commonjs` output, `import x from "cjs"` becomes `__importDefault(require("cjs")).default` and `import * as ns` goes through `__importStar`. The helpers check the `__esModule` marker that transpiled ESM carries. Types follow: a default import of an `export =` module is allowed.
 - `allowSyntheticDefaultImports` changes only type checking, so a default import of a module without one is permitted. Emit is unchanged, which is why the TypeScript handbook says to avoid it without `esModuleInterop`.
 
-**Version note.** TS 6.0 deprecated setting either flag to `false` (TS5107 unless `ignoreDeprecations: "6.0"`), and `allowSyntheticDefaultImports` now defaults to `true` even when `esModuleInterop` is `false`; on TS 7.0.2 either `false` is error TS5108.
+**Version note.** TS 6.0 deprecated setting either flag to `false` (TS5107 unless `ignoreDeprecations: "6.0"`), and `allowSyntheticDefaultImports` now defaults to `true` even when `esModuleInterop` is `false`; on TS 7.1.2 either `false` is error TS5108.
 
 **Native Node ESM differs from the helpers.** Per the Node docs, `import x from "./c.cjs"` always gives `module.exports`. Named imports come from static analysis, so a name assigned dynamically is missing. Node does not look at `__esModule`, so a transpiled module gets a "double default" (`x.default`).
 
@@ -60,17 +60,17 @@ console.log(hello());
 // --esModuleInterop false (synthetic defaults stay on): compiles, emits
 //   (0, legacy2_1.default)() with no helper, and node throws
 // → TypeError: (0 , legacy2_1.default) is not a function
-// tsc 7.0.2: --esModuleInterop false
+// tsc 7.1.2: --esModuleInterop false
 // Error TS5108: Option 'esModuleInterop=false' has been removed. Please remove it from your configuration.
 ```
 
-Every outcome above was printed by the named `tsc` version; the runtime lines are from Node 24.19.0.
+Every outcome above was printed by the named `tsc` version; the runtime lines are from Node 24.24.0.
 
 ## Pitfalls
 
 - Enabling `allowSyntheticDefaultImports` to silence TS1259 in a project where `tsc` emits CommonJS. It type-checks and then crashes, as shown.
-- Relying on a named import from a CommonJS file. On Node 24.19.0, with `exports["worl" + "d"] = ...`, `import { world } from "./named.cjs"` throws `SyntaxError: Named export 'world' not found`, while `mod.world` through the default import works.
-- Writing `import * as fn from "cjs"` and calling it. On 6.0.3 it reports TS2497; on 7.0.2 the same import is accepted, typed as `{ default: () => string }`, and `fn()` is TS2349 (❓ I found no release note for this difference).
+- Relying on a named import from a CommonJS file. On Node 24.24.0, with `exports["worl" + "d"] = ...`, `import { world } from "./named.cjs"` throws `SyntaxError: Named export 'world' not found`, while `mod.world` through the default import works.
+- Writing `import * as fn from "cjs"` and calling it. On 6.0.3 it reports TS2497; on 7.1.2 the same import is accepted, typed as `{ default: () => string }`, and `fn()` is TS2349 (❓ neither the 7.0 announcement nor the repo's `CHANGES.md` mentions this difference).
 - Trusting `.d.ts` files that disagree with the runtime. A CJS package whose types say `export default f` while the file sets `exports.default`, imported from an ESM `.mts` file, gave TS2349 on both TS versions, and Node threw `TypeError: f is not a function`.
 
 ## Follow-ups

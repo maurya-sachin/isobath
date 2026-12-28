@@ -1,6 +1,6 @@
 ---
 title: "When does a React component re-render?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -16,7 +16,7 @@ related:
   - react/performance/react-compiler
   - react/reconciliation/preserving-and-resetting-state
   - javascript/coercion-and-equality/equality-algorithms
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/render-and-commit#step-1-trigger-a-render
   - https://react.dev/learn/render-and-commit#step-2-react-renders-your-components
@@ -116,7 +116,7 @@ React 19.3.1 decides per fiber, walking down from the root (implementation detai
 
 ### Edge cases
 
-- **Same-value updates.** `dispatchSetState` computes the next state immediately when the fiber's queue is empty; if `Object.is` says it's unchanged, it drops the update without scheduling a render. When the queue isn't empty, React must render the component to find out, then bails out on its children. That's the documented "may still need to call your component".
+- **Same-value updates.** `dispatchSetState` computes the next state immediately when neither copy of the fiber has pending work; if `Object.is` says it's unchanged, it drops the update without scheduling a render. Otherwise React must render the component to find out, then bails out on its children. That's the documented case where React "may still need to call your component before skipping the children".
 - **Updater functions** that return the previous state bail out the same way: `setTodos((t) => t)` logged nothing on two clicks.
 - **Context values built during render.** `<Theme value={{ theme, toggle }}>` creates a new object every time the provider renders, so every consumer re-renders even if `theme` didn't change. Memoize the value or split the context.
 - **Strict Mode** doubles each render in development, but it doesn't add re-renders: the trigger rules are the same.

@@ -1,7 +1,7 @@
 # TypeScript
 
 > **Track:** Frontend
-> **Status:** 🟡 in progress · **Published:** 35/63 · **Last verified:** 2026-12
+> **Status:** 🟢 complete · **Published:** 63/63 · **Last verified:** 2026-12
 
 TypeScript's type system and compiler: how types are checked, inferred, and erased.
 Most frontend and Node.js codebases are TypeScript now, and interviews probe whether you can reason about types rather than just annotate.
@@ -25,9 +25,9 @@ Most frontend and Node.js codebases are TypeScript now, and interviews probe whe
 | 03 | [Generics](03-generics/) | 🟢 |
 | 04 | [Type-level programming](04-type-level-programming/) | 🟢 |
 | 05 | [Classes, enums, and runtime output](05-classes-enums-runtime-output/) | 🟢 |
-| 06 | [Modules and declaration files](06-modules-and-declaration-files/) | 🔴 |
-| 07 | [tsconfig and strictness](07-tsconfig-and-strictness/) | 🔴 |
-| 08 | [The compiler](08-the-compiler/) | 🔴 |
+| 06 | [Modules and declaration files](06-modules-and-declaration-files/) | 🟢 |
+| 07 | [tsconfig and strictness](07-tsconfig-and-strictness/) | 🟢 |
+| 08 | [The compiler](08-the-compiler/) | 🟢 |
 <!-- generated:chapters:end -->
 
 ## Not yet mapped

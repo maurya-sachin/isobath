@@ -1,6 +1,6 @@
 ---
 title: "How do you decide where state lives and what not to store?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -13,7 +13,7 @@ related:
   - react/reconciliation/preserving-and-resetting-state
   - react/context-and-composition/context-performance
   - react/forms-and-actions/controlled-vs-uncontrolled
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://react.dev/learn/sharing-state-between-components#lifting-state-up-by-example
   - https://react.dev/learn/sharing-state-between-components#a-single-source-of-truth-for-each-state
@@ -38,7 +38,7 @@ tldr: >
 
 There are two decisions: **where** each piece of state lives, and **whether** it should be state at all.
 
-**Where.** Put state in the closest common parent of every component that reads or changes it. When two siblings need the same value, *lift it up*: move it into their parent and pass down the value plus a callback to change it. Each piece of state then has one owner, a single source of truth. Don't lift higher than needed: an update re-renders the owner's whole subtree. Values that many distant components need can go through context; server data, URL state and form libraries are separate kinds of state with their own tools, and shared stores outside React are read with `useSyncExternalStore`.
+**Where.** Put state in the closest common parent of every component that reads or changes it. When two siblings need the same value, *lift it up*: move it into their parent and pass down the value plus a callback to change it. Each piece of state then has one owner, a single source of truth. Don't lift higher than needed: an update re-renders the owner and, by default, every component it renders. Values that many distant components need can go through context; server data, URL state and form libraries are separate kinds of state with their own tools, and shared stores outside React are read with `useSyncExternalStore`.
 
 **What not to store.** Keep the minimal set of values you can't compute. Before adding a `useState`, ask:
 
@@ -81,7 +81,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, n
 - Syncing derived state with an effect: `useEffect(() => setFullName(first + ' Lee'), [first])`. After a change the component rendered once with `Bo | Ana Lee`, then again with `Bo | Bo Lee`: an extra render that shows inconsistent values.
 - Mirroring a prop in state and expecting it to follow the prop. It won't; either use the prop or make the "initial value" intent explicit.
 - Storing the selected object next to the list it came from. Edits to the list don't reach the copy; see the exercise.
-- Lifting everything to the top "just in case". Each keystroke then re-renders the whole app, and unrelated components become coupled to one owner.
+- Lifting everything to the top "just in case". Each keystroke can then re-render the whole app, and unrelated components become coupled to one owner.
 
 ## Follow-ups
 

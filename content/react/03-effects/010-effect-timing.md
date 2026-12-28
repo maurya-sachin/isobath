@@ -1,6 +1,6 @@
 ---
 title: "When does `useEffect` run, and what is it for?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -14,7 +14,7 @@ related:
   - react/effects/you-might-not-need-an-effect
   - react/server-rendering/ssr-and-hydration
   - browser/html-event-loop/rendering-steps
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 flushes non-discrete passive effects in a separate Scheduler task"
   - "Effect versus next frame order: Chrome 156 and Firefox 159 differ"
@@ -27,6 +27,7 @@ sources:
   - https://react.dev/reference/react/useEffect#parameters
   - https://react.dev/reference/react/useEffect#caveats
   - https://react.dev/reference/react/useLayoutEffect#caveats
+  - https://react.dev/reference/react/ViewTransition#how-does-viewtransition-work
   - https://react.dev/blog/2022/03/29/react-v18#changelog
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberWorkLoop.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberCommitWork.js
@@ -39,17 +40,17 @@ tldr: >
 
 ## Answer
 
-An effect is code that runs *because the component rendered*, not because the user did something. Its job is to keep the component **synchronized with an external system** while it's on screen: a chat connection, a browser event subscription, a non-React widget, `document.title`. Logic caused by one interaction (submit, buy) belongs in its event handler; values computed from props and state belong in render.
+An effect is code that runs *because the component rendered*, not because the user did something. Its job is to keep the component **synchronized with an external system** while it's on screen: a chat connection, a browser event subscription, a non-React widget, `document.title`. Logic caused by one interaction (submit, buy) belongs in its handler; values computed from props and state belong in render.
 
 **When it runs.** Never during rendering. React renders, commits the DOM changes, runs layout effects, and only then runs `useEffect` setups, children before parents. The effect sees the committed DOM and the props and state of the render that created it.
 
 *Which* moment after the commit depends on what caused the update:
 
 - **Not a discrete input** (initial `root.render`, a timer, a network response): React schedules effects in a separate task, so the browser can paint between the commit and the effect. That's the documented "usually after paint".
-- **A discrete input** such as a click or key press: React runs the effects at the end of the same task, before paint, so their result is observable straight away.
+- **A discrete input** such as a click or key press (outside a Transition): React runs the effects at the end of the same task, before paint, so their result is observable straight away.
 - **`flushSync`, or a layout effect that sets state**: React flushes pending effects synchronously too.
 
-So "after paint" is a tendency, not a promise: visual work that must not flicker goes in `useLayoutEffect`.
+"After paint" is a tendency, not a promise: visual work that must not flicker goes in `useLayoutEffect`.
 
 **How often.** With no dependency array, after every commit of the component; with `[]`, only after it mounts; with `[a, b]`, after commits where `a` or `b` changed by `Object.is`. Before re-running, React calls the previous cleanup.
 
@@ -119,7 +120,7 @@ During render, `useEffect` stores the effect on the fiber and flags it as *passi
 - If the committed lanes include the sync lane (discrete events and `flushSync`), it calls `flushPendingEffects()` before returning. The source comment says this is "so that the result is immediately observable". React 18 introduced this ("Flush useEffect resulting from discrete events like clicks synchronously").
 - Otherwise it schedules `flushPassiveEffects` as a normal-priority Scheduler task. Nothing runs until the current task and its microtasks finish.
 
-`flushPassiveEffects` runs every pending cleanup in the tree first, then every setup. And before React commits another update, it flushes any effects still pending from the previous commit, so they never pile up or run out of order.
+`flushPassiveEffects` runs every pending cleanup in the tree first, then every setup. And before React renders another update, it flushes any effects still pending from the previous commit, so they never pile up or run out of order.
 
 ```jsx
 // A layout effect that sets state: React finishes the effects first
@@ -140,12 +141,13 @@ Chrome 156 and Firefox 159, development and production builds. Both effects ran 
 ### Edge cases
 
 - **"Usually after paint" is a race.** In the separate-task case, whether the browser paints first depends on when its next frame is due. A `requestAnimationFrame` callback registered in a layout effect ran *before* the effect after a timer update in 10 of 10 headless Firefox 159 runs (both builds), but in only 2 of 10 headless Chrome 156 runs (development build; 0 of 10 in production).
-- **Effects from discrete events** may run before paint, so an `alert()` in one can block the screen before it shows the update. Defer it with `setTimeout`.
+- **Effects from discrete events** may run before paint, so an `alert()` in one can block the screen before it shows the update. Defer it with `setTimeout`. State the effect itself sets isn't part of that: in the test, its re-render came in a later task, so the browser may paint the first commit before it.
+- **View Transitions.** When a Transition animates through `<ViewTransition>`, React normally runs `useEffect` after the animation finishes.
 - **Server rendering.** `renderToString` in Node 24 ran no effect of any kind and printed no warning.
 
 ### Real-world scenario
 
-A page sets `document.title` and reports a page view. Both are effects: they synchronize the outside world with what's on screen, whichever interaction caused the render. Sending the order when the user presses "Buy" is not: it belongs to that click, and in an effect it would rerun on remount and be sent twice in development.
+A page sets `document.title` and reports a page view. Both are effects: they synchronize the outside world with what's on screen, whichever interaction caused the render. Sending the order when the user presses "Buy" is not: it belongs to that click. An effect that sends it on mount would send it again on every remount, and twice in development.
 
 ### Trade-offs
 

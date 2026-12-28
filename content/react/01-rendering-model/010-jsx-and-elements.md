@@ -1,6 +1,6 @@
 ---
 title: "What does JSX compile to, and what is a React element?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - react/reconciliation/diffing-heuristics
   - react/reconciliation/list-keys
   - javascript/objects-and-properties/freeze-seal-preventextensions
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1: element.ref still exists in dev, with a warning getter"
   - "$$typeof is Symbol.for('react.transitional.element') since React 19"
@@ -36,18 +36,18 @@ tldr: >
 
 JSX is syntax, not a React feature. A compiler (Babel, esbuild, SWC, TypeScript) turns every tag into a function call before the code runs.
 
-**The automatic runtime**, required since React 19, adds the import itself and compiles `<Greeting key="g1" name="Ada" />` to `jsx(Greeting, { name: "Ada" }, "g1")`:
+**The automatic runtime** adds the import itself and compiles `<Greeting key="g1" name="Ada" />` to `jsx(Greeting, { name: "Ada" }, "g1")`:
 
 - `type` is a string for host tags (`"h1"`) or the component itself for capitalised tags. That's why `<greeting />` means a DOM tag called `greeting`.
 - Children go inside `props` as `props.children`. Several static children use `jsxs`, which tells React the array is fixed so it skips the missing-`key` warning.
 - `key` is a separate third argument; it never reaches `props`. `ref` is an ordinary prop in React 19.
 - Development builds call `jsxDEV` from `react/jsx-dev-runtime`, which adds the source location and a few checks.
 
-The classic transform compiled to `React.createElement(type, props, ...children)`. `createElement` still exists for code written without JSX.
+The classic transform compiled to `React.createElement(type, props, ...children)`. React 19 calls the automatic runtime required: classic output still renders, with an "outdated JSX transform" warning in development. `createElement` itself remains for code written without JSX.
 
 **A React element** is the return value: a plain object describing what to render.
 
-- `$$typeof`: `Symbol.for('react.transitional.element')` in React 19. React renders only objects carrying this tag. A JSON payload can't contain a symbol, so injected data can't pose as an element.
+- `$$typeof`: `Symbol.for('react.transitional.element')` in React 19. React accepts an object as an element only if it carries this tag. A JSON payload can't contain a symbol, so injected data can't pose as an element.
 - `type`, `key` (a string or `null`), and `props`.
 
 Creating an element is cheap and does nothing else: the component isn't called and no DOM exists yet. React calls `Greeting` later, during rendering, when it reaches that element in the tree, then compares the elements it returns with the previous ones.
@@ -96,7 +96,7 @@ Development build of React 19.3.1, compiled by esbuild 0.28 and run as a module 
 ## Follow-ups
 
 **Q:** Why does React 19 warn when you read `element.ref`?
-**A:** `ref` is now an ordinary prop, read as `element.props.ref`. In development `element.ref` is a getter that logs "Accessing element.ref was removed in React 19. ref is now a regular prop." Production builds still set a plain `ref` field.
+**A:** `ref` is now an ordinary prop, read as `element.props.ref`. In development, on an element that was given a ref, `element.ref` is a getter that logs "Accessing element.ref was removed in React 19. ref is now a regular prop." Production builds still set a plain `ref` field.
 
 **Q:** Why did the symbol change from `react.element` to `react.transitional.element`?
 **A:** React 19 changed what an element carries (`ref` moved into `props`). The new tag lets React reject elements made by an older copy of React instead of misreading them: `react-dom/client` 19.3.1 throws "A React Element from an older version of React was rendered."

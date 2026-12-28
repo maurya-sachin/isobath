@@ -1,6 +1,6 @@
 ---
 title: "What is the difference between `target`, `lib`, and `module`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -9,9 +9,11 @@ related:
   - typescript/modules-and-declaration-files/module-resolution
   - typescript/modules-and-declaration-files/esm-cjs-interop
   - typescript/tsconfig-and-strictness/strict-mode-flags
-verified: 2026-10
+verified: 2026-12
+perishable:
+  - "Default target: es2025 on 6.0 and 7.0, es2026 on 7.1"
 sources:
-  - https://www.typescriptlang.org/tsconfig/#target
+  - https://www.typescriptlang.org/tsconfig/target.html
   - https://www.typescriptlang.org/tsconfig/#lib
   - https://www.typescriptlang.org/tsconfig/#module
   - https://www.typescriptlang.org/tsconfig/#useDefineForClassFields
@@ -36,14 +38,14 @@ Three independent settings, each answering a different question.
 
 **`tsc` never polyfills.** Syntax is transformed; APIs are not. `[1].at(0)` is emitted unchanged even for `target: es2015`. If `lib` says an API exists but the runtime lacks it, you get a runtime `TypeError`, not a compile error. So set `lib` to what your real runtime provides (or what your polyfills add), and `target` to the oldest syntax that runtime can parse.
 
-Defaults, by version: in 5.9 `target` defaulted to ES5 and `module` to CommonJS. TS 6.0 changed these to a floating latest target (`es2025` on 6.0 and 7.0) and `module: esnext`. `target: es5` is deprecated in 6.0 and an error in 7.0.
+Defaults, by version: in 5.9 `target` defaulted to ES5 and `module` to CommonJS. TS 6.0 changed these to a floating latest target (`es2025` on 6.0 and 7.0, `es2026` on 7.1) and `module: esnext`. `target: es5` is deprecated in 6.0 and an error in 7.0.
 
 Practical picks: Node runs the output, so `module: nodenext` and a `target` matching the Node version. A bundler consumes it, so `module: preserve`, `noEmit`, and a `target` as modern as the bundler's input. Community baselines live in `tsconfig/bases`.
 
 ## Example
 
 ```ts no-run
-// a.ts, TypeScript 7.0.2 and 6.0.3 (b.ts exports `helper`)
+// a.ts, TypeScript 7.1.2 and 6.0.3 (b.ts exports `helper`)
 import { helper } from "./b";
 export const last = [1, 2, 3].at(-1) ?? helper;
 export const cube = last ** 3;
@@ -67,17 +69,17 @@ The first compile also wrote the JavaScript above (errors do not stop emit unles
 ## Pitfalls
 
 - Treating `target` as a polyfill switch. Lowering it never adds missing APIs; only syntax changes.
-- Setting `lib: ["es2022"]` and then using `document` or `window`. `dom` is no longer included (TS2584, checked on 7.0.2 and 6.0.3).
-- Assuming `module` and `target` move together. On 7.0.2 and 6.0.3, `--module nodenext` still compiled `using` declarations down, and `--explainFiles` showed target ES2025 for `nodenext` and `node20` alike. The 5.9 notes and the TSConfig reference say nodenext "implies the floating `--target esnext`" (and `node20` ES2023), so ❓ the reference is out of date for 6.0+.
-- Upgrading from 5.x with no `target` or `module` in the config. 5.x defaulted to CommonJS output for the ES5 target; on 6.0.3 and 7.0.2 the same file compiled to ES module output.
+- Setting `lib: ["es2022"]` and then using `document` or `window`. `dom` is no longer included (TS2584 for `document`, TS2304 for `window`, checked on 7.1.2 and 6.0.3).
+- Assuming `module` and `target` move together. In 5.9 they partly did: `nodenext` implied `target: esnext` and `node20` implied ES2023. The TSConfig reference still says so for `nodenext`, but on 6.0.3 and 7.1.2 both used the default target (ES2025 and ES2026), and `using` declarations that 5.9.3 kept were compiled down. Set `target` yourself.
+- Upgrading from 5.x with no `target` or `module` in the config. 5.x defaulted to CommonJS output for the ES5 target; on 6.0.3 and 7.1.2 the same file compiled to ES module output.
 
 ## Follow-ups
 
 **Q:** Which `lib` file does the default load?
-**A:** `--explainFiles` named `lib.es2025.full.d.ts` ("Default library for target ES2025") on 6.0.3 and 7.0.2; with `--target es2022` it was `lib.es2022.full.d.ts`. Under 5.x's ES5 default it was `lib.d.ts` (ES5 plus `dom`).
+**A:** The one for the default target: `--explainFiles` named `lib.es2025.full.d.ts` on 6.0.3 and `lib.es2026.full.d.ts` on 7.1.2; with `--target es2022` it was `lib.es2022.full.d.ts`. Under 5.x's ES5 default it was `lib.d.ts` (ES5 plus `dom`).
 
 **Q:** Does `target` change class field emit?
-**A:** Yes. For `class Counter { count = 0 }` the `es2015` target emitted a constructor assignment and `es2022` emitted a `count = 0;` field (6.0.3 and 7.0.2), following `useDefineForClassFields`.
+**A:** Yes. For `class Counter { count = 0 }` the `es2015` target emitted a constructor assignment and `es2022` emitted a `count = 0;` field (6.0.3 and 7.1.2), following `useDefineForClassFields`.
 
 **Q:** Can I still use `target: es5`?
-**A:** On 6.0.3 it is `TS5107` (deprecated); on 7.0.2 it is `TS5108` (removed). The 6.0 notes suggest an external compiler for ES5 output.
+**A:** On 6.0.3 it is `TS5107` (deprecated); on 7.1.2 it is `TS5108` (removed). The 6.0 notes suggest an external compiler for ES5 output.

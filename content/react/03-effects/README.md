@@ -1,6 +1,6 @@
 # 03 — Effects
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 Effects synchronize a component with something outside React. This chapter covers when they run, how dependencies decide re-runs, cleanup, the layout variants, when an effect is the wrong tool, and Effect Events.
 
@@ -31,12 +31,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [When does `useEffect` run, and what is it for?](010-effect-timing.md) | medium | 🟡 draft |
-| 020 | [How do effect dependencies work, and how do you fix a stale closure?](020-effect-dependencies.md) | hard | 🟡 draft |
-| 030 | [Why does an effect run twice in development, and how should cleanup work?](030-effect-cleanup.md) | medium | 🟡 draft |
-| 040 | [When do you need `useLayoutEffect` instead of `useEffect`?](040-layout-effects.md) | medium | 🟡 draft |
-| 050 | [Which effects shouldn't be effects?](050-you-might-not-need-an-effect.md) | medium | 🟡 draft |
-| 060 | [What problem does `useEffectEvent` solve?](060-effect-events.md) | hard | 🟡 draft |
+| 010 | [When does `useEffect` run, and what is it for?](010-effect-timing.md) | medium | 🟢 published |
+| 020 | [How do effect dependencies work, and how do you fix a stale closure?](020-effect-dependencies.md) | hard | 🟢 published |
+| 030 | [Why does an effect run twice in development, and how should cleanup work?](030-effect-cleanup.md) | medium | 🟢 published |
+| 040 | [When do you need `useLayoutEffect` instead of `useEffect`?](040-layout-effects.md) | medium | 🟢 published |
+| 050 | [Which effects shouldn't be effects?](050-you-might-not-need-an-effect.md) | medium | 🟢 published |
+| 060 | [What problem does `useEffectEvent` solve?](060-effect-events.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

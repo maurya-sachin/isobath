@@ -1,6 +1,6 @@
 ---
 title: "How does the checker relate and cache types, and how do editors talk to `tsserver`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -12,9 +12,9 @@ related:
   - typescript/type-system-basics/structural-typing
   - typescript/generics/variance
   - typescript/generics/generic-inference
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "Union order: 6.0.3 by type id, 7.0.2 by content"
+  - "Union order: 6.0.3 by type id, 7.1.2 by content"
   - "TS 7 language server: LSP via tsc --lsp --stdio"
 sources:
   - https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/checker.ts
@@ -64,7 +64,7 @@ const worse = "1" as number;
 // comparable: === needs possible overlap
 declare const dir: "up" | "down";
 if (dir === "left") {}
-// 7.0.2 Error: TS2367: This comparison appears to be unintentional because the types '"down" | "up"' and '"left"' have no overlap.
+// 7.1.2 Error: TS2367: This comparison appears to be unintentional because the types '"down" | "up"' and '"left"' have no overlap.
 // 6.0.3 Error: TS2367: This comparison appears to be unintentional because the types '"up" | "down"' and '"left"' have no overlap.
 
 // identity: a redeclared var must have an identical type
@@ -77,20 +77,20 @@ export {};
 ## Pitfalls
 
 - Reading `as` as "assignable". Assertions use comparability, so `{ x: 1 } as Point` compiles although `{ x: 1 }` is not a `Point`; only types with no overlap (TS2352) need `as unknown as`.
-- Snapshot-testing union order in errors or `.d.ts` output. 6.0.3 prints members in type-id order, 7.0.2 in content order; 6.0.3 with `--stableTypeOrdering` prints `"down" | "up"` like 7.0.2.
+- Snapshot-testing union order in errors or `.d.ts` output. 6.0.3 prints members in type-id order, 7.1.2 in content order; 6.0.3 with `--stableTypeOrdering` prints `"down" | "up"` like 7.1.2.
 - Mixing coordinates. `tsserver` takes 1-based `line`/`offset` (`quickinfo` on `point` was line 1, offset 7); LSP takes 0-based `line`/`character` (the same hover was line 0, character 6).
 - Expecting a 6.0 `tsserver` plugin to load into TypeScript 7's server. The Go server cannot load third-party code; those tools need the new API (see the migration question).
 
 ## Follow-ups
 
 **Q:** Why key the cache by ids rather than by structure?
-**A:** Hashing structure costs about as much as comparing it. Ids are numbers fixed at creation, and because literals, unions and instantiations are interned, the same pair of objects recurs constantly, for example every call passing `string[]` where `readonly string[]` is expected.
+**A:** The source gives no reason; plausibly, hashing structure costs about as much as comparing it. Ids are numbers fixed at creation, and because literals, unions and instantiations are interned, the same pair of objects recurs constantly, for example every call passing `string[]` where `readonly string[]` is expected.
 
 **Q:** How does `--checkers 4` on 7.0 affect this?
 **A:** In the Go port the relation maps are fields of each `Checker`, so each checker builds its own caches and ids. The 6.0 notes explain the consequence: creation order, and so ids, became non-deterministic, which is why 7.0 sorts types by content.
 
 **Q:** How does an editor get diagnostics from `tsserver`?
-**A:** Usually with `geterr`: 6.0.3 checked the file in the background and pushed `syntaxDiag`, `semanticDiag` and `suggestionDiag` events, then `requestCompleted`. `semanticDiagnosticsSync` returns them in the response. Over LSP, 7.0.2 advertises `diagnosticProvider` and the client pulls with `textDocument/diagnostic`.
+**A:** Usually with `geterr`: 6.0.3 checked the file in the background and pushed `syntaxDiag`, `semanticDiag` and `suggestionDiag` events, then `requestCompleted`. `semanticDiagnosticsSync` returns them in the response. Over LSP, 7.1.2 advertises `diagnosticProvider` and the client pulls with `textDocument/diagnostic`.
 
 ## Exercises
 
