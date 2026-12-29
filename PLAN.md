@@ -4,8 +4,8 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`; `main` is production. Whyfloor was released on 2026-12-27; repo `maurya-sachin/whyfloor`.
-- Doing: stage 2 (see **Resume**). Published: all of JavaScript (183 questions), all of TypeScript (63), all of React (54), browser 01–09 (46), Next.js 01–02 (12). 104 drafts left.
-- Next: browser `10-web-components`, HTML and CSS, the rest of Next.js.
+- Doing: nothing in stage 2; the maintainer stopped the answer checks on 2026-12-29. Published: all of JavaScript (183), TypeScript (63) and React (54), browser 01–09 (46), Next.js 01–02 (12). 104 drafts left: browser 10, HTML and CSS, Next.js 03–10.
+- Next: a GitHub issue per chapter left, so contributors can check them (the maintainer approves the text first), and make the repo open-source ready. Browser 10, HTML and CSS 01 and Next.js 03 are checked but not published: ask before opening issues for them.
 - Open for the maintainer: **Waiting on the maintainer**.
 
 ## Resume (stage 2)
