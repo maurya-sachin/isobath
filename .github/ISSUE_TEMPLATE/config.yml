@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/maurya-sachin/whyfloor/discussions
+    about: Ask about a topic, or talk an idea through before opening an issue.

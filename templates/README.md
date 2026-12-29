@@ -194,10 +194,7 @@ Counts, readiness and reading time are derived at build time; never write them. 
 
 ## Contributing
 
-1. Pick a `planned` question (or propose a new one in an issue first).
-2. Research it and write it to this guide. Set `status: draft` and `verified`.
-3. Run `npm run content:check` — it must pass.
-4. Open a PR with one question per PR. A maintainer reviews it and sets `status: published`.
+[`CONTRIBUTING.md`](../CONTRIBUTING.md) covers taking an issue, checking drafts, writing questions and opening a pull request against `dev`.
 
 Commands (Node 24, run in `app/`):
 

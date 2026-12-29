@@ -28,8 +28,8 @@ Topics are grouped into four tracks. Each has a README with its scope, chapters 
 | Infrastructure and delivery | [Git](content/git/) · [CI/CD](content/ci-cd/) · [Containers and Kubernetes](content/containers-and-kubernetes/) · [Cloud and IaC](content/cloud-and-iac/) · [Networking](content/networking/) · [Observability](content/observability/) |
 | Engineering practice | [Testing](content/testing/) · [Web performance](content/web-performance/) · [Web security](content/web-security/) · [Tooling](content/tooling/) · [System design](content/system-design/) · [Data structures and algorithms](content/data-structures-and-algorithms/) |
 
-**Status:** JavaScript, TypeScript, HTML and CSS, Browser runtime, React and Next.js are drafted and not yet reviewed; State and data fetching has its chapters planned; the other topics are scoped and waiting for chapters.
-Nothing is marked `published` until a maintainer has reviewed it.
+**Status:** JavaScript, TypeScript, React and Browser runtime are published; Next.js and HTML and CSS are published in part; State and data fetching has its chapters planned; the other topics are scoped and waiting for chapters.
+A question is marked `published` once its answer has been checked against primary sources. Anything else is labelled Draft on the site. Each topic README shows its count.
 
 ## Run it locally
 
@@ -58,7 +58,7 @@ The app reads JSON generated from `content/` at build time; there is no backend.
 
 ## Contributing
 
-Every question is one Markdown file. See [`templates/README.md`](templates/README.md) for the format and how to send a PR. Open work is in [`PLAN.md`](PLAN.md).
+Help is welcome: check drafted answers, write planned questions, or start a new topic. Read [`CONTRIBUTING.md`](CONTRIBUTING.md), then pick an [open issue](https://github.com/maurya-sachin/whyfloor/issues). The question format is in [`templates/README.md`](templates/README.md).
 
 ## License
 

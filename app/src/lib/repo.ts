@@ -5,8 +5,8 @@ import { fenced } from './quote.ts'
 export const REPO_URL = 'https://github.com/maurya-sachin/whyfloor'
 const DEFAULT_BRANCH = 'main'
 
-/** The writing guide, where a contributor starts. */
-export const CONTRIBUTE_URL = `${REPO_URL}/blob/${DEFAULT_BRANCH}/templates/README.md`
+/** Where a contributor starts. */
+export const CONTRIBUTE_URL = `${REPO_URL}/blob/${DEFAULT_BRANCH}/CONTRIBUTING.md`
 
 /** GitHub's editor for a content file; `sourcePath` is repo-relative (e.g. `content/javascript/…/010-x.md`). */
 export function editUrl(sourcePath: string): string {
