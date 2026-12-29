@@ -4,7 +4,7 @@ Open work and settled rules only. Keep it lean: see `CLAUDE.md` → Plan hygiene
 
 ## Now
 - Branch `dev`; `main` is production. Published: all of JavaScript (183 questions), TypeScript (63), React (54) and browser (51), HTML and CSS 01 (7), Next.js 01–03 (17).
-- Open to contributors: 87 drafts to check (HTML and CSS 02–09, Next.js 04–10), 51 planned state questions, 21 topics with no chapters.
+- Open to contributors: 87 drafts to check (HTML and CSS 02–09, Next.js 04–10), 51 planned state questions, 21 topics with no chapters. Who is doing what: [project board](https://github.com/users/maurya-sachin/projects/4); this file and the repo stay the record.
 - Next: review contributors' pull requests (**Reviewing a contribution**). No more AI answer checks unless the maintainer asks.
 - Open for the maintainer: **Waiting on the maintainer**.
 

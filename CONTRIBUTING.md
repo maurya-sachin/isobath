@@ -12,7 +12,7 @@ Whyfloor is interview questions answered in depth, and there is a lot left to ch
 | Report or fix a mistake | **Correction** or **Outdated** form, or "Suggest a fix" on the site | A source |
 | Report or fix a site bug | **Site bug** form | |
 
-Browse the [open issues](https://github.com/maurya-sachin/whyfloor/issues). Questions and ideas go to [Discussions](https://github.com/maurya-sachin/whyfloor/discussions).
+The [project board](https://github.com/users/maurya-sachin/projects/4) shows what is free, claimed and in review. Browse the [open issues](https://github.com/maurya-sachin/whyfloor/issues). Questions and ideas go to [Discussions](https://github.com/maurya-sachin/whyfloor/discussions).
 
 ## Before you start
 
