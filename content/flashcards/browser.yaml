@@ -3200,11 +3200,11 @@
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-theming-custom-properties
   front: "Why are custom properties the usual theming API for shadow DOM components?"
-  back: "They inherit through the shadow boundary, so `--accent` set outside can be read inside. A component can reset inherited properties with `:host { all: initial; }`, which doesn't affect custom properties."
+  back: "They inherit through the shadow boundary, so `--accent` set outside can be read inside. A component can reset inherited properties with `:host { all: initial; }`, which skips custom properties, `direction` and `unicode-bidi`."
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-host-context
   front: "Which browsers support `:host-context()`?"
-  back: "Only Chromium. Firefox 159 rejects it as invalid and MDN's data lists no Safari support. Use a custom property or a host attribute instead."
+  back: "Only Chromium. Firefox 159 rejects it as invalid, MDN's data lists no Safari support, and MDN marks it deprecated. Use a custom property or a host attribute instead."
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-focus-retargeting
   front: "What do `document.activeElement` and `:focus` report when an element inside a shadow root is focused?"
@@ -3212,7 +3212,7 @@
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-flat-tree-inheritance
   front: "What is the flat tree, and how does inheritance follow it?"
-  back: "The rendered tree in which the host's shadow tree replaces its children and each `<slot>` is replaced by its assigned nodes. A shadow tree's top-level elements inherit from the host; slotted elements inherit from their slot."
+  back: "The rendered tree in which the host's shadow tree replaces its children and each `<slot>` holds its assigned nodes, or its fallback. A shadow tree's top-level elements inherit from the host; slotted elements inherit from their slot."
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-slotted-selector
   front: "What does `::slotted(<compound>)` match?"
@@ -3228,7 +3228,7 @@
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-id-references
   front: "Do `for`, `aria-labelledby` and `aria-describedby` id references cross the shadow boundary?"
-  back: "No, in neither direction. That is an accessibility problem for form controls inside components."
+  back: "No, in neither direction. Partial fixes: `ariaLabelledByElements` set inside can point to an outer element, and a reference target (Chrome 152+) forwards references to the host to an inner element."
   question: browser/web-components/shadow-dom-encapsulation
 - id: sd-adopted-stylesheets
   front: "How do you share one parsed stylesheet across many shadow roots?"
@@ -3244,7 +3244,7 @@
   question: browser/web-components/templates-and-slots
 - id: ts-template-stamp
   front: "How do you stamp copies of a template, and when do they become live?"
-  back: "`template.content.cloneNode(true)` or `document.importNode(template.content, true)`. Each copy becomes live when inserted, so its scripts and images run per copy."
+  back: "`template.content.cloneNode(true)` or `document.importNode(template.content, true)`. Each copy's scripts run when it's inserted. Images in an imported copy start loading immediately, because it already belongs to the page's document."
   question: browser/web-components/templates-and-slots
 - id: ts-clone-vs-import
   front: "`cloneNode(true)` or `importNode()` for template content: what differs for custom elements?"
@@ -3276,19 +3276,19 @@
   question: browser/web-components/templates-and-slots
 - id: ts-slotchange
   front: "When does `slotchange` fire, and does it bubble?"
-  back: "On a slot when its assigned nodes change, in a microtask, once per changed slot. It bubbles but isn't composed. `MutationObserver` callbacks run first; two `append()` calls in one task give one event."
+  back: "On a slot when its assigned nodes (or an empty slot's fallback) change, in a microtask, once per changed slot. It bubbles but isn't composed. `MutationObserver` callbacks run first; two `append()` calls in one task give one event."
   question: browser/web-components/templates-and-slots
 - id: ts-slotchange-set-only
   front: "Does editing an assigned node's text fire `slotchange`?"
-  back: "No. It fires only when the set of assigned nodes changes. Text or child edits need a `MutationObserver`."
+  back: "No. It fires when the list of assigned nodes changes, order included. Text or child edits need a `MutationObserver`."
   question: browser/web-components/templates-and-slots
 - id: ts-manual-assignment
   front: "What does `attachShadow({ slotAssignment: 'manual' })` change?"
-  back: "The `slot` attribute is ignored; only nodes passed to `slot.assign()` are slotted, in the order given, and only while they're children of the host. Assigning another node doesn't throw, it just isn't slotted."
+  back: "The `slot` attribute is ignored; only nodes passed to `slot.assign()` are slotted, in the order given, and only while they're children of the host. Assigning another node doesn't throw; it's slotted only once it becomes a child."
   question: browser/web-components/templates-and-slots
 - id: ts-template-untrusted
   front: "Is a template safe storage for untrusted markup?"
-  back: "No. Its scripts and `onerror` handlers run as soon as a clone is inserted."
+  back: "No. Scripts in a template the page parsed run when a clone is inserted, and in Chrome 159 an `<img onerror>` handler ran after `importNode()` alone."
   question: browser/web-components/templates-and-slots
 - id: dsd-problem
   front: "What problem does declarative shadow DOM solve?"
@@ -3300,7 +3300,7 @@
   question: browser/web-components/declarative-shadow-dom
 - id: dsd-attributes
   front: "Which attributes map `<template shadowrootmode>` to `attachShadow()` options?"
-  back: "`shadowrootdelegatesfocus`, `shadowrootclonable` and `shadowrootserializable`."
+  back: "`shadowrootdelegatesfocus`, `shadowrootclonable`, `shadowrootserializable` and `shadowrootslotassignment`."
   question: browser/web-components/declarative-shadow-dom
 - id: dsd-ssr-benefits
   front: "Why does declarative shadow DOM matter for server rendering?"
@@ -3312,11 +3312,11 @@
   question: browser/web-components/declarative-shadow-dom
 - id: dsd-where-applies
   front: "Which APIs attach declarative shadow roots, and which don't?"
-  back: "The document parser, `Element.setHTMLUnsafe()` and `Document.parseHTMLUnsafe()` do. `innerHTML`, `insertAdjacentHTML()` and `DOMParser` don't: the `<template>` stays ordinary."
+  back: "The document parser, `Element.setHTMLUnsafe()` and `Document.parseHTMLUnsafe()` do, as does Chrome 157's `appendHTMLUnsafe()` family. `innerHTML`, `insertAdjacentHTML()` and `DOMParser` don't: the `<template>` stays ordinary."
   question: browser/web-components/declarative-shadow-dom
 - id: dsd-support
   front: "Which browsers support `shadowrootmode` and `setHTMLUnsafe()`?"
-  back: "MDN's data lists `shadowrootmode` in Chrome 111, Firefox 123 and Safari 16.4, and `setHTMLUnsafe()` in Chrome 124, Firefox 123 and Safari 26."
+  back: "`shadowrootmode`: Chrome 111, Firefox 123 and Safari 16.4. `setHTMLUnsafe()`: Chrome 124, Firefox 123 and Safari 17.4."
   question: browser/web-components/declarative-shadow-dom
 - id: dsd-attach-shadow-empties
   front: "What does `attachShadow()` do with the same mode on a host that has a declarative root?"

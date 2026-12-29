@@ -1,6 +1,6 @@
 ---
 title: "What is declarative shadow DOM, and why does it matter for server rendering?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,26 +10,29 @@ related:
   - browser/web-components/templates-and-slots
   - browser/web-components/custom-elements
   - browser/the-dom/innerhtml-textcontent-innertext
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "shadowrootmode: Chrome 111+, Firefox 123+, Safari 16.4+"
-  - "setHTMLUnsafe(): Chrome 124+, Firefox 123+, Safari 26+"
+  - "setHTMLUnsafe(): Chrome 124+, Firefox 123+, Safari 17.4+"
+  - "appendHTMLUnsafe() and streamHTMLUnsafe() families: Chrome 157+ only"
 sources:
   - https://html.spec.whatwg.org/multipage/scripting.html#attr-template-shadowrootmode
   - https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead
-  - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#fragment-parser-mode
+  - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-appendhtmlunsafe
   - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-sethtmlunsafe
   - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtmlunsafe
   - https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-gethtml
   - https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-shadowroot
   - https://dom.spec.whatwg.org/#concept-attach-a-shadow-root
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/template#browser_compatibility
+  - https://webkit.org/blog/15063/webkit-features-in-safari-17-4/
+  - https://web.dev/blog/web-platform-11-2026
 tldr: >
   `<template shadowrootmode="open">` inside an element makes the HTML parser attach a shadow root
   to that element and parse the template's content into it. Components render with their
   encapsulated markup and styles before any JavaScript loads; scripts later attach behaviour to the
-  existing root. Only the document parser and `setHTMLUnsafe()`/`parseHTMLUnsafe()` do this, not
-  `innerHTML`.
+  existing root. The document parser and `setHTMLUnsafe()`/`parseHTMLUnsafe()` do this;
+  `innerHTML` doesn't.
 ---
 
 ## Answer
@@ -48,7 +51,7 @@ Declarative shadow DOM puts the shadow root in the markup:
 </user-card>
 ```
 
-When the parser meets the `<template shadowrootmode>` start tag, it attaches a shadow root (`open` or `closed`) to the parent element and parses the template's content straight into it. No `<template>` remains in the DOM. Optional attributes map to `attachShadow()` options: `shadowrootdelegatesfocus`, `shadowrootclonable`, `shadowrootserializable`.
+When the parser meets the `<template shadowrootmode>` start tag, it attaches a shadow root (`open` or `closed`) to the parent element and parses the template's content straight into it. No `<template>` remains in the DOM. Optional attributes map to `attachShadow()` options: `shadowrootdelegatesfocus`, `shadowrootclonable`, `shadowrootserializable`, `shadowrootslotassignment`.
 
 **Why it matters for server rendering:**
 
@@ -56,7 +59,7 @@ When the parser meets the `<template shadowrootmode>` start tag, it attaches a s
 - **Hydration** becomes attaching behaviour: when the definition loads, the upgraded element finds its root in `this.shadowRoot` (or, for a closed root, `this.attachInternals().shadowRoot`) and adds listeners instead of re-rendering.
 - Serialization is symmetric: `element.getHTML({ serializableShadowRoots: true })` emits `<template shadowrootmode>` for roots marked serializable, so a server-side DOM can produce it.
 
-**Where it applies.** The document parser, `Element.setHTMLUnsafe()` and `Document.parseHTMLUnsafe()` attach declarative roots. `innerHTML`, `insertAdjacentHTML()` and `DOMParser` don't: the `<template>` stays an ordinary template. MDN's data lists `shadowrootmode` in Chrome 111, Firefox 123 and Safari 16.4.
+**Where it applies.** The document parser, `Element.setHTMLUnsafe()` and `Document.parseHTMLUnsafe()` attach declarative roots, as does Chrome 157's `appendHTMLUnsafe()` family. `innerHTML`, `insertAdjacentHTML()` and `DOMParser` don't: the `<template>` stays an ordinary template. MDN's data lists `shadowrootmode` in Chrome 111, Firefox 123 and Safari 16.4.
 
 Calling `attachShadow()` with the same mode on a host that has a declarative root returns that root, but empties it first.
 
@@ -100,7 +103,7 @@ Chrome 156 and Firefox 159 logged the same; Chrome also warned in the console th
 
 - Calling `this.attachShadow()` unconditionally while hydrating. On a declarative root it removes the server-rendered children (and a different mode throws `NotSupportedError`); check `this.shadowRoot` or `internals.shadowRoot` first.
 - Defining the element before the parser reaches it. The constructor then runs before the `<template>` child is parsed, so no root exists yet; if it calls `attachShadow()`, the template that follows stays an ordinary `<template>`. Define components from a module script or after the markup.
-- Inserting server-rendered fragments with `innerHTML` or `fetch()` + `DOMParser`. The templates stay inert; use `setHTMLUnsafe()` for trusted markup. `setHTML()`'s default sanitizer removed the template entirely in Chrome 156 and Firefox 159.
+- Inserting server-rendered fragments with `innerHTML` or `fetch()` + `DOMParser`. The templates stay inert; use `setHTMLUnsafe()` for trusted markup. `setHTML()`'s default sanitizer removed the template entirely in Chrome 156 and Firefox 159; in Chrome 159 a custom sanitizer that allows `template` and `shadowrootmode` attached the root.
 - Expecting `getHTML({ serializableShadowRoots: true })` to include every root. Only roots created with `shadowrootserializable` (or `serializable: true`) are emitted; pass specific roots with `getHTML({ shadowRoots: [root] })`.
 
 ## Follow-ups

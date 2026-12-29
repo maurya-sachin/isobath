@@ -1,6 +1,6 @@
 ---
 title: "What does `use cache` cache, and how is its cache key built?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -14,14 +14,17 @@ related:
   - nextjs/rendering/static-or-dynamic-decision
   - react/server-components/rsc-serialization
   - react/suspense/use-api
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "use cache needs cacheComponents: true in Next.js 16.4.5"
-  - "Cache key parts: build ID or deploymentId, function ID, arguments"
+  - "use cache needs cacheComponents: true in Next.js 16.5.3"
+  - "Key uses a code hash (Turbopack builds) or the build ID"
   - "Default handler is an in-memory LRU per process"
-  - "A URL argument arrived as a string in 16.4.5"
+  - "A URL argument arrived as a string in 16.5.3"
 sources:
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#cache-keys
+  - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#persistence-across-deploys
+  - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#when-entries-are-not-reused
+  - https://nextjs.org/blog/next-16-5#cross-deployment-caching
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#serialization
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#pass-through-non-serializable-arguments
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#interleaving
@@ -31,25 +34,27 @@ sources:
   - https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents#version-history
 tldr: >
   `use cache` stores the serialized return value of an async function, component or whole file. The
-  key is the build ID, a hash of the function's location, and its serialized arguments, including
+  key combines the function's identity, a hash of its code, and its serialized arguments, including
   values it closes over. Same inputs reuse the entry across requests and routes; any difference in
   type, value or object key order is a new entry.
 ---
 
 ## Answer
 
-`'use cache'` marks an async function, an async component, or a whole file (every export) as cacheable. It needs `cacheComponents: true` in `next.config` (Next.js 16; this chapter ran 16.4.5 with it on). What's cached is the function's **return value**, serialized with React's Server Components format, so a component's entry is its rendered RSC output.
+`'use cache'` marks an async function, an async component, or a whole file (every export) as cacheable. It needs `cacheComponents: true` in `next.config` (Next.js 16; this chapter ran 16.5.3 with it on). What's cached is the function's **return value**, serialized with React's Server Components format, so a component's entry is its rendered RSC output.
 
 The key, per the docs, has four parts:
 
-1. the **build ID** (or `deploymentId` if set), so a new build starts empty;
-2. a **function ID**, a hash of where the function is defined;
-3. the **serialized arguments**, props for a component;
+1. a **function ID**, a hash of the function's location and signature;
+2. the **serialized arguments**, props for a component;
+3. a **code hash** of the function's module, its imports and the Next.js version, plus the environment variables it reads;
 4. in `next dev` only, an HMR hash.
 
-Values the function **closes over** are bound in as hidden arguments by the compiler, so an inner cached function that reads a parent's `userId` gets one entry per user.
+Part 3 needs a Turbopack production build. In dev, with webpack, or when the code reads `process.env[key]` dynamically, the **build ID** (or `deploymentId`) replaces it.
 
-Consequences I observed under `next build && next start`:
+The compiler binds values the function **closes over** as hidden arguments, so an inner function reading a parent's `userId` gets one entry per user.
+
+Observed under `next build && next start`:
 
 - `getItem(1)` and `getItem('1')` are two entries, and so are `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }`: the key is the serialized bytes, not semantic equality.
 - The same function called from two routes with the same argument ran once: entries belong to the function, not the page.
@@ -99,10 +104,10 @@ Two requests to `/args?id=1` logged four `RUN` lines in total, all from the firs
 ## Follow-ups
 
 **Q:** Does a build-time result get reused by a request-time call with the same arguments?
-**A:** Not in 16.4.5 under `next start`. `getItem('seed')` ran during the build for a static page; a dynamic page calling `getItem('seed')` ran it again. The build result lives in that page's prerendered HTML, not the in-memory handler.
+**A:** Not in 16.5.3 under `next start`. `getItem('seed')` ran during the build for a static page; a dynamic page calling `getItem('seed')` ran it again. The build result lives in that page's prerendered HTML, not the in-memory handler.
 
 **Q:** What happens to the cache on deploy?
-**A:** It's unreachable. The build ID is part of every key, so entries from the old build, even in a remote handler, never match new keys.
+**A:** The default in-memory entries are lost. Since 16.5, entries in a durable handler are reused in Turbopack builds while the function's code, imports, environment values and the Next.js version are unchanged. With webpack or dynamic `process.env` reads, the build ID in the key makes them miss.
 
 **Q:** Can a `use cache` function return JSX?
 **A:** Yes. Return values use the richer Client Component serialization, so JSX is allowed; arguments use the stricter Server Component rules, where JSX is only passed through.
@@ -111,7 +116,7 @@ Two requests to `/args?id=1` logged four `RUN` lines in total, all from the firs
 
 ### How it works
 
-The compiler turns every function under `'use cache'` into a call through a cache wrapper that knows the function's ID. Variables the function closes over are captured and bound as extra arguments (the docs' wording). The argument list is serialized with React's Server Components serialization and combined with the build ID and function ID into the key. On a hit, the stored RSC output is replayed; on a miss, the function runs in an isolated scope (its own React `cache` scope, for instance), and the serialized result goes to the cache handler as a stream, described by the `CacheEntry` type in the `cacheHandlers` docs.
+The compiler turns every function under `'use cache'` into a call through a cache wrapper that knows the function's ID. Variables the function closes over are captured and bound as extra arguments (the docs' wording). The argument list is serialized with React's Server Components serialization and combined with the function ID and the code hash (or build ID) into the key. On a hit, the stored RSC output is replayed; on a miss, the function runs in an isolated scope (its own React `cache` scope, for instance), and the serialized result goes to the cache handler as a stream, described by the `CacheEntry` type in the `cacheHandlers` docs.
 
 Two things follow. Keys compare the serialized form, not values, so key order inside objects and the difference between `1` and `'1'` both matter, as the Example showed. And the closure rule means you can't hide an input: the docs' example of an inner `getData(filter)` that reads `userId` from its component gets one entry per `userId` and `filter` pair. I ran it with `?u=alice` twice and `?u=bob` once and saw `RUN closure alice active` and `RUN closure bob active`, nothing more.
 
@@ -141,7 +146,7 @@ export default function Page() {
 
 `Card` ran once during the build and never at request time; requests with `who=sam` and `who=kim` cookies each showed their own `who=` value inside the same cached card. The children are serialized as a reference slot, so they neither enter the key nor get frozen in the entry.
 
-**Unsupported arguments fail late, and not always.** The docs list class instances, functions, symbols and `URL` as unsupported. In 16.4.5 a class instance or function only failed when the cached code read or called it (the errors in Pitfalls), at build time for a static route. A `URL` didn't fail at all: inside the function it was a string (`typeof url` printed `string`, `url.pathname` was `undefined`): its href, what `JSON.stringify` gives for a `URL`. The page rendered an empty paragraph with no warning.
+**Unsupported arguments fail late, and not always.** The docs list class instances, functions, symbols and `URL` as unsupported. In 16.5.3 a class instance or function only failed when the cached code read or called it (the errors in Pitfalls), at build time for a static route. A `URL` didn't fail at all: inside the function it was a string (`typeof url` printed `string`, `url.pathname` was `undefined`): its href, what `JSON.stringify` gives for a `URL`. The page rendered an empty paragraph with no warning.
 
 **Request-time entries are per process.** The default handler for both `use cache` and `use cache: remote` is an in-memory LRU, sized by `cacheMaxMemorySize`. After restarting `next start` on the same build, every request-time entry re-ran (the API counter went from 1 to 2 for each argument). The `.next/cache` folder got no new files.
 
@@ -151,4 +156,4 @@ A catalogue page caches `getProducts(filters)` where `filters` comes from `searc
 
 ### Trade-offs
 
-Automatic keys remove the hand-maintained key arrays of `unstable_cache` and can't forget a closed-over variable, but you lose control over what is *not* in the key: anything the function closes over or receives counts. Keying on build ID makes deploys safe (no old-shape data reaching new code) at the cost of a cold cache after every deploy. And the default handler's per-process memory means request-time caching is a best-effort optimisation on serverless or multi-instance hosting; for shared, durable entries you configure `cacheHandlers`.
+Automatic keys remove the hand-maintained key arrays of `unstable_cache` and can't forget a closed-over variable, but you lose control over what is *not* in the key: anything the function closes over or receives counts. Keying on a hash of the code keeps deploys safe: changed code never reads entries written by the old version. The cost is that editing any imported module, or upgrading Next.js, also starts cold. And the default handler's per-process memory means request-time caching is a best-effort optimisation on serverless or multi-instance hosting; for shared, durable entries you configure `cacheHandlers`.

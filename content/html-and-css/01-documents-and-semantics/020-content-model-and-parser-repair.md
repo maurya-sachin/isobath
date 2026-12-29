@@ -1,6 +1,6 @@
 ---
 title: "What is HTML's content model, and what happens when you put a `<div>` inside a `<p>`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [content-model, content-categories, html-parser, parse-errors, implied-end
 related:
   - html-and-css/documents-and-semantics/doctype-and-rendering-modes
   - html-and-css/documents-and-semantics/semantic-elements
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://html.spec.whatwg.org/multipage/dom.html#content-models
   - https://html.spec.whatwg.org/multipage/dom.html#kinds-of-content

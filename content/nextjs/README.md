@@ -1,7 +1,7 @@
 # Next.js
 
 > **Track:** Frontend
-> **Status:** 🟡 in progress · **Published:** 12/50 · **Last verified:** 2026-12
+> **Status:** 🟡 in progress · **Published:** 17/50 · **Last verified:** 2026-12
 
 Next.js as a full-stack React framework: the App Router, rendering strategies, data fetching and caching, and deployment.
 Interviews for React roles increasingly assume it, and the hard questions are about where code runs and what gets cached.
@@ -22,7 +22,7 @@ Interviews for React roles increasingly assume it, and the hard questions are ab
 |---|---|---|
 | 01 | [App Router structure](01-app-router/) | 🟢 |
 | 02 | [Static, dynamic and prerendered](02-rendering/) | 🟢 |
-| 03 | [Cache Components](03-cache-components/) | 🔴 |
+| 03 | [Cache Components](03-cache-components/) | 🟢 |
 | 04 | [Caching without Cache Components](04-previous-caching/) | 🔴 |
 | 05 | [Mutations and revalidation](05-mutations/) | 🔴 |
 | 06 | [Navigation and prefetching](06-navigation/) | 🔴 |

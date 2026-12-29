@@ -1,6 +1,6 @@
 ---
 title: "What does shadow DOM encapsulate, and what crosses the boundary?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -14,9 +14,10 @@ related:
   - html-and-css/the-cascade/inheritance-and-global-keywords
   - html-and-css/the-cascade/cascade-sort-order
   - html-and-css/modern-css/custom-properties
-verified: 2026-10
+verified: 2026-12
 perishable:
   - ":host-context() works only in Chromium; Firefox 159 rejects it"
+  - "Reference target (shadowrootreferencetarget): Chrome 152+"
 sources:
   - https://dom.spec.whatwg.org/#shadow-trees
   - https://dom.spec.whatwg.org/#dom-element-attachshadow
@@ -25,8 +26,11 @@ sources:
   - https://dom.spec.whatwg.org/#dom-event-composed
   - https://drafts.csswg.org/css-shadow-1/#host-selector
   - https://drafts.csswg.org/css-shadow-1/#part
+  - https://drafts.csswg.org/css-shadow-1/#flattening
   - https://drafts.csswg.org/css-cascade-5/#cascade-context
   - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:host-context#browser_compatibility
+  - https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Reflected_attributes
+  - https://developer.chrome.com/release-notes/152
 tldr: >
   A shadow root is a separate node tree attached to a host. Outside selectors and
   `querySelector()` don't reach into it, its styles don't leak out, and its ids are its own. What
@@ -97,7 +101,7 @@ Chrome 156 and Firefox 159 logged the same.
 ## Follow-ups
 
 **Q:** How does a component stop the page's inherited styles getting in?
-**A:** `:host { all: initial; }` resets every property on the host, including inherited ones, so its tree starts from initial values. Custom properties are unaffected by `all`, so theming still works.
+**A:** `:host { all: initial; }` resets the host's properties, including inherited ones, so its tree starts from initial values. `all` skips `direction`, `unicode-bidi` and custom properties, so theming still works.
 
 **Q:** Where does focus go when an element inside a shadow root is focused?
 **A:** `document.activeElement` is the host (retargeted); `shadowRoot.activeElement` is the inner element. `:focus` matches both the inner element and the host, and `:focus-within` matches ancestors outside.
@@ -109,14 +113,14 @@ Chrome 156 and Firefox 159 logged the same.
 
 ### How it works
 
-A shadow root is a `DocumentFragment` whose *host* is an element. The document tree and each shadow tree are separate node trees; the browser renders the *flat tree*, in which the host's shadow tree replaces its children and each `<slot>` is replaced by the light-DOM nodes assigned to it. Selectors match within one tree, which is why encapsulation holds both ways, while inheritance follows the flat tree: a shadow tree's top-level elements inherit from the host, and slotted elements inherit from their slot.
+A shadow root is a `DocumentFragment` whose *host* is an element. The document tree and each shadow tree are separate node trees; the browser renders the *flat tree*, in which the host's shadow tree replaces its children and each `<slot>` holds the light-DOM nodes assigned to it, or its fallback. Selectors match within one tree, which is why encapsulation holds both ways, while inheritance follows the flat tree: a shadow tree's top-level elements inherit from the host, and slotted elements inherit from their slot.
 
 **Cascade.** CSS Cascade 5 adds *context* as a sort criterion, after origin and importance and before inline styles, layers and specificity. For normal declarations the outer tree wins; for `!important` the inner tree wins. So a component's `:host { padding: 10px }` is a default the page can override with `x-card { padding: 3px }`, while `:host { padding: 10px !important }` beats even a page rule marked `!important`. Chrome 156 and Firefox 159 resolved both cases that way.
 
 **Shadow selectors:**
 
 - `:host` matches the host from inside its shadow tree, `:host(.compact)` only when the host matches `.compact`.
-- `:host-context(.dark)` matches when the host or any shadow-including ancestor matches. Only Chromium supports it: Firefox 159 rejects it as invalid, and MDN's data lists no Safari support. Use a custom property or a host attribute instead.
+- `:host-context(.dark)` matches when the host or any shadow-including ancestor matches. Only Chromium supports it: Firefox 159 rejects it as invalid, MDN's data lists no Safari support, and MDN marks it deprecated. Use a custom property or a host attribute instead.
 - `::slotted(<compound>)` matches top-level slotted elements only (see templates and slots).
 - `::part(name)` matches elements with that `part` from outside, can be followed by state pseudo-classes and pseudo-elements, but not by combinators.
 
@@ -140,7 +144,7 @@ button.dispatchEvent(new CustomEvent('ping', { bubbles: true, composed: true }))
 
 - **Closed roots in `composedPath()`.** For a listener outside, nodes inside a closed shadow root are left out: the path starts at the host. With an open root the path starts at the inner node.
 - **One root per element.** Calling `attachShadow()` again throws `NotSupportedError`, except on a declarative shadow root of the same mode (see declarative shadow DOM).
-- **IDs and ARIA.** Id references (`for`, `aria-labelledby`, `aria-describedby`) don't cross the boundary in either direction, which is an accessibility problem for form controls inside components.
+- **IDs and ARIA.** Id references (`for`, `aria-labelledby`, `aria-describedby`) don't cross the boundary in either direction, which is an accessibility problem for form controls inside components. Two partial fixes: from inside, `input.ariaLabelledByElements = [label]` accepts elements of an outer tree; from outside, a *reference target* (`<template shadowrootreferencetarget="id">` or `root.referenceTarget`, Chrome 152+) forwards references to the host, such as `<label for>`, to an inner element.
 - **Shared styles.** `root.adoptedStyleSheets = [sheet]` with a constructed `CSSStyleSheet` shares one parsed sheet across every instance instead of a `<style>` per shadow root.
 
 ### Real-world scenario

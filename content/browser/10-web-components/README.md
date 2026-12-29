@@ -1,6 +1,6 @@
 # 10 — Web Components
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 The platform's component model: custom elements and their lifecycle, shadow DOM encapsulation, templates and slots, declarative shadow DOM, and custom elements that join forms.
 
@@ -28,11 +28,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How do custom elements work, including their lifecycle and upgrades?](010-custom-elements.md) | medium | 🟡 draft |
-| 020 | [What does shadow DOM encapsulate, and what crosses the boundary?](020-shadow-dom-encapsulation.md) | medium | 🟡 draft |
-| 030 | [How do `<template>` and `<slot>` work?](030-templates-and-slots.md) | medium | 🟡 draft |
-| 040 | [What is declarative shadow DOM, and why does it matter for server rendering?](040-declarative-shadow-dom.md) | medium | 🟡 draft |
-| 050 | [How can a custom element take part in a form?](050-form-associated-elements.md) | hard | 🟡 draft |
+| 010 | [How do custom elements work, including their lifecycle and upgrades?](010-custom-elements.md) | medium | 🟢 published |
+| 020 | [What does shadow DOM encapsulate, and what crosses the boundary?](020-shadow-dom-encapsulation.md) | medium | 🟢 published |
+| 030 | [How do `<template>` and `<slot>` work?](030-templates-and-slots.md) | medium | 🟢 published |
+| 040 | [What is declarative shadow DOM, and why does it matter for server rendering?](040-declarative-shadow-dom.md) | medium | 🟢 published |
+| 050 | [How can a custom element take part in a form?](050-form-associated-elements.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 ---
 title: "How do `cacheLife` profiles map to stale, revalidate and expire times?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,9 +11,9 @@ related:
   - nextjs/navigation/client-router-cache-stale-times
   - nextjs/mutations/isr-and-on-demand-revalidation
   - nextjs/mutations/revalidation-apis-compared
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "Preset profile values in Next.js 16.4.5"
+  - "Preset profile values in Next.js 16.5.3"
   - "default profile expire: docs say never, build shows 1y"
   - "Thresholds: expire under 5 min or stale under 30 s"
   - "Built-in handler drops runtime entries at revalidate"
@@ -40,15 +40,15 @@ tldr: >
 
 - **`stale`** (client): how long the client router may reuse the result with no request. Sent as `x-nextjs-stale-time`; the docs say the router enforces at least 30 s.
 - **`revalidate`** (server): after this, the entry is due for regeneration. Like ISR, a prerendered page is served stale while it regenerates in the background.
-- **`expire`** (server): after this, the old entry may not be served; the next request waits for fresh output. It must be greater than `revalidate`.
+- **`expire`** (server): after this, the old entry may not be served; the next request waits for fresh output. It can't be shorter than `revalidate`.
 
-Presets in Next.js 16.4.5 (`stale` / `revalidate` / `expire`): `default` 5 min / 15 min / 1 year; `seconds` 30 s / 1 s / 1 min; `minutes` 5 min / 1 min / 1 h; `hours` 5 min / 1 h / 1 day; `days` 5 min / 1 day / 1 week; `weeks` 5 min / 1 week / 30 days; `max` 5 min / 30 days / 1 year. You can pass an inline object, define named profiles under `cacheLife` in `next.config`, or redefine the presets.
+Presets in Next.js 16.5.3 (`stale` / `revalidate` / `expire`): `default` 5 min / 15 min / 1 year; `seconds` 30 s / 1 s / 1 min; `minutes` 5 min / 1 min / 1 h; `hours` 5 min / 1 h / 1 day; `days` 5 min / 1 day / 1 week; `weeks` 5 min / 1 week / 30 days; `max` 5 min / 30 days / 1 year. You can pass an inline object, define named profiles under `cacheLife` in `next.config`, or redefine the presets.
 
 For a prerendered page, the profile becomes the HTTP header: `Cache-Control: s-maxage=<revalidate>, stale-while-revalidate=<expire − revalidate>`.
 
 Short lifetimes change where content can live. `revalidate: 0`, `expire` under 5 minutes, or `stale` under 30 s exclude the scope from prerendering: it becomes a request-time hole that needs `<Suspense>`. Of the presets only `seconds` crosses a threshold.
 
-Nesting: a `use cache` without its own `cacheLife` takes the shortest lifetime of the caches inside it; an explicit `cacheLife` always wins.
+Nesting: in a `use cache` without its own `cacheLife`, inner caches can shorten each of the three `default` values separately, never extend them; an explicit `cacheLife` always wins.
 
 *Legacy:* in Next.js 15 these were `unstable_cacheLife` and `unstable_cacheTag`; 16.0 dropped the prefix.
 
@@ -70,7 +70,7 @@ export default async function Page() {
 }
 ```
 
-Next.js 16.4.5, `cacheComponents: true`, `next build && next start`. The route table showed `○ /isr  10s  5m`, and responses carried `x-nextjs-stale-time: 30` and `Cache-Control: s-maxage=10, stale-while-revalidate=290`. Eleven seconds after a fresh copy, a request returned the old `v3` instantly with `x-nextjs-cache: STALE`; three seconds later the page said `v4` with `HIT`. The 2-second fetch never delayed a response.
+Next.js 16.5.3, `cacheComponents: true`, `next build && next start`. The route table showed `○ /isr  10s  5m`, and responses carried `x-nextjs-stale-time: 30` and `Cache-Control: s-maxage=10, stale-while-revalidate=290`. Eleven seconds after a fresh copy, a request returned the old `v3` instantly with `x-nextjs-cache: STALE`; three seconds later the page said `v4` with `HIT`. The 2-second fetch never delayed a response.
 
 ## Pitfalls
 
@@ -85,7 +85,7 @@ Next.js 16.4.5, `cacheComponents: true`, `next build && next start`. The route t
 **A:** Not `Cache-Control`. It travels as `x-nextjs-stale-time` and only steers the client router; `s-maxage` and `stale-while-revalidate` come from `revalidate` and `expire`.
 
 **Q:** An outer `use cache` without `cacheLife` renders a `cacheLife('minutes')` child. What lifetime does it get?
-**A:** The child's. The route built as `1m 1h`: shorter inner lifetimes pull the implicit default down; longer ones can't extend it.
+**A:** The child's: the route built as `1m 1h`. Each value is compared separately, so an `'hours'` child built as `15m 1d`: `revalidate` stayed at the default and only `expire` shrank.
 
 **Q:** Does a Server Action's `revalidateTag` wait for `stale` to run out in the browser?
-**A:** No. The docs say a revalidation call from a Server Action clears the whole client cache immediately. Chapter 05 covers the revalidation APIs.
+**A:** It depends on the profile. With one that resolves to `expire: 0`, prefetched and back/forward pages are cleared at once, as with `updateTag`. With a nonzero `expire`, such as `'max'`, the docs say the client cache is left unchanged. Chapter 05 covers the revalidation APIs.

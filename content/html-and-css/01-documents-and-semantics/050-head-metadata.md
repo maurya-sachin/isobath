@@ -1,6 +1,6 @@
 ---
 title: "What belongs in `<head>`, and what do `charset`, `viewport`, and `<base>` change?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - html-and-css/documents-and-semantics/link-types
   - html-and-css/responsive-design/viewport-units
   - html-and-css/typography-colour-motion/dark-mode-color-scheme
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome 155's 980px layout viewport without a viewport tag
   - windows-1252 fallback observed for an en-US profile

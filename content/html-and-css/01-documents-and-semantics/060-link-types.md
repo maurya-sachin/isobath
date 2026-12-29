@@ -1,6 +1,6 @@
 ---
 title: "What do link types like `canonical`, `noopener`, and `nofollow` do?"
-status: draft
+status: published
 difficulty: easy
 frequency: 3
 core: false
@@ -8,7 +8,7 @@ tags: [link-types, rel, noopener, noreferrer, canonical, nofollow]
 related:
   - html-and-css/documents-and-semantics/head-metadata
   - html-and-css/documents-and-semantics/global-attributes
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome and Firefox disagree on relList.supports("canonical") for link
 sources:

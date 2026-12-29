@@ -1,6 +1,6 @@
 ---
 title: "How do `<template>` and `<slot>` work?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/web-components/declarative-shadow-dom
   - browser/the-dom/dom-tree-and-node-types
   - browser/observers/mutation-observer
-verified: 2026-10
+verified: 2026-12
 sources:
   - https://html.spec.whatwg.org/multipage/scripting.html#the-template-element
   - https://html.spec.whatwg.org/multipage/scripting.html#template-contents
@@ -30,7 +30,7 @@ tldr: >
 
 ## Answer
 
-**`<template>`** holds markup that isn't part of the page. The parser puts its children into `template.content`, a `DocumentFragment` owned by a separate *inert* document with no browsing context: nothing renders, `<script>`s don't run, images don't load, custom elements aren't upgraded, and `document.querySelector()` doesn't see it. You stamp copies with `template.content.cloneNode(true)` or `document.importNode(template.content, true)`; each copy becomes live when inserted, so its scripts and images run per copy. Parsing once and cloning many times is the point.
+**`<template>`** holds markup that isn't part of the page. The parser puts its children into `template.content`, a `DocumentFragment` owned by a separate *inert* document with no browsing context: nothing renders, `<script>`s don't run, images don't load, custom elements aren't upgraded, and `document.querySelector()` doesn't see it. You stamp copies with `template.content.cloneNode(true)` or `document.importNode(template.content, true)`; each copy's scripts run when it's inserted. Images in an imported copy start loading immediately, because it already belongs to the page's document. Parsing once and cloning many times is the point.
 
 **`<slot>`** lives in a shadow tree and marks where the host's own children (its *light DOM*) are rendered:
 
@@ -42,7 +42,7 @@ tldr: >
 
 Slotted nodes aren't moved: they stay in the light DOM, so page styles and queries still apply to them. Inside, `::slotted(<compound>)` styles them, but only top-level slotted elements, and outer page rules win over it. Events from slotted nodes travel through the slot, then up the shadow tree to the host.
 
-From script, `slot.assignedNodes()` (all nodes) and `slot.assignedElements()` (elements only) list the assignment, `{ flatten: true }` resolves nested slots and fallback, and `node.assignedSlot` goes the other way. The `slotchange` event fires on a slot when its assigned nodes change, in a microtask; it bubbles but isn't composed. With `attachShadow({ slotAssignment: 'manual' })`, the component chooses instead: `slot.assign(node1, node2)`.
+From script, `slot.assignedNodes()` (all nodes) and `slot.assignedElements()` (elements only) list the assignment, `{ flatten: true }` resolves nested slots and fallback, and `node.assignedSlot` goes the other way. The `slotchange` event fires on a slot when its assigned nodes (or the fallback of an empty slot) change, in a microtask; it bubbles but isn't composed. With `attachShadow({ slotAssignment: 'manual' })`, the component chooses instead: `slot.assign(node1, node2)`.
 
 ## Example
 
@@ -85,8 +85,8 @@ Chrome 156 and Firefox 159 logged the same. The `<em>` names a slot that doesn't
 
 - Expecting fallback content when the host's markup is indented. `<x-card>⏎  <span slot="title">…</span>⏎</x-card>` assigns two whitespace text nodes to the default slot, so its fallback doesn't render.
 - Expecting `::slotted(p)` to beat the page's `p` rules or reach descendants. Slotted elements belong to the outer tree, whose normal styles win; `::slotted(p span)` is invalid.
-- Expecting `slotchange` when slotted content changes. It fires only when the *set* of assigned nodes changes; editing an assigned node's text or children needs a `MutationObserver`.
-- Treating a template as harmless storage for untrusted markup. Its scripts and `onerror` handlers run as soon as a clone is inserted.
+- Expecting `slotchange` when slotted content changes. It fires when the *list* of assigned nodes changes, order included; editing an assigned node's text or children needs a `MutationObserver`.
+- Treating a template as harmless storage for untrusted markup. Scripts in a template the page parsed run when a clone is inserted, and in Chrome 159 an `<img onerror>` handler ran after `importNode()` alone, with nothing inserted.
 
 ## Follow-ups
 
@@ -97,7 +97,7 @@ Chrome 156 and Firefox 159 logged the same. The `<em>` names a slot that doesn't
 **A:** `cloneNode(true)` keeps the copy in the inert template document until it's inserted, so custom elements in it upgrade then. `document.importNode(content, true)` creates the copy in the page's document, so defined custom elements are upgraded immediately.
 
 **Q:** What does manual slot assignment change?
-**A:** The `slot` attribute is ignored; only nodes passed to `slot.assign()` are slotted, in the order given, and only while they're children of the host. Assigning another node doesn't throw, it just isn't slotted.
+**A:** The `slot` attribute is ignored; only nodes passed to `slot.assign()` are slotted, in the order given, and only while they're children of the host. Assigning another node doesn't throw; it's slotted only once it becomes a child.
 
 ## Exercises
 

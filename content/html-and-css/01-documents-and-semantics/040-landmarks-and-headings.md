@@ -1,6 +1,6 @@
 ---
 title: "How do landmarks and headings structure a page now that the outline algorithm is gone?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -8,9 +8,9 @@ tags: [landmarks, headings, document-outline, sectioning, hgroup, accessibility-
 related:
   - html-and-css/documents-and-semantics/semantic-elements
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - headingoffset and :heading unsupported in Chrome 155 and Firefox 158
+  - headingoffset in Firefox 162 and Safari 27.3, not in Chrome
   - Chrome 155 accessibility tree roles in the example
 sources:
   - https://html.spec.whatwg.org/multipage/sections.html#headings-and-outlines
@@ -23,6 +23,10 @@ sources:
   - https://www.w3.org/TR/html-aria/#el-header
   - https://www.w3.org/TR/html-aria/#el-section
   - https://www.w3.org/TR/html-aria/#el-form
+  - https://w3c.github.io/html-aam/
+  - https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162
+  - https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes
+  - https://caniuse.com/wf-heading-offset
 tldr: >
   Two separate structures. Landmarks (`header`, `nav`, `main`, `aside`, `footer`, `search`, named
   `section` and `form`) are regions users jump between. Headings form the outline, and since 2022
@@ -34,7 +38,7 @@ tldr: >
 
 A page has two navigable structures, and screen reader users use both.
 
-**Landmarks** are regions. Elements map to landmark roles (per *ARIA in HTML*): `header` → `banner` and `footer` → `contentinfo` when they're not inside `article`, `aside`, `main`, `nav` or `section`; `nav` → `navigation`; `main` → `main`; `aside` → `complementary`; `search` → `search`. A `section` or `form` becomes a `region` or `form` landmark only with an accessible name. When a page has two landmarks of the same type, such as primary and pagination `nav`, give each an `aria-label` so the list of landmarks can tell them apart.
+**Landmarks** are regions. Elements map to landmark roles (per *ARIA in HTML*): `header` → `banner` and `footer` → `contentinfo` when they're not inside `article`, `aside`, `main`, `nav` or `section`; `nav` → `navigation`; `main` → `main`; `aside` → `complementary` (`generic` in HTML-AAM when unnamed inside `article` or `section`); `search` → `search`. A `section` or `form` becomes a `region` or `form` landmark only with an accessible name. When a page has two landmarks of the same type, such as primary and pagination `nav`, give each an `aria-label` so the list of landmarks can tell them apart.
 
 **Headings** are the outline. HTML once specified an *outline algorithm* in which sectioning elements created nesting, so an `h1` inside a `section` counted as a level-2 heading. Browsers never implemented it for assistive technology, and in July 2022 WHATWG replaced it (PR #7829). Now the standard defines the outline as "all headings in a document, in tree order", each at its own level: `h2` is level 2 wherever it sits. The rules are that at least one heading should be level 1, and that each heading may go at most one level deeper than the one before it (`h2` → `h4` is non-conforming).
 
@@ -44,7 +48,7 @@ So in practice:
 - Sectioning elements group content and can give landmarks; they don't change heading levels.
 - `hgroup` wraps a heading with subtitle paragraphs; only the heading enters the outline.
 
-The standard now also defines `headingoffset` and `headingreset` attributes and a `:heading` pseudo-class for components that can't know their depth. `CSS.supports("selector(:heading)")` returned `false` in Chrome 155 and Firefox 158, and Chrome still exposed an `h1` inside `headingoffset="1"` as level 1, so don't rely on them yet.
+For components of unknown depth, the standard defines `headingoffset` and `headingreset` and a `:heading` pseudo-class: an `h1` inside `headingoffset="1"` becomes level 2. Firefox 162 and Safari 27.3 support the attributes; Chrome 155 still exposed that `h1` as level 1. Don't rely on them yet.
 
 ## Example
 

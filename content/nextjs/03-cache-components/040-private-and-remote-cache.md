@@ -1,6 +1,6 @@
 ---
 title: "When do you need `use cache: private` or `use cache: remote`?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,18 +10,20 @@ related:
   - nextjs/cache-components/cached-functions-and-request-data
   - nextjs/cache-components/cachelife-profiles
   - nextjs/deployment/multi-instance-hosting
-verified: 2026-11
+verified: 2026-12
 perishable:
   - "Without cacheHandlers.remote, remote uses the in-memory default"
   - "use cache: private has no server cache in production"
-  - "Nesting error text in Next.js 16.4.5"
+  - "Nesting error text in Next.js 16.5.3"
+  - "Remote entries survive deploys since 16.5, Turbopack builds only"
 sources:
   - https://nextjs.org/docs/app/api-reference/directives/use-cache-private
   - https://nextjs.org/docs/app/api-reference/directives/use-cache-private#request-apis-allowed-in-private-caches
-  - https://github.com/vercel/next.js/blob/v16.4.5/packages/next/src/server/request/connection.ts
   - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#how-use-cache-remote-differs-from-use-cache-and-use-cache-private
   - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#nesting-rules
   - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#persistence-across-deploys
+  - https://nextjs.org/docs/app/api-reference/directives/use-cache-remote#when-entries-are-not-reused
+  - https://nextjs.org/blog/next-16-5#cross-deployment-caching
   - https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers#handler-types
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#runtime-caching-considerations
 tldr: >
@@ -37,11 +39,11 @@ Plain `use cache` covers most needs: it fills the static shell at build time, an
 
 **`use cache: private`** is for code that must read request data inside the cached scope: `cookies()`, `headers()` and `searchParams` are allowed. `connection()` is not: it type-checks and builds, but throws at request time. The price is that nothing is shared. In production the result is not stored in a server cache across requests; matching calls within one request reuse it, and the client router keeps the rendered output for its `stale` time. It runs only at request time, so it is never in the static shell, and custom handlers can't be configured for it. The docs reserve it for compliance cases or code you can't refactor to pass values as arguments.
 
-**`use cache: remote`** keeps the same rules as `use cache` (no request APIs; pass values as arguments) but sends entries to the `remote` cache handler. Its value is at request time: content inside a `<Suspense>` hole runs on every request, and with per-instance memory, especially on serverless, hit rates are low. A shared store (Redis, a key-value service) gives every instance the same entries, protecting rate-limited or slow backends, at the cost of a network lookup per call and the storage bill. It pays off only when keys have few distinct values.
+**`use cache: remote`** keeps the same rules as `use cache` (no request APIs; pass values as arguments) but sends entries to the `remote` cache handler. It helps at request time: content inside a `<Suspense>` hole runs on every request, and with per-instance memory, especially on serverless, hit rates are low. A shared store (Redis, a key-value service) gives every instance the same entries, protecting rate-limited or slow backends, at the cost of a network lookup per call and the storage bill. It pays off only when keys have few distinct values.
 
-What it needs: a handler. Platforms can supply one; self-hosted, you set `cacheHandlers: { remote: … }` in `next.config`. Without one, Next.js 16.4.5 uses an in-memory LRU just like the default handler, so `remote` changes nothing.
+What it needs: a handler. Platforms can supply one; self-hosted, you set `cacheHandlers: { remote: … }` in `next.config`. Without one, Next.js 16.5.3 uses an in-memory LRU just like the default handler, so `remote` changes nothing.
 
-Neither survives a deploy: every key includes the build ID.
+Since 16.5, entries in a durable handler can also survive a deploy: in Turbopack builds the key holds a hash of the function's code, not the build ID.
 
 ## Example
 
@@ -70,7 +72,7 @@ export default function Page() {
 }
 ```
 
-Next.js 16.4.5, `next build && next start`: the route built as ◐ with `recs loading` in the shell. Requests with cookies `user=ann`, `user=ann`, `user=bo` printed `recs 1 1`, `recs 2 2`, `recs 1 1`: one run per request (two calls, one execution), and no reuse between requests.
+Next.js 16.5.3, `next build && next start`: the route built as ◐ with `recs loading` in the shell. Requests with cookies `user=ann`, `user=ann`, `user=bo` printed `recs 1 1`, `recs 2 2`, `recs 1 1`: one run per request (two calls, one execution), and no reuse between requests.
 
 ## Pitfalls
 
@@ -85,7 +87,7 @@ Next.js 16.4.5, `next build && next start`: the route built as ◐ with `recs lo
 **A:** With a small file-based handler as `cacheHandlers.remote`, port 3062 reused the entry port 3061 had written, and a restarted server reused it too. The plain `use cache` page on the same servers ran once per instance.
 
 **Q:** And after a rebuild?
-**A:** The same handler and store missed: the new build ID made a new key, and the store held two files. That's by design, so old-shaped data never reaches new code.
+**A:** In 16.5.3 a rebuild after an unrelated edit reused the stored entry. Editing the function's own module missed, so old-shaped data doesn't reach new code. A webpack build, or a cached function reading `process.env[key]`, missed after every rebuild.
 
 **Q:** Why does `private` take a `cacheLife`?
 **A:** Its `stale` sets how long the browser's router reuses the output, and the route uses the shortest `stale` among its entries. `stale: Infinity` keeps a request-dedup-only function from lowering it.

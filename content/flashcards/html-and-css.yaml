@@ -29,7 +29,7 @@
   question: html-and-css/documents-and-semantics/doctype-and-rendering-modes
 - id: quirks-tables-and-scrolling
   front: "What do tables and `document.scrollingElement` do in quirks mode?"
-  back: "Tables reset inherited font properties and text decoration doesn't propagate into them. `document.scrollingElement` is `body` rather than `html`."
+  back: "Tables reset inherited font properties and text decoration doesn't propagate into them. `document.scrollingElement` is `body` rather than `html` (`null` when `body` is potentially scrollable)."
   question: html-and-css/documents-and-semantics/doctype-and-rendering-modes
 - id: compat-mode-values
   front: "What do `document.compatMode` values `BackCompat` and `CSS1Compat` mean?"
@@ -160,8 +160,8 @@
   back: "As a child of `body` they are the `banner` and `contentinfo` landmarks. Inside `article`, `aside`, `main`, `nav` or `section` they are not."
   question: html-and-css/documents-and-semantics/semantic-elements
 - id: scoped-header-spec-disagreement
-  front: "What role does a `header` scoped inside `article` get per ARIA in HTML versus Chrome 155?"
-  back: "ARIA in HTML lists `generic`. The HTML-AAM editor's draft maps it to `sectionheader`, which Chrome 155 exposed. The two specs disagree."
+  front: "What role does a `header` scoped inside `article` get per ARIA in HTML, and in browsers?"
+  back: "ARIA in HTML lists `generic`. The HTML-AAM editor's draft maps it to `sectionheader`, which Chrome 155 exposed and Firefox uses since version 162. The two specs disagree."
   question: html-and-css/documents-and-semantics/semantic-elements
 - id: explicit-role-overrides
   front: "Can an explicit role override an element's implicit role?"
@@ -205,7 +205,7 @@
   question: html-and-css/documents-and-semantics/landmarks-and-headings
 - id: headingoffset-support
   front: "Can you rely on `headingoffset` and `:heading` today?"
-  back: "No. `CSS.supports(\"selector(:heading)\")` was `false` in Chrome 155 and Firefox 158, and Chrome still exposed an `h1` inside `headingoffset=\"1\"` as level 1."
+  back: "Not yet. Firefox 162 supports both (December 2026) and Safari 27.3 has `headingoffset`, but Chrome has neither: Chrome 155 still exposed an `h1` inside `headingoffset=\"1\"` as level 1."
   question: html-and-css/documents-and-semantics/landmarks-and-headings
 - id: sectioning-effect-on-headings
   front: "What do sectioning elements do, if not change heading levels?"
@@ -369,11 +369,11 @@
   question: html-and-css/documents-and-semantics/global-attributes
 - id: hidden-ua-display-none
   front: "Why does `.row { display: flex }` make a `hidden` element visible?"
-  back: "`hidden` is implemented by a UA stylesheet rule, `[hidden]:not([hidden=until-found i]) { display: none }`, and any author `display` rule beats a UA rule."
+  back: "`hidden` is implemented by a UA stylesheet rule, `[hidden]:not([hidden=until-found i]):not(embed) { display: none }`, and any author `display` rule beats a UA rule."
   question: html-and-css/documents-and-semantics/global-attributes
 - id: hidden-fix-display
   front: "How do you stop author `display` rules from overriding `hidden`?"
-  back: "Add `[hidden] { display: none !important; }` to your base styles, or never set `display` on elements you toggle with `hidden`."
+  back: "Add `[hidden]:not([hidden=\"until-found\" i]) { display: none !important; }` to your base styles, or never set `display` on elements you toggle. A plain `[hidden]` rule would break `until-found`."
   question: html-and-css/documents-and-semantics/global-attributes
 - id: hidden-until-found
   front: "How does `hidden=\"until-found\"` differ from plain `hidden`?"

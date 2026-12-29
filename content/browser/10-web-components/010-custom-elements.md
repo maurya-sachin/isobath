@@ -1,6 +1,6 @@
 ---
 title: "How do custom elements work, including their lifecycle and upgrades?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - browser/observers/mutation-observer
   - browser/web-components/shadow-dom-encapsulation
   - browser/web-components/form-associated-elements
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "moveBefore() and connectedMoveCallback: Chrome 133+, Firefox 144+, not Safari"
   - Customized built-in elements not supported in Safari

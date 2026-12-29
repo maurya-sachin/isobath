@@ -1,6 +1,6 @@
 ---
 title: "Why use semantic HTML, and when is a `div` the right element?"
-status: draft
+status: published
 difficulty: easy
 frequency: 5
 core: true
@@ -9,9 +9,9 @@ related:
   - html-and-css/documents-and-semantics/landmarks-and-headings
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
   - html-and-css/forms-dialog-popover/button-types-and-form-owner
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - Chrome 155 maps a scoped header to sectionheader
+  - Chrome 155 and Firefox 162 map a scoped header to sectionheader
   - ARIA in HTML lists generic for a scoped header
 sources:
   - https://html.spec.whatwg.org/multipage/dom.html#semantics-2
@@ -23,6 +23,7 @@ sources:
   - https://www.w3.org/TR/html-aria/#el-section
   - https://www.w3.org/TR/html-aria/#el-header
   - https://w3c.github.io/html-aam/#el-header
+  - https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162
 tldr: >
   A semantic element says what content is (`nav`, `button`, `article`, `h2`), and that meaning
   reaches browsers, assistive technology and search engines without extra code: an implicit ARIA
@@ -113,7 +114,7 @@ With the default filter ("interesting" nodes only), the `generic` nodes disappea
 
 ### Edge cases
 
-- **Context changes the role.** A `header` or `footer` that is a child of `body` is the page `banner`/`contentinfo` landmark; inside `article`, `aside`, `main`, `nav` or `section` it isn't. *ARIA in HTML* lists `generic` for the scoped case, while the HTML-AAM editor's draft maps it to `sectionheader`, which is what Chrome 155 exposed. The two specs disagree today.
+- **Context changes the role.** A `header` or `footer` that is a child of `body` is the page `banner`/`contentinfo` landmark; inside `article`, `aside`, `main`, `nav` or `section` it isn't. *ARIA in HTML* lists `generic` for the scoped case, while the HTML-AAM editor's draft maps it to `sectionheader`, which is what Chrome 155 exposed and Firefox has used since version 162 (December 2026). The two specs disagree today.
 - **`section` needs a name.** It is a `region` landmark only with an accessible name (`aria-label`, `aria-labelledby`); otherwise `generic`.
 - **`a` needs `href`.** `<a>` without `href` is `generic` and not focusable; with `href` it is a `link`.
 - **Explicit roles override implicit ones.** `<ul role="tablist">` is allowed, and the list semantics are replaced. *ARIA in HTML* says which overrides are allowed and warns against redundant ones such as `<nav role="navigation">`.

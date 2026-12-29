@@ -723,8 +723,8 @@
   back: "The function's return value, serialized with React's Server Components format (a component's entry is its rendered RSC output). It marks an async function, async component or whole file, and needs `cacheComponents: true` (Next.js 16)."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-key-parts
-  front: "What are the four parts of a `use cache` key, per the docs?"
-  back: "The build ID (or `deploymentId` if set), a function ID (a hash of where the function is defined), the serialized arguments (props for a component), and, in `next dev` only, an HMR hash."
+  front: "What are the parts of a `use cache` key, per the docs?"
+  back: "A function ID (hash of location and signature), the serialized arguments, a hash of the function's code, imports and Next.js version plus the environment variables it reads, and, in `next dev` only, an HMR hash. In dev, webpack builds or with dynamic `process.env` reads, the build ID replaces the code hash."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-closure-bound
   front: "How do values a cached function closes over affect its key?"
@@ -751,20 +751,20 @@
   back: "Results computed during `next build` go into the prerendered shell on disk. Request-time results go to the cache handler, by default an in-memory LRU per process, lost on restart and not shared between instances."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-class-instance-error
-  front: "What fails in 16.4.5 when a cached function reads a class instance argument, or calls a function argument?"
+  front: "What fails in 16.5.3 when a cached function reads a class instance argument, or calls a function argument?"
   back: "The build failed with `Cannot access id on the server. You cannot dot into a temporary client reference from a server component.` for the instance, and `Attempted to call a temporary Client Reference from the server but it is on the client.` for the function."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-url-argument
-  front: "What happened in 16.4.5 when a `URL` was passed to a cached function?"
+  front: "What happened in 16.5.3 when a `URL` was passed to a cached function?"
   back: "It didn't fail. Inside, it was a string (`typeof url` printed `string`, `url.pathname` was `undefined`), its href, and the page rendered an empty paragraph with no warning. The docs list class instances, functions, symbols and `URL` as unsupported."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-build-vs-request-reuse
-  front: "Does a build-time `use cache` result get reused by a request-time call with the same arguments in 16.4.5 under `next start`?"
+  front: "Does a build-time `use cache` result get reused by a request-time call with the same arguments in 16.5.3 under `next start`?"
   back: "No. `getItem('seed')` ran at build for a static page and ran again for a dynamic page. The build result lives in that page's prerendered HTML, not the in-memory handler."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-deploy-invalidates
-  front: "What happens to cache entries on deploy?"
-  back: "They are unreachable. The build ID is part of every key, so old-build entries, even in a remote handler, never match new keys."
+  front: "What happens to `use cache` entries on deploy?"
+  back: "In-memory entries are lost. Since 16.5, entries in a durable handler are reused in Turbopack builds while the function's code, imports, environment values and the Next.js version are unchanged. With webpack or dynamic `process.env` reads, they miss."
   question: nextjs/cache-components/use-cache-keys
 - id: uck-return-jsx
   front: "Can a `use cache` function return JSX, and can it take JSX as an argument?"
@@ -799,7 +799,7 @@
   back: "The smallest value that decides the output. A session ID makes one entry per user; a currency gives a handful shared by everyone."
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-example-runs
-  front: "In the 16.4.5 `getPrices(currency)` example, what ran for requests with `currency=USD`, `USD`, `EUR`?"
+  front: "In the 16.5.3 `getPrices(currency)` example, what ran for requests with `currency=USD`, `USD`, `EUR`?"
   back: "Only `RUN getPrices USD` and `RUN getPrices EUR`; the route built as `◐ /c-pass`."
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-private-escape
@@ -807,7 +807,7 @@
   back: "When refactoring isn't practical, or per-user data must stay out of shared server caches. It allows request APIs at the cost of no server-side reuse across requests."
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-static-route-build-error
-  front: "What happened in 16.4.5 when a cached function read `cookies()` on a static route?"
+  front: "What happened in 16.5.3 when a cached function read `cookies()` on a static route?"
   back: "The build failed: `Route \"/c-static\": `cookies()` can't be read inside `\"use cache\"`. Read it outside the cached function and pass what you need as an argument.`"
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-green-build-trap
@@ -819,8 +819,8 @@
   back: "The shell was already sent. The error happened while resuming the postponed boundary, after headers went out, so it surfaced as an error digest in the stream for the nearest error boundary."
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-pass-promise
-  front: "What happens in 16.4.5 if you pass the `cookies()` promise itself as a prop to a cached function?"
-  back: "The build stalled about 50 seconds, then failed with `A \"use cache\" function took too long during prerendering.` The docs still quote an older \"Filling a cache during prerender timed out\" message."
+  front: "What happens in 16.5.3 if you pass the `cookies()` promise itself as a prop to a cached function?"
+  back: "The build stalled for almost a minute (the docs give a 54-second default), then failed with `A \"use cache\" function took too long during prerendering.`"
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: cfrd-top-of-page-no-suspense
   front: "What is wrong with reading `cookies()` at the top of the page without `<Suspense>` under Cache Components?"
@@ -836,7 +836,7 @@
   question: nextjs/cache-components/cached-functions-and-request-data
 - id: clp-three-numbers
   front: "What are the three numbers in a `cacheLife` profile?"
-  back: "In seconds: `stale` (client router reuse with no request), `revalidate` (server: after this the entry is due for regeneration), `expire` (server: after this the old entry may not be served; must be greater than `revalidate`)."
+  back: "In seconds: `stale` (client router reuse with no request), `revalidate` (server: after this the entry is due for regeneration), `expire` (server: after this the old entry may not be served; can't be shorter than `revalidate`)."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-stale-header
   front: "How does `stale` reach the browser, and what does the router enforce?"
@@ -847,7 +847,7 @@
   back: "Past `revalidate`, it is served stale while regenerating in the background, like ISR. Past `expire`, the old entry may not be served and the next request waits for fresh output."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-presets
-  front: "What are the Next.js 16.4.5 presets (`stale` / `revalidate` / `expire`)?"
+  front: "What are the Next.js 16.5.3 presets (`stale` / `revalidate` / `expire`)?"
   back: "`default` 5m/15m/1y; `seconds` 30s/1s/1m; `minutes` 5m/1m/1h; `hours` 5m/1h/1d; `days` 5m/1d/1w; `weeks` 5m/1w/30d; `max` 5m/30d/1y (m = minutes, s = seconds, h = hours, d = days, w = weeks, y = year)."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-custom-profiles
@@ -860,7 +860,7 @@
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-cache-control
   front: "What `Cache-Control` header does a prerendered page get from its profile?"
-  back: "`s-maxage=<revalidate>, stale-while-revalidate=<expire − revalidate>`. For `{ stale: 30, revalidate: 10, expire: 300 }`, 16.4.5 sent `s-maxage=10, stale-while-revalidate=290`."
+  back: "`s-maxage=<revalidate>, stale-while-revalidate=<expire − revalidate>`. For `{ stale: 30, revalidate: 10, expire: 300 }`, 16.5.3 sent `s-maxage=10, stale-while-revalidate=290`."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-short-lifetimes
   front: "Which `cacheLife` values exclude a scope from prerendering, and which preset is affected?"
@@ -868,14 +868,14 @@
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-nesting
   front: "What lifetime does a `use cache` without its own `cacheLife` get when it contains other caches?"
-  back: "The shortest lifetime of the caches inside it; an explicit `cacheLife` always wins. An outer cache rendering a `cacheLife('minutes')` child built as `1m 1h`: shorter inner lifetimes pull the default down, longer ones can't extend it."
+  back: "Inner caches can shorten each `default` value separately but never extend it; an explicit `cacheLife` always wins. A `'minutes'` child built as `1m 1h`; an `'hours'` child as `15m 1d`, with `revalidate` still at the default."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-nested-short-error
   front: "What fails the build when a `seconds` cache is nested in a `use cache` with no `cacheLife`?"
   back: "``A nested `\"use cache\"` with a short `expire` (under 5 minutes) is inside an outer `\"use cache\"` that has no `cacheLife()`.``"
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-isr-observed
-  front: "In the 16.4.5 `/isr` example, what happened 11 seconds after a fresh copy with `revalidate: 10`?"
+  front: "In the 16.5.3 `/isr` example, what happened 11 seconds after a fresh copy with `revalidate: 10`?"
   back: "A request returned the old `v3` instantly with `x-nextjs-cache: STALE`; three seconds later the page said `v4` with `HIT`. The 2-second fetch never delayed a response. The route table showed `○ /isr  10s  5m`."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-request-time-no-swr
@@ -883,16 +883,16 @@
   back: "Not with the built-in handler. A cached function inside a `<Suspense>` hole (`revalidate: 5`, `expire: 15`) blocked for the full 2 s once past `revalidate`, since the handler drops entries at `revalidate`. The docs say a custom handler may serve them until `expire`."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-default-never-expires
-  front: "The docs say `default` never expires. What did 16.4.5 show?"
+  front: "The docs say `default` never expires. What did 16.5.3 show?"
   back: "The build printed `15m 1y`, and the header was `stale-while-revalidate=31535100`, one year minus 900 s."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-stale-under-30-built
-  front: "How did a `cacheLife({ stale: 10 })` cache inside `<Suspense>` build in 16.4.5?"
+  front: "How did a `cacheLife({ stale: 10 })` cache inside `<Suspense>` build in 16.5.3?"
   back: "As ◐ with its fallback in the shell: any `stale` under 30 s can't be prerendered."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-action-revalidate
   front: "Does a Server Action's `revalidateTag` wait for `stale` to run out in the browser?"
-  back: "No. The docs say a revalidation call from a Server Action clears the whole client cache immediately."
+  back: "It depends on the profile. One that resolves to `expire: 0` clears prefetched and back/forward pages at once. A nonzero `expire`, such as `'max'`, leaves the client cache unchanged, per the docs."
   question: nextjs/cache-components/cachelife-profiles
 - id: clp-legacy-prefix
   front: "What were `cacheLife` and `cacheTag` called in Next.js 15?"
@@ -915,7 +915,7 @@
   back: "Compliance cases, or code you can't refactor to pass values as arguments."
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-private-observed
-  front: "In the 16.4.5 `getRecs` example with cookies `user=ann`, `ann`, `bo`, what was printed?"
+  front: "In the 16.5.3 `getRecs` example with cookies `user=ann`, `ann`, `bo`, what was printed?"
   back: "`recs 1 1`, `recs 2 2`, `recs 1 1`: one run per request (two calls, one execution), and no reuse between requests."
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-private-not-per-user-cache
@@ -935,7 +935,7 @@
   back: "At request time, content in a `<Suspense>` hole runs on every request, and per-instance memory (especially serverless) gives low hit rates. A shared store (Redis, key-value service) gives every instance the same entries, protecting slow or rate-limited backends, at the cost of a network lookup per call and storage. It pays off only when keys have few distinct values."
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-remote-no-handler
-  front: "What does `use cache: remote` do in 16.4.5 self-hosted with no `cacheHandlers.remote`?"
+  front: "What does `use cache: remote` do in 16.5.3 self-hosted with no `cacheHandlers.remote`?"
   back: "It uses an in-memory LRU like the default handler, so `remote` changes nothing. Ports 3041 and 3042 each ran the function once, and a restart ran it again."
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-remote-configured
@@ -944,7 +944,7 @@
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-remote-rebuild
   front: "What happened to a remote handler's entries after a rebuild?"
-  back: "They missed: the new build ID made a new key, and the store held two files. That is by design, so old-shaped data never reaches new code."
+  back: "In 16.5.3, an unrelated edit and rebuild reused the entry; editing the function's module missed. Webpack builds, or cached code reading `process.env[key]`, missed after every rebuild, because their keys include the build ID."
   question: nextjs/cache-components/private-and-remote-cache
 - id: prc-nesting-error
   front: "What happens when a `private` function is called inside a `remote` one?"
@@ -972,7 +972,7 @@
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-use-cache-persistent
   front: "How long does a `use cache` result live and who shares it?"
-  back: "It is serialized into a cache handler (default: in-process memory) and reused by later requests and other routes until its `cacheLife` runs out or a `cacheTag` is invalidated. Entries don't survive a new build."
+  back: "It is serialized into a cache handler (default: in-process memory) and reused by later requests and other routes until its `cacheLife` runs out or a `cacheTag` is invalidated. Only a durable handler can keep entries across deploys."
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-unstable-cache-key
   front: "What forms an `unstable_cache` key?"
@@ -980,7 +980,7 @@
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-unstable-cache-persist
   front: "Where does `unstable_cache` store entries, and does it survive a deploy?"
-  back: "In Next's data cache (on disk under `next start`, in `.next/cache/fetch-cache`, one file per key). The docs say it persists across deployments, which `use cache` does not. On hosting that wipes `.next`, persistence depends on the platform's data cache."
+  back: "In Next's data cache (on disk under `next start`, in `.next/cache/fetch-cache`, one file per key). The docs say it persists across deployments; `use cache` needs a durable handler for that. On hosting that wipes `.next`, persistence depends on the platform's data cache."
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-unstable-cache-with-cc
   front: "Does `unstable_cache` still work with Cache Components, and how does the migration guide map its options?"
@@ -988,15 +988,15 @@
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-combine
   front: "When do you use each of the three caches together?"
-  back: "`use cache` for what can be reused across users, React's `cache` for per-request dedup of uncached or request-specific reads, `unstable_cache` only when data must outlive a deploy."
+  back: "`use cache` for what can be reused across users, React's `cache` for per-request dedup of uncached or request-specific reads, `unstable_cache` only when data must outlive a deploy and `use cache` entries can't, as in webpack builds."
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-observed-counters
-  front: "In the 16.4.5 test, how did the counters for react, uc and usecache move across a second request, a restart and a rebuild?"
+  front: "In the 16.5.3 test, how did the counters for react, uc and usecache move across a second request, a restart and a rebuild?"
   back: "Second request: `react=2,2 uc=1,1 usecache=1,1`. After restart: `react=3,3 uc=1,1 usecache=2,2`. After a fresh `next build`: `react=4,4 uc=1,1 usecache=3,3`. Only `uc` outlived the rebuild."
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-react-cache-twice
-  front: "How often did Next.js 16.4.5 run a React `cache` function body per request?"
-  back: "Twice on most requests (apparently a second render pass with its own `cache` scope), though the one `fetch` inside was made once."
+  front: "If two modules each call React's `cache(fn)` with the same `fn`, do they share results?"
+  back: "No. Each `cache(fn)` call returns a new memoized function with its own cache. Export one memoized function and import it everywhere."
   question: nextjs/cache-components/use-cache-vs-other-caches
 - id: ucvo-isolated-scope
   front: "Can a parent share data into a `use cache` function through React's `cache`?"

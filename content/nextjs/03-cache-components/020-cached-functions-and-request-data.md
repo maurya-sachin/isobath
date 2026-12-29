@@ -1,6 +1,6 @@
 ---
 title: "Why can't a cached function read `cookies()`, and how do you pass request data into one?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -10,10 +10,10 @@ related:
   - nextjs/cache-components/private-and-remote-cache
   - nextjs/rendering/async-request-apis
   - nextjs/rendering/partial-prerendering-shell
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "Error text for next-request-in-use-cache in Next.js 16.4.5"
-  - "Prerender cache-fill timeout message differs from the docs' wording"
+  - "Error text for next-request-in-use-cache in Next.js 16.5.3"
+  - "Build hang times out after 54 seconds by default"
 sources:
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#request-time-apis
   - https://nextjs.org/docs/app/api-reference/directives/use-cache#build-hangs-cache-timeout
@@ -28,7 +28,7 @@ tldr: >
 
 ## Answer
 
-A `use cache` function's key is built from its build ID, its identity and its **arguments**. Its output is reused for every later call with the same key, by any user, and it may be computed during `next build`, when no request exists. If the body could call `cookies()` or `headers()`, the result would depend on something that isn't in the key: user A's cookie would decide what user B sees. So Next.js forbids it. `cookies()`, `headers()`, `searchParams` and `connection()` all throw inside a cached scope, and the rule follows the call stack: a helper that reads `headers()` fails the same way when a cached function calls it. `draftMode().isEnabled` is the documented exception.
+A `use cache` function's key is built from its identity, its code and its **arguments**. Its output is reused for every later call with the same key, by any user, and it may be computed during `next build`, when no request exists. If the body could call `cookies()` or `headers()`, the result would depend on something that isn't in the key: user A's cookie would decide what user B sees. So Next.js forbids it. `cookies()`, `headers()`, `searchParams` and `connection()` all throw inside a cached scope, and the rule follows the call stack: a helper that reads `headers()` fails the same way when a cached function calls it. `draftMode().isEnabled` is the documented exception.
 
 The fix is to move the read up one level and pass the value down:
 
@@ -70,13 +70,13 @@ export default function Page() {
 }
 ```
 
-Next.js 16.4.5, `next build && next start`: the route built as `◐ /c-pass`. Requests with `currency=USD`, `USD`, `EUR` logged `RUN getPrices USD` and `RUN getPrices EUR` only.
+Next.js 16.5.3, `next build && next start`: the route built as `◐ /c-pass`. Requests with `currency=USD`, `USD`, `EUR` logged `RUN getPrices USD` and `RUN getPrices EUR` only.
 
 ## Pitfalls
 
 - Reading `cookies()` inside the cached function. On a static route the build failed: ``Route "/c-static": `cookies()` can't be read inside `"use cache"`. Read it outside the cached function and pass what you need as an argument.``
 - Trusting a green build. A helper reading `headers()`, called from a cached function on a ◐ route, built fine; every request then failed in the hole with the same message, served with status 200.
-- Passing `cookies()` (the promise) as a prop. The build stalled for about 50 seconds, then failed with ``A `"use cache"` function took too long during prerendering.`` (the docs still quote an older "Filling a cache during prerender timed out" message).
+- Passing `cookies()` (the promise) as a prop. The build stalled for almost a minute (the docs give a 54-second default), then failed with ``A `"use cache"` function took too long during prerendering.``
 - Doing the read at the top of the page without `<Suspense>`. Cache Components rejects request data outside a boundary.
 
 ## Follow-ups

@@ -1,6 +1,6 @@
 ---
 title: "How do `data-*`, `hidden`, and other global and boolean attributes behave?"
-status: draft
+status: published
 difficulty: easy
 frequency: 2
 core: false
@@ -9,7 +9,7 @@ related:
   - html-and-css/forms-dialog-popover/details-and-summary
   - html-and-css/forms-dialog-popover/popover-attribute
   - html-and-css/documents-and-semantics/semantic-elements
-verified: 2026-10
+verified: 2026-12
 perishable:
   - hidden=until-found support checked in Chrome 155 and Firefox 158
 sources:
@@ -20,6 +20,7 @@ sources:
   - https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute
   - https://html.spec.whatwg.org/multipage/interaction.html#ancestor-revealing-algorithm
   - https://html.spec.whatwg.org/multipage/rendering.html#hidden-elements
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden
 tldr: >
   Global attributes (`id`, `class`, `lang`, `title`, `hidden`, `tabindex`, `data-*`…) work on every
   element. A boolean attribute is true when present, whatever its value, so `disabled="false"`
@@ -33,7 +34,7 @@ tldr: >
 
 **Boolean attributes** (`disabled`, `checked`, `required`, `inert`, `open`…) are true when present and false when absent. The value doesn't matter: `disabled="false"` still disables. A valid value is the empty string or the attribute's own name. To turn one off, remove it (`removeAttribute`, or set the IDL property to `false`). Don't confuse them with **enumerated** attributes like `contenteditable`, `spellcheck` and `draggable`, where `"false"` is a real keyword.
 
-**`hidden`** is now enumerated: `hidden`, `""` or any invalid value means *Hidden*, and `until-found` means *Hidden Until Found*. Hidden content isn't rendered, and the standard implements that through the UA stylesheet, `[hidden]:not([hidden=until-found i]) { display: none }`. Any author `display` rule beats a UA rule, so `.row { display: flex }` makes a hidden row visible again. `until-found` uses `content-visibility: hidden` instead, so find-in-page and fragment navigation can reach the content: the browser fires `beforematch` and removes the attribute before scrolling to it.
+**`hidden`** is now enumerated: `hidden`, `""` or any invalid value means *Hidden*, and `until-found` means *Hidden Until Found*. Hidden content isn't rendered, and the standard implements that through the UA stylesheet, `[hidden]:not([hidden=until-found i]):not(embed) { display: none }`. Any author `display` rule beats a UA rule, so `.row { display: flex }` makes a hidden row visible again. `until-found` uses `content-visibility: hidden` instead, so find-in-page and fragment navigation can reach the content: the browser fires `beforematch` and removes the attribute before scrolling to it.
 
 **`data-*`** attributes hold private data for the page's own scripts. Names must have something after `data-`, and the parser lowercases attribute names, so `data-userId` becomes `data-userid`. `element.dataset` maps `data-product-id` to `dataset.productId`; values are always strings, writing `dataset.orderCount = 3` creates `data-order-count="3"`, and `delete` removes the attribute. They are not for metadata meant for other software; that's what microdata or a standard attribute is for.
 
@@ -70,7 +71,7 @@ Chrome 155 and Firefox 158 printed the same.
 ## Pitfalls
 
 - Writing `disabled="false"` in a template or calling `setAttribute("hidden", false)`. Any value counts as present; set the IDL property or remove the attribute.
-- Giving a `hidden` element a class with `display: flex`. Add `[hidden] { display: none !important; }` to your base styles, or never set `display` on elements you toggle with `hidden`.
+- Giving a `hidden` element a class with `display: flex`. Add `[hidden]:not([hidden="until-found" i]) { display: none !important; }` to your base styles, or never set `display` on elements you toggle with `hidden`. A plain `[hidden]` rule would break `until-found`: an element with `display: none` can't be revealed.
 - Reading `data-*` values as numbers or booleans. `dataset.productId` was the string `"7"`; parse it.
 - Using camelCase in the attribute name. `data-userId` is stored as `data-userid`, so the key is `dataset.userid`, not `dataset.userId`.
 

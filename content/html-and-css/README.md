@@ -2,7 +2,7 @@
 
 > **Covers:** Chrome 155–156 and Firefox 158–159 on macOS; Safari from compat data only
 > **Track:** Frontend
-> **Status:** 🔴 planned · **Published:** 0/61 · **Last verified:** —
+> **Status:** 🟡 in progress · **Published:** 7/61 · **Last verified:** 2026-12
 
 Markup and styling as the platform defines them: semantic HTML, forms, the cascade, and layout.
 Interviews use them to separate engineers who understand layout from those who adjust values until it looks right.
@@ -21,7 +21,7 @@ None — this track stands on its own.
 <!-- generated:chapters:start -->
 | # | Chapter | Status |
 |---|---|---|
-| 01 | [Documents and semantics](01-documents-and-semantics/) | 🔴 |
+| 01 | [Documents and semantics](01-documents-and-semantics/) | 🟢 |
 | 02 | [Forms, dialog, and popover](02-forms-dialog-popover/) | 🔴 |
 | 03 | [The cascade](03-the-cascade/) | 🔴 |
 | 04 | [Box model and formatting contexts](04-box-model-and-formatting/) | 🔴 |

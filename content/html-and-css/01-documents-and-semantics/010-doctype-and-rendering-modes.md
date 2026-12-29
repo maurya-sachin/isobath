@@ -1,6 +1,6 @@
 ---
 title: "What does `<!DOCTYPE html>` do, and what are quirks and standards modes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
   - html-and-css/documents-and-semantics/head-metadata
   - html-and-css/box-model-and-formatting/line-boxes-and-vertical-align
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Chrome 155 and Firefox 158 outputs in the example
 sources:
@@ -21,6 +21,7 @@ sources:
   - https://html.spec.whatwg.org/multipage/rendering.html#tables-2
   - https://drafts.csswg.org/selectors-4/#class-html
   - https://drafts.csswg.org/cssom-view/#dom-document-scrollingelement
+  - https://developer.mozilla.org/en-US/docs/Web/API/Document/scrollingElement
 tldr: >
   The doctype carries no version and loads no DTD; it only switches the parser out of quirks mode.
   Every document has a mode: no-quirks (standards), limited-quirks, or quirks. A missing or old
@@ -47,7 +48,7 @@ What quirks mode changes is collected in the Quirks Mode Standard, plus a few ru
 - Percentage heights look past `auto`-height ancestors, and `body` stretches to fill the viewport.
 - Tables reset inherited font properties (HTML's quirks-mode UA styles), and text decoration doesn't propagate into them.
 - Class and ID selectors match case-insensitively (Selectors 4).
-- `document.scrollingElement` is `body`, not `html` (CSSOM View).
+- `document.scrollingElement` is `body`, not `html`, or `null` when `body` is potentially scrollable (CSSOM View).
 
 You can read the mode from `document.compatMode`: `"BackCompat"` for quirks, `"CSS1Compat"` for both no-quirks and limited-quirks. Every new page should start with `<!DOCTYPE html>`; quirks mode exists so pages from the 1990s keep rendering as their authors saw them.
 

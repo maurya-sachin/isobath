@@ -1,6 +1,6 @@
 ---
 title: "How can a custom element take part in a form?"
-status: draft
+status: published
 difficulty: hard
 frequency: 2
 core: false
@@ -10,7 +10,7 @@ related:
   - html-and-css/forms-dialog-popover/form-submission
   - html-and-css/forms-dialog-popover/constraint-validation
   - html-and-css/forms-dialog-popover/button-types-and-form-owner
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "ElementInternals form APIs: Chrome 77+, Firefox 98+, Safari 16.4+"
 sources:
