@@ -1,6 +1,6 @@
 ---
 title: "What does `ResizeObserver` report, and what is the loop error?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/html-event-loop/rendering-steps
   - browser/rendering-pipeline/forced-synchronous-layout
   - html-and-css/responsive-design/container-queries
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "devicePixelContentBoxSize: Chrome 84, Firefox 108, not Safari"
   - "Chrome 156 doesn't print the loop error to the console"

@@ -1,6 +1,6 @@
 ---
 title: "What are React Server Components, and how do they differ from server rendering?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -13,7 +13,7 @@ related:
   - react/suspense/use-api
   - react/rendering-model/jsx-and-elements
   - react/context-and-composition/context-propagation
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Payload row format (`I`, `$L`) is react-server-dom-webpack 19.3.1's"
   - "Hooks exported by React's react-server build in 19.3.1"
@@ -41,7 +41,7 @@ tldr: >
 
 ## Answer
 
-A **Server Component** is a component that renders in a separate environment before the client app runs: once at build time, or on a web server per request. It's the default in an RSC app; there's no directive for it (`"use server"` is for Server Functions).
+A **Server Component** is a component that renders ahead of time, in an environment separate from the client app and the SSR server: once at build time, or on a web server per request. It's the default in an RSC app; there's no directive for it (`"use server"` is for Server Functions).
 
 What it can do:
 
@@ -99,7 +99,7 @@ renderToPipeableStream(<Root tree={tree} />); // Root returns use(tree)
 **A:** No. The docs say async components aren't supported on the client. A Server Component can start a promise and pass it as a prop; the Client Component reads it with `use`, suspending until it resolves.
 
 **Q:** Can a Server Component use `useId`?
-**A:** Yes, in a non-async one: it produced `_S_1_` in the test. The `useId` docs say it can't be used in async Server Components yet.
+**A:** Yes, in a non-async one: it produced `_S_1_` in the test. The `useId` docs say it can't be used in async Server Components yet; in 19.3.1, calling it after an `await` failed the render.
 
 **Q:** Why do frameworks pin React versions for RSC?
 **A:** The docs say Server Components themselves are stable in React 19, but the bundler-facing APIs that implement them don't follow semver and may break between 19.x minors.

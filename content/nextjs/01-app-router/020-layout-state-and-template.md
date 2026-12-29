@@ -1,6 +1,6 @@
 ---
 title: "Why does a layout keep its state on navigation, and when do you need `template.js`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,9 +10,9 @@ related:
   - react/reconciliation/preserving-and-resetting-state
   - react/reconciliation/activity
   - nextjs/navigation/state-retained-on-back-navigation
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "Cache Components keeps up to 3 visited routes hidden (Next.js 16.4)"
+  - "Cache Components preserves up to 3 routes, the visible one included (16.5.3)"
   - "router.bfcacheId as the reset key under Cache Components"
 sources:
   - https://nextjs.org/docs/app/getting-started/linking-and-navigating#client-side-transitions
@@ -37,7 +37,7 @@ A `<Link>` navigation doesn't reload the document. Next.js compares the old and 
 
 Use a template when something should start fresh per page while living above it: an enter animation, an effect that must re-run for each page, or form state to clear. Often a `key` on one component is enough (`<Form key={id} />`); a template keys the whole subtree.
 
-With **Cache Components** (`cacheComponents: true`) there's a second layer. Next.js hides the route you leave with React `<Activity>` instead of unmounting it, and keeps up to three. Returning by `<Link>` or Back brings the old template instance back, state included: the template still resets on a *first* visit, not on a return. To reset on every fresh push while keeping Back/Forward restoration, the docs recommend keying on `useRouter().bfcacheId`.
+With **Cache Components** (`cacheComponents: true`) there's a second layer. Next.js hides the route you leave with React `<Activity>` instead of unmounting it, and preserves up to three routes, the visible one included. Returning by `<Link>` or Back brings the old template instance back, state included: the template still resets on a *first* visit, not on a return. To reset on every fresh push but restore on Back/Forward, you can key on `useRouter().bfcacheId`; the docs call that a last resort and prefer resetting in an event handler or keying on your data.
 
 ## Example
 

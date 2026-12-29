@@ -1,6 +1,6 @@
 ---
 title: "What causes hydration mismatches, and how do you fix them?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -13,7 +13,7 @@ related:
   - react/suspense/use-api
   - react/suspense/error-boundaries
   - html-and-css/documents-and-semantics/content-model-and-parser-repair
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "React 19.3.1 doesn't patch mismatched attributes"
   - "`browser` from react-dom added in React 19.3"
@@ -51,7 +51,7 @@ Hydration assumes the client's first render matches the server HTML. A **mismatc
 - Values that change between renders: `Date.now()`, `Math.random()`, a date formatted in the server's time zone or locale.
 - Different data: the client fetched newer data instead of reusing the server's.
 - Invalid nesting: the server sends `<p><div>`, the HTML parser closes the `<p>`, and the DOM no longer matches the tree.
-- Nodes injected by extensions, or whitespace around the HTML inside the root container.
+- Nodes injected by extensions, or whitespace before the HTML inside the root container.
 
 **What React does** (React 19.3.1, measured):
 
@@ -95,7 +95,7 @@ Development build of React 19.3.1 in Chrome 156 and Firefox 159. Development als
 ## Pitfalls
 
 - Fixing a mismatch with `typeof window` in render. That *is* the mismatch; move the browser-only part into an Effect or behind `use(browser())`.
-- Spreading `suppressHydrationWarning` on a parent. It doesn't reach children: on a `<div>` around the differing `<p>`, the error still fired and the subtree was re-rendered.
+- Putting `suppressHydrationWarning` on a parent. It doesn't reach children: on a `<div>` around the differing `<p>`, the error still fired and the subtree was re-rendered.
 - Ignoring attribute warnings because nothing crashed. The server's `class` stayed on the element in both builds: wrong styling with no error in production.
 - Generating ids with a counter. Hydration order can differ from server order; `useId` matched (`_R_0_` on both sides).
 
@@ -105,7 +105,7 @@ Development build of React 19.3.1 in Chrome 156 and Firefox 159. Development als
 **A:** Up to the nearest `<Suspense>` boundary. With `<b>` outside a boundary and the mismatching `<p>` inside it, `<b>` kept its server node and the boundary's nodes were recreated. Without a boundary, every node in the root was recreated.
 
 **Q:** Do browser extensions cause mismatches?
-**A:** Less since React 19, which skips unexpected tags in `<head>` and `<body>` when hydrating the document. A `<div>` injected at the start of `<body>`, or a `<style>` in `<head>`, caused no error. One injected inside `<main>` failed hydration, and the client render removed it.
+**A:** Less since React 19, which skips unexpected tags directly in `<head>` and `<body>`. A `<div>` injected before the app's `<main>` caused no error. Before an app root that was itself a `<div>`, or inside `<main>`, it failed hydration and the client render removed it.
 
 **Q:** What does `<p><div>` look like after the parser?
 **A:** The server sent `<p>a<div>b</div></p>`; the DOM held `<p>a</p><div>b</div><p></p>`. Development warned "In HTML, <div> cannot be a descendant of <p>. This will cause a hydration error.", then hydration failed and the client re-rendered.

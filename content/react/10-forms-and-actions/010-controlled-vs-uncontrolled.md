@@ -1,6 +1,6 @@
 ---
 title: "What is the difference between controlled and uncontrolled inputs?"
-status: draft
+status: published
 difficulty: medium
 frequency: 5
 core: true
@@ -15,7 +15,7 @@ related:
   - react/forms-and-actions/actions
   - html-and-css/forms-dialog-popover/form-submission
   - html-and-css/forms-dialog-popover/input-types-and-autofill
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Warning texts as printed by React 19.3.1 development builds"
 sources:
@@ -46,7 +46,7 @@ tldr: >
 
 The difference is who owns the current value.
 
-**Uncontrolled:** the DOM does. `<input name="city" defaultValue="Paris" />` sets the initial value once; after that the browser keeps whatever the user types. You read it when you need it: from a ref, or with `FormData` when the form is submitted. Changing `defaultValue` in a later render doesn't change what's displayed.
+**Uncontrolled:** the DOM does. `<input name="city" defaultValue="Paris" />` sets the initial value once; after that the browser keeps whatever the user types. You read it when you need it: from a ref, or with `FormData` when the form is submitted. Changing `defaultValue` in a later render doesn't change a field that already has a value.
 
 **Controlled:** React state does. `<input value={name} onChange={(e) => setName(e.target.value)} />` displays exactly `name`. After each change event React re-renders and then resets the DOM to the `value` prop, so if your handler doesn't store the new text, the keystroke is undone. Use it when the UI depends on the value while the user types: live validation, a character count, fields that appear conditionally, formatting, or a "Clear" button.
 
@@ -92,7 +92,7 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, t
 - Initialising state with `useState()` or `null` from an API. The input starts uncontrolled; use `''` or `value={text ?? ''}`.
 - Setting the state after an `await` or a timer. The caret jumped to the end, and fast typing lost characters.
 - Transforming in `onChange`, such as `setCode(e.target.value.toUpperCase())`. Typing in the middle sent the caret to the end.
-- Expecting a new `defaultValue` to update the field. Remount it with a `key`, or make it controlled.
+- Expecting a new `defaultValue` to update the field reliably. Remount it with a `key`, or make it controlled.
 
 ## Follow-ups
 
@@ -125,7 +125,7 @@ function updateInput(node, value) {
 
 With a synchronous `setName(e.target.value)`, the flush renders the new value, which already matches the DOM, so React writes nothing and the caret stays where the user put it. When the handler sets nothing, or sets it later, the committed `value` is still the old one. React writes the old value back, and the HTML `value` setter moves the caret to the end whenever the value changes. When the late update arrives, React writes again.
 
-Uncontrolled inputs get one write, at mount: React assigns `node.value` from `defaultValue`. That assignment sets the browser's dirty value flag, so later `defaultValue` changes only update the `value` attribute. In the test, rendering `defaultValue="two"` over an untouched `"one"` field left `"one"` on screen and `value="two"` in the attribute.
+Uncontrolled inputs get at most one write, at mount: React assigns `node.value` from a non-empty `defaultValue`. That assignment sets the browser's dirty value flag, so later `defaultValue` changes only update the `value` attribute. In the test, rendering `defaultValue="two"` over an untouched `"one"` field left `"one"` on screen and `value="two"` in the attribute. With an empty or missing `defaultValue` React assigns nothing, so an untouched field did switch to `"two"`.
 
 ### Edge cases
 

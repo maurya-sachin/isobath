@@ -1,6 +1,6 @@
 # 07 — Workers
 
-> **Status:** 🔴 planned · **Published:** 0/5 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 5/5 · **Last verified:** 2026-12
 
 Running script off the main thread: dedicated workers, what `postMessage` can send, the service worker lifecycle and fetch interception, and talking between tabs.
 
@@ -28,11 +28,11 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What are Web Workers, and what can't they do?](010-web-workers.md) | medium | 🟡 draft |
-| 020 | [What does `postMessage()` copy, what can it transfer, and what can't it send?](020-structured-clone-and-transfer.md) | medium | 🟡 draft |
-| 030 | [How does the service worker lifecycle work, and how do updates reach users?](030-service-worker-lifecycle.md) | hard | 🟡 draft |
-| 040 | [How does a service worker intercept requests, and which caching strategies are common?](040-service-worker-caching.md) | medium | 🟡 draft |
-| 050 | [How do tabs of the same site talk to each other?](050-cross-tab-communication.md) | medium | 🟡 draft |
+| 010 | [What are Web Workers, and what can't they do?](010-web-workers.md) | medium | 🟢 published |
+| 020 | [What does `postMessage()` copy, what can it transfer, and what can't it send?](020-structured-clone-and-transfer.md) | medium | 🟢 published |
+| 030 | [How does the service worker lifecycle work, and how do updates reach users?](030-service-worker-lifecycle.md) | hard | 🟢 published |
+| 040 | [How does a service worker intercept requests, and which caching strategies are common?](040-service-worker-caching.md) | medium | 🟢 published |
+| 050 | [How do tabs of the same site talk to each other?](050-cross-tab-communication.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

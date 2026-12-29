@@ -1,6 +1,6 @@
 ---
 title: "How does the service worker lifecycle work, and how do updates reach users?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -10,7 +10,7 @@ related:
   - browser/workers/service-worker-caching
   - browser/storage/choosing-browser-storage
   - browser/navigation/page-lifecycle-events
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Service workers: Chrome 40, Firefox 44, Safari 11.1"
 sources:
@@ -38,7 +38,7 @@ tldr: >
 
 ## Answer
 
-A service worker is a worker the browser keeps per *registration* (an origin plus a URL scope). It sits between the pages in that scope and the network, and runs only when an event needs it. It requires a secure context; `http://localhost` counts.
+A service worker is a worker the browser keeps per *registration* (a storage key, normally just the origin, plus a URL scope). It sits between the pages in that scope and the network, and runs only when an event needs it. It requires a secure context; `http://localhost` counts.
 
 **First install:**
 
@@ -47,7 +47,7 @@ A service worker is a worker the browser keeps per *registration* (an origin plu
 3. With no older version, it activates at once: `activate` fires, the place to delete old caches.
 4. It controls pages that *load* after that. The page that registered it stays uncontrolled (`navigator.serviceWorker.controller` is `null`) until it's reloaded, unless the worker calls `clients.claim()`.
 
-**Updates.** The browser checks for a new script on every navigation into the scope, on `registration.update()`, and on other events when the last check is more than 24 hours old. By default (`updateViaCache: 'imports'`) the main script bypasses the HTTP cache. If it's byte-for-byte identical, nothing happens. Otherwise the new version installs and then **waits** while any tab is still controlled by the old one.
+**Updates.** The browser checks for a new script on every navigation into the scope, on `registration.update()`, and on other events when the last check is more than 24 hours old. By default (`updateViaCache: 'imports'`) the main script is always revalidated with the server, never reused from the HTTP cache unchecked. If it's byte-for-byte identical, nothing happens. Otherwise the new version installs and then **waits** while any tab is still controlled by the old one.
 
 A reload doesn't end the wait: the old page is still a client when the reloaded one is requested. The new version activates only after every controlled tab has closed or navigated elsewhere.
 
@@ -103,7 +103,7 @@ Printed after v2 was deployed and `update()` ran, in Chrome 156 and Firefox 159 
 **A:** They're the three slots: `installing` runs `install`, `waiting` holds an installed version blocked by open clients, `active` is the one controlling pages. Each `ServiceWorker` also has a `state`: `installing`, `installed`, `activating`, `activated` or `redundant`.
 
 **Q:** How long can a cached `sw.js` delay an update?
-**A:** With the default `updateViaCache: 'imports'`, not at all: the main script is always revalidated. With `'all'`, a `max-age` on it is honoured, but a registration last checked over 24 hours ago bypasses the cache anyway.
+**A:** With the default `updateViaCache: 'imports'`, not at all: the main script is always revalidated. With `'all'`, a `max-age` on it is honoured, but once the last check is over 24 hours old the script is revalidated anyway.
 
 ## Deep dive
 
@@ -111,7 +111,7 @@ Printed after v2 was deployed and `update()` ran, in Chrome 156 and Firefox 159 
 
 The Service Workers spec runs register, update and unregister as *jobs* queued per scope, so calls never interleave. A registration holds up to three workers in `installing`, `waiting` and `active`.
 
-The **Update** algorithm fetches the script with a `Service-Worker: script` header. Unless `updateViaCache` is `'all'`, the request uses cache mode `no-cache`; a registration is *stale* when its last update check was more than 86,400 seconds ago, and a stale one also gets `no-cache`. The fetched body is compared byte for byte with the stored one. If it's unchanged, scripts the worker loaded with `importScripts()` are fetched and compared too; they may come from the HTTP cache unless `updateViaCache` is `'none'`. No difference, no new worker.
+The **Update** algorithm fetches the script with a `Service-Worker: script` header. Unless `updateViaCache` is `'all'`, the request uses cache mode `no-cache`; a registration is *stale* when its last update check was more than 86,400 seconds ago, and a stale one also gets `no-cache`. The fetched body is compared byte for byte with the stored one. If it's unchanged, scripts the worker loaded with `importScripts()` are fetched and compared too; they may come from the HTTP cache unless `updateViaCache` is `'none'` or the registration is stale. No difference, no new worker.
 
 **Install** runs the new worker, fires `install`, and waits for every `waitUntil()` promise. On success the worker moves to `waiting`, and **Try Activate** runs. It activates the waiting worker when there's no active worker, or when the active one has no pending events and either no client uses the registration or the waiting one set its *skip waiting flag*. Try Activate runs again when the last client unloads and when `skipWaiting()` is called.
 

@@ -1,6 +1,6 @@
 ---
 title: "How are Server Functions called, and what do they expose?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: false
@@ -14,10 +14,10 @@ related:
   - react/forms-and-actions/use-optimistic
   - react/concurrent-rendering/transitions
   - html-and-css/forms-dialog-popover/form-submission
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Reference rows (`$h`, `bound`) and `$ACTION_ID_` are react-server-dom-webpack 19.3.1's"
-  - "Advisory version lists as of the January 26, 2026 update"
+  - "Advisories and fixed versions as of the October 14, 2026 release"
   - "RSC bundler APIs don't follow semver within 19.x"
 sources:
   - https://react.dev/reference/rsc/use-server#use-server
@@ -33,6 +33,10 @@ sources:
   - https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components#vulnerability-overview
   - https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components#immediate-action-required
   - https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components#low-severity-source-code-exposure
+  - https://github.com/react/react/security/advisories
+  - https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3
+  - https://osv.dev/vulnerability/GHSA-xqc2-xf4c-x3h3
+  - https://nextjs.org/docs/app/guides/data-security
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-client/src/ReactFlightReplyClient.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-server/src/ReactFlightReplyServer.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackNodeLoader.js
@@ -55,7 +59,7 @@ tldr: >
 
 **Where to call it.** Pass it to `<form action>` or `formAction` (it runs in a Transition, gets the `FormData`, and the form can submit before JavaScript loads) or to `useActionState`; elsewhere, call it inside `startTransition`. Server Functions are for mutations. The docs advise against using them to fetch data: frameworks typically process one call at a time and don't cache results.
 
-**What it exposes.** Each Server Function is a public server endpoint. In the docs' words, arguments "are fully client-controlled": anyone can send any id with any arguments, without your UI. So inside the function, validate every argument, check the logged-in user may perform this action, and escape output. The return value goes to the client, so return only what it needs. Values bound with `.bind`, or captured by an inline Server Function, travel through the client too.
+**What it exposes.** Each Server Function is a public server endpoint. In the docs' words, arguments "are fully client-controlled": anyone can send any id with any arguments, without your UI. So inside the function, validate and escape every argument and check that the logged-in user may perform this action. The return value goes to the client, so return only what it needs. Values bound with `.bind`, or captured by an inline Server Function, travel through the client too.
 
 ## Example
 
@@ -99,7 +103,7 @@ await rename(7, 'Hello'); // body: [7,"Hello"]
 **A:** Server rendering gave `<form action="" encType="multipart/form-data" method="POST">` plus a hidden input named `$ACTION_ID_` followed by the id. The browser posts to the current URL; the server's `decodeAction(formData, manifest)` returned the function with the form's fields bound. `useActionState`'s `permalink` sets where to go.
 
 **Q:** What can't be passed as an argument?
-**A:** JSX, non-Server Functions, class instances, local symbols and events. A client callback threw "Client Functions cannot be passed directly to Server Functions. Only Functions passed from the Server can be passed back again." in development; production gave minified error #469.
+**A:** JSX, non-Server Functions, class instances, symbols and events. (The docs allow `Symbol.for` symbols, but 19.3.1's `encodeReply` threw on one.) A client callback threw "Client Functions cannot be passed directly to Server Functions. Only Functions passed from the Server can be passed back again." in development; production gave minified error #469.
 
 **Q:** Server Action or Server Function?
 **A:** The docs called them all Server Actions until September 2024. Now a Server Function is any `'use server'` function; it's a Server Action when passed to an action prop or called inside an Action.
@@ -117,14 +121,16 @@ Implementation details of 19.3.1. On the server, the bundler (here the Node load
 
 ### Real-world scenario
 
-The December 2025 advisories showed that the decoding step itself is attack surface, not only your function's logic.
+React's security advisories show that the decoding step itself is attack surface, not only your function's logic.
 
 On December 3, React disclosed CVE-2025-55182, rated CVSS 10.0: "an unauthenticated remote code execution vulnerability in React Server Components", exploiting "a flaw in how React decodes payloads sent to React Server Function endpoints". The post adds: "Even if your app does not implement any React Server Function endpoints it may still be vulnerable if your app supports React Server Components." It was present in 19.0, 19.1.0, 19.1.1 and 19.2.0 of `react-server-dom-webpack`, `react-server-dom-parcel` and `react-server-dom-turbopack`, with a fix introduced in 19.0.1, 19.1.2 and 19.2.1.
 
-On December 11 (updated January 26, 2026), a second post disclosed Denial of Service CVE-2025-55184, CVE-2025-67779 and CVE-2026-23864 (CVSS 7.5) and Source Code Exposure CVE-2025-55183 (CVSS 5.3). It lists 19.0.0 through 19.0.3, 19.1.0 through 19.1.3 and 19.2.0 through 19.2.3 as affected, fixes backported to 19.0.4, 19.1.5 and 19.2.4, and says "Versions 19.0.4, 19.1.5, 19.2.4 are safe." The same post also calls 19.1.4 incomplete. Neither post mentions 19.3.
+On December 11 (updated January 26, 2026), a second post disclosed Denial of Service CVE-2025-55184, CVE-2025-67779 and CVE-2026-23864 (CVSS 7.5) and Source Code Exposure CVE-2025-55183 (CVSS 5.3). It says "Versions 19.0.4, 19.1.5, 19.2.4 are safe." That is out of date: more Denial of Service advisories followed in April, May, July and October 2026.
 
-The source exposure needed a Server Function that stringifies an argument, which then could return "the source code of any Server Function". The post notes that "Secrets hardcoded in source code may be exposed, but runtime secrets such as `process.env.SECRET` are not affected."
+On October 14, 2026, React published a second critical remote code execution advisory, GHSA-xqc2-xf4c-x3h3 (CVE-2026-126187). It affects 19.0.0 through 19.0.8, 19.1.0 through 19.1.9, 19.2.0 through 19.2.8 and 19.3.0 of the same three packages, in "extremely rare cases where responses transport multiple typed arrays and an attacker-controlled value". The fixed versions are 19.0.9, 19.1.10, 19.2.9 and 19.3.1. The react.dev blog has no post about the 2026 advisories after January, so watch the repository's advisory page, not only the blog.
+
+The December source exposure needed a Server Function that stringifies an argument, which then could return "the source code of any Server Function". The post notes that "Secrets hardcoded in source code may be exposed, but runtime secrets such as `process.env.SECRET` are not affected."
 
 ### Trade-offs
 
-Server Functions remove the hand-written API layer: a typed function call, progressive enhancement for forms, and results that integrate with Transitions and `useActionState`. The cost is that endpoints become implicit. Every exported function in a `'use server'` file is callable, so a helper exported by accident is a public endpoint, and reviews must treat these files like route handlers. Calls are sequential in typical frameworks and uncached, and frameworks pin exact React versions for the bundler-facing APIs, so security fixes arrive as framework upgrades.
+Server Functions remove the hand-written API layer: a typed function call, progressive enhancement for forms, and results that integrate with Transitions and `useActionState`. The cost is that endpoints become implicit. Every exported function in a `'use server'` file is callable, so a helper exported by accident can become a public endpoint (Next.js drops unused ones at build), and reviews must treat these files like route handlers. Calls are sequential in typical frameworks and uncached, and frameworks pin exact React versions for the bundler-facing APIs, so security fixes arrive as framework upgrades.

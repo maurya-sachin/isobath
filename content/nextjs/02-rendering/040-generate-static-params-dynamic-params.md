@@ -1,6 +1,6 @@
 ---
 title: "How do `generateStaticParams` and `dynamicParams` handle paths unknown at build time?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,10 +10,11 @@ related:
   - nextjs/rendering/partial-prerendering-shell
   - nextjs/mutations/isr-and-on-demand-revalidation
   - nextjs/navigation/redirect-and-notfound-control-flow
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "dynamicParams rejected at build with cacheComponents in 16.4.5"
+  - "dynamicParams rejected at build with cacheComponents in 16.5.3"
   - "Empty generateStaticParams fails the build with Cache Components"
+  - "App Shell upgrade for unlisted params needs partialPrefetching: true"
 sources:
   - https://nextjs.org/docs/app/api-reference/functions/generate-static-params#all-paths-at-runtime
   - https://nextjs.org/docs/app/api-reference/functions/generate-static-params#disable-rendering-for-unspecified-paths
@@ -25,8 +26,8 @@ sources:
 tldr: >
   `generateStaticParams` lists the param values to prerender at build. For any other value,
   `dynamicParams = true` (the default) renders the page on its first request and caches it, like ISR;
-  `false` returns 404 without rendering. With Cache Components, `dynamicParams` is rejected: unlisted
-  values get the App Shell, then a cached page, and `notFound()` replaces `false`.
+  `false` returns 404 without rendering. With Cache Components, `dynamicParams` is rejected and `notFound()`
+  replaces `false`; with Partial Prefetching too, unlisted values get the App Shell, then a cached page.
 ---
 
 ## Answer
@@ -42,9 +43,14 @@ Unlisted values depend on the rendering model.
 
 Returning `[]` prerenders nothing at build time but keeps the route ●, so every path is generated on its first visit.
 
-**With `cacheComponents: true`**, `dynamicParams` fails the build ("not compatible with `nextConfig.cacheComponents`"), and an empty array fails it too: Next.js needs at least one real value to check the route for request-time access. An unlisted value is served the route's **App Shell** (the prerender with param-dependent parts behind `<Suspense>` fallbacks), its content streams in, and the completed page is cached for the next visit. To reject unknown values you call `notFound()` when the data lookup fails.
+**With `cacheComponents: true`**, `dynamicParams` fails the build ("not compatible with `nextConfig.cacheComponents`"), and an empty array fails it too: Next.js needs at least one real value to check the route for request-time access. What an unlisted value gets depends on `partialPrefetching`:
 
-That last step has an HTTP catch: with Cache Components the shell starts a `200` response before `notFound()` runs, so the first visit to a bad id gets `200` plus `<meta name="robots" content="noindex">`; the docs suggest Proxy for a request-time 404.
+- `true`, with `params` awaited inside `<Suspense>`: the first visit gets the route's **App Shell** (param-dependent parts as fallbacks), its content streams in, and the completed page is cached for the next visit.
+- unset or `false`: await `params` *outside* `<Suspense>`, so the first visit waits and the page is cached. Inside a boundary, every visit gets the shared shell and no page is cached.
+
+To reject unknown values you call `notFound()` when the data lookup fails.
+
+That has an HTTP catch: a shell starts a `200` response before `notFound()` runs, so the first visit to a bad id gets `200` plus `<meta name="robots" content="noindex">`. For a request-time 404, the docs suggest Proxy.
 
 ## Example
 
@@ -67,14 +73,14 @@ export default async function Page({ params }) {
 }
 ```
 
-Next.js 16.4.5, Cache Components off, `getProduct` waits 500 ms. With `true`: `/products/2` took 0.57 s with `x-nextjs-cache: MISS`, then 0.003 s with `HIT`; `/products/9` returned 404 and that 404 was cached too. With `false`: `/products/2` returned 404 in 7 ms, without calling `getProduct`.
+Next.js 16.5.3, Cache Components off, `getProduct` waits 500 ms. With `true`: `/products/2` took 0.53 s with `x-nextjs-cache: MISS`, then 0.003 s with `HIT`; `/products/9` returned 404 and that 404 was cached too. With `false`: `/products/2` returned 404 in 9 ms, without calling `getProduct`.
 
 ## Pitfalls
 
 - Using `dynamicParams = false` as authorization. It only checks the URL against the build-time list; it says nothing about who may see the page.
 - Expecting a new item to appear without a rebuild when `dynamicParams` is `false`. It returns 404 until the next build lists it.
 - Ignoring cache growth. Every distinct unknown value, including a bot's random slugs, became its own cached page, 404s included.
-- Checking only the first response's status code with Cache Components on. The same page without the `dynamicParams` export and with `getProduct` in `use cache` returned 200 with `noindex` for an unknown id on the first request, and 404 from the cache on the second.
+- Checking only the first response's status code with Cache Components and Partial Prefetching on. The same page without the `dynamicParams` export and with `getProduct` in `use cache` returned 200 with `noindex` for an unknown id on the first request, and 404 from the cache on the second.
 
 ## Follow-ups
 

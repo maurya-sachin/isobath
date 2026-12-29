@@ -1,6 +1,6 @@
 ---
 title: "What decides whether a route is prerendered at build time or rendered per request?"
-status: draft
+status: published
 difficulty: hard
 frequency: 5
 core: true
@@ -12,12 +12,12 @@ related:
   - nextjs/previous-caching/segment-config-options
   - react/server-rendering/streaming-and-selective-hydration
   - react/server-components/rsc-vs-ssr
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "cacheComponents off by default in Next.js 16.4.5"
-  - "create-next-app 16.4 enables cacheComponents and partialPrefetching"
+  - "cacheComponents off by default in Next.js 16.5.3"
+  - "create-next-app enables cacheComponents and partialPrefetching"
   - "Both options planned to become default in Next.js 17"
-  - "Route table symbols ○ ● ◐ ƒ as printed by 16.4.5"
+  - "Route table symbols ○ ● ◐ ƒ as printed by 16.5.3"
 sources:
   - https://nextjs.org/docs/app/getting-started/caching#enabling-cache-components
   - https://nextjs.org/docs/app/getting-started/caching#prerendering
@@ -27,17 +27,18 @@ sources:
   - https://nextjs.org/docs/app/glossary#request-time-apis
   - https://nextjs.org/docs/app/glossary#prerendering
   - https://nextjs.org/docs/app/api-reference/functions/connection
+  - https://nextjs.org/docs/app/api-reference/functions/io#how-io-differs-from-connection
   - https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents
 tldr: >
   What the render touches, not the file. Next.js prerenders every route at build time unless rendering
-  needs the request. Without Cache Components (16.4's framework default), one `cookies()`, `headers()`,
+  needs the request. Without Cache Components (16.5's framework default), one `cookies()`, `headers()`,
   awaited `searchParams`, `connection()` or `no-store` fetch makes the whole route dynamic. With
   `cacheComponents: true` the choice is per component: request reads go in `<Suspense>` or `use cache`.
 ---
 
 ## Answer
 
-`next build` tries to render every route (a page plus its layouts) ahead of time. What decides the outcome is what that render touches, and the answer differs between the two rendering models Next.js 16.4.5 ships.
+`next build` tries to render every route (a page plus its layouts) ahead of time. What decides the outcome is what that render touches, and the answer differs between the two rendering models Next.js 16.5.3 ships.
 
 **Without Cache Components** (the framework default: `cacheComponents` is off unless set, though `create-next-app` turns it on) the decision is per route and all-or-nothing. The route renders per request (ƒ) if anything in its tree:
 
@@ -53,7 +54,7 @@ So "is this page static?" has a precise answer: read the route table `next build
 
 ## Example
 
-Next.js 16.4.5, Cache Components off. Each page does what its name says (`/now` renders `Date.now()`, `/fetch-default` calls `fetch` with no options).
+Next.js 16.5.3, Cache Components off. Each page does what its name says (`/now` renders `Date.now()`, `/fetch-default` calls `fetch` with no options).
 
 ```text
 Route (app)         Revalidate  Expire
@@ -83,12 +84,12 @@ Route (app)         Revalidate  Expire
 - Assuming `Date.now()` makes a route dynamic. Without Cache Components, `/now` served the same build-time timestamp on every request.
 - Wrapping `cookies()` in `<Suspense>` to keep a route static without Cache Components. The route stayed ƒ; only Cache Components turns the boundary into a static/dynamic split.
 - Reading `cookies()` in the root layout "just for the theme". Every route below it became ƒ.
-- Carrying `dynamic`, `revalidate` or `dynamicParams` exports into a Cache Components app. The 16.4.5 build rejects each: `Route segment config "dynamic" is not compatible with nextConfig.cacheComponents. Please remove it.`
+- Carrying `dynamic`, `revalidate` or `dynamicParams` exports into a Cache Components app. The 16.5.3 build rejects each: `Route segment config "dynamic" is not compatible with nextConfig.cacheComponents. Please remove it.`
 
 ## Follow-ups
 
 **Q:** Is `generateStaticParams` output still marked ● with Cache Components on?
-**A:** No. In 16.4.5 the table listed `/blog/a` and `/blog/b` as ○, plus `◐ /blog/[slug]` for the shell used by unlisted slugs. The legend shows only ○, ◐ and ƒ.
+**A:** No. In 16.5.3 the table listed `/blog/a` and `/blog/b` as ○, plus `◐ /blog/[slug]` for the shell used by unlisted slugs. The legend shows only ○, ◐ and ƒ.
 
 **Q:** How can you tell from outside which one you got?
 **A:** Static responses carried `Cache-Control: s-maxage=31536000` and `x-nextjs-cache: HIT`; dynamic ones `private, no-cache, no-store, max-age=0, must-revalidate`. Partial ones add `x-nextjs-postponed: 1`.
@@ -108,9 +109,9 @@ The decision covers the whole route because the output is one HTML document plus
 
 - inside `<Suspense>`: the nearest boundary's fallback is prerendered and the subtree is rendered per request, streamed into the same response;
 - inside `use cache`: the function or component runs at build time and its result is cached and placed in the shell;
-- after `await connection()` (for the unstable values), inside `<Suspense>`.
+- after `await io()` from `next/cache` (for the unstable values), inside `<Suspense>`. The docs prefer it to `connection()`, which is for code that must wait for a real user request.
 
-Unhandled work fails the build with a message naming the route and the fixes. Two kinds of message appeared in 16.4.5, one for request data or uncached I/O and one for unstable values:
+Unhandled work fails the build with a message naming the route and the fixes. Two kinds of message appeared in 16.5.3, one for request data or uncached I/O and one for unstable values:
 
 ```text
 Error: Route "/cookies": Next.js encountered uncached or runtime data during prerendering.
@@ -144,7 +145,7 @@ After moving each read into `<Suspense>` or `use cache`, the same build printed:
 ### Edge cases
 
 - **Suspense alone isn't a dynamic marker.** The docs say a boundary around purely synchronous work still completes during prerendering; only what's inside it decides.
-- **Sync database drivers.** `better-sqlite3` or `node:sqlite` queries complete at build time in both models. Call `connection()` first if the data must be per request.
+- **Sync database drivers.** `better-sqlite3` or `node:sqlite` queries complete at build time in both models. If the data must be per request, call `await io()` first, or `connection()` if it must wait for a real user request.
 - **Module-scope reads** (`await readFile` at the top of the module) run once and are not treated as uncached data under Cache Components.
 - **`performance.now()`** is not guarded; the docs treat it as telemetry.
 

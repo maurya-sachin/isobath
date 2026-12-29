@@ -1,6 +1,6 @@
 ---
 title: "What can cross from Server Components to Client Components?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -14,7 +14,7 @@ related:
   - javascript/json-and-binary-data/json-stringify-edge-cases
   - browser/workers/structured-clone-and-transfer
   - javascript/values-and-types/symbols
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Payload tags (`$D`, `$W`, `$@`, `$h`) are react-server-dom-webpack 19.3.1's"
   - "Unlisted types the 19.3.1 serializer accepts (FormData, Error, Blob, streams)"

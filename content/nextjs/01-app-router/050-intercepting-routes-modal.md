@@ -1,6 +1,6 @@
 ---
 title: "How do intercepting routes give a modal its own URL that survives a refresh?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -10,7 +10,7 @@ related:
   - nextjs/app-router/app-router-component-tree
   - nextjs/navigation/link-click-to-render
   - browser/navigation/history-api-routing
-verified: 2026-11
+verified: 2026-12
 perishable:
   - "Interception routes need a canonical route since Next.js 16.4.0"
 sources:

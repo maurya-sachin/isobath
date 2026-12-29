@@ -1,6 +1,6 @@
 ---
 title: "Where should `\"use client\"` go in a Next.js page, and what does a high boundary cost?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,9 +10,9 @@ related:
   - react/server-components/rsc-serialization
   - nextjs/rendering/static-or-dynamic-decision
   - nextjs/deployment/next-public-env-inlining
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "Chunk sizes measured with Next.js 16.4.5 Turbopack build"
+  - "Chunk sizes measured with Next.js 16.5.3 Turbopack build"
 sources:
   - https://nextjs.org/docs/app/getting-started/server-and-client-components#reducing-js-bundle-size
   - https://nextjs.org/docs/app/getting-started/server-and-client-components#interleaving-server-and-client-components
@@ -53,11 +53,11 @@ export function LikeButton() {
 }
 
 // app/lib/Catalog.jsx
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { catalogYaml } from './catalog.yaml.js';
 
 export function Catalog() {
-  const items = yaml.load(catalogYaml);
+  const items = load(catalogYaml);
   return <ul>{items.map((p) => <li key={p.title}><b>{p.title}</b> {p.body}</li>)}</ul>;
 }
 
@@ -71,22 +71,22 @@ export default function Page() {
 }
 ```
 
-Next.js 16.4.5 (Turbopack), `next start`; both routes built as ○. `/low` loaded 7 scripts, 174,752 B gzip, and its only page-specific chunk was the 303-byte `LikeButton`. `/high` loaded an 8th chunk, 47,274 B (14,593 B gzip), containing js-yaml. Both worked in Chrome 156 and Firefox 159.
+Next.js 16.5.3 (Turbopack), `next start`; both routes built as ○. js-yaml 5.6.1. `/low` loaded 6 scripts, 136,989 B gzip (without the `noModule` polyfill), and its only page-specific chunk was the 303-byte `LikeButton`. `/high` loaded a 7th, 48,735 B (13,701 B gzip), containing js-yaml. Both worked in Chrome 156 and Firefox 159 (Next.js 16.4.5).
 
 ## Pitfalls
 
 - Marking the page `"use client"` to add one `onClick`. The whole import graph follows it into the bundle.
 - Reading `"use client"` as "rendered in the browser". `/high` was still prerendered, with all 40 list items in its HTML.
-- Importing server-only code below a boundary. In 16.4.5 a client page importing `cookies` failed the build: `You're importing a module that depends on "next/headers" into a React Client Component module.` Plain secrets fail silently instead (non-`NEXT_PUBLIC_` variables become empty strings); import `server-only` to turn that into a build error.
+- Importing server-only code below a boundary. In 16.5.3 a client page importing `cookies` failed the build: `You're importing a module that depends on "next/headers" into a React Client Component module.` Plain secrets don't fail: a non-`NEXT_PUBLIC_` variable has no value in the browser, but the server render still wrote it into the HTML. Import `server-only` in the module that reads it to get a build error.
 - Adding the directive to every client-side file. Only entry points need it; everything they import is already client code.
 
 ## Follow-ups
 
 **Q:** Is a high boundary always more bytes?
-**A:** No. With 1,500 items of plain data instead of js-yaml, `/high` shipped a 9,412 B gzip data chunk, but `/low`'s HTML grew to 498 KB (26 KB gzip) carrying rendered output twice, HTML plus inlined RSC payload. Code and hydration are the dependable costs.
+**A:** No. With 1,500 items of plain data instead of js-yaml, `/high` shipped a 12,221 B gzip data chunk, but `/low`'s HTML was 359 KB against 116 KB (41 KB against 15 KB gzip), carrying rendered output twice, HTML plus inlined RSC payload. Code and hydration are the dependable costs.
 
 **Q:** How do you add a collapsible around server-rendered content?
-**A:** A `'use client'` `Collapsible` that renders `{open && children}`, used as `<Collapsible><Catalog /></Collapsible>` in the server page. That `/slot` route added 240 bytes of uncompressed JavaScript over `/low`; js-yaml stayed on the server.
+**A:** A `'use client'` `Collapsible` that renders `{open && children}`, used as `<Collapsible><Catalog /></Collapsible>` in the server page. That `/slot` route added 221 bytes of uncompressed JavaScript over `/low`; js-yaml stayed on the server.
 
 **Q:** Where should a theme provider go?
 **A:** In a `'use client'` provider file that takes `children`, rendered around `{children}` in the layout, not around `<html>`. The docs advise placing providers as deep as possible.

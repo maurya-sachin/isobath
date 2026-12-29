@@ -1,6 +1,6 @@
 ---
 title: "How do `loading.js`, `error.js` and `not-found.js` map onto Suspense and error boundaries?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - react/suspense/error-boundaries
   - nextjs/navigation/redirect-and-notfound-control-flow
   - nextjs/rendering/partial-prerendering-shell
-verified: 2026-11
+verified: 2026-12
 perishable:
   - "error.js retry prop stable since Next.js 16.3"
   - "Production Server Component errors arrive as React error #441"

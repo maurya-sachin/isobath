@@ -1,6 +1,6 @@
 ---
 title: "How does `MutationObserver` batch changes?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/observers/observer-timing
   - browser/web-components/custom-elements
   - javascript/async-and-the-event-loop/task-microtask-ordering
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "moveBefore(): Chrome 133, Firefox 144, not Safari"
   - "Mutation events removed: Chrome 127, Firefox 140, Safari 26"
@@ -44,7 +44,7 @@ tldr: >
 
 **Batching.** Each mutation runs *queue a mutation record*: for every observer whose options match, it appends a `MutationRecord` to that observer's record queue, then *queues a mutation observer microtask*. A per-agent flag means only the first mutation actually queues it. That microtask runs at the next microtask checkpoint, after the current script returns, and calls each observer with all of its records, in observer creation order. A loop of 100 `append()` calls therefore yields one callback with 100 records, and the callback can't run in the middle of your code.
 
-Records describe DOM operations, not values. A property that doesn't reflect an attribute, like an input's `value` or `checked`, changes no DOM and produces nothing; setting an attribute to the value it already has still produces a record. `moveBefore()` produces two `childList` records, a removal and an insertion.
+Records describe DOM operations, not values. A property that doesn't reflect an attribute, like a text input's `value` or a checkbox's `checked`, changes no DOM and produces nothing; setting an attribute to the value it already has still produces a record. `moveBefore()` produces two `childList` records, a removal and an insertion.
 
 `takeRecords()` returns and empties the queue (do it before `disconnect()` if you need the pending ones); `disconnect()` stops observing and discards them.
 
@@ -82,7 +82,7 @@ Same output in Chrome 156 and Firefox 159. The observer's microtask was queued b
 - Mutating observed nodes in the callback without a guard. Each change queues another microtask in the same checkpoint, so the callback re-enters before any timer or rendering; unbounded, it freezes the page. With a guard of five changes, all five callbacks ran before a `setTimeout(fn, 0)` in both browsers.
 - Watching an element with `characterData: true` and expecting its text to be seen. The data belongs to the child `Text` node, so you need `subtree: true` too.
 - Calling `disconnect()` and expecting the pending records to arrive. They're dropped; call `takeRecords()` first.
-- Observing `document` with `subtree: true` and doing heavy work per record. Rendering a long list produces one record per inserted node; filter by `type` and `target` early.
+- Observing `document` with `subtree: true` and doing heavy work per record. Appending a long list item by item produces one record per insertion (a fragment gives one in total); filter by `type` and `target` early.
 
 ## Follow-ups
 
@@ -111,7 +111,7 @@ Measured in Chrome 156 and Firefox 159 (both agreed):
 |---|---|
 | `observe(node, {})` or `{ subtree: true }` alone | `TypeError` |
 | `{ attributes: false, attributeOldValue: true }` | `TypeError` |
-| `input.value = …`, `input.checked = true` | none |
+| text input `value = …`, checkbox `checked = true` | none |
 | `el.className = 'x'` twice | two `attributes` records (old values `null`, `'x'`) |
 | `el.dataset.k = '1'`, `el.style.color = 'red'` | `data-k` and `style` attribute records |
 | `b.moveBefore(n, null)` with `n` in `a` | removal from `a`, insertion into `b` |

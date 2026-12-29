@@ -1,6 +1,6 @@
 ---
 title: "How do streaming and selective hydration use Suspense?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -13,10 +13,11 @@ related:
   - react/suspense/error-boundaries
   - react/concurrent-rendering/scheduler
   - browser/rendering-pipeline/parser-and-render-blocking
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Instruction names `$RC`, `$RB`, `$RV`, `$RT` and ids `B:0`/`S:0` (React 19.3.1)"
   - "SSR reveals throttled to 300 ms since React 19.2"
+  - "Large finished boundaries are sent after their fallback (12,800-byte default, React 19.3.1)"
   - "Discrete events on unhydrated boundaries are dropped, not replayed"
 sources:
   - https://react.dev/reference/react-dom/server/renderToPipeableStream#streaming-more-content-as-it-loads
@@ -43,11 +44,11 @@ tldr: >
 
 Old-style SSR had three waterfalls: fetch all data before sending any HTML, load all JavaScript before hydrating anything, hydrate everything before anything responds. `<Suspense>` boundaries break all three, because each boundary can be sent and hydrated on its own.
 
-**Streaming HTML.** With `renderToPipeableStream` or `renderToReadableStream`, the *shell*, everything outside boundaries, is sent as soon as it renders, with each pending boundary's fallback in place. When a boundary's data arrives, React sends its HTML in a hidden `<div>` at the end of the stream, plus an inline `<script>` that moves it into place. Boundaries complete in any order. The swap needs no React on the client, so content appears before the bundle loads. Since React 19.2, reveals are batched: at most one every 300 ms, as on the client.
+**Streaming HTML.** The *shell*, everything outside boundaries, is sent as soon as it renders, with pending boundaries' fallbacks in place. When a boundary's data arrives, React sends its HTML in a hidden `<div>`, plus an inline `<script>` that moves it into place. Large boundaries can go out this way even when ready at once. Boundaries complete in any order. The swap needs no React on the client, so content appears before the bundle loads. Since React 19.2, reveals are batched: at most one every 300 ms, as on the client.
 
-**Selective hydration.** `hydrateRoot` hydrates the shell first; each boundary hydrates separately once its HTML and its code (say, a `lazy` chunk) have arrived, in tree order, yielding between pieces so the page stays responsive. If the user clicks inside a boundary that isn't hydrated yet, React hydrates that boundary synchronously in the click's capture phase, then dispatches the click normally. Other boundaries wait.
+**Selective hydration.** `hydrateRoot` hydrates the shell first, then, in low-priority work that yields to input, each boundary whose HTML and code (say, a `lazy` chunk) are there, in tree order. The rest hydrate later. If the user clicks inside a boundary that isn't hydrated yet, React hydrates that boundary synchronously in the click's capture phase, then dispatches the click. Other boundaries wait.
 
-In React 19.3.1 that works only when the boundary *can* hydrate. If its code hasn't loaded, React stops the event and raises the boundary's priority; the click is lost, not replayed.
+In React 19.3.1 that works only when the boundary *can* hydrate. If its code hasn't loaded, React stops the event and raises the boundary's priority; the click is lost, not replayed (`mouseover`, `focusin` and similar are).
 
 **Errors.** A component that throws on the server makes its boundary's fallback final in the HTML; the client renders that boundary from scratch and reports the error to `onRecoverableError`. Only an error in the shell fails the response.
 

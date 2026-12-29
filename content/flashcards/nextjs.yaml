@@ -56,7 +56,7 @@
   back: "So `notFound()` thrown while the page streams still renders that segment's `not-found.js` inside the layout, under the same loading fallback."
   question: nextjs/app-router/app-router-component-tree
 - id: colocated-files-404-observed
-  front: "In a scratch app on Next.js 16.4.5 (`next build && next start`), what did the route table and requests show for a colocated `Button.jsx` and a `_c/` folder?"
+  front: "In a scratch app on Next.js 16.5.3 (`next build && next start`), what did the route table and requests show for a colocated `Button.jsx` and a `_c/` folder?"
   back: "The route table listed only folders with a `page.jsx`. The colocated `Button.jsx` and `_c/` were absent and answered `404`."
   question: nextjs/app-router/app-router-component-tree
 
@@ -97,8 +97,8 @@
   back: "It logged `layout unmounted` and `template unmounted`, and coming back showed both at `0`. A layout keeps state only while shared by both routes."
   question: nextjs/app-router/layout-state-and-template
 - id: cache-components-activity-hides-route
-  front: "With `cacheComponents: true`, how does Next.js treat the route you leave, and how many does it keep?"
-  back: "It hides the route with React `<Activity>` instead of unmounting it, and keeps up to three (Next.js 16.4)."
+  front: "With `cacheComponents: true`, how does Next.js treat the route you leave, and how many does it preserve?"
+  back: "It hides the route with React `<Activity>` instead of unmounting it, and preserves up to three routes, the visible one included (Next.js 16.5)."
   question: nextjs/app-router/layout-state-and-template
 - id: cache-components-template-restores
   front: "With Cache Components on, does a template reset when you return to a recently visited segment?"
@@ -109,8 +109,8 @@
   back: "`layout: 2` and `template: 3`, the values left behind. Effects still logged `unmounted` and `mounted`, because Activity cleans up effects when hiding. The left route stayed in the DOM with `display: none`."
   question: nextjs/app-router/layout-state-and-template
 - id: bfcacheid-reset-key
-  front: "With Cache Components, what do the docs recommend keying on to reset on every fresh push while keeping Back/Forward restoration?"
-  back: "`useRouter().bfcacheId`."
+  front: "With Cache Components, which key resets a component on every fresh push but restores it on Back/Forward?"
+  back: "`useRouter().bfcacheId`. The docs call it a last resort: prefer resetting in an event handler or keying on your data."
   question: nextjs/app-router/layout-state-and-template
 - id: usepathname-no-template-needed
   front: "Do you need a template just to read the new pathname?"
@@ -199,12 +199,12 @@
   back: "Return `null` (a closed modal slot), call `notFound()`, or render a real fallback. It receives `params`."
   question: nextjs/app-router/parallel-routes-default
 - id: strict-route-matching-16-4
-  front: "In Next.js 16.4.5, what does strict route matching (on by default since 16.4.0) do about missing defaults?"
-  back: "A missing `default.js` for any slot, `children` included, fails `next build`."
+  front: "What does strict route matching (on by default since Next.js 16.4.0) do about missing defaults?"
+  back: "If any slot, `children` included, can go unmatched without a `default.js`, `next build` fails."
   question: nextjs/app-router/parallel-routes-default
 - id: loose-route-matching-flag
-  front: "Before strict route matching, what did a missing named-slot default cause, and how do you restore it?"
-  back: "A `404` at request time, which some docs pages still describe. `deprecated.looseRouteMatching: true` restores it."
+  front: "Without strict route matching, what does a missing slot default cause, and how do you turn the check off?"
+  back: "The build passes and a full load of the unmatched URL gets the not-found result instead. `deprecated.looseRouteMatching: true` turns the check off."
   question: nextjs/app-router/parallel-routes-default
 - id: slots-share-rendering-mode
   front: "If one parallel-route slot is dynamic, what about the others?"
@@ -212,14 +212,14 @@
   question: nextjs/app-router/parallel-routes-default
 - id: slot-role-hiding-still-renders
   front: "If a layout picks a slot by role, does the hidden slot still run?"
-  back: "Yes. Both slots render and fetch on the server; the condition only picks the output. Authorize inside each slot."
+  back: "Yes. Both slots render and fetch on the server, and the hidden slot's output is still sent to the browser. Authorize inside each slot."
   question: nextjs/app-router/parallel-routes-default
 - id: build-error-missing-children-default
-  front: "What did the Next.js 16.4.5 build print without `app/dash/default.jsx`?"
+  front: "What did the Next.js 16.5.3 build print without `app/dash/default.jsx`?"
   back: "`/dash/settings is missing a matching page or default.tsx in children`."
   question: nextjs/app-router/parallel-routes-default
 - id: build-output-no-defaults
-  front: "What did the 16.4.5 build print with no defaults at all?"
+  front: "What did the 16.5.3 build print with no defaults at all?"
   back: "`Parallel route slots cannot render the same URLs` naming `@analytics, children`, plus `Unmatched app pages` for `@team/settings/page.jsx`, and a warning that strict route matching is on by default."
   question: nextjs/app-router/parallel-routes-default
 - id: use-selected-layout-segment-slot
@@ -227,7 +227,7 @@
   back: "In a Client Component, `useSelectedLayoutSegment('analytics')`. The argument is the slot name, without `@`."
   question: nextjs/app-router/parallel-routes-default
 - id: slot-default-needed-modal-no-page
-  front: "In 16.4.5, when does a slot need a `default.js` even if it has no sub-route?"
+  front: "When does a slot need a `default.js` even if it has no sub-route?"
   back: "Whenever any sibling matches a URL the slot doesn't. A modal slot with no page for `/feed` failed the build until `default.jsx` returning `null` was added."
   question: nextjs/app-router/parallel-routes-default
 
@@ -260,7 +260,7 @@
   back: "It rejects the build, which catches a wrong marker."
   question: nextjs/app-router/intercepting-routes-modal
 - id: interception-wrong-marker-error
-  front: "What did `app/feed/@modal/(.)photo` print on the 16.4.5 build?"
+  front: "What did `app/feed/@modal/(.)photo` print on the 16.5.3 build?"
   back: "`Interception routes must have a canonical route`, `/feed/(.)photo/[id] (expected /feed/photo/[id])`."
   question: nextjs/app-router/intercepting-routes-modal
 - id: interception-only-within-layout
@@ -272,7 +272,7 @@
   back: "The slot kept its last page. Use `router.back()`, or give the slot a `page.js` or catch-all that returns `null`."
   question: nextjs/app-router/intercepting-routes-modal
 - id: interception-triple-up-marker-error
-  front: "What did `(..)(..)photo` do in `app/feed/@modal`, and what worked instead on 16.4.5?"
+  front: "What did `(..)(..)photo` do in `app/feed/@modal`, and what worked instead?"
   back: "The build failed: `Cannot use (..)(..) marker at the root level or one level up.` `(...)photo` built and intercepted correctly."
   question: nextjs/app-router/intercepting-routes-modal
 - id: modal-vs-usestate
@@ -290,15 +290,15 @@
   question: nextjs/app-router/route-groups-root-layouts
 - id: route-groups-same-path-error
   front: "What happens if two route groups resolve to the same path, such as `(marketing)/about` and `(shop)/about`?"
-  back: "The build fails. The 16.4.5 build stopped with `You cannot have two parallel pages that resolve to the same path.`"
+  back: "The build fails. The 16.5.3 build stopped with `You cannot have two parallel pages that resolve to the same path.`"
   question: nextjs/app-router/route-groups-root-layouts
 - id: group-layout-scope
   front: "How far does a layout inside a route group (under a shared root layout) persist?"
-  back: "It wraps only the group's routes. Moving between two routes in the group keeps it mounted with its state; moving out unmounts it. The navigation is still client-side."
+  back: "It wraps only the group's routes. Moving between two routes in the group keeps it mounted with its state; moving out unmounts it (or hides it, with Cache Components). The navigation is still client-side."
   question: nextjs/app-router/route-groups-root-layouts
 - id: multiple-root-layouts-how
   front: "How do you create multiple root layouts?"
-  back: "Delete `app/layout.js` and give each route group its own layout with `<html>` and `<body>`."
+  back: "Delete `app/layout.js` and give each route group (or top-level folder) its own layout with `<html>` and `<body>`."
   question: nextjs/app-router/route-groups-root-layouts
 - id: cross-root-layout-full-load
   front: "What happens on a `<Link>` between routes under different root layouts, and why?"
@@ -317,7 +317,7 @@
   back: "In a group, such as `app/(shop)/page.js`. There is no single layout for a global 404; the experimental `global-not-found.js` covers that."
   question: nextjs/app-router/route-groups-root-layouts
 - id: global-not-found-experimental
-  front: "What is the status of `global-not-found.js` in Next.js 16.4?"
+  front: "What is the status of `global-not-found.js` in Next.js 16.5?"
   back: "Experimental, behind the `globalNotFound` flag."
   question: nextjs/app-router/route-groups-root-layouts
 - id: dynamic-segment-root-layout
@@ -343,10 +343,10 @@
 # 02 Rendering
 - id: sdd-decider-is-what-render-touches
   front: "What decides whether `next build` prerenders a route or leaves it for request time?"
-  back: "What the render touches, not the file. Next.js prerenders every route unless rendering needs the request. The answer differs by rendering model: `cacheComponents` off (the framework default in 16.4.5) or on."
+  back: "What the render touches, not the file. Next.js prerenders every route unless rendering needs the request. The answer differs by rendering model: `cacheComponents` off (the framework default in 16.5.3) or on."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cc-off-granularity
-  front: "In Next.js 16.4.5 without Cache Components, at what level is the static or dynamic decision made?"
+  front: "In Next.js 16.5.3 without Cache Components, at what level is the static or dynamic decision made?"
   back: "Per route, all-or-nothing. One request-time API anywhere in the route's tree, layouts included, makes the whole route render per request (ƒ)."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cc-off-dynamic-triggers
@@ -354,7 +354,7 @@
   back: "A request-time API (`cookies()`, `headers()`, `draftMode()`, `connection()`, awaited `searchParams`), a `fetch` with `cache: 'no-store'` or `revalidate: 0`, `dynamic = 'force-dynamic'`, or a dynamic segment with no `generateStaticParams`."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cc-off-date-now-frozen
-  front: "Without Cache Components in 16.4.5, what happens to `Date.now()` and `Math.random()` in a page?"
+  front: "Without Cache Components in 16.5.3, what happens to `Date.now()` and `Math.random()` in a page?"
   back: "They run once during the build and their values are frozen into the HTML. They don't make the route dynamic: `/now` served the same build-time timestamp on every request."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cc-off-fetch-position
@@ -378,23 +378,23 @@
   back: "`export const instant = false`. It is the third fix, after `<Suspense>` and `use cache`, offered in the build error."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-route-table-symbols
-  front: "Which route table symbols does `next build` 16.4.5 print with Cache Components off, and with it on?"
+  front: "Which route table symbols does `next build` 16.5.3 print with Cache Components off, and with it on?"
   back: "Off: ○ static, ● SSG (uses `generateStaticParams`), ƒ dynamic. On, the legend shows only ○ static, ◐ Partial Prerender and ƒ dynamic."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-gsp-marker-cc-on
-  front: "How did the 16.4.5 route table list `generateStaticParams` output with Cache Components on?"
+  front: "How did the 16.5.3 route table list `generateStaticParams` output with Cache Components on?"
   back: "Listed paths (`/blog/a`, `/blog/b`) showed as ○, not ●. A `◐ /blog/[slug]` row was the shell used by unlisted slugs."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cache-control-tells
-  front: "In 16.4.5, which response headers showed a static, a dynamic, and a partial result?"
+  front: "In 16.5.3, which response headers showed a static, a dynamic, and a partial result?"
   back: "Static: `Cache-Control: s-maxage=31536000` and `x-nextjs-cache: HIT`. Dynamic: `private, no-cache, no-store, max-age=0, must-revalidate`. Partial ones add `x-nextjs-postponed: 1`."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-suspense-without-cc
   front: "Does wrapping `cookies()` in `<Suspense>` keep a route static with Cache Components off?"
-  back: "No. In 16.4.5 the route stayed ƒ. Only Cache Components turns the boundary into a static/dynamic split."
+  back: "No. In 16.5.3 the route stayed ƒ. Only Cache Components turns the boundary into a static/dynamic split."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-segment-config-rejected
-  front: "What does the 16.4.5 build do with `dynamic`, `revalidate` or `dynamicParams` exports when Cache Components is on?"
+  front: "What does the 16.5.3 build do with `dynamic`, `revalidate` or `dynamicParams` exports when Cache Components is on?"
   back: "It rejects each: `Route segment config \"dynamic\" is not compatible with nextConfig.cacheComponents. Please remove it.`"
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-edge-suspense-not-marker
@@ -403,11 +403,11 @@
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-edge-sync-db-driver
   front: "When do synchronous database drivers such as `better-sqlite3` or `node:sqlite` run, and how do you make them per request?"
-  back: "Their queries complete at build time in both models. Call `connection()` first if the data must be per request."
+  back: "Their queries complete at build time in both models. If the data must be per request, call `await io()` first, or `connection()` if it must wait for a real user request."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: sdd-cc-future-default
   front: "What do the docs say will happen to Cache Components in the next major release?"
-  back: "It will be enabled everywhere, with the option removed. `create-next-app` 16.4 already enables `cacheComponents` and `partialPrefetching`."
+  back: "It will be enabled everywhere, with the option removed. `create-next-app` already enables `cacheComponents` and `partialPrefetching`."
   question: nextjs/rendering/static-or-dynamic-decision
 - id: ara-why-promises
   front: "Why did Next.js 15 make `cookies()`, `headers()`, `params` and `searchParams` async?"
@@ -431,14 +431,14 @@
   question: nextjs/rendering/async-request-apis
 - id: ara-cc-off-await-dynamic
   front: "Without Cache Components, what makes a route dynamic with respect to `searchParams`?"
-  back: "The `await`. In 16.4.5 a page that received `searchParams` but never awaited it stayed static (○)."
+  back: "The `await`. In 16.5.3 a page that received `searchParams` but never awaited it stayed static (○)."
   question: nextjs/rendering/async-request-apis
 - id: ara-client-use
   front: "How does a Client Component page read `params`, versus a Server Component?"
   back: "A Server Component uses `await`. A Client Component page reads the same promises with React's `use(params)`."
   question: nextjs/rendering/async-request-apis
 - id: ara-sync-failure-modes
-  front: "What did synchronous reads do at request time in Next.js 16.4.5?"
+  front: "What did synchronous reads do at request time in Next.js 16.5.3?"
   back: "`cookies().get('theme')` failed with `TypeError: … .get is not a function` (a 500). `params.slug` and `searchParams.q` were silently `undefined`, and the page reading `searchParams.q` was even prerendered as static."
   question: nextjs/rendering/async-request-apis
 - id: ara-ts-error
@@ -447,11 +447,11 @@
   question: nextjs/rendering/async-request-apis
 - id: ara-stale-reference-pages
   front: "Which docs still describe synchronous access as working in Next.js 15, and who is right about 16?"
-  back: "The reference pages for `cookies`, `headers` and `page`. The version 16 upgrade guide and the 16.4.5 runtime agree synchronous access is gone."
+  back: "The reference pages for `cookies`, `headers` and `page`. The version 16 upgrade guide and the 16.5.3 runtime agree synchronous access is gone."
   question: nextjs/rendering/async-request-apis
 - id: ara-await-params-top-layout
   front: "Why is awaiting `params` at the top of a layout a pitfall?"
-  back: "Everything under it then waits for the request. Pass the promise down and await it inside `<Suspense>`."
+  back: "For a value `generateStaticParams` doesn't list, everything under it waits for the request. Pass the promise down and await it inside `<Suspense>`."
   question: nextjs/rendering/async-request-apis
 - id: ara-gsp-params-sync
   front: "Why is the `params` argument of `generateStaticParams` still synchronous?"
@@ -463,10 +463,10 @@
   question: nextjs/rendering/async-request-apis
 - id: ara-await-params-listed
   front: "Does awaiting `params` always make a route dynamic?"
-  back: "No. A value listed by `generateStaticParams` is known at build time, so awaiting it still prerenders (`/shop/shoes` built as ◐ with Cache Components). Only unlisted values are request data."
+  back: "No. A value listed by `generateStaticParams` is known at build time, so awaiting it still prerenders (`/shop/shoes` built as ◐ with Cache Components). There, only unlisted values are request data."
   question: nextjs/rendering/async-request-apis
 - id: ara-no-cc-gsp-ignored
-  front: "In the example page with Cache Components off, what did 16.4.5 build `/shop/[slug]` as?"
+  front: "In the example page with Cache Components off, what did 16.5.3 build `/shop/[slug]` as?"
   back: "`ƒ /shop/[slug]`, and `generateStaticParams` produced nothing. With Cache Components on, `/shop/shoes` built as ◐."
   question: nextjs/rendering/async-request-apis
 - id: pps-what-is-ppr
@@ -487,7 +487,7 @@
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-not-in-shell
   front: "What is not in the static shell and must sit inside `<Suspense>`?"
-  back: "Anything reading `cookies()`, `headers()`, `searchParams`, unlisted `params` or `connection()`, uncached I/O, or `Date.now()`/`Math.random()` outside a cache. Otherwise the build fails."
+  back: "Anything reading `cookies()`, `headers()`, `searchParams`, unlisted `params` or `connection()`, uncached I/O, or `Date.now()`/`Math.random()` outside a cache. Otherwise the build fails, except for unlisted `params` when `generateStaticParams` lists a value: that leaves an empty shell."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-request-flow
   front: "What happens on a request to a partial route?"
@@ -506,7 +506,7 @@
   back: "No. A boundary around work that completes at build time is just prerendered. Only request-time or uncached work inside it is postponed."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-cachelife-seconds-outside
-  front: "What happened in 16.4.5 to `cacheLife('seconds')` outside `<Suspense>`, and inside one?"
+  front: "What happened in 16.5.3 to `cacheLife('seconds')` outside `<Suspense>`, and inside one?"
   back: "Outside, it failed the build with the \"uncached or runtime data\" error, because `seconds` is excluded from prerenders. Inside a boundary it became a hole."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-cachelife-thresholds
@@ -515,7 +515,7 @@
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-await-params-top
   front: "What is the shell for an unlisted param when the page awaits `params` at its top?"
-  back: "Empty. In 16.4.5 the `[slug].html` fallback shell was 0 bytes. Await `params` inside `<Suspense>` instead."
+  back: "Empty. In 16.5.3 the `[slug].html` fallback shell was 0 bytes. Await `params` inside `<Suspense>` instead."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-app-shell-unknown-params
   front: "What does Next.js prerender for a dynamic segment besides listed params?"
@@ -538,12 +538,12 @@
   back: "The fallback `Loading cart…` at 27 ms (Chrome) and 16 ms (Firefox); `cart empty` at 2301 ms in both."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-bots-skip-shell
-  front: "Which crawlers get no shell in Next.js 16.4.5, and what is the risk?"
+  front: "Which crawlers get no shell in Next.js 16.5.3, and what is the risk?"
   back: "HTML-limited bots matched by user agent (`Twitterbot`, `facebookexternalhit`, `Slackbot`, `Bingbot` and others; not `Googlebot`, which got the shell). Data the shell needs at build time must also be reachable at request time, or the page fails only for crawlers."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-shell-data-age
   front: "How old is the shell's data?"
-  back: "As old as the build until revalidated: `prices v7` stayed in the shell while the API's counter moved on."
+  back: "As old as the build until revalidated: `prices v1` stayed in the shell while the API's counter moved on."
   question: nextjs/rendering/partial-prerendering-shell
 - id: pps-proxy-buffering
   front: "Why can a buffering proxy break PPR streaming, and what do the docs suggest?"
@@ -559,7 +559,7 @@
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-dp-false
   front: "With Cache Components off, what does `dynamicParams = false` do for an unlisted value?"
-  back: "Returns 404 immediately without running the page. In 16.4.5, `/products/2` returned 404 in 7 ms without calling `getProduct`."
+  back: "Returns 404 immediately without running the page. In 16.5.3, `/products/2` returned 404 in 9 ms without calling `getProduct`."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-empty-array-cc-off
   front: "What does returning `[]` from `generateStaticParams` do with Cache Components off?"
@@ -570,20 +570,20 @@
   back: "Both fail the build. `dynamicParams` is \"not compatible with `nextConfig.cacheComponents`\"; an empty array fails because Next.js needs at least one real value to check the route for request-time access."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-cc-on-unlisted
-  front: "How is an unlisted value served with Cache Components on?"
-  back: "It gets the route's App Shell (param-dependent parts behind `<Suspense>` fallbacks), its content streams in, and the completed page is cached for the next visit."
+  front: "How is an unlisted param value served with Cache Components on?"
+  back: "With `partialPrefetching: true` and `params` awaited inside `<Suspense>`: App Shell first, content streams in, and the completed page is cached. With it off, await `params` outside `<Suspense>`: the first visit waits, then the page is cached. Inside a boundary, no page is cached."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-cc-on-notfound
   front: "How do you reject unknown values with Cache Components on, where `dynamicParams = false` is unavailable?"
   back: "Call `notFound()` when the data lookup fails."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-cc-on-status-200
-  front: "What status does the first visit to a bad id get with Cache Components on, and what do the docs suggest?"
+  front: "With Cache Components and Partial Prefetching on, what status does the first visit to a bad id get, and what do the docs suggest?"
   back: "`200` plus `<meta name=\"robots\" content=\"noindex\">`, because the shell starts the response before `notFound()` runs. The second visit got 404 from the cache. The docs suggest Proxy for a request-time 404."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-observed-isr-timing
-  front: "With Cache Components off, `dynamicParams = true` and a 500 ms `getProduct`, how did `/products/2` behave in 16.4.5?"
-  back: "0.57 s with `x-nextjs-cache: MISS`, then 0.003 s with `HIT`. `/products/9` returned 404 and that 404 was cached too."
+  front: "With Cache Components off, `dynamicParams = true` and a 500 ms `getProduct`, how did `/products/2` behave in 16.5.3?"
+  back: "0.53 s with `x-nextjs-cache: MISS`, then 0.003 s with `HIT`. `/products/9` returned 404 and that 404 was cached too."
   question: nextjs/rendering/generate-static-params-dynamic-params
 - id: gsp-not-authorization
   front: "Why is `dynamicParams = false` not authorization?"
@@ -634,12 +634,12 @@
   back: "No. The HTML is still server-rendered."
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-measured-chunks
-  front: "In the 16.4.5 Turbopack `next start` experiment, how did `/low` and `/high` differ in scripts?"
-  back: "`/low` loaded 7 scripts, 174,752 B gzip, with a 303-byte `LikeButton` as its only page-specific chunk. `/high` loaded an 8th chunk, 47,274 B (14,593 B gzip), containing js-yaml."
+  front: "In the 16.5.3 Turbopack `next start` experiment, how did `/low` and `/high` differ in scripts?"
+  back: "`/low` loaded 6 scripts, 136,989 B gzip, with a 303-byte `LikeButton` as its only page-specific chunk. `/high` loaded a 7th, 48,735 B (13,701 B gzip), containing js-yaml."
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-wrapper-pattern
   front: "How do you wrap server-rendered content in an interactive component?"
-  back: "Make the wrapper a `'use client'` component that takes `children` (a modal, collapsible, provider) and render it as deep as it can go. The `/slot` Collapsible added 240 bytes of uncompressed JavaScript over `/low`; js-yaml stayed on the server."
+  back: "Make the wrapper a `'use client'` component that takes `children` (a modal, collapsible, provider) and render it as deep as it can go. The `/slot` Collapsible added 221 bytes of uncompressed JavaScript over `/low`; js-yaml stayed on the server."
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-theme-provider
   front: "Where should a theme provider go?"
@@ -647,11 +647,11 @@
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-not-always-more-bytes
   front: "Is a high boundary always more bytes?"
-  back: "No. With 1,500 items of plain data, `/high` shipped a 9,412 B gzip data chunk, but `/low`'s HTML grew to 498 KB (26 KB gzip) because rendered output travelled twice, as HTML and inlined RSC payload. Code and hydration are the dependable costs."
+  back: "No. With 1,500 items of plain data, `/high` shipped a 12,221 B gzip data chunk, but `/low`'s HTML was 41 KB gzip against 15 KB, because rendered output travelled twice, as HTML and inlined RSC payload. Code and hydration are the dependable costs."
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-server-import-failure
-  front: "What happens in 16.4.5 when a client page imports `cookies`, and when it uses a plain secret?"
-  back: "The build fails with `You're importing a module that depends on \"next/headers\" into a React Client Component module.` Secrets fail silently: non-`NEXT_PUBLIC_` variables become empty strings. Import `server-only` to turn that into a build error."
+  front: "What happens in 16.5.3 when a client page imports `cookies`, and when it uses a plain secret?"
+  back: "The `cookies` import fails the build. The secret doesn't: it has no value in the browser, but the server render still wrote it into the HTML. Import `server-only` in the module that reads it to get a build error."
   question: nextjs/rendering/client-boundary-placement
 - id: cbp-directive-every-file
   front: "Why not add `\"use client\"` to every client-side file?"
@@ -667,7 +667,7 @@
   question: nextjs/rendering/keeping-route-static
 - id: krs-dynamic-error
   front: "How do you turn a dynamic regression into a failed build without Cache Components?"
-  back: "`export const dynamic = 'error'`. In 16.4.5 a header reading cookies failed with `Route /err-cookies with `dynamic = \"error\"` couldn't be rendered statically because it used `cookies()``; a `no-store` fetch was reported as `revalidate: 0 fetch <url>`."
+  back: "`export const dynamic = 'error'`. In 16.5.3 a header reading cookies failed with `Route /err-cookies with `dynamic = \"error\"` couldn't be rendered statically because it used `cookies()``; a `no-store` fetch was reported as `revalidate: 0 fetch <url>`."
   question: nextjs/rendering/keeping-route-static
 - id: krs-ensure-static
   front: "How do you guard a route with Cache Components on, and since which version?"
@@ -675,7 +675,7 @@
   question: nextjs/rendering/keeping-route-static
 - id: krs-ensure-static-levels
   front: "What do the `'shell'` and `'prefetch'` values of `ensureStatic` cover?"
-  back: "Only the prefetch stages, unlike `'navigation'`, which requires the whole server-rendered route to prerender."
+  back: "Only the prefetch stages, and they add no build validation. `'navigation'` requires the whole server-rendered route to prerender and is checked in `next dev` and `next build`."
   question: nextjs/rendering/keeping-route-static
 - id: krs-ensure-static-no-cc
   front: "What happens if `ensureStatic` is exported without `cacheComponents`?"
@@ -687,15 +687,15 @@
   question: nextjs/rendering/keeping-route-static
 - id: krs-table-says-that-not-why
   front: "What do the route table and the `next dev` indicator menu tell you about a dynamic route?"
-  back: "That it is dynamic (ƒ, or ◐ with Cache Components; `Route Dynamic` in the menu), but not why. The guard errors name the API."
+  back: "That it is dynamic (ƒ, or ◐ with Cache Components; the menu's Route entry shows only without them), but not why. For the cause, run `next build --debug` without Cache Components, or `next build --debug-prerender` with them."
   question: nextjs/rendering/keeping-route-static
 - id: krs-dev-indicator-observed
-  front: "What did the 16.4.5 dev indicator menu show in Chrome 156 and Firefox 159?"
-  back: "`Route | Dynamic` for `/cookies` and `Route | Static` for `/`. Route Info listed only the segment files. With Cache Components, the dev overlay shows blocking-route insights with source."
+  front: "What does the `next dev` indicator menu show about a route without Cache Components, and with them?"
+  back: "In 16.4.5, `Route | Dynamic` for `/cookies` and `Route | Static` for `/`. With Cache Components the entry is hidden; Insights show blocking calls with source."
   question: nextjs/rendering/keeping-route-static
 - id: krs-debug-prerender
   front: "What does `next build --debug-prerender` add?"
-  back: "It disables server minification and enables source maps. With Cache Components the build stack can otherwise be component names only (`at Suspense (<anonymous>)`); this gave `at Header (app/lib/Header.jsx:3:30)` with a code frame."
+  back: "It disables server minification and enables source maps. With Cache Components the build stack can otherwise be component names only (`at Suspense (<anonymous>)`); this gave `at Header (app/lib/Header.jsx:4:30)` with a code frame."
   question: nextjs/rendering/keeping-route-static
 - id: krs-debug-prerender-deploy
   front: "Should you deploy a `--debug-prerender` build?"
@@ -711,7 +711,7 @@
   question: nextjs/rendering/keeping-route-static
 - id: krs-dynamic-error-names-api
   front: "Does `dynamic = 'error'` name the component that caused the problem?"
-  back: "No. It names the API (`cookies()`), not where it was called, so search for the call, layouts included."
+  back: "No. It names the API (`cookies()`), not where it was called. Remove the export and run `next build --debug`: it prints `Static generation failed due to dynamic usage` with a code frame at the call."
   question: nextjs/rendering/keeping-route-static
 - id: krs-partial-not-failure
   front: "Is ◐ a failure with Cache Components on?"

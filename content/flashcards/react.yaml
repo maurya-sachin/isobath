@@ -3625,7 +3625,7 @@
   question: react/forms-and-actions/controlled-vs-uncontrolled
 - id: input-default-value-initial-only
   front: "Does changing `defaultValue` in a later render change what an uncontrolled input displays?"
-  back: "No. It only sets the initial value. To apply a new one, remount the input with a `key`, or make it controlled."
+  back: "Not once the field has a value. It is meant only for the initial value. To apply a new one, remount the input with a `key`, or make it controlled."
   question: react/forms-and-actions/controlled-vs-uncontrolled
 - id: input-controlled-restore-after-change
   front: "What happens to a keystroke on a controlled input if the `onChange` handler doesn't store the new text?"
@@ -3672,8 +3672,8 @@
   back: "It flushes the sync work, then calls `restoreControlledState` with the committed props. `updateInput` writes `node.value` only when the DOM value disagrees with the `value` prop."
   question: react/forms-and-actions/controlled-vs-uncontrolled
 - id: input-uncontrolled-dirty-flag
-  front: "Why does a new `defaultValue` not update an untouched uncontrolled input after mount?"
-  back: "React assigns `node.value` from `defaultValue` at mount, which sets the browser's dirty value flag. Later changes only update the `value` attribute."
+  front: "An untouched uncontrolled input mounted with `defaultValue=\"one\"`. Why does a new `defaultValue` not update it?"
+  back: "React assigns `node.value` from a non-empty `defaultValue` at mount, which sets the browser's dirty value flag. Later changes only update the `value` attribute. An input mounted empty has no such write, so it does update while untouched."
   question: react/forms-and-actions/controlled-vs-uncontrolled
 - id: input-controlled-dev-warnings
   front: "Which message does the React 19.3.1 development build log when an input goes from `undefined` to a string value?"
@@ -3713,7 +3713,7 @@
   question: react/forms-and-actions/actions
 - id: form-action-reset-controlled
   front: "After a successful form action resets the form, which fields keep their values?"
-  back: "Controlled fields keep their state; uncontrolled fields return to their `defaultValue`."
+  back: "Controlled text fields; uncontrolled fields return to their `defaultValue`. In React 19.3.1 a controlled checkbox, radio or `<select>` keeps its state but shows its initial choice until the next render, a known bug."
   question: react/forms-and-actions/actions
 - id: form-action-string-action
   front: "What happens when `action` or `formAction` is a string instead of a function?"
@@ -3750,10 +3750,6 @@
 - id: request-form-reset
   front: "How do you reset a form manually with React 19, and where must the call run?"
   back: "`requestFormReset(form)` from `react-dom`, inside a Transition. Called outside one, development logs \"requestFormReset was called outside a transition or action.\""
-  question: react/forms-and-actions/actions
-- id: request-form-reset-no-reference
-  front: "What documentation caveat applies to `requestFormReset` as of React 19.3.1?"
-  back: "It has no react.dev reference page."
   question: react/forms-and-actions/actions
 - id: form-action-caught-error-resets
   front: "Why does catching an error inside a form action and storing it in state lose the user's input?"
@@ -3821,7 +3817,7 @@
   question: react/forms-and-actions/use-action-state
 - id: use-action-state-batched-commit
   front: "In the add-to-cart test with three quick dispatches, which counts were committed?"
-  back: "Only the last. Counts 1 and 2 were never committed: React batched the ongoing Actions and committed once at the end, so `count` stayed `0` until the queue drained."
+  back: "Only the last. Counts 1 and 2 were never committed: the hook's state points to the newest call, so React committed once at the end and `count` stayed `0` until the queue drained."
   question: react/forms-and-actions/use-action-state
 - id: use-action-state-parallel-alternative
   front: "What do you use instead of `useActionState` when calls shouldn't wait in a queue?"
@@ -3921,7 +3917,7 @@
   question: react/forms-and-actions/use-optimistic
 - id: use-optimistic-overlapping-actions
   front: "Do overlapping optimistic Actions revert separately in React 19.3.1?"
-  back: "No, React batches ongoing Transitions. Adding `b` (100 ms) then `c` (200 ms) showed both guesses stacked, and the real list got `b` and `c` together when `c` finished."
+  back: "No. Transitions started while an async Action runs share its lane and end with it. Adding `b` (100 ms) then `c` (200 ms) showed both guesses stacked, and the real list got `b` and `c` together when `c` finished."
   question: react/forms-and-actions/use-optimistic
 - id: use-optimistic-two-lanes
   front: "How does an optimistic update use lanes in React 19.3.1? (implementation detail)"
@@ -3954,7 +3950,7 @@
   question: react/server-rendering/ssr-and-hydration
 - id: ssr-prerender
   front: "What do `prerender` and `prerenderToNodeStream` do differently from `renderToString`?"
-  back: "They come from `react-dom/static`, wait for all data, and emit final HTML, for static generation."
+  back: "They come from `react-dom/static` and wait for all data before resolving, for static generation. `renderToString` emits the fallback for anything that suspends."
   question: react/server-rendering/ssr-and-hydration
 - id: ssr-what-runs-on-server
   front: "Which parts of a component run during server rendering?"
@@ -3970,7 +3966,7 @@
   question: react/server-rendering/ssr-and-hydration
 - id: hydration-must-match-first-render
   front: "Why must the client's first render match the server's output?"
-  back: "A difference is a hydration mismatch: React discards the server HTML for that part and renders it from scratch on the client."
+  back: "A difference is a hydration mismatch. For a different tag or text, React discards the server HTML for that part and renders it from scratch on the client; a different attribute may stay unpatched."
   question: react/server-rendering/ssr-and-hydration
 - id: ssr-cost-gap
   front: "What is the cost of server rendering that streaming and selective hydration narrow?"
@@ -4010,7 +4006,7 @@
   question: react/server-rendering/ssr-and-hydration
 - id: hydration-claim-algorithm
   front: "How does React 19.3.1 claim a DOM node for a host fiber? (implementation detail)"
-  back: "`tryToClaimNextHydratableInstance` checks whether the next DOM node has the same tag (`canHydrateInstance`). If so the fiber's `stateNode` becomes that node; otherwise it is a mismatch."
+  back: "`tryToClaimNextHydratableInstance` checks whether the next DOM node has the same tag (`canHydrateInstance`). If so the fiber's `stateNode` becomes that node; otherwise it is a mismatch. Directly inside `<html>`, `<head>`, `<body>` or the root container it first skips elements whose tag differs."
   question: react/server-rendering/ssr-and-hydration
 - id: hydrate-instance-events
   front: "What does `hydrateInstance` do, and where does the event system later find `onClick`? (implementation detail)"
@@ -4102,7 +4098,7 @@
   question: react/server-rendering/hydration-mismatches
 - id: mismatch-extensions
   front: "Do browser extensions cause hydration mismatches in React 19?"
-  back: "Less: React 19 skips unexpected tags in `<head>` and `<body>` when hydrating the document. A `<div>` at the start of `<body>` or a `<style>` in `<head>` caused no error. One injected inside `<main>` failed hydration, and the client render removed it."
+  back: "Less: React 19 skips unexpected tags directly in `<head>` and `<body>`. A `<div>` injected before the app's `<main>` caused no error. Before an app root that was itself a `<div>`, or inside `<main>`, it failed hydration and the client render removed it."
   question: react/server-rendering/hydration-mismatches
 - id: mismatch-whitespace-container
   front: "What happens if whitespace precedes the server HTML inside the root container?"
@@ -4130,7 +4126,7 @@
   question: react/server-rendering/streaming-and-selective-hydration
 - id: selective-hydration-order
   front: "How does `hydrateRoot` order selective hydration?"
-  back: "It hydrates the shell first; each boundary hydrates separately once its HTML and code (say a `lazy` chunk) have arrived, in tree order, yielding between pieces so the page stays responsive."
+  back: "It hydrates the shell first, then boundaries whose HTML and code (say a `lazy` chunk) have arrived, in tree order, in low-priority work that yields. One that isn't ready doesn't hold up the rest."
   question: react/server-rendering/streaming-and-selective-hydration
 - id: selective-hydration-click
   front: "What happens when the user clicks inside a Suspense boundary that isn't hydrated yet?"
@@ -4138,7 +4134,7 @@
   question: react/server-rendering/streaming-and-selective-hydration
 - id: selective-hydration-click-dropped
   front: "What happens to a click on a boundary whose code hasn't loaded in React 19.3.1?"
-  back: "React stops the event and raises the boundary's priority; the click is lost, not replayed. Discrete events on unhydrated boundaries are dropped."
+  back: "React stops the event and raises the boundary's priority; the click is lost, not replayed. `mouseover`, `focusin` and similar events are replayed once it hydrates."
   question: react/server-rendering/streaming-and-selective-hydration
 - id: selective-hydration-measured
   front: "How did selective hydration behave in the test with a sidebar taking about 400 ms?"
@@ -4179,7 +4175,7 @@
 # 12 Server components
 - id: rsc-what-is-server-component
   front: "What is a Server Component, and when does it run?"
-  back: "A component that renders in a separate environment before the client app runs: once at build time, or on a web server per request. Its code is never sent to the browser."
+  back: "A component that renders ahead of time, in an environment separate from the client app and the SSR server: once at build time, or on a web server per request. Its code is never sent to the browser."
   question: react/server-components/rsc-vs-ssr
 - id: rsc-no-directive
   front: "Which directive marks a Server Component?"
@@ -4223,7 +4219,7 @@
   question: react/server-components/rsc-vs-ssr
 - id: rsc-use-id
   front: "Can a Server Component use `useId`?"
-  back: "Yes, in a non-async one: it produced `_S_1_` in the test. The `useId` docs say it can't be used in async Server Components yet."
+  back: "Yes, in a non-async one: it produced `_S_1_` in the test. The `useId` docs say it can't be used in async Server Components yet; in 19.3.1, calling it after an `await` failed the render."
   question: react/server-components/rsc-vs-ssr
 - id: rsc-version-pinning
   front: "Why do frameworks pin React versions for RSC?"
@@ -4307,7 +4303,7 @@
   question: react/server-components/client-boundary
 - id: use-client-server-graph
   front: "How does the server graph handle a `'use client'` module in `react-server-dom-webpack` 19.3.1? (implementation detail)"
-  back: "Resolved with the `react-server` condition, the Node loader checks leading directives and doesn't evaluate the module; it replaces each export with a client reference (`$$typeof: Symbol(react.client.reference)`, `$$id` ending in `Toggle.js#default`)."
+  back: "Resolved with the `react-server` condition, the Node loader checks leading directives and doesn't evaluate the module; it replaces each export with a client reference (a stub function with `$$typeof: Symbol(react.client.reference)` and `$$id` ending in `Toggle.js#default`)."
   question: react/server-components/client-boundary
 - id: use-client-plugin-manifest
   front: "What does `ReactServerWebpackPlugin` do for the client graph? (implementation detail)"
@@ -4331,7 +4327,7 @@
   question: react/server-components/client-boundary
 - id: use-client-plugin-webpack-version
   front: "Which webpack versions did the 19.3.1 `react-server-dom-webpack` plugin run on in the test, and what caveat applies?"
-  back: "webpack 5.105. The question's perishable note says the plugin in 19.3.1 needs webpack internals that 5.112 moved."
+  back: "webpack 5.105 and 5.114, both of which built the example. The plugin is a bundler-facing API that doesn't follow semver within React 19.x, so pin the versions."
   question: react/server-components/client-boundary
 - id: serialize-why
   front: "Why must every prop crossing from a Server to a Client Component be serialized?"
@@ -4447,7 +4443,7 @@
   question: react/server-components/server-functions
 - id: server-function-argument-limits
   front: "What can't be passed as an argument to a Server Function?"
-  back: "JSX, non-Server Functions, class instances, local symbols and events. A client callback threw \"Client Functions cannot be passed directly to Server Functions. Only Functions passed from the Server can be passed back again.\" in development; production gave minified error #469."
+  back: "JSX, non-Server Functions, class instances, symbols (the docs allow `Symbol.for`, but 19.3.1 threw) and events. A client callback threw \"Client Functions cannot be passed directly to Server Functions. Only Functions passed from the Server can be passed back again.\" in development; production gave minified error #469."
   question: react/server-components/server-functions
 - id: server-action-vs-function
   front: "What is the difference between a Server Action and a Server Function?"
@@ -4482,8 +4478,8 @@
   back: "Denial of Service CVE-2025-55184, CVE-2025-67779 and CVE-2026-23864 (CVSS 7.5), and Source Code Exposure CVE-2025-55183 (CVSS 5.3)."
   question: react/server-components/server-functions
 - id: cve-december-11-versions
-  front: "Which versions did the December 11 advisory list as affected, fixed and safe?"
-  back: "Affected: 19.0.0 through 19.0.3, 19.1.0 through 19.1.3 and 19.2.0 through 19.2.3. Fixes backported to 19.0.4, 19.1.5 and 19.2.4: \"Versions 19.0.4, 19.1.5, 19.2.4 are safe.\" The post also calls 19.1.4 incomplete. Neither post mentions 19.3."
+  front: "Are the versions the December 11, 2025 post calls safe (19.0.4, 19.1.5, 19.2.4) still safe?"
+  back: "No. Later 2026 advisories cover them, including a second critical remote code execution (CVE-2026-126187, October 14, 2026). Its fixed versions are 19.0.9, 19.1.10, 19.2.9 and 19.3.1."
   question: react/server-components/server-functions
 - id: cve-2025-55183-source-exposure
   front: "What did the source code exposure (CVE-2025-55183) require, and what leaked?"
@@ -4491,5 +4487,5 @@
   question: react/server-components/server-functions
 - id: server-function-implicit-endpoints
   front: "What is the main cost of Server Functions?"
-  back: "Endpoints become implicit: every exported function in a `'use server'` file is callable, so an accidentally exported helper is a public endpoint. Review these files like route handlers."
+  back: "Endpoints become implicit: every exported function in a `'use server'` file is callable, so an accidentally exported helper can become a public endpoint. Review these files like route handlers."
   question: react/server-components/server-functions

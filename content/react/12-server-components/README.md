@@ -1,6 +1,6 @@
 # 12 — Server Components and Server Functions
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 React Server Components as React defines them, independent of any framework: how they differ from server rendering, the `"use client"` boundary, what crosses it, and calling the server with Server Functions.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What are React Server Components, and how do they differ from server rendering?](010-rsc-vs-ssr.md) | hard | 🟡 draft |
-| 020 | [Where does the client boundary go, and what does `use client` mark?](020-client-boundary.md) | hard | 🟡 draft |
-| 030 | [What can cross from Server Components to Client Components?](030-rsc-serialization.md) | hard | 🟡 draft |
-| 040 | [How are Server Functions called, and what do they expose?](040-server-functions.md) | hard | 🟡 draft |
+| 010 | [What are React Server Components, and how do they differ from server rendering?](010-rsc-vs-ssr.md) | hard | 🟢 published |
+| 020 | [Where does the client boundary go, and what does `use client` mark?](020-client-boundary.md) | hard | 🟢 published |
+| 030 | [What can cross from Server Components to Client Components?](030-rsc-serialization.md) | hard | 🟢 published |
+| 040 | [How are Server Functions called, and what do they expose?](040-server-functions.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

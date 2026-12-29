@@ -1,6 +1,6 @@
 # 10 — Forms and Actions
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Handling input and submissions: controlled and uncontrolled inputs, Actions as async transitions, `<form action>`, `useFormStatus`, `useActionState`, and optimistic updates with `useOptimistic`.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [What is the difference between controlled and uncontrolled inputs?](010-controlled-vs-uncontrolled.md) | medium | 🟡 draft |
-| 020 | [What are Actions, and how does `<form action>` differ from `onSubmit`?](020-actions.md) | medium | 🟡 draft |
-| 030 | [How does `useActionState` manage a form's result and pending state?](030-use-action-state.md) | medium | 🟡 draft |
-| 040 | [How does `useOptimistic` show a result before the server confirms it?](040-use-optimistic.md) | medium | 🟡 draft |
+| 010 | [What is the difference between controlled and uncontrolled inputs?](010-controlled-vs-uncontrolled.md) | medium | 🟢 published |
+| 020 | [What are Actions, and how does `<form action>` differ from `onSubmit`?](020-actions.md) | medium | 🟢 published |
+| 030 | [How does `useActionState` manage a form's result and pending state?](030-use-action-state.md) | medium | 🟢 published |
+| 040 | [How does `useOptimistic` show a result before the server confirms it?](040-use-optimistic.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

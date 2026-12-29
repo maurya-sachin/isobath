@@ -1,6 +1,6 @@
 ---
 title: "How does `IntersectionObserver` work, and why use it over scroll listeners?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - browser/observers/observer-timing
   - browser/html-event-loop/rendering-steps
   - browser/observers/resize-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Chrome 156, Firefox 159: isIntersecting false below the lowest threshold"
   - "scrollMargin: Chrome 120, Firefox 141, Safari 26"
@@ -22,6 +22,7 @@ sources:
   - https://w3c.github.io/IntersectionObserver/#observe-a-target-element
   - https://w3c.github.io/IntersectionObserver/#run-the-update-intersection-observations-steps
   - https://w3c.github.io/IntersectionObserver/#notify-intersection-observers
+  - https://w3c.github.io/IntersectionObserver/#calculate-visibility-algo
   - https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-scrollmargin
   - https://w3c.github.io/IntersectionObserver/#initialize-a-new-intersectionobserver
   - https://html.spec.whatwg.org/multipage/urls-and-fetching.html#lazy-load-intersection-observer
@@ -91,10 +92,10 @@ Same output in Chrome 156 and Firefox 159 with a 1024×768 viewport. The first c
 ## Follow-ups
 
 **Q:** What if the target isn't inside `root`?
-**A:** No error. The spec skips the geometry, so the entry says `isIntersecting: false`, ratio 0, and an all-zero `boundingClientRect`. Both browsers reported exactly that.
+**A:** No error. The spec skips the geometry, leaving `boundingClientRect` all zeros. Both browsers reported that, with `isIntersecting: false` and ratio 0.
 
 **Q:** Can it tell whether an element is actually seen, not covered or faded out?
-**A:** IntersectionObserver v2: `trackVisibility: true` with `delay` adds `isVisible`, which is false when the target is covered, transformed, filtered or not fully opaque. Only Chrome ships it (since 74). The spec raises `delay` to 100; Chrome 156 throws `NotSupportedError` instead when it's below 100.
+**A:** IntersectionObserver v2: `trackVisibility: true` with `delay` adds `isVisible`, which is false when the target is covered, filtered, not fully opaque, or transformed beyond a 2D move or proportional upscale. Only Chrome ships it (74). The spec raises `delay` to 100; Chrome 156 throws `NotSupportedError` below 100.
 
 **Q:** When does the callback run relative to scrolling and paint?
 **A:** Intersections are computed in the rendering update after layout; the callback runs in a separate task queued from there, so it's never synchronous with the scroll. See the timing question.
@@ -108,7 +109,7 @@ Same output in Chrome 156 and Firefox 159 with a 1024×768 viewport. The first c
 1. Compute the target's bounding box and clip it by every scrolling ancestor up to the root, then by the root intersection rectangle (the root's box plus `rootMargin`).
 2. `isIntersecting` is true if the boxes overlap or touch; `intersectionRatio` is intersection area over target area (1 or 0 for a zero-area target).
 3. `thresholdIndex` is the index of the first threshold greater than the ratio.
-4. If `thresholdIndex` or `isIntersecting` differs from the stored values, queue an entry and store the new ones.
+4. If `thresholdIndex` or `isIntersecting` (or `isVisible`, with `trackVisibility`) differs from the stored values, queue an entry and store the new ones.
 
 Because the stored index starts at -1, the first computation always differs, which is where the initial entry comes from. Queuing an entry queues one *notify intersection observers* task per document, which invokes each observer's callback with its whole queue.
 

@@ -1,6 +1,6 @@
 ---
 title: "How do tabs of the same site talk to each other?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,9 +11,10 @@ related:
   - browser/storage/web-storage-scope
   - browser/navigation/back-forward-cache
   - browser/navigation/page-lifecycle-events
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "SharedWorker: Chrome Android 148; Safari 16 (removed after 7)"
+  - "SharedWorker: Chrome Android 148; Safari 16 (absent 7 to 15.6)"
+  - "SharedWorker `extendedLifetime`: Chrome 148 only"
   - "BroadcastChannel and Web Locks: Safari 15.4"
   - "Chrome 156 evicts a bfcached page when its channel gets a message"
 sources:
@@ -27,6 +28,8 @@ sources:
   - https://w3c.github.io/web-locks/#dom-lockoptions-steal
   - https://developer.mozilla.org/en-US/docs/Web/API/SharedWorker#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel#browser_compatibility
+  - https://developer.chrome.com/release-notes/148
+  - https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/Monitoring_bfcache_blocking_reasons
 tldr: >
   `BroadcastChannel` sends a structured-cloned message to every other same-origin context that opened a
   channel of the same name, but not back to the sending object. A `SharedWorker` gives tabs one shared
@@ -40,7 +43,7 @@ Tabs of one origin share no JavaScript objects, so they coordinate through the b
 
 **`BroadcastChannel`** is a named pub/sub bus. `new BroadcastChannel('auth')` in each tab, `postMessage(data)` in one, a `message` event in all the others. Data is structured-cloned, like `postMessage()` to a worker. It reaches every other channel object with that name in the same origin, including workers and a second channel object in the sending tab; only the object that sent it is skipped. Matching uses the storage key, so a third-party iframe only reaches copies of itself embedded under the same top-level site.
 
-**`SharedWorker`** is one worker shared by every same-origin page that creates it with the same URL and name. Each page talks to it through its own `MessagePort` (`worker.port`), and the worker gets a `connect` event per page. Use it for shared state or one shared connection, such as a single WebSocket for all tabs. It runs while any page is connected. Chrome Android shipped it only in Chrome 148.
+**`SharedWorker`** is one worker shared by every same-origin page that creates it with the same URL and name. Each page talks to it through its own `MessagePort` (`worker.port`), and the worker gets a `connect` event per page. Use it for shared state or one shared connection, such as a single WebSocket for all tabs. It runs while any page is connected, or briefly longer with Chrome 148's `extendedLifetime` option. Chrome Android has it only since 148.
 
 **Web Locks** coordinate rather than message. `navigator.locks.request('sync', async (lock) => {…})` runs the callback once no other tab or worker of the origin holds `'sync'`, and releases the lock when the returned promise settles or the tab closes. `{ ifAvailable: true }` gives `null` instead of waiting; `{ steal: true }` takes the lock and rejects the holder's request with `AbortError`; `mode: 'shared'` allows several readers.
 
@@ -73,7 +76,7 @@ Tabs B and C each printed the line, and a dedicated worker in tab C listening on
 
 - Expecting the sender to receive its own message. Update the sending tab directly; the channel is for the others.
 - Assuming `steal` stops the old holder. Its request rejects with `AbortError`, but its callback keeps running; code inside must check whether it still owns the work.
-- Relying on `SharedWorker` everywhere. Safari dropped it after version 7 and restored it in 16; Chrome Android got it in 148.
+- Relying on `SharedWorker` everywhere. Safari dropped it in version 7 and restored it in 16; Chrome Android got it in 148.
 - Leaving channels open on pages you want back-forward cached. Chrome 156 cached a page with an open channel, but a message sent while it was cached evicted it.
 
 ## Follow-ups

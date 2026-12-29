@@ -1,6 +1,6 @@
 ---
 title: "How does the App Router turn folders and special files into a component tree?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,9 +11,9 @@ related:
   - nextjs/app-router/parallel-routes-default
   - nextjs/app-router/route-groups-root-layouts
   - react/server-components/rsc-vs-ssr
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "Component hierarchy order as documented for Next.js 16.4"
+  - "Component hierarchy order as documented for Next.js 16.5"
 sources:
   - https://nextjs.org/docs/app/getting-started/project-structure#routing-files
   - https://nextjs.org/docs/app/getting-started/project-structure#component-hierarchy
@@ -81,7 +81,7 @@ Layouts and pages are Server Components by default; `error.js` must be a Client 
 </RootLayout>
 ```
 
-The wrapper names are illustrative, not Next.js exports. In a scratch app on Next.js 16.4.5 (`next build && next start`, Node 24.19.0), the build's route table listed only folders with a `page.jsx`; a colocated `Button.jsx` and a `_c/` folder were absent and answered `404`.
+The wrapper names are illustrative, not Next.js exports. In a scratch app on Next.js 16.5.3 (`next build && next start`, Node 24.24.0), the build's route table listed only folders with a `page.jsx`; a colocated `Button.jsx` and a `_c/` folder were absent and answered `404`.
 
 ## Pitfalls
 
@@ -114,4 +114,4 @@ The wrapper names are illustrative, not Next.js exports. In a scratch app on Nex
 // Requests: /t, /t/a, /t/parts, /t/parts/Button, /_c/Counter
 ```
 
-**Answer:** Only `/t/a` and `/t/parts` answer `200`, both rendered by `[id]/page.jsx` (`params.id` is `'parts'`). `/t` has no page, `Button.jsx` isn't a page, and `_c` is private, so the other three answer `404`. Observed with `curl` against `next start`, Next.js 16.4.5.
+**Answer:** Only `/t/a` and `/t/parts` answer `200`, both rendered by `[id]/page.jsx` (`params.id` is `'parts'`). `/t` has no page, `Button.jsx` isn't a page, and `_c` is private, so the other three answer `404`. Observed with `curl` against `next start`, Next.js 16.5.3.

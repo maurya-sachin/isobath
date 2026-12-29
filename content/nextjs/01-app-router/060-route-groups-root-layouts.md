@@ -1,6 +1,6 @@
 ---
 title: "What do route groups and multiple root layouts change about navigation?"
-status: draft
+status: published
 difficulty: medium
 frequency: 2
 core: false
@@ -9,9 +9,9 @@ related:
   - nextjs/app-router/app-router-component-tree
   - nextjs/app-router/layout-state-and-template
   - nextjs/navigation/link-click-to-render
-verified: 2026-11
+verified: 2026-12
 perishable:
-  - "global-not-found.js is experimental (globalNotFound flag) in Next.js 16.4"
+  - "global-not-found.js is experimental (globalNotFound flag) in Next.js 16.5"
 sources:
   - https://nextjs.org/docs/app/api-reference/file-conventions/route-groups#convention
   - https://nextjs.org/docs/app/api-reference/file-conventions/route-groups#caveats
@@ -32,8 +32,8 @@ A folder named in parentheses, `app/(shop)/cart/page.js`, is a **route group**: 
 
 What a group changes is the **layout tree**, and navigation follows that tree:
 
-- **A layout inside a group** (under a shared root layout) wraps only the group's routes. Moving between two routes in the group keeps it mounted with its state; moving out of the group unmounts it. The navigation is still client-side.
-- **Multiple root layouts.** Delete `app/layout.js` and give each group its own layout with `<html>` and `<body>`; each is then a root layout. A root layout owns the document, so the router can't swap one for another inside the same React tree. A `<Link>` from `/cart` (`(shop)`) to `/blog` (`(marketing)`) does a **full page load**: a new document request, the JavaScript state and any client caches gone. Within one root layout, navigation stays soft.
+- **A layout inside a group** (under a shared root layout) wraps only the group's routes. Moving between two routes in the group keeps it mounted with its state; moving out of the group unmounts it (or hides it, with Cache Components). The navigation is still client-side.
+- **Multiple root layouts.** Delete `app/layout.js` and give each group (or top-level folder) its own layout with `<html>` and `<body>`; each is then a root layout. A root layout owns the document, so the router can't swap one for another inside the same React tree. A `<Link>` from `/cart` (`(shop)`) to `/blog` (`(marketing)`) does a **full page load**: a new document request, the JavaScript state and any client caches gone. Within one root layout, navigation stays soft.
 
 Use multiple root layouts when sections really differ at the document level: separate fonts, global CSS, `<html lang>`, or an admin app that shares nothing with the marketing site. The cost is a full reload whenever users cross between them, so keep sections people move between often under one root.
 
@@ -72,7 +72,7 @@ Next.js 16.4.5 under `next start`, Chrome 156 and Firefox 159. A marker set on `
 ## Pitfalls
 
 - Splitting an app into root layouts for organisation only. Every crossing reloads the page; use nested group layouts under one root unless the document itself differs.
-- Two groups claiming one path. The 16.4.5 build stopped with `You cannot have two parallel pages that resolve to the same path. Please check /(marketing)/about and /(shop).`
+- Two groups claiming one path. The 16.5.3 build stopped with `You cannot have two parallel pages that resolve to the same path. Please check /(marketing)/about and /(shop).`
 - Forgetting the home route. With no `app/layout.js`, `/` must be a page inside one group.
 - Expecting a shared header to persist across root layouts. Each root renders its own copy, and crossing remounts it from scratch.
 

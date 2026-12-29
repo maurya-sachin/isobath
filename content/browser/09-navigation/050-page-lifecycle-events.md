@@ -1,6 +1,6 @@
 ---
 title: "Which page lifecycle events can you rely on when a page is hidden or closed?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -9,7 +9,7 @@ related:
   - browser/navigation/back-forward-cache
   - browser/network-apis/sending-data-on-exit
   - browser/navigation/history-api-routing
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "freeze/resume and wasDiscarded: Chromium only (Chrome 68+)"
   - Chrome 155+ doesn't run unload handlers by default

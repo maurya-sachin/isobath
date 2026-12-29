@@ -2107,7 +2107,7 @@
   question: browser/workers/web-workers
 - id: ww-offscreen-canvas
   front: "How can a worker draw, and which browsers support it?"
-  back: "Through `OffscreenCanvas`: `canvas.transferControlToOffscreen()` hands the canvas to the worker. Supported in Chrome 69, Firefox 105 and Safari 16.4."
+  back: "Through `OffscreenCanvas`: `canvas.transferControlToOffscreen()` hands the canvas to the worker. Supported in Chrome 69, Firefox 105 and Safari 16.4 (2D contexts only until 17)."
   question: browser/workers/web-workers
 - id: ww-error-event-order
   front: "Per the spec's report-an-exception steps, in what order do error handlers run for an uncaught worker exception?"
@@ -2163,7 +2163,7 @@
   question: browser/workers/structured-clone-and-transfer
 - id: sc-error-subclass
   front: "How is an `Error` cloned, and what happens to a subclass?"
-  back: "It keeps its type only for the built-in names (`TypeError`, `RangeError`…). A subclass arrives as `Error`, without extra properties. Extra own properties such as `code` were dropped in Chrome 156 and Firefox 159."
+  back: "Its `name` decides: six names such as `TypeError` and `RangeError` arrive as that type, anything else as `Error`. A `TypeError` subclass that keeps its `name` arrives as a plain `TypeError`. Extra own properties such as `code` were dropped in Chrome 156 and Firefox 159."
   question: browser/workers/structured-clone-and-transfer
 - id: sc-dataclone-error
   front: "Which values make `postMessage()` throw a `DataCloneError`, and is anything sent?"
@@ -2215,7 +2215,7 @@
   question: browser/workers/structured-clone-and-transfer
 - id: sw-what-is-service-worker
   front: "What is a service worker's registration, and what does it require?"
-  back: "The browser keeps one per registration: an origin plus a URL scope. It sits between pages in that scope and the network and runs only when an event needs it. It requires a secure context; `http://localhost` counts."
+  back: "The browser keeps one per registration: a storage key (normally the origin) plus a URL scope. It sits between pages in that scope and the network and runs only when an event needs it. It requires a secure context; `http://localhost` counts."
   question: browser/workers/service-worker-lifecycle
 - id: sw-first-install-steps
   front: "What are the steps of a service worker's first install?"
@@ -2231,7 +2231,7 @@
   question: browser/workers/service-worker-lifecycle
 - id: sw-update-is-byte-diff
   front: "What counts as an update, and what if the script is byte-identical?"
-  back: "A byte-different script. By default (`updateViaCache: 'imports'`) the main script bypasses the HTTP cache. If it's identical, nothing happens: the script is fetched but no `install` fires."
+  back: "A byte-different script. By default (`updateViaCache: 'imports'`) the main script is always revalidated with the server. If it's identical, nothing happens: the script is fetched but no `install` fires."
   question: browser/workers/service-worker-lifecycle
 - id: sw-new-version-waits
   front: "What does a new service worker version do after it installs while old-version tabs are open?"
@@ -2267,7 +2267,7 @@
   question: browser/workers/service-worker-lifecycle
 - id: sw-updateviacache
   front: "How does `updateViaCache` affect a cached `sw.js` with `max-age`?"
-  back: "With the default `'imports'` the main script is always revalidated. With `'all'` a `max-age` is honoured, but a registration last checked over 24 hours ago bypasses the cache anyway."
+  back: "With the default `'imports'` the main script is always revalidated. With `'all'` a `max-age` is honoured, but once the last check is over 24 hours old the script is revalidated anyway."
   question: browser/workers/service-worker-lifecycle
 - id: sw-update-fetch-details
   front: "What header and cache mode does the spec's Update algorithm use to fetch the script?"
@@ -2275,7 +2275,7 @@
   question: browser/workers/service-worker-lifecycle
 - id: sw-importscripts-compare
   front: "Per the spec, how are `importScripts()` files handled during an update check?"
-  back: "If the main script is unchanged, the imported scripts are fetched and compared too. They may come from the HTTP cache unless `updateViaCache` is `'none'`. No difference, no new worker."
+  back: "If the main script is unchanged, the imported scripts are fetched and compared too. They may come from the HTTP cache unless `updateViaCache` is `'none'` or the registration is stale. No difference, no new worker."
   question: browser/workers/service-worker-lifecycle
 - id: sw-try-activate
   front: "When does Try Activate activate a waiting worker?"
@@ -2303,7 +2303,7 @@
   question: browser/workers/service-worker-lifecycle
 - id: sc2-fetch-event
   front: "What does a service worker see, and how does it answer a request?"
-  back: "Every request its controlled pages make: navigations into its scope and every subresource request, cross-origin included. Each fires `fetch`. `event.respondWith(promise)` during dispatch supplies the `Response`; otherwise the request goes to the network."
+  back: "Navigations into its scope and its pages' subresource requests, cross-origin included, except `<embed>`/`<object>` loads, shift-reloads and statically routed requests. Each fires `fetch`. `event.respondWith(promise)` during dispatch supplies the `Response`; otherwise the request goes to the network."
   question: browser/workers/service-worker-caching
 - id: sc2-cache-api
   front: "What is the Cache API, and how does it relate to the HTTP cache?"
@@ -2311,7 +2311,7 @@
   question: browser/workers/service-worker-caching
 - id: sc2-cache-keys-get-only
   front: "How are Cache API entries keyed, and which requests can be stored?"
-  back: "By URL, query included; only `GET` requests can be stored. Entries stay until deleted or until the origin is evicted, and count against the origin's storage quota."
+  back: "By URL, query included, and the response's `Vary` header; only `GET` requests can be stored. Entries stay until deleted or until the origin is evicted, and count against the origin's storage quota."
   question: browser/workers/service-worker-caching
 - id: sc2-cache-first
   front: "What is the cache-first strategy and what is it for?"
@@ -2331,7 +2331,7 @@
   question: browser/workers/service-worker-caching
 - id: sc2-navigation-preload
   front: "What problem does navigation preload solve, and how is it used?"
-  back: "A navigation to a stopped service worker waits for it to boot before the request starts. `registration.navigationPreload.enable()` sends the request in parallel with a `Service-Worker-Navigation-Preload` header; the worker reads it via `event.preloadResponse`."
+  back: "A navigation to a stopped service worker normally waits for it to boot before the request starts. `registration.navigationPreload.enable()` sends the request in parallel with a `Service-Worker-Navigation-Preload` header; the worker reads it via `event.preloadResponse`."
   question: browser/workers/service-worker-caching
 - id: sc2-preload-double-fetch
   front: "What happens if navigation preload is enabled but the handler calls `fetch(event.request)` itself?"
@@ -2347,7 +2347,7 @@
   question: browser/workers/service-worker-caching
 - id: sc2-check-response-ok
   front: "Why check `response.ok` before `cache.put()` under cache-first?"
-  back: "A 404, a 500 or a redirect would be cached and served forever."
+  back: "A 404 or a 500 would be cached and served forever. A followed redirect still has `ok: true`; check `response.redirected` for that."
   question: browser/workers/service-worker-caching
 - id: sc2-opaque-responses
   front: "What is the problem with caching opaque `no-cors` responses?"
@@ -2395,11 +2395,11 @@
   question: browser/workers/cross-tab-communication
 - id: ct-sharedworker
   front: "What is a `SharedWorker`, and how do pages talk to it?"
-  back: "One worker shared by every same-origin page that creates it with the same URL and name. Each page uses its own `MessagePort` (`worker.port`), and the worker gets a `connect` event per page. It runs while any page is connected."
+  back: "One worker shared by every same-origin page that creates it with the same URL and name. Each page uses its own `MessagePort` (`worker.port`), and the worker gets a `connect` event per page. It runs while any page is connected, or briefly longer with Chrome 148's `extendedLifetime` option."
   question: browser/workers/cross-tab-communication
 - id: ct-sharedworker-support
   front: "What is the `SharedWorker` support caveat?"
-  back: "Chrome Android shipped it only in Chrome 148. Safari dropped it after version 7 and restored it in 16."
+  back: "Chrome Android shipped it only in Chrome 148. Safari dropped it in version 7 and restored it in 16."
   question: browser/workers/cross-tab-communication
 - id: ct-web-locks
   front: "What do Web Locks do, and when is the lock released?"
@@ -2504,11 +2504,11 @@
   question: browser/observers/intersection-observer
 - id: io-target-not-in-root
   front: "What happens if the target isn't inside `root`?"
-  back: "No error. The spec skips the geometry, so the entry has `isIntersecting: false`, ratio 0 and an all-zero `boundingClientRect`. Chrome 156 and Firefox 159 reported exactly that."
+  back: "No error. The spec skips the geometry, leaving `boundingClientRect` all zeros. Chrome 156 and Firefox 159 reported that, with `isIntersecting: false` and ratio 0."
   question: browser/observers/intersection-observer
 - id: io-v2-trackvisibility
   front: "What does IntersectionObserver v2 add, and who ships it?"
-  back: "`trackVisibility: true` with `delay` adds `isVisible`, false when the target is covered, transformed, filtered or not fully opaque. Only Chrome ships it, since 74."
+  back: "`trackVisibility: true` with `delay` adds `isVisible`, false when the target is covered, filtered, not fully opaque, or transformed beyond a 2D move or proportional upscale. Only Chrome ships it, since 74."
   question: browser/observers/intersection-observer
 - id: io-delay-100
   front: "What minimum `delay` does `trackVisibility` need, and how do spec and Chrome 156 differ?"
@@ -2615,7 +2615,7 @@
   back: "No. It runs at the next microtask checkpoint, after the current script returns, in observer creation order."
   question: browser/observers/mutation-observer
 - id: mo-dom-operations-only
-  front: "Does setting `input.value` or `input.checked` produce a mutation record?"
+  front: "Does setting a text input's `value` or a checkbox's `checked` produce a mutation record?"
   back: "No. Records describe DOM operations, not values; a property that doesn't reflect an attribute changes no DOM. Setting an attribute to the value it already has still produces a record."
   question: browser/observers/mutation-observer
 - id: mo-movebefore
@@ -2648,7 +2648,7 @@
   question: browser/observers/mutation-observer
 - id: mo-heavy-subtree
   front: "What is the risk of observing `document` with `subtree: true`?"
-  back: "Rendering a long list produces one record per inserted node, so heavy per-record work is costly. Filter by `type` and `target` early."
+  back: "Appending a long list item by item produces one record per insertion, so heavy per-record work is costly. Filter by `type` and `target` early."
   question: browser/observers/mutation-observer
 - id: mo-why-not-per-mutation
   front: "Why batch mutations instead of one callback per mutation?"
@@ -2842,7 +2842,7 @@
   question: browser/navigation/navigation-api
 - id: navapi-navigate-event
   front: "Which navigations fire the Navigation API's `navigate` event?"
-  back: "Every navigation of the frame: link clicks, form submissions, `location` changes, `pushState()`/`replaceState()`, back/forward, reloads and `navigation.navigate()`. It fires before the navigation, and `preventDefault()` cancels it when `cancelable` is true."
+  back: "Almost every navigation of the frame: link clicks, form submissions, `location` changes, `pushState()`/`replaceState()`, back/forward, reloads and `navigation.navigate()`. Not when a typed URL or another window loads a new document. `preventDefault()` cancels it when `cancelable` is true."
   question: browser/navigation/navigation-api
 - id: navapi-navigation-type
   front: "What values can `navigate` event's `navigationType` have?"
@@ -2934,7 +2934,7 @@
   question: browser/navigation/view-transitions
 - id: vt-support
   front: "Which browsers support same-document and cross-document view transitions?"
-  back: "Same-document since Chrome 111, Firefox 144 and Safari 18. Cross-document in Chrome 126 and Safari 18.2, not in Firefox 159."
+  back: "Same-document since Chrome 111, Firefox 144 and Safari 18. Cross-document since Chrome 126, Safari 18.2 and Firefox 162."
   question: browser/navigation/view-transitions
 - id: vt-duplicate-name
   front: "What happens when two rendered elements share a `view-transition-name`?"
@@ -2942,7 +2942,7 @@
   question: browser/navigation/view-transitions
 - id: vt-slow-callback
   front: "Why avoid a slow `startViewTransition` update callback?"
-  back: "The page is frozen on the old frame until the callback settles. Fetch data first, then start the transition."
+  back: "The page is frozen on the old frame until the callback settles or the browser times it out. Fetch data first, then start the transition."
   question: browser/navigation/view-transitions
 - id: vt-one-sided-optin
   front: "What happens if only the old page opts in to a cross-document transition?"

@@ -1,6 +1,6 @@
 ---
 title: "What does the Navigation API fix over the History API?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -10,12 +10,13 @@ related:
   - browser/navigation/view-transitions
   - browser/events/default-actions-and-propagation
   - html-and-css/forms-dialog-popover/form-submission
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Navigation API: Chrome 102, Firefox 147, Safari 26.2"
   - Chrome 156 turned navigate() before load into a replace
 sources:
   - https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api
+  - https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api-intro
   - https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-navigate-event
   - https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigateevent-intercept
   - https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigateevent-canintercept
@@ -28,7 +29,7 @@ sources:
   - https://developer.mozilla.org/en-US/docs/Web/API/Navigation#browser_compatibility
 tldr: >
   The History API only changes the URL and reports back/forward after the fact. The Navigation API
-  fires one cancelable `navigate` event before every navigation: links, forms, `location`,
+  fires one `navigate` event before almost every navigation: links, forms, `location`,
   `pushState()`, back/forward. `event.intercept({ handler })` turns it into a same-document navigation
   whose promise tracks completion. You also get readable entries and promise-returning methods.
   Chrome 102, Firefox 147, Safari 26.2.
@@ -40,7 +41,7 @@ A History API router has no single place where navigations start. It catches lin
 
 The Navigation API (`window.navigation`) fixes this with one event and a few objects:
 
-- **`navigate`** fires before every navigation of the frame: link clicks, form submissions (with `event.formData`), `location` changes, `pushState()`/`replaceState()`, back/forward, reloads and `navigation.navigate()`. It reports `navigationType` (`push`, `replace`, `reload`, `traverse`), `destination`, `userInitiated`, `hashChange`, `downloadRequest` and a `signal`. `preventDefault()` cancels it when `cancelable` is true.
+- **`navigate`** fires before almost every navigation of the frame: link clicks, form submissions (with `event.formData`), `location` changes, `pushState()`/`replaceState()`, back/forward, reloads and `navigation.navigate()`. It reports `navigationType` (`push`, `replace`, `reload`, `traverse`), `destination`, `userInitiated`, `hashChange`, `downloadRequest` and a `signal`. `preventDefault()` cancels it when `cancelable` is true. It doesn't fire when a typed URL or another window loads a new document.
 - **`event.intercept({ handler })`** turns it into a same-document navigation. The URL and `navigation.currentEntry` change at once; the handler's promise is the navigation. The browser shows loading while it runs, fires `navigatesuccess` or `navigateerror`, then resets focus and scroll. It's allowed only when `canIntercept` is true: a same-origin URL, and not a traversal to another document.
 - **Methods return promises.** `navigate()`, `back()`, `forward()`, `traverseTo(key)` and `reload()` return `{ committed, finished }`.
 - **Entries.** `navigation.entries()` lists this origin's contiguous entries, each with `url`, `key`, `index` and `getState()`; `currententrychange` fires on every change. This state is separate from `history.state`.

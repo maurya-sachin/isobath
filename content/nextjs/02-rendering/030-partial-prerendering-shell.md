@@ -1,6 +1,6 @@
 ---
 title: "What is Partial Prerendering, and what ends up in the static shell?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -12,11 +12,11 @@ related:
   - nextjs/cache-components/cachelife-profiles
   - react/server-rendering/streaming-and-selective-hydration
   - react/server-components/rsc-vs-ssr
-verified: 2026-11
+verified: 2026-12
 perishable:
   - "PPR enabled only through cacheComponents in Next.js 16"
   - "cacheLife thresholds: expire under 5 min, stale under 30 s"
-  - "HTML-limited bot list in Next.js 16.4.5"
+  - "HTML-limited bot list in Next.js 16.5.3"
 sources:
   - https://nextjs.org/docs/app/getting-started/caching#prerendering
   - https://nextjs.org/docs/app/getting-started/caching#streaming-uncached-data
@@ -44,7 +44,7 @@ At `next build`, Next.js renders the route's tree. Work that completes goes into
 - content for `params` values listed by `generateStaticParams`;
 - the fallbacks of postponed boundaries.
 
-Not in the shell: anything that reads `cookies()`, `headers()`, `searchParams`, unlisted `params` or `connection()`, does uncached I/O, or calls `Date.now()`/`Math.random()` outside a cache. Those must be inside `<Suspense>`, or the build fails.
+Not in the shell: anything that reads `cookies()`, `headers()`, `searchParams`, unlisted `params` or `connection()`, does uncached I/O, or calls `Date.now()`/`Math.random()` outside a cache. Those must be inside `<Suspense>`, or the build fails (unlisted `params` pass if `generateStaticParams` lists at least one value, but leave an empty shell).
 
 On a request, the server sends the stored shell immediately, then resumes the postponed boundaries with the real request and streams each result as hidden HTML plus a script that swaps it in for its fallback. It is one HTTP response (`x-nextjs-postponed: 1`), and the browser paints the shell before any request-time work finishes. The shell also exists as an RSC payload, used for client navigations and prefetches.
 
@@ -86,12 +86,12 @@ export default function Page() {
 }
 ```
 
-Next.js 16.4.5, `next build && next start`: the route built as `◐ /ppr`, and the prerendered `ppr.html` held the heading, `prices v7` (fetched during the build) and `Loading cart…`. The cart arrived about 2 seconds later in the same response.
+Next.js 16.5.3, `next build && next start`: the route built as `◐ /ppr`, and the prerendered `ppr.html` held the heading, `prices v1` (fetched during the build) and `Loading cart…`. The cart arrived about 2 seconds later in the same response.
 
 ## Pitfalls
 
 - Expecting `<Suspense>` to mean "dynamic". A boundary around work that completes at build time is just prerendered; only request-time or uncached work inside it is postponed.
-- Putting a short-lived cache outside `<Suspense>`. `cacheLife('seconds')` is excluded from prerenders, so in 16.4.5 it failed the build with the "uncached or runtime data" error; inside a boundary it became a hole.
+- Putting a short-lived cache outside `<Suspense>`. `cacheLife('seconds')` is excluded from prerenders, so in 16.5.3 it failed the build with the "uncached or runtime data" error; inside a boundary it became a hole.
 - Awaiting `params` at the top of a page. For unlisted params the shell is empty: the `[slug].html` fallback shell was 0 bytes.
 - Testing behind a buffering proxy. Nginx and some CDNs collect the whole response, so the shell arrives with the holes; the docs suggest `X-Accel-Buffering: no`.
 
@@ -99,31 +99,31 @@ Next.js 16.4.5, `next build && next start`: the route built as `◐ /ppr`, and t
 
 ### How it works
 
-The build stores three things per partial route: the shell HTML (`ppr.html`), its RSC segments for navigation, and a `.meta` file whose `postponed` field holds React's serialized resume state (`replayNodes` ending in `"Suspense",1,[],0,["Suspense Fallback"…]`). At request time, `next start` sends the shell bytes, then calls React's resume with that state and the live request. Only the postponed boundaries render; everything above them is not re-executed. The test API logged exactly two `/prices` calls across all runs: one from the build, one from a bot request (see Edge cases).
+The build stores three things per partial route: the shell HTML (`ppr.html`), its RSC segments for navigation, and a `.meta` file whose `postponed` field holds React's serialized resume state (`replayNodes` ending in `"Suspense",2,[],0,["Suspense Fallback"…]`). At request time, `next start` sends the shell bytes, then calls React's resume with that state and the live request. Only the postponed boundaries render; everything above them is not re-executed. The test API logged exactly two `/prices` calls across all runs: one from the build, one from a bot request (see Edge cases).
 
 Reading the response chunk by chunk with `fetch` in Node 24 (cookie `cart=abc`):
 
 ```text
-55ms status 200
-62ms +966B <main><h1>Store</h1><p>prices v<!-- -->7</p><!--$?--><template id="B:0"></template><p>Loading cart…</p><!--/$--></main>
-82ms +4358B
-85ms +4041B
-2093ms +100B
-2095ms +73B
-2095ms +912B <div hidden id="S:0"><p>cart <!-- -->abc</p></div>
-2096ms +14B
+67ms status 200
+91ms +956B <main><h1>Store</h1><p>prices v<!-- -->1</p><!--$?--><template id="B:0"></template><p>Loading cart…</p><!--/$--></main>
+118ms +4272B
+118ms +3995B
+2098ms +100B
+2100ms +73B
+2100ms +912B <div hidden id="S:0"><p>cart <!-- -->abc</p></div>
+2101ms +14B
 ```
 
 The headers were `x-nextjs-prerender: 1`, `x-nextjs-postponed: 1` and `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`, because the full response contains per-user content. The `B:0` template marks the hole, `S:0` carries its content, and the following `$RC("B:0","S:0")` call swaps them; that's React's streaming protocol, not something Next.js adds.
 
-In headless Chrome 156 and Firefox 159, a MutationObserver saw `Loading cart…` at 27 ms and 16 ms, and `cart empty` at 2301 ms in both.
+In headless Chrome 156 and Firefox 159 (Next.js 16.4.5), a MutationObserver saw `Loading cart…` at 27 ms and 16 ms, and `cart empty` at 2301 ms in both.
 
 ### Edge cases
 
 - **Cache lifetime decides shell membership.** The `cacheLife` docs: `revalidate: 0` or `expire` under 5 minutes is excluded from prerenders (a dynamic hole); `stale` under 30 seconds is too; `stale` between 30 seconds and 5 minutes is prerendered but left out of the App Shell used for prefetching. Of the presets, only `seconds` is affected. `/short` with `cacheLife('seconds')` inside `<Suspense>` built as ◐ with `ticker loading` in the shell.
 - **Unknown params get the App Shell.** For a dynamic segment, Next.js also prerenders a URL-independent shell (`◐ /blog/[slug]` in the route table) whose param-dependent parts are fallbacks. It's only useful if `params` is awaited inside `<Suspense>`, not at the top of the page.
-- **HTML-limited bots skip the shell.** Next.js matches the user agent against a list (`Twitterbot`, `facebookexternalhit`, `Slackbot`, `Bingbot` and others; not `Googlebot`, which got the shell). A `Twitterbot` request carried no `x-nextjs-postponed` header and showed `prices v10`: the cached component ran again at request time. The docs warn that data the shell needs at build time must also be reachable at request time, or the page fails only for crawlers.
-- **The shell's data is as old as the build** until revalidated: `prices v7` stayed while the API's counter moved on.
+- **HTML-limited bots skip the shell.** Next.js matches the user agent against a list (`Twitterbot`, `facebookexternalhit`, `Slackbot`, `Bingbot` and others; not `Googlebot`, which got the shell). A `Twitterbot` request carried no `x-nextjs-postponed` header and showed `prices v2`: the cached component ran again at request time. The docs warn that data the shell needs at build time must also be reachable at request time, or the page fails only for crawlers.
+- **The shell's data is as old as the build** until revalidated: `prices v1` stayed while the API's counter moved on.
 
 ### Real-world scenario
 

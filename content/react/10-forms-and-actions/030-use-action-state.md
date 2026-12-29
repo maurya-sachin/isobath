@@ -1,6 +1,6 @@
 ---
 title: "How does `useActionState` manage a form's result and pending state?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -14,9 +14,9 @@ related:
   - react/suspense/suspense-mechanics
   - react/server-components/server-functions
   - react/server-rendering/ssr-and-hydration
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "React currently batches multiple ongoing Actions together"
+  - "Overlapping async Actions still commit together (React 19.3.1)"
   - "`ReactDOM.useFormState` still exported, logging a rename error, in 19.3.1"
 sources:
   - https://react.dev/reference/react/useActionState#parameters
@@ -87,7 +87,7 @@ function Cart() {
 // → commit count=3 isPending=false
 ```
 
-Chrome 156 and Firefox 159, development and production builds of React 19.3.1, trusted clicks. The runs started 100 ms apart, each after the previous one resolved. Counts 1 and 2 were never committed: React batched the ongoing Actions and committed once, at the end.
+Chrome 156 and Firefox 159, development and production builds of React 19.3.1, trusted clicks. The runs started 100 ms apart, each after the previous one resolved. Counts 1 and 2 were never committed: the hook's state points to the newest call, so React committed once, when the last one finished.
 
 ## Pitfalls
 

@@ -1,6 +1,6 @@
 ---
 title: "What does `postMessage()` copy, what can it transfer, and what can't it send?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,7 +11,7 @@ related:
   - javascript/json-and-binary-data/sharedarraybuffer-atomics
   - browser/network-apis/streaming-bodies
   - browser/workers/cross-tab-communication
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Transferable ReadableStream: Chrome 87, Firefox 103, Safari 27"
   - "Error cause survives cloning in Chrome 156, Firefox 159 (unspecified)"
@@ -36,7 +36,7 @@ tldr: >
 
 **What it copies:** primitives except `Symbol` (including `BigInt`, `NaN`, `-0`), plain objects and arrays, `Date`, `RegExp`, `Map`, `Set`, `ArrayBuffer` and typed arrays, boxed primitives, `Blob`, `File`, `ImageData`, and `Error` objects. It keeps cycles and shared references: an array referenced twice arrives as one array referenced twice.
 
-**What it loses:** an object is copied as its own enumerable string-keyed properties, so a class instance arrives as a plain `Object`. Methods and prototype getters are gone; an own getter is called and its value copied; symbol keys and non-enumerable properties are dropped. An `Error` keeps its type only for the built-in names (`TypeError`, `RangeError`…); a subclass arrives as `Error`, without extra properties.
+**What it loses:** an object is copied as its own enumerable string-keyed properties, so a class instance arrives as a plain `Object`. Methods and prototype getters are gone; an own getter is called and its value copied; symbol keys and non-enumerable properties are dropped. An `Error`'s type is decided by its `name`: six names such as `TypeError` and `RangeError` arrive as that type, anything else as `Error`. So a `TypeError` subclass that keeps its `name` arrives as a plain `TypeError`, and extra properties are lost.
 
 **What throws:** functions (including methods on a plain object), `Symbol` values, DOM nodes, `WeakMap`, promises and proxies throw a `DataCloneError` `DOMException` from `postMessage()` itself, and nothing is sent.
 

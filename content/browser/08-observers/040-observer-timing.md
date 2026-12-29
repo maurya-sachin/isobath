@@ -1,6 +1,6 @@
 ---
 title: "When do observer callbacks run compared with events, microtasks, and rendering?"
-status: draft
+status: published
 difficulty: hard
 frequency: 3
 core: false
@@ -13,7 +13,7 @@ related:
   - browser/observers/mutation-observer
   - browser/observers/resize-observer
   - browser/observers/intersection-observer
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Hidden tab: Chrome 156 delivers no ResizeObserver/IntersectionObserver callbacks"
   - "Hidden tab: Firefox 159 delivered them in rare frames"

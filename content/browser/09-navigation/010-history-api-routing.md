@@ -1,6 +1,6 @@
 ---
 title: "How does client-side routing work with the History API?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -11,7 +11,7 @@ related:
   - browser/navigation/back-forward-cache
   - browser/events/default-actions-and-propagation
   - browser/storage/web-storage-scope
-verified: 2026-10
+verified: 2026-12
 perishable:
   - Firefox 159 updates the URL after a fragment link click asynchronously
 sources:

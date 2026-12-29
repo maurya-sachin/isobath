@@ -1,6 +1,6 @@
 # 08 — Observers
 
-> **Status:** 🔴 planned · **Published:** 0/4 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 4/4 · **Last verified:** 2026-12
 
 Asynchronous callbacks for things the page would otherwise poll for: visibility, size, and DOM mutations, and where each observer's callback runs in the event loop.
 
@@ -27,10 +27,10 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does `IntersectionObserver` work, and why use it over scroll listeners?](010-intersection-observer.md) | medium | 🟡 draft |
-| 020 | [What does `ResizeObserver` report, and what is the loop error?](020-resize-observer.md) | medium | 🟡 draft |
-| 030 | [How does `MutationObserver` batch changes?](030-mutation-observer.md) | medium | 🟡 draft |
-| 040 | [When do observer callbacks run compared with events, microtasks, and rendering?](040-observer-timing.md) | hard | 🟡 draft |
+| 010 | [How does `IntersectionObserver` work, and why use it over scroll listeners?](010-intersection-observer.md) | medium | 🟢 published |
+| 020 | [What does `ResizeObserver` report, and what is the loop error?](020-resize-observer.md) | medium | 🟢 published |
+| 030 | [How does `MutationObserver` batch changes?](030-mutation-observer.md) | medium | 🟢 published |
+| 040 | [When do observer callbacks run compared with events, microtasks, and rendering?](040-observer-timing.md) | hard | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

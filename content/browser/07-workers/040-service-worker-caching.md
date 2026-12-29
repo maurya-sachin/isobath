@@ -1,6 +1,6 @@
 ---
 title: "How does a service worker intercept requests, and which caching strategies are common?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -11,9 +11,10 @@ related:
   - browser/network-apis/streaming-bodies
   - browser/storage/choosing-browser-storage
   - browser/storage/quotas-and-eviction
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Navigation preload: Chrome 59, Firefox 99, Safari 15.4"
+  - "Static routing (`addRoutes()`): Chrome 123, Safari 27, not Firefox"
 sources:
   - https://w3c.github.io/ServiceWorker/#fetchevent-interface
   - https://w3c.github.io/ServiceWorker/#dom-fetchevent-respondwith
@@ -24,11 +25,14 @@ sources:
   - https://w3c.github.io/ServiceWorker/#batch-cache-operations-algorithm
   - https://w3c.github.io/ServiceWorker/#navigation-preload-manager
   - https://w3c.github.io/ServiceWorker/#dom-fetchevent-preloadresponse
+  - https://w3c.github.io/ServiceWorker/#register-router-method
+  - https://developer.chrome.com/blog/service-worker-static-routing
+  - https://webkit.org/blog/18325/webkit-features-for-safari-27-0/
   - https://web.dev/blog/navigation-preload
   - https://developer.chrome.com/docs/workbox/caching-strategies-overview
   - https://developer.mozilla.org/en-US/docs/Web/API/NavigationPreloadManager#browser_compatibility
 tldr: >
-  Every request from a controlled page fires `fetch` in the service worker; `event.respondWith()` supplies
+  Almost every request from a controlled page fires `fetch` in the service worker; `event.respondWith()` supplies
   the response, otherwise the request goes to the network. Responses are kept in the Cache API, a store
   only your code reads and writes. Cache-first suits versioned assets, network-first suits HTML and fresh
   data, stale-while-revalidate suits data that may lag a little.
@@ -36,9 +40,9 @@ tldr: >
 
 ## Answer
 
-A service worker sees every request its controlled pages make: the navigations into its scope and every subresource request, cross-origin ones included. Each fires a `fetch` event with `event.request`. Calling `event.respondWith(promise)` during dispatch makes that promise's `Response` the answer; not calling it lets the request go to the network as usual.
+A service worker sees the navigations into its scope and its pages' subresource requests, cross-origin ones included. Exceptions: `<embed>` and `<object>` loads, shift-reloads, and requests a static route (`event.addRoutes()`, Chrome 123, Safari 27) sends elsewhere. Each request fires a `fetch` event with `event.request`. Calling `event.respondWith(promise)` during dispatch makes that promise's `Response` the answer; not calling it lets the request go to the network as usual.
 
-The **Cache API** (`caches.open(name)`, then `match`, `put`, `add`, `addAll`, `delete`, `keys`) is where responses usually come from. It's a store of request/response pairs that only your code reads and writes, unrelated to the HTTP cache that `fetch`'s `cache` option controls. Entries are keyed by URL, query included, and only `GET` requests can be stored. They stay until deleted or until the origin is evicted, and count against the origin's storage quota.
+The **Cache API** (`caches.open(name)`, then `match`, `put`, `add`, `addAll`, `delete`, `keys`) is where responses usually come from. It's a store of request/response pairs that only your code reads and writes, unrelated to the HTTP cache that `fetch`'s `cache` option controls. Entries are matched by URL, query included, and the response's `Vary` header; only `GET` requests can be stored. They stay until deleted or until the origin is evicted, and count against the origin's storage quota.
 
 **Strategies**, by what the resource needs:
 
@@ -47,9 +51,9 @@ The **Cache API** (`caches.open(name)`, then `match`, `put`, `add`, `addAll`, `d
 - **Stale-while-revalidate:** answer from the cache immediately, refresh the cache in the background. The next visit sees the update. For avatars and data that may lag one load behind.
 - **Cache-only / network-only:** for precached assets, and for requests that must never be cached, like analytics or `POST`.
 
-**Navigation preload.** A navigation that hits a stopped service worker waits for it to boot before the request even starts. `registration.navigationPreload.enable()` makes the browser send the navigation request in parallel, with a `Service-Worker-Navigation-Preload` header; the worker uses it through `event.preloadResponse`.
+**Navigation preload.** A navigation that hits a stopped service worker normally waits for it to boot before the request even starts. `registration.navigationPreload.enable()` makes the browser send the navigation request in parallel, with a `Service-Worker-Navigation-Preload` header; the worker uses it through `event.preloadResponse`.
 
-Workbox packages these strategies, but they're a few lines each.
+Workbox packages these strategies.
 
 ## Example
 
@@ -89,7 +93,7 @@ Each answer is the value cached one request earlier; the server is always a step
 
 ## Pitfalls
 
-- Caching every response blindly. A 404, a 500 or a redirect gets served forever under cache-first; check `response.ok` before `put()`.
+- Caching every response blindly. A 404 or a 500 gets served forever under cache-first; check `response.ok` before `put()`. A followed redirect still has `ok: true`; check `response.redirected` for that.
 - Caching opaque `no-cors` responses. `cache.put()` accepts them, but their status is hidden and browsers pad their quota cost (Chrome 156 counted one tiny response as about 7 MB).
 - Using the response body twice. A body can be read once; `put()` a `clone()` and return the original.
 - Enabling navigation preload without using `event.preloadResponse`. The preload request goes out anyway, so a handler that calls `fetch(event.request)` itself hits the server twice per navigation, as it did in Chrome 156 and Firefox 159.

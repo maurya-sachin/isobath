@@ -1,6 +1,6 @@
 ---
 title: "Where does the client boundary go, and what does `use client` mark?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -12,9 +12,8 @@ related:
   - react/server-rendering/ssr-and-hydration
   - react/context-and-composition/composition-patterns
   - react/context-and-composition/context-propagation
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "Plugin in 19.3.1 needs webpack internals that 5.112 moved"
   - "Payload row format (`I`, `$L`) is react-server-dom-webpack 19.3.1's"
 sources:
   - https://react.dev/reference/rsc/use-client#use-client
@@ -115,7 +114,7 @@ webpack 5.105 with `react-server-dom-webpack/plugin` 19.3.1 for the client; the 
 
 The directive is read by tooling, not by React at runtime. An RSC setup builds two module graphs (implementation details of `react-server-dom-webpack` 19.3.1):
 
-- **Server graph**, resolved with the `react-server` condition. The Node loader (or a bundler doing the same) checks each module's leading directives. For a `'use client'` module it doesn't evaluate the code; it replaces each export with a client reference. In the test, `Toggle` on the server was an object with `$$typeof: Symbol(react.client.reference)` and `$$id` ending in `Toggle.js#default`.
+- **Server graph**, resolved with the `react-server` condition. The Node loader (or a bundler doing the same) checks each module's leading directives. For a `'use client'` module it doesn't evaluate the code; it replaces each export with a client reference. In the test, `Toggle` on the server was a stub function with `$$typeof: Symbol(react.client.reference)` and `$$id` ending in `Toggle.js#default`.
 - **Client graph.** `ReactServerWebpackPlugin` scans the configured directories, parses each file, and keeps the ones whose leading directives include `'use client'`. Each becomes the root of an async chunk, and the plugin writes `react-client-manifest.json`:
 
 ```js

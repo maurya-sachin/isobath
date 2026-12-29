@@ -1,6 +1,6 @@
 ---
 title: "How does `useOptimistic` show a result before the server confirms it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -12,10 +12,10 @@ related:
   - react/suspense/error-boundaries
   - react/state/batching-and-updater-functions
   - react/server-components/server-functions
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Warning text as printed by React 19.3.1 development builds"
-  - "React currently batches all ongoing Transitions together"
+  - "Overlapping async Actions still commit together (React 19.3.1)"
 sources:
   - https://react.dev/reference/react/useOptimistic#parameters
   - https://react.dev/reference/react/useOptimistic#returns
@@ -31,6 +31,7 @@ sources:
   - https://react.dev/reference/react/useOptimistic#my-optimistic-updates-show-stale-values
   - https://react.dev/reference/react/startTransition#caveats
   - https://react.dev/blog/2024/12/05/react-19#new-hook-optimistic-updates
+  - https://react.dev/blog/2026/09/09/react-19-3
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
 tldr: >
   `const [shown, setShown] = useOptimistic(value, reducer?)` returns `value`, except while an Action
@@ -101,7 +102,7 @@ function LikeButton() {
 **A:** Compare `shown !== value`, take `isPending` from `useTransition` or `useActionState`, or mark the guessed items, for example with `pending: true` in the reducer, to style them.
 
 **Q:** Do overlapping Actions revert separately?
-**A:** Not in React 19.3.1, which batches ongoing Transitions. Adding `b` (100 ms) and then `c` (200 ms) showed both guesses stacked, and the real list got `b` and `c` together when `c` finished.
+**A:** Not in React 19.3.1. Transitions render independently since 19.3, but those started while an async Action runs share its lane and end with it. Adding `b` (100 ms) and then `c` (200 ms) showed both guesses stacked, and the real list got `b` and `c` together when `c` finished.
 
 ## Deep dive
 
@@ -128,4 +129,4 @@ async function add(text, wait) {
 // → items=a,b,c shown=a,b,c
 ```
 
-Chrome 156 and Firefox 159, development and production. `b`'s real update waited for `c`'s Action, because React batched the two ongoing Transitions.
+Chrome 156 and Firefox 159, development and production. `b`'s real update waited for `c`'s Action, because `c` started while `b` was running, so both Actions share one Transition lane. Two components with separate state behaved the same: the 100 ms one waited for the 200 ms one.

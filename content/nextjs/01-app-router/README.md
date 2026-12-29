@@ -1,6 +1,6 @@
 # 01 — App Router structure
 
-> **Status:** 🔴 planned · **Published:** 0/6 · **Last verified:** —
+> **Status:** 🟢 complete · **Published:** 6/6 · **Last verified:** 2026-12
 
 How the App Router turns folders and special files into a component tree: layouts, templates, loading, error and not-found UI, route groups, parallel and intercepting routes.
 
@@ -31,12 +31,12 @@ Coverage checklist: each concept points to the questions covering it; `→ —` 
 <!-- generated:questions:start -->
 | # | Question | Difficulty | Status |
 |---|---|---|---|
-| 010 | [How does the App Router turn folders and special files into a component tree?](010-app-router-component-tree.md) | medium | 🟡 draft |
-| 020 | [Why does a layout keep its state on navigation, and when do you need `template.js`?](020-layout-state-and-template.md) | medium | 🟡 draft |
-| 030 | [How do `loading.js`, `error.js` and `not-found.js` map onto Suspense and error boundaries?](030-loading-error-not-found-boundaries.md) | medium | 🟡 draft |
-| 040 | [What are parallel routes, and why must every slot have `default.js`?](040-parallel-routes-default.md) | hard | 🟡 draft |
-| 050 | [How do intercepting routes give a modal its own URL that survives a refresh?](050-intercepting-routes-modal.md) | hard | 🟡 draft |
-| 060 | [What do route groups and multiple root layouts change about navigation?](060-route-groups-root-layouts.md) | medium | 🟡 draft |
+| 010 | [How does the App Router turn folders and special files into a component tree?](010-app-router-component-tree.md) | medium | 🟢 published |
+| 020 | [Why does a layout keep its state on navigation, and when do you need `template.js`?](020-layout-state-and-template.md) | medium | 🟢 published |
+| 030 | [How do `loading.js`, `error.js` and `not-found.js` map onto Suspense and error boundaries?](030-loading-error-not-found-boundaries.md) | medium | 🟢 published |
+| 040 | [What are parallel routes, and why must every slot have `default.js`?](040-parallel-routes-default.md) | hard | 🟢 published |
+| 050 | [How do intercepting routes give a modal its own URL that survives a refresh?](050-intercepting-routes-modal.md) | hard | 🟢 published |
+| 060 | [What do route groups and multiple root layouts change about navigation?](060-route-groups-root-layouts.md) | medium | 🟢 published |
 <!-- generated:questions:end -->
 
 ## Sources

@@ -1,6 +1,6 @@
 ---
 title: "What are Web Workers, and what can't they do?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: true
@@ -11,11 +11,11 @@ related:
   - javascript/json-and-binary-data/sharedarraybuffer-atomics
   - browser/html-event-loop/task-priority-and-scheduler
   - browser/rendering-pipeline/compositing
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Module workers: Chrome 80, Firefox 114, Safari 15"
-  - "Chrome 156 throws SecurityError for a cross-origin worker URL"
-  - "OffscreenCanvas: Chrome 69, Firefox 105, Safari 16.4"
+  - "Chrome 156 and 159 throw SecurityError for a cross-origin worker URL"
+  - "OffscreenCanvas: Chrome 69, Firefox 105, Safari 16.4 (2D only until 17)"
 sources:
   - https://html.spec.whatwg.org/multipage/workers.html#dedicated-workers-and-the-worker-interface
   - https://html.spec.whatwg.org/multipage/workers.html#the-workerglobalscope-common-interface
@@ -25,6 +25,7 @@ sources:
   - https://html.spec.whatwg.org/multipage/webappapis.html#report-an-exception
   - https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-classic-worker-script
   - https://developer.mozilla.org/en-US/docs/Web/API/Worker/Worker#browser_compatibility
+  - https://webkit.org/blog/13966/webkit-features-in-safari-16-4/
 tldr: >
   A dedicated worker runs a script on its own thread, with its own global, heap and event loop, so
   long computation doesn't block input or rendering. It talks to the page only by `postMessage`. It
@@ -88,7 +89,7 @@ The loop ran in the worker; the page stayed responsive. Same output in Chrome 15
 **A:** Break it into chunks and yield between them, for example with `scheduler.yield()`, so input and rendering run in between. The work still runs on the main thread; it just stops blocking it.
 
 **Q:** Can a worker draw?
-**A:** Yes, through `OffscreenCanvas`: `canvas.transferControlToOffscreen()` hands the canvas to the worker, which draws without the main thread. Chrome 69, Firefox 105 and Safari 16.4 support it.
+**A:** Yes, through `OffscreenCanvas`: `canvas.transferControlToOffscreen()` hands the canvas to the worker, which draws without the main thread. Chrome 69, Firefox 105 and Safari 16.4 support it, though Safari had only 2D contexts until 17.
 
 ## Deep dive
 

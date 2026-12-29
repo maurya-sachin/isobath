@@ -1,7 +1,7 @@
 # React
 
 > **Track:** Frontend
-> **Status:** 🟡 in progress · **Published:** 43/54 · **Last verified:** 2026-12
+> **Status:** 🟢 complete · **Published:** 54/54 · **Last verified:** 2026-12
 
 React's rendering model, from components and hooks down to reconciliation, concurrent rendering, and Server Components.
 It's the most-asked frontend framework in interviews, and the hard questions are about *when* and *why* React renders.
@@ -29,9 +29,9 @@ It's the most-asked frontend framework in interviews, and the hard questions are
 | 07 | [Performance and the React Compiler](07-performance/) | 🟢 |
 | 08 | [Fiber and concurrent rendering](08-concurrent-rendering/) | 🟢 |
 | 09 | [Suspense, `use`, and error boundaries](09-suspense/) | 🟢 |
-| 10 | [Forms and Actions](10-forms-and-actions/) | 🔴 |
-| 11 | [Server rendering and hydration](11-server-rendering/) | 🔴 |
-| 12 | [Server Components and Server Functions](12-server-components/) | 🔴 |
+| 10 | [Forms and Actions](10-forms-and-actions/) | 🟢 |
+| 11 | [Server rendering and hydration](11-server-rendering/) | 🟢 |
+| 12 | [Server Components and Server Functions](12-server-components/) | 🟢 |
 <!-- generated:chapters:end -->
 
 ## Not yet mapped

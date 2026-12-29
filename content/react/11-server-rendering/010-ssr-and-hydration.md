@@ -1,6 +1,6 @@
 ---
 title: "How do server rendering and hydration work in React?"
-status: draft
+status: published
 difficulty: hard
 frequency: 4
 core: true
@@ -14,7 +14,7 @@ related:
   - react/effects/layout-effects
   - react/suspense/suspense-mechanics
   - browser/rendering-pipeline/script-loading
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Node has the Web Streams server APIs since React 19.2"
   - "Strict Mode double-invokes Effects during hydration since React 19.3"
@@ -59,9 +59,9 @@ Server rendering is two renders of the same tree, in two places.
 
 Only the render phase runs on the server. State initializers run; Effects, layout effects, ref callbacks and event handlers don't. The output is plain HTML plus `<script>` tags for your client bundle (`bootstrapScripts`).
 
-**In the browser**, the HTML paints before any JavaScript runs, so users see content early. When the bundle loads, `hydrateRoot(container, <App />)` renders the same tree again. Instead of creating DOM nodes, React walks the existing ones and **claims** them: each fiber gets the matching node, props and event handlers attach, then the commit runs refs and Effects. The page becomes interactive without its DOM being rebuilt.
+**In the browser**, the HTML can paint before the bundle runs, so users see content early. When the bundle loads, `hydrateRoot(container, <App />)` renders the same tree again. Instead of creating DOM nodes, React walks the existing ones and **claims** them: each fiber gets the matching node, props and event handlers attach, then the commit runs refs and Effects. The page becomes interactive without its DOM being rebuilt.
 
-That's why the client's first render must produce the same output as the server. A difference is a *hydration mismatch*: React discards the server HTML for that part and renders it from scratch on the client.
+That's why the client's first render must produce the same output as the server. A difference is a *hydration mismatch*: for a different tag or text, React discards the server HTML for that part and renders it from scratch on the client; a different attribute it may leave unpatched.
 
 Until hydration finishes, the page looks ready but ignores clicks: that gap is the cost of server rendering. Streaming and selective hydration narrow it.
 
@@ -111,7 +111,7 @@ React 19.3.1, development and production builds; the client in Chrome 156 and Fi
 ## Follow-ups
 
 **Q:** When do you use `onShellReady` versus `onAllReady`?
-**A:** Pipe in `onShellReady` to stream to people: the shell and fallbacks arrive first. Pipe in `onAllReady` for crawlers or static generation, which want final HTML; there is no progressive loading then. `renderToReadableStream` exposes the same moment as `await stream.allReady`.
+**A:** Pipe in `onShellReady` to stream to people: the shell and fallbacks arrive first. Pipe in `onAllReady` for crawlers or static generation, which want the complete HTML; there is no progressive loading then. `renderToReadableStream` exposes the same moment as `await stream.allReady`.
 
 **Q:** What if the shell itself throws?
 **A:** No bytes have been sent, so `onShellError` fires (or the `renderToReadableStream` promise rejects). Send a 500 or a client-rendered fallback page. An error inside a `<Suspense>` boundary only falls back to that boundary.
@@ -128,9 +128,9 @@ React 19.3.1, development and production builds; the client in Chrome 156 and Fi
 **Client.** From React 19.3.1's `ReactDOMRoot.js` and `ReactFiberHydrationContext.js` (implementation details):
 
 1. `hydrateRoot` attaches React's event listeners to the container, as `createRoot` does, then schedules the initial render on a *hydration lane*. It returns before rendering: a log right after the call printed before `render on client`.
-2. The render is an ordinary render with a cursor into the existing DOM. For each host fiber, `tryToClaimNextHydratableInstance` checks whether the next DOM node has the same tag (`canHydrateInstance`). If it does, the fiber's `stateNode` becomes that node; otherwise it's a mismatch.
+2. The render is an ordinary render with a cursor into the existing DOM. For each host fiber, `tryToClaimNextHydratableInstance` checks whether the next DOM node has the same tag (`canHydrateInstance`). If it does, the fiber's `stateNode` becomes that node; otherwise it's a mismatch. Directly inside `<html>`, `<head>`, `<body>` or the root container it first skips elements whose tag differs.
 3. `hydrateInstance` links the node to its fiber and stores the props, which is where the event system later finds `onClick`. Text is compared to the server text.
-4. The commit inserts nothing new; it attaches refs and runs layout effects, then passive Effects.
+4. When everything matched, the commit inserts nothing new; it attaches refs and runs layout effects, then passive Effects.
 
 ```js
 // What hydration does per element, simplified from ReactFiberConfigDOM.js
@@ -158,7 +158,9 @@ What React 19.3.1 exports (checked by importing in Node 24):
 
 That's the production build; development also puts the reason, "The server used "renderToString" which does not support Suspense…", in the template's `data-msg`.
 
-`prerender` on the same tree waited and emitted `<!--$--><b>data</b><!--/$-->`. Neither ran the component's Effects or ref callback; its `useState` initializer ran once per render.
+`prerender` on the same tree waited and emitted `<!--$--><b>data</b><!--/$-->`. Neither ran the component's Effects or ref callback; its `useState` initializer ran twice, because React renders a suspended component again once its data arrives.
+
+"Wait for all data" doesn't always mean HTML that reads in order. A finished boundary holding 20,000 characters still came out of `prerender` and `onAllReady` as its fallback, a hidden `<div>` and the inline swap script; a small one was inlined, and `renderToString` inlined both.
 
 Strict Mode: since React 19.3 it double-invokes Effects during hydration too, as with `createRoot`. In the test (development, Chrome 156 and Firefox 159), the component rendered twice and ran its layout effect and Effect twice, while keeping the server node.
 

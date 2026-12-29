@@ -1,6 +1,6 @@
 ---
 title: "Why are `params`, `searchParams`, `cookies()` and `headers()` async?"
-status: draft
+status: published
 difficulty: medium
 frequency: 4
 core: false
@@ -10,7 +10,7 @@ related:
   - nextjs/rendering/partial-prerendering-shell
   - react/suspense/use-api
   - react/suspense/suspense-mechanics
-verified: 2026-11
+verified: 2026-12
 perishable:
   - "Synchronous access removed in Next.js 16"
   - "Reference pages still describe Next.js 15 sync compatibility"
@@ -39,7 +39,7 @@ A promise splits "this component can receive request data" from "this component 
 
 - A layout or page can pass `params` or `searchParams` down without awaiting. Only the child that awaits waits.
 - With Cache Components, everything outside the `<Suspense>` boundary around that `await` is prerendered into the static shell, and only the awaiting subtree streams per request.
-- Without Cache Components, the `await` is what makes the route dynamic: a page that receives `searchParams` but never awaits it stayed static (○) in 16.4.5.
+- Without Cache Components, the `await` is what makes the route dynamic: a page that receives `searchParams` but never awaits it stayed static (○) in 16.5.3.
 
 Server Components use `await`; a Client Component page reads the same promises with React's `use(params)`.
 
@@ -75,13 +75,13 @@ async function Filters({ searchParams }) {
 }
 ```
 
-Next.js 16.4.5 with Cache Components: `/shop/shoes` built as ◐, and its prerendered HTML holds `<h1>shoes</h1>` and the fallback; the filter line streams per request. With Cache Components off, the same file built as `ƒ /shop/[slug]` and `generateStaticParams` produced nothing.
+Next.js 16.5.3 with Cache Components: `/shop/shoes` built as ◐, and its prerendered HTML holds `<h1>shoes</h1>` and the fallback; the filter line streams per request. With Cache Components off, the same file built as `ƒ /shop/[slug]` and `generateStaticParams` produced nothing.
 
 ## Pitfalls
 
-- Reading synchronously. In 16.4.5 `cookies().get('theme')` failed at request time with `TypeError: … .get is not a function` (a 500), while `params.slug` and `searchParams.q` were silently `undefined`, and the page reading `searchParams.q` was even prerendered as static. TypeScript catches it: `Property 'q' does not exist on type 'Promise<…>'` (TS2339).
-- Trusting the reference pages for `cookies`, `headers` and `page`: they still say synchronous access works "in Next.js 15". The version 16 upgrade guide and the 16.4.5 runtime agree it's gone.
-- Awaiting `params` at the top of a layout "to get it over with". Everything under it then waits for the request; pass the promise down and await it inside `<Suspense>`.
+- Reading synchronously. In 16.5.3 `cookies().get('theme')` failed at request time with `TypeError: … .get is not a function` (a 500), while `params.slug` and `searchParams.q` were silently `undefined`, and the page reading `searchParams.q` was even prerendered as static. TypeScript catches it: `Property 'q' does not exist on type 'Promise<…>'` (TS2339).
+- Trusting the reference pages for `cookies`, `headers` and `page`: they still say synchronous access works "in Next.js 15". The version 16 upgrade guide and the 16.5.3 runtime agree it's gone.
+- Awaiting `params` at the top of a layout "to get it over with". For a value `generateStaticParams` doesn't list, everything under it then waits for the request; pass the promise down and await it inside `<Suspense>`.
 
 ## Follow-ups
 
@@ -92,4 +92,4 @@ Next.js 16.4.5 with Cache Components: `/shop/shoes` built as ◐, and its preren
 **A:** Yes: `npx @next/codemod@canary next-async-request-api .`, from the Next.js 15 release. For types, `npx next typegen` generates the global `PageProps` and `LayoutProps` helpers, whose `params` and `searchParams` are promises.
 
 **Q:** Does awaiting `params` always make a route dynamic?
-**A:** No. A value listed by `generateStaticParams` is known at build time, so awaiting it still prerenders (`/shop/shoes` above). Only unlisted values are request data.
+**A:** No. A value listed by `generateStaticParams` is known at build time, so awaiting it still prerenders (`/shop/shoes` above). With Cache Components, only unlisted values are request data.

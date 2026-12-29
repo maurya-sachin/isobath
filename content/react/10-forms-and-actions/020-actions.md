@@ -1,6 +1,6 @@
 ---
 title: "What are Actions, and how does `<form action>` differ from `onSubmit`?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: true
@@ -16,9 +16,9 @@ related:
   - html-and-css/forms-dialog-popover/form-submission
   - html-and-css/forms-dialog-popover/button-types-and-form-owner
   - browser/events/default-actions-and-propagation
-verified: 2026-10
+verified: 2026-12
 perishable:
-  - "`requestFormReset` has no react.dev reference page (React 19.3.1)"
+  - "Form reset reverts controlled checkboxes, radios and selects on screen (React 19.3.1)"
 sources:
   - https://react.dev/blog/2024/12/05/react-19#actions
   - https://react.dev/blog/2024/12/05/react-19#by-convention-functions-that-use-async-transitions-are-called-actions
@@ -31,10 +31,14 @@ sources:
   - https://react.dev/reference/react-dom/components/form#handle-form-submission-with-a-server-function
   - https://react.dev/reference/react-dom/components/form#handling-form-submission-errors
   - https://react.dev/reference/react-dom/components/form#handling-multiple-submission-types
+  - https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action
+  - https://react.dev/reference/react-dom/requestFormReset#caveats
   - https://react.dev/reference/react-dom/hooks/useFormStatus#returns
   - https://react.dev/reference/react-dom/hooks/useFormStatus#caveats
   - https://react.dev/reference/react-dom/hooks/useFormStatus#pending-is-never-true
   - https://react.dev/reference/react/useTransition#exposing-action-props-from-components
+  - https://github.com/react/react/issues/30580
+  - https://github.com/react/react/issues/31695
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/events/plugins/FormActionEventPlugin.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/shared/ReactDOMFormActions.js
   - https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js
@@ -56,13 +60,13 @@ tldr: >
 1. cancels the browser's navigation (no `preventDefault` in your code);
 2. builds `new FormData(form, submitter)` and calls `fn(formData)` inside `startTransition`;
 3. marks the form pending, which children read with `useFormStatus()`;
-4. after `fn` completes without throwing, calls `form.reset()`, so uncontrolled fields return to their `defaultValue`. Controlled fields keep their state.
+4. after `fn` completes without throwing, calls `form.reset()`, so uncontrolled fields return to their `defaultValue`. Controlled text fields keep their value; see Pitfalls for checkboxes and selects.
 
 A `<button formAction={fn}>` (or `<input type="submit">`) overrides the form's action for that button. A string `action` or `formAction` is ordinary HTML: the browser submits and navigates.
 
 **`onSubmit`** is just an event handler. You call `e.preventDefault()`, read `new FormData(e.currentTarget)` or your state, track loading and error state yourself, and nothing resets. It runs before React's action handling, and calling `preventDefault()` in it cancels the action. It's still right when you need the event (synchronous validation that blocks submission) or a form library that owns submission.
 
-The `action` prop also accepts a Server Function, which lets a server-rendered form submit before JavaScript loads; `onSubmit` can't.
+The `action` prop also accepts a Server Function, which lets a server-rendered form submit before JavaScript loads, when an `onSubmit` handler can't run yet.
 
 `useFormStatus()` returns `{ pending, data, method, action }` for the **parent** `<form>`. Call it in the component that renders the form and `pending` is always `false`; it has to be in a child, typically the submit button.
 
@@ -106,15 +110,15 @@ Chrome 156 and Firefox 159, development and production builds of React 19.3.1, t
 
 ## Pitfalls
 
-- Calling `useFormStatus` in the component that renders `<form>`. It stayed `false` while a child's copy was `true`; move it into a child.
 - Catching the error inside the action and storing it in state. The action then succeeded, so the form reset and the user's input was gone. Return it through `useActionState` with the submitted values, or make the fields controlled.
 - Calling `form.submit()`. It skips the `submit` event, so React never sees it; the form's `action` attribute is a `javascript:` URL that threw "A React form was unexpectedly submitted…". Use `requestSubmit()`.
+- Trusting a controlled checkbox, radio or `<select>` after the reset. In React 19.3.1 (a known bug) it showed its initial choice, while state kept the new one, until the next render.
 - Setting state after an `await` in the action without `startTransition`. It commits before the action ends.
 
 ## Follow-ups
 
 **Q:** What does `useFormStatus` return while submitting?
-**A:** `pending: true`; `data`, the `FormData` being submitted; `method`, the form's `method` property (`'get'` by default, even though a function action is never an HTTP request); and `action`, the function. Between submissions: `false`, `null`, `null`, `null`.
+**A:** `pending: true`; `data`, the `FormData` being submitted; `method`, the form's `method` property (`'get'` by default, though React ignores it for a function action); and `action`, the function. Between submissions: `false`, `null`, `null`, `null`.
 
 **Q:** What happens if the action throws?
 **A:** The error is rethrown while rendering the `<form>`, so the nearest error boundary above it shows its fallback. Development logged "The above error occurred in the <form> component."
@@ -148,7 +152,7 @@ function submitForm() {
 
 `startHostTransition` stores the status object as state on the `<form>` element's own fiber and provides it to descendants through an internal context; `useFormStatus` just reads that context. That's why only children see it, the same way a component can't read a context it provides itself.
 
-The reset is requested at the *start*, as a Transition update, so it commits together with the Action's result. During that commit React calls `form.reset()` after all other DOM mutations, so a `defaultValue` that the result just changed is the one restored. Controlled inputs survive because React keeps their `value` attribute equal to the current state, and `reset()` restores the attribute.
+The reset is requested at the *start*, as a Transition update, so it commits together with the Action's result. During that commit React calls `form.reset()` after all other DOM mutations, so a `defaultValue` that the result just changed is the one restored. Controlled text inputs survive because React keeps their `value` attribute equal to the current state, and `reset()` restores the attribute. React doesn't do that for a controlled checkbox's `checked` or an option's `selected` attribute, so those revert to the initial choice on screen.
 
 ### Edge cases
 

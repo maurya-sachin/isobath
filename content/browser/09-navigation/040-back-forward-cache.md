@@ -1,6 +1,6 @@
 ---
 title: "What is the back/forward cache, and what keeps a page out of it?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -11,7 +11,7 @@ related:
   - browser/network-apis/sending-data-on-exit
   - browser/workers/cross-tab-communication
   - browser/storage/indexeddb-transactions
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "Chrome 155+: unload handlers don't run unless Permissions-Policy re-enables them"
   - Chrome caches Cache-Control no-store pages; Firefox 159 doesn't

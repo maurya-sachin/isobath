@@ -1,6 +1,6 @@
 ---
 title: "How do View Transitions work within a page and across pages?"
-status: draft
+status: published
 difficulty: medium
 frequency: 3
 core: false
@@ -12,10 +12,10 @@ related:
   - html-and-css/typography-colour-motion/transitions-and-discrete-properties
   - browser/rendering-pipeline/compositing
   - browser/html-event-loop/rendering-steps
-verified: 2026-10
+verified: 2026-12
 perishable:
   - "startViewTransition(): Chrome 111, Firefox 144, Safari 18"
-  - "Cross-document @view-transition: Chrome 126, Safari 18.2; not Firefox 159"
+  - "Cross-document @view-transition: Chrome 126, Safari 18.2, Firefox 162"
 sources:
   - https://drafts.csswg.org/css-view-transitions-1/#lifecycle
   - https://drafts.csswg.org/css-view-transitions-1/#dom-document-startviewtransition
@@ -31,6 +31,7 @@ sources:
   - https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering
   - https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition#browser_compatibility
   - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@view-transition#browser_compatibility
+  - https://developer.mozilla.org/en-US/Firefox/Releases/162
 tldr: >
   `document.startViewTransition(update)` captures the old rendering, pauses rendering, runs `update`
   to change the DOM, captures the new state, then animates pseudo-elements from old to new: a
@@ -53,7 +54,7 @@ The returned `ViewTransition` has three promises: `updateCallbackDone` (the DOM 
 
 **Across pages**, add `@view-transition { navigation: auto; }` to both documents. On a same-origin navigation the old page is captured before it's swapped out, and the new page animates in on its first rendering opportunity. Names match across the two pages. `pageswap` (old page) and `pagereveal` (new page) expose the `ViewTransition` for customising. Reloads, cross-origin navigations and URLs typed in the address bar don't transition; back and forward do.
 
-Support: same-document since Chrome 111, Firefox 144 and Safari 18; cross-document in Chrome 126 and Safari 18.2, not in Firefox 159.
+Support: same-document since Chrome 111, Firefox 144 and Safari 18; cross-document since Chrome 126, Safari 18.2 and Firefox 162 (December 2026).
 
 ## Example
 
@@ -92,7 +93,7 @@ Chrome 156 and Firefox 159 printed the same. `requestAnimationFrame` callbacks d
 ## Pitfalls
 
 - Giving two rendered elements the same `view-transition-name`. The whole transition is skipped: `ready` rejects with `InvalidStateError`, though the DOM update still runs.
-- Slow update callbacks. The page is frozen on the old frame until the callback settles; fetch data first, then start the transition.
+- Slow update callbacks. The page is frozen on the old frame until the callback settles or the browser gives up and skips the transition with `TimeoutError`; fetch data first, then start the transition.
 - Expecting cross-document transitions from one side. If the new page doesn't opt in, the old page's `pageswap` reports a transition but the new page's `pagereveal` gets none (Chrome 156).
 - Ignoring `prefers-reduced-motion`. Put the `@view-transition` rule or your animation styles inside a media query.
 
